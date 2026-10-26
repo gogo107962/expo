@@ -1,5 +1,47 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EXPO FLOW · 전시 준비 관리</title><link rel="stylesheet" href="style.css"></head><body>
-<aside class="sidebar"><a class="brand" href="#dashboard"><span class="logo">e<span>f</span></span>EXPO FLOW<small>EXHIBITOR WORKSPACE</small></a><div class="workspace"><span class="eventicon">E</span><div>2026 스마트 비즈 엑스포<small>참가업체 워크스페이스</small></div><span>⌄</span></div><div class="navlabel">WORKSPACE</div><nav id="nav"></nav><div class="sidebottom"><div class="support">준비가 막막하신가요?<p>전시 준비 도우미와 함께하세요.</p><button onclick="openChat()">도우미에게 질문하기 ↗</button></div><div class="profile"><span class="avatar">김</span><div>김민지 매니저<small>주식회사 넥스트웨이브</small></div><span>⋯</span></div></div></aside>
-<div class="shell"><header><div><span class="mobilebrand">EXPO FLOW / </span>참가업체 포털 <span class="slash">/</span> <span id="crumb">대시보드</span></div><div class="header-right"><span class="demo">프로토타입</span><span>2026. 10. 26. 월요일</span><button class="iconbtn" title="알림" onclick="go('tasks')">♧<i></i></button><span class="avatar small">김</span></div></header><main id="main"></main><footer>EXPO FLOW <span>전시 준비의 모든 흐름을, 한곳에서.</span><span>샘플 전시 · 금액 및 업체 정보는 시연용입니다.</span></footer></div>
-<button class="chatfab" onclick="openChat()"><span>✧</span> 전시 준비 도우미</button><section class="chatpanel hidden" id="chat"><div class="chathead"><div>✧ 전시 준비 도우미<small>가이드 기반 데모 챗봇</small></div><button class="iconbtn" onclick="document.querySelector('#chat').classList.add('hidden')">✕</button></div><div id="messages" aria-live="polite"><div class="bubble bot">안녕하세요! 전시 준비를 도와드릴게요.<br>서류, 일정, 견적, 부스에 대해 물어보세요.</div></div><div class="suggestions"><button onclick="ask('제출할 서류가 뭐야?')">필요 서류</button><button onclick="ask('견적은 어떻게 계산해?')">견적 안내</button><button onclick="ask('부스 색상 의미는?')">부스 현황</button></div><form id="chatform"><input id="chatinput" placeholder="궁금한 내용을 입력하세요" aria-label="챗봇 질문" required><button class="primary">↑</button></form></section><div id="toast" role="status"></div><dialog id="modal"><button class="modalclose iconbtn" onclick="this.closest('dialog').close()">✕</button><div id="modalbody"></div></dialog><script src="app.js"></script></body></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d5c50">
+  <meta name="description" content="EXPO FLOW — 코엑스-주최사-참가기업 연결형 전시 준비 관리 프로토타입">
+  <title>EXPO FLOW | 전시 준비 운영 플랫폼</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard"><span class="logo">e<span>f</span></span>EXPO FLOW<small>EXHIBITION OPERATIONS</small></a>
+    <div class="platform-caption"><span class="platform-dot"></span> COEX 기반 서비스 제안 · DEMO</div>
+    <div class="selector-wrap">
+      <label for="roleSelect">사용자 역할</label>
+      <select id="roleSelect" aria-label="데모 사용자 역할 선택"></select>
+      <label for="eventSelect">현재 행사</label>
+      <select id="eventSelect" aria-label="전시회 선택"></select>
+    </div>
+    <div id="nav"></div>
+    <div class="sidebottom">
+      <div class="support"><strong>전시 준비 도우미</strong><p>공식 문서 기반 RAG 연결 예정 · 지금은 규칙 기반 데모입니다.</p><button type="button" onclick="openChat()">챗봇 열기 ↗</button></div>
+      <div class="profile"><span class="avatar" id="profileAvatar">참</span><div id="profileIdentity">참가기업 담당자<small>데모 계정 · 권한 검증 없음</small></div></div>
+    </div>
+  </aside>
+  <div class="shell">
+    <header>
+      <div><span class="mobilebrand">EXPO FLOW / </span><span id="portalTitle">참가기업 포털</span><span class="slash">/</span><strong id="crumb">대시보드</strong></div>
+      <div class="header-right"><span class="demo">PROTOTYPE v0.2</span><span class="header-date" id="todayText"></span><button class="iconbtn" title="공지 확인" onclick="go('notices')" aria-label="공지 확인">♧</button><span class="avatar small" id="topAvatar">참</span></div>
+    </header>
+    <main id="main"></main>
+    <footer>EXPO FLOW <span>코엑스 플랫폼 → 주최사 운영 → 참가기업 활용</span><span>사용자·행사·가격·기한은 시연용 예시이며 공식 연결이 아닙니다.</span></footer>
+  </div>
+  <button class="chatfab" id="chatFab" onclick="openChat()"><span>✧</span> AI 준비 도우미</button>
+  <section class="chatpanel hidden" id="chat" aria-label="AI 챗봇 데모">
+    <div class="chathead"><div>✧ EXPO FLOW Assistant<small>업무·공지 데이터 연동 규칙 기반 데모 · 실제 RAG 미연결</small></div><button class="iconbtn" aria-label="챗봇 닫기" onclick="closeChat()">✕</button></div>
+    <div id="messages" aria-live="polite"><div class="bubble bot">안녕하세요! 현재 선택한 행사의 업무·서류·마감 정보를 도와드릴게요. 이 챗봇은 AI가 아닌 규칙 기반 데모입니다.</div></div>
+    <div class="suggestions"><button onclick="ask('마감 임박한 업무 알려줘')">마감 임박</button><button onclick="ask('미제출 서류 알려줘')">미제출 서류</button><button onclick="ask('최근 공지 알려줘')">최근 공지</button></div>
+    <form id="chatform"><input id="chatinput" placeholder="업무·서류·견적·공지를 질문하세요" aria-label="챗봇 질문" required><button class="primary" aria-label="질문 전송">↑</button></form>
+  </section>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="modal"><button class="modalclose iconbtn" onclick="closeModal()" aria-label="닫기">✕</button><div id="modalbody"></div></dialog>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
