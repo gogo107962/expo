@@ -1,0 +1,15 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/95e29d78-ee68-8330-a7ad-01f365ef8214",
+  "title": "1. 일반 사항",
+  "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "collected_at": "2026-11-02",
+  "text": "1. 일반 사항\n해당 페이지에서는 전시회 참가기업을 위한 통관 및 운송 가이드라인을 담고 있습니다. \n참가기업은 국제 간 통관 운송 및 전시장 내 작업을 코엑스 지정협력업체를 통하여 \n진행하시기 바랍니다. (지정협력업체는 [Section 9] 지정 협력 업체 에서 확인 가능)\n1. 전시품의 통관방법\n① 보세통관\n•\n정의: 정식 수입통관 없이 간이통관을 하여 전시하는 방법\n•\n전시종료 후에는 해외로 재반출하거나, 수요자가 있을 경우 보세창고 입고 후, 정식 수입통관절차를 \n통하여 수입 가능합니다.\n•\n전시기간 중 전시회 사무국은 보세전시품을 소유한 참가기업을 위해 전시장의 보세구역 설영을 \n대행하므로, 해당 참가기업은 반드시 보세전시품의 상세내역을 0000년 00월 00일까지\n사이버코엑스 내 보세신고 페이지를 통해 신청해야 합니다.\n② 무환통관\n•\n전시회에 출품하는 소모품으로서 개당 단가가 US $5 이하이어야 하며 합계, 가격 및 수량이 세관에서 \n수긍할 수 있는 범위이어야 합니다.\n③ 재수출통관\n•\n정의: 수입자가 일정기간 동안에 재수출하겠다고 세관에 신청하여 수입하는 방법\n(일정 금액의 담보설정 필요)\n 주요 특징 (담보 설정 필요)\n◦\n보세구역으로 되어있지 않을 경우 재수출 통관한다 (호텔, 일반이벤트).\n◦\n전시회 종료 후 일정 기간 동안 국내에서 시연을 하거나 바이어가 필요로 할 때\n◦\n세관검사는 관할 세관 보세창고(보세통관과의 차이점)이며 관세를 내지 않는다.\n 담보 설정 종류 \n◦\n현금담보: 세액 기준으로 설정\n◦\n은행지급보증: 은행이 지급을 보증할 경우\n◦\n납세보증보험: 납세보증보험증권 발행\n 단, 일정 기간 내에 재수출하겠다는 약속을 지켜야 하며, 위반 시 벌금\n④ ATA CARNET\n•\n정의: 정부 간의 협의에 의한 인증서류\n 주요 특징\n◦\n보세구역으로 설영되지 않을 경우 재수출 통관한다.\n◦\n전시회 개최 전에 수입자가 자회사에서 별도의 세팅작업이 필요할 경우\n◦\n기간은 ATA CARNET상에 나와 있는 만료기일을 원칙으로 한다.\n2. 운수 통관 업체의 구체적인 취급 업무내용\n•\n도착화물에 대한 항비 지불\n•\n항구(공항)로부터 전시장까지 보세운송\n•\n하차 및 BOOTH에 입고\n•\n포장해체 및 공 박스 보관\n•\n안치작업\n•\n통관\n•\n재포장 및 반출 장내작업\n•\n상차 및 반출운반\n•\n국내수입품 보세창고 입고 및 보관, 수입업무 대행\n•\n반송품 국제 간 운송(해상, 항공)\n뒤로가기\n다음 단계",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "95e29d78-ee68-8330-a7ad-01f365ef8214",
+  "notion_parent_id": "7d529d78-ee68-83d9-972d-0192a9c26d49",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

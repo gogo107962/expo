@@ -1,0 +1,13 @@
+{
+ "url": "https://sourcinginmarket.co.kr/booth",
+ "title": "부스배치도 - 소싱인마켓 2026",
+ "collected_at": "2026-11-02",
+ "text": "2026\n2025",
+ "note": "페이지에 2026/2025 탭이 있으나 2026 탭을 눌러도 2025년 배치도·업체리스트 이미지만 표시됨(2026 배치도 미게시로 판단). 이미지 안 글자는 텍스트로 추출하지 않음.",
+ "images": [
+  "부스배치도=https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_floor_plan.png",
+  "업체리스트=https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_01.png",
+  "업체리스트=https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_02.png"
+ ],
+ "attachments": []
+}

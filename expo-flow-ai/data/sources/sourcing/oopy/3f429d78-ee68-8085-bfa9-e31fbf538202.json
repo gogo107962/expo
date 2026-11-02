@@ -1,0 +1,15 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8085-bfa9-e31fbf538202",
+  "title": "4. 면세물품",
+  "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "collected_at": "2026-11-02",
+  "text": "4. 면세물품\n해당 페이지에서는 대한민국 관세 규정에 따른 면세 물품에 대해 확인할 수 있습니다. \n관세 규정에 따라, 특정 물품은 수입 시 관세가 면제될 수 있습니다. \n상세 내역은 하기 내용을 확인해 주세요!\n대한민국 관세 규정에 따라 다음 물품은 관세가 면세됩니다.\n•\n카탈로그, 팜플렛, 또는 사진, 출품자 광고 등\n•\n견본품(주류, 담배류 및 음식물 제외), 기념품(배지, 메달 등)으로서 개당 가격이 CIF USD 5.00 이하\n이어야 하며 합계 가격 및 수량은 세관에서 수긍할 수 있는 범위이어야 합니다.\n•\nBOOTH 설치에 소요되는 페인트와 니스 및 벽지, 단 합계가격 및 수량은 세관에서 수긍할 수 있는 \n범위이어야 합니다.\n•\n세관에서 인정하는 경우, 전시 중 기계조작에 사용되는 소모품 또는 멸각품\n뒤로가기\n다음 단계",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "3f429d78-ee68-8085-bfa9-e31fbf538202",
+  "notion_parent_id": "7d529d78-ee68-83d9-972d-0192a9c26d49",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

@@ -1,0 +1,58 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/58029d78-ee68-8355-8b41-810bebf7ff66",
+  "title": "소싱인마켓 HOT ITEMS (인터뷰)",
+  "parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+  "collected_at": "2026-11-02",
+  "text": "✅\n소싱인마켓 HOT ITEMS (인터뷰)\n소싱인마켓 2026 HOT ITEMS 인터뷰 신청하기\n소싱인마켓 2026 인터뷰 신청하기\nHOT ITEMS 사례 보기\n소비재 업계의 중심, 소싱인마켓 2026 : 네이버 블로그\n천연성분으로 다양한 디자인의 비누를 만듭니.. : 네이버블로그\nblog.naver.com\nhttps://blog.naver.com/sipremium1/223056509477\n나만의 스탬프 세상을 만드는 '스탬프존' : 네이버 블로그\nblog.naver.com\nhttps://blog.naver.com/sipremium1/223265657541\n한국의 전통을 ‘있는 그대로’ 담아내다, .. : 네이버블로그\nblog.naver.com\nhttps://blog.naver.com/sipremium1/222983302444\n뒤로가기",
+  "attachments": [],
+  "images": [
+    {
+      "alt": "",
+      "block_id": "f6f29d78-ee68-83ab-bdda-81976b5cd6a2",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:2b5d3f08-4d15-4373-ad17-07d18290477c:ai-edited-image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3A2b5d3f08-4d15-4373-ad17-07d18290477c%3Aai-edited-image.png&blockId=f6f29d78-ee68-83ab-bdda-81976b5cd6a2"
+    }
+  ],
+  "external_links": [
+    {
+      "href": "https://docs.google.com/forms/d/e/1FAIpQLSfVgOaJI5YUwBNGEm8FIKjrXf65czp_5PqUdXqSZhU5YY10Eg/viewform",
+      "text": "소싱인마켓 2026 인터뷰 신청하기"
+    },
+    {
+      "href": "https://blog.naver.com/sipremium1",
+      "text": "소비재 업계의 중심, 소싱인마켓 2026 : 네이버 블로그"
+    },
+    {
+      "href": "https://blog.naver.com/sipremium1/223056509477",
+      "text": "천연성분으로 다양한 디자인의 비누를 만듭니.. : 네이버블로그"
+    },
+    {
+      "href": "https://blog.naver.com/sipremium1/223056509477",
+      "text": "blog.naver.com\nhttps://blog.naver.com/sipremium1/223056509477"
+    },
+    {
+      "href": "https://blog.naver.com/sipremium1/223265657541",
+      "text": "나만의 스탬프 세상을 만드는 '스탬프존' : 네이버 블로그"
+    },
+    {
+      "href": "https://blog.naver.com/sipremium1/223265657541",
+      "text": "blog.naver.com\nhttps://blog.naver.com/sipremium1/223265657541"
+    },
+    {
+      "href": "https://blog.naver.com/sipremium1/222983302444",
+      "text": "한국의 전통을 ‘있는 그대로’ 담아내다, .. : 네이버블로그"
+    },
+    {
+      "href": "https://blog.naver.com/sipremium1/222983302444",
+      "text": "blog.naver.com\nhttps://blog.naver.com/sipremium1/222983302444"
+    }
+  ],
+  "page_id": "58029d78-ee68-8355-8b41-810bebf7ff66",
+  "notion_parent_id": "dc429d78-ee68-83e5-b31b-8160401185cc",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

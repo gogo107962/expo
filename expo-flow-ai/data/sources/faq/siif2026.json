@@ -1,0 +1,47 @@
+{
+ "event_id": "siif2026",
+ "event": "2026 서울국제발명전시회 (SIIF 2026)",
+ "collected_at": "2026-11-02",
+ "items": [
+  {
+   "n": 1,
+   "audience": "참가기업",
+   "category": "참가신청",
+   "question": "Exhibition Operation",
+   "answer": "An exhibition operation manual and information regarding additional facility requests will be sent via email to all participants.\nPlease ensure that you provide an email address that you check frequently when filling out the application form. All future notices will be sent to the provided email address, so make sure to check it regularly.\n※ Detailed email instructions will be provided in November.",
+   "source_url": "https://www.kipa.org/siif_en/jsp/2025/faq.jsp"
+  },
+  {
+   "n": 2,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "When can I set up my booth?",
+   "answer": "Booth setup will be available starting one day before the exhibition opens.\nPlease complete your setup within the designated entry time, which will be announced in advance.",
+   "source_url": "https://www.kipa.org/siif_en/jsp/2025/faq.jsp"
+  },
+  {
+   "n": 3,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "Can I bring my own promotional materials or panels for the booth?",
+   "answer": "Yes, you may freely attach promotional materials and panels within your booth space.\nHowever, please ensure that your materials do not extend into adjacent booths or aisles.\nAny damage to partitions or other booth structures must be restored to their original condition, and participants may be held responsible for any repairs.",
+   "source_url": "https://www.kipa.org/siif_en/jsp/2025/faq.jsp"
+  },
+  {
+   "n": 4,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "Is electricity provided at the venue?",
+   "answer": "Each booth is provided with 1kW of basic electricity. If you require additional electricity or internet access, a separate request must be submitted in advance.\nDetailed instructions will be included in the operation manual sent via email and can also be found on the official website under [Application > Participation Guide > Additional Equipment Information].\n※ Email instructions will be provided in November.",
+   "source_url": "https://www.kipa.org/siif_en/jsp/2025/faq.jsp"
+  },
+  {
+   "n": 5,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "When and how can I request additional equipment?",
+   "answer": "Each booth includes one table and two chairs as basic furnishings.\nIf you need additional furniture, monitors, or other equipment, please submit a request according to the instructions provided via email. This information will also be available on the official website under [Application > Participation Guide > Additional Equipment Information].\n※ Email instructions will be provided in November.",
+   "source_url": "https://www.kipa.org/siif_en/jsp/2025/faq.jsp"
+  }
+ ]
+}

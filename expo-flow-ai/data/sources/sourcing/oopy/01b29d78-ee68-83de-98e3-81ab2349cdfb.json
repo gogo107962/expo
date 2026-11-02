@@ -1,0 +1,15 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/01b29d78-ee68-83de-98e3-81ab2349cdfb",
+  "title": "KCI(AI 쇼호스트)",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "✅\nKCI(AI 쇼호스트)\n실시간 고객 응대부터 24시간 방송까지, AI 쇼호스트\nAI 라이브커머스는 기존에 사람 쇼호스트가 직접 라이브커머스를 진행했다면 사람 쇼호스트의 역할을 \nAI가 대신해서 진행하는 방식입니다.\n사람이 방송할 때와 동일하게 소비자의 질문에 AI쇼호스트가 답변이 가능한 상호소통형 AI쇼호스트 입니다. 또한 사람과는 다르게 지치지 않아 하루 24시간 방송이 가능해 상품 노출과 판매 기회를 늘릴 수 있다는 \n장점이 있습니다.\n지금까지 KCI는 약 60,000시간의 AI 라이브 방송을 진행했으며 축적된 데이터를 기준으로 \n방송 상품의 하루 매출에서 약 200~300% 수준의 AI 라이브 매출 성과를 평균적으로 보여줍니다.\n소싱인마켓 2025 사례 바로가기 클릭!\n뒤로가기",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "01b29d78-ee68-83de-98e3-81ab2349cdfb",
+  "notion_parent_id": "dc429d78-ee68-83e5-b31b-8160401185cc",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+  "discovered_via": "nav-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

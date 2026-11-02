@@ -1,0 +1,111 @@
+{
+ "event_id": "cafeshow2026",
+ "event": "제25회 서울카페쇼",
+ "collected_at": "2026-11-02",
+ "items": [
+  {
+   "n": 1,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "서울카페쇼에 어떻게 등록하나요?",
+   "answer": "서울카페쇼 공식 웹사이트 및 네이버 등 온라인 채널에서 티켓 예매가 가능합니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 2,
+   "audience": "관람객",
+   "category": "입장료·티켓",
+   "question": "사전 예매는 언제까지 가능한가요?",
+   "answer": "온라인 예매는 11월 8일까지 가능하며, 기간별 할인 혜택이 적용됩니다.\n11월 11일부터 14일까지는 현장에서 정가 티켓 구매가 가능합니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 3,
+   "audience": "관람객",
+   "category": "기타",
+   "question": "비즈니스/퍼블릭데이 차이점이 뭔가요?",
+   "answer": "· 비즈니스 데이 (11/11~12): 업계 종사자, 바이어, 예비 창업자를 위한 네트워킹 및 비즈니스 중심의 날\n· 퍼블릭 데이 (11/13~14): 커피 문화와 트렌드를 체험하고 싶은 일반 참관객과 바이어 모두를 위한 날",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 4,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "일행과 함께 입장할 수 있나요?",
+   "answer": "등록/예매자는 본인 1인 입장이 원칙이며, 동행자도 등록/예매가 필요합니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 5,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "바이어 등록 시 명함이 없으면 어떻게 하나요?",
+   "answer": "명함이 없는 업계 종사자/바이어는 아래 자료로 대체 가능합니다: 직원 명찰 사진 또는 카페 대표 명함 또는 등록자 이름·연락처가 기재된 자료\n바이어는 행사 전일(11/11~14) 입장 가능하며, 비즈니스 데이 입장 시 증명 자료 필요합니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 6,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "예비 창업자도 바이어로 등록할 수 있나요?",
+   "answer": "예비 창업자는 바이어 예매에서 ‘예비 창업자’ 등록 유형을 선택해 주세요.\n행사 전일(11/11~14) 자유롭게 입장 가능합니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 7,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "아동 동반이 가능한가요?",
+   "answer": "· 미취학 아동: 보호자 동반 시 퍼블릭 데이(11/13~14)에만 입장 가능합니다.\n· 미성년자: 티켓 소지 시 퍼블릭 데이(11/13~14)에만 입장 가능합니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 8,
+   "audience": "관람객",
+   "category": "입장료·티켓",
+   "question": "얼리버드 티켓으로 바로 입장 가능한가요?",
+   "answer": "모든 참관객은 현장 등록 데스크에서 출입증 목걸이를 수령 후 입장합니다.\n코엑스 1층 B홀 티켓 교환처에서 본인 확인 후 출입증으로 교환해 주세요.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 9,
+   "audience": "관람객",
+   "category": "입장료·티켓",
+   "question": "얼리버드 티켓 환불·취소는 어떻게 하나요?",
+   "answer": "구매하신 사이트에서 직접 진행 가능합니다. 관련 문의는 예매처로 연락 부탁드립니다.\n티켓의 취소 및 환불은 2026년 11월 8일 23:59까지 가능하며, 이후에는 취소 및 환불이 불가함을 안내 드립니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 10,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "미취학 아동/미성년자는 입장이 불가한가요?",
+   "answer": "미취학아동 및 미성년자는 보호자 동반 시에도 비즈니스 데이(11/11~12) 입장이 불가합니다.\n퍼블릭 데이(11/13~14)를 이용해 주시기를 바랍니다.\n· 비즈니스 데이(11/11~12): 보호자 동반 시에도 입장 불가합니다.\n· 퍼블릭 데이(11/13~14): 미취학 아동과 미성년자 모두 입장 가능합니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 11,
+   "audience": "관람객",
+   "category": "프로그램",
+   "question": "서울카페쇼 관람 중 커피 관련 전문 강연이나 세미나도 들을 수 있나요?",
+   "answer": "네, 서울카페쇼와 동시 개최되는 아시아 대표 커피 지식·인사이트 플랫폼 '2026 월드커피포럼'에서 다채로운 세션을 만나보실 수 있습니다.\n상세 정보는 월드커피포럼 공식 홈페이지에서 확인해 주세요.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 12,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "서울카페쇼 입장권(또는 바이어 등록)이 있으면 월드커피포럼 세션도 무료로 들을 수 있나요?",
+   "answer": "월드커피포럼의 강연 및 프로그램에 참여하시려면 별도의 포럼 티켓 예매(1일권 또는 전일권)가 필요합니다.\n커피 산업의 더 깊은 인사이트와 트렌드를 얻고 싶으시다면 월드커피포럼 티켓 예매를 적극 추천해 드립니다.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  },
+  {
+   "n": 13,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "월드커피포럼 등록 시에 서울카페쇼도 관람이 가능하나요?",
+   "answer": "월드커피포럼 등록 관람객에게는 같은 기간에 개최되는＇서울카페쇼＇연계 패스를 제공해 드립니다.\n티켓 종류별 상세 관람 범위는 월드커피포럼 홈페이지 등록 페이지의 티켓 안내를 참조해 주세요.",
+   "source_url": "https://kor.cafeshow.com/kor/visitor/visitor_faq.asp"
+  }
+ ]
+}

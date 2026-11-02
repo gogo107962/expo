@@ -1,0 +1,30 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/08029d78-ee68-83bd-9eeb-81d67cd92720",
+  "title": "1. 전시회 개요",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "1. 전시회 개요\n해당 페이지에서는 소싱인마켓 2026의 전시회 개요를 확인할 수 있습니다.  \n전시 일정, 전시품목, 특별관, 부대행사, 협업 전시 내용 등을 한눈에 볼 수 있어요!\n1. 행사 정보\n항목 | 내용\n명칭 | 소싱인마켓 2026 (Sourcing in Market 2026)\n기간 | * 준비: 2026. 11. 23.(월) ~ 11. 24.(화), 08:00 ~20:00 * 전시: 2026. 11. 25.(수) ~ 11. 26.(목), 10:00 ~ 18:00 2026.11.27(금), 10:00 ~ 17:00 * 철거: 2026. 11. 27.(금) / 당일 철거(17:00 이후 참가업체 철거 준비)\n장소 | 코엑스(Coex) 3층 C홀\n주최 | 코엑스, (사)한국MD협회\n입장료 | 10,000원  (사전등록 무료), 사전등록 바로가기 클릭!\n개최규모 | 약 300개사, 400부스(부대공간 100부스 포함시 500부스)\n2. 관람 시간\n일시 | 관람 시간 | 입장 마감\n11. 25.(수) ~ 11. 26.(목) | 10:00 ~ 18:00 | 17:30\n11. 27.(금) | 10:00 ~ 17:00 | 16:30\n️ 참관객 입장은 종료 30분 전 마감\n\n\n3. 전시 품목\n카테고리 | 품목\nGift | 기업판촉물, 고급답례품, 사무용품, 포장용품, 기념품, 이벤트용품 등\nHome·Living | 주방용품, 거실용품, 욕실용품, 인테리어 소품, 유아용품, 차량용품, 펫 용품, 취미용품 등\nBeauty·Fashion | 화장품, 뷰티기기, 헤어용품, 패션 및 스포츠 의류 등\nFood | 가공식품, 건강기능식품, 대체식품 등\nSmart Technology | 스마트 가전, 모바일 액세서리 및 주변기기 등\nSolution | 디자인, 패키징, 프린팅, 마케팅, 물류(3PL) 등\nAI | AI 마케팅 솔루션, AI 쇼호스트 등\nIP | 캐릭터 상품, IP 등\n4. 특별관\n•\n쇼! 굿즈 (Show Goods) : 픽셀마켓 X 주재범작가\n•\n카페테리아(파티세리 아모니X트레져스 커피X신문섭 작가)\n•\n소유전\n5. 부대행사\n•\n비즈니스 소싱인 상담회\n(유통 바이어 상담회, MD 구매 상담회, 해외 바이어 초청 상담회, 소싱 인사이트 상담회 등)\n•\n소싱인 스토리\n◦\n폴인\n◦\n하이(HIGH) 소싱피칭 : 신청 바로가기 클릭!\n6. 협업 전시\n 도쿄 기프트쇼 인 서울 2026\n•\n일정: 11.25(수) ~ 11.26(목), 코엑스 THE PLATZ홀\n•\n약 100여 개 일본 브랜드 참여 및 약 3천 명 방문객 교류\n 2026 서울디자인페스티벌 \n•\n11.26(목) ~ 11.29(일), 코엑스 A홀\n 디자인코리아 2026\n•\n 11.25(수) ~ 11.29(일), 코엑스 B홀\n KITA KOREA GRAND SOURCING FAIR\n•\n11.24(화) ~ 11.25(수), 코엑스 D홀\n뒤로가기",
+  "attachments": [],
+  "images": [
+    {
+      "alt": "",
+      "block_id": "3f429d78-ee68-805f-85b3-e936881aaea0",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:7a26d0e6-9857-4e45-8a96-d60009e20639:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3A7a26d0e6-9857-4e45-8a96-d60009e20639%3Aimage.png&blockId=3f429d78-ee68-805f-85b3-e936881aaea0"
+    }
+  ],
+  "external_links": [
+    {
+      "href": "https://sourcinginmarket.co.kr/sub-16",
+      "text": "사전등록 바로가기 클릭!"
+    }
+  ],
+  "page_id": "08029d78-ee68-83bd-9eeb-81d67cd92720",
+  "notion_parent_id": "5fb29d78-ee68-8214-a783-81b277181899",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+  "discovered_via": "nav-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

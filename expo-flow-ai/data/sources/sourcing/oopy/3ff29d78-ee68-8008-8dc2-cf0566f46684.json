@@ -1,0 +1,32 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3ff29d78-ee68-8008-8dc2-cf0566f46684",
+  "title": "국/영문 브로슈어",
+  "parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+  "collected_at": "2026-11-02",
+  "text": "국/영문 브로슈어\n소싱인마켓 2026 온라인용 브로슈어(국문).pdf\n27 MiB\n소싱인마켓 2026 온라인용 브로슈어(영문).pdf\n27 MiB",
+  "attachments": [
+    {
+      "block_id": "3ff29d78-ee68-8084-8191-e51751d875dc",
+      "href": null,
+      "kind": "file",
+      "name": "소싱인마켓 2026 온라인용 브로슈어(국문).pdf",
+      "size": "27 MiB",
+      "source": "attachment:ba68cf9c-e10f-4680-bd28-88a3d1df7656:소싱인마켓_2026_온라인용_브로슈어(국문).pdf"
+    },
+    {
+      "block_id": "3ff29d78-ee68-8018-9017-c59b2e438443",
+      "href": null,
+      "kind": "file",
+      "name": "소싱인마켓 2026 온라인용 브로슈어(영문).pdf",
+      "size": "27 MiB",
+      "source": "attachment:e4809056-6006-4da1-b1c4-f6b525da90f0:소싱인마켓_2026_온라인용_브로슈어(영문).pdf"
+    }
+  ],
+  "images": [],
+  "external_links": [],
+  "page_id": "3ff29d78-ee68-8008-8dc2-cf0566f46684",
+  "notion_parent_id": "5fb29d78-ee68-8214-a783-81b277181899",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

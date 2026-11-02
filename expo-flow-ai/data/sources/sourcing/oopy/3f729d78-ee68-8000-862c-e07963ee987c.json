@@ -1,0 +1,53 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3f729d78-ee68-8000-862c-e07963ee987c",
+  "title": "소싱인마켓 2025 사례 바로가기 클릭!",
+  "parent_url": "https://sourcinginmarket.oopy.io/01b29d78-ee68-83de-98e3-81ab2349cdfb",
+  "collected_at": "2026-11-02",
+  "text": "↗️\n소싱인마켓 2025 사례 바로가기 클릭!\n소싱인마켓 2025 X KCI \npublebuble.com\nhttps://publebuble.com/b/kci",
+  "attachments": [
+    {
+      "block_id": "3f729d78-ee68-80d5-a993-e54ef2ae5d67",
+      "href": null,
+      "kind": "video",
+      "name": "1754533782.9974_68940f96-e8fc-4b71-9618-421c01e255b5.mp4",
+      "size": "458.2 KB",
+      "source": "attachment:94387b00-95d5-4ca6-8210-fa86432ab1a6:1754533782.9974_68940f96-e8fc-4b71-9618-421c01e255b5.mp4"
+    },
+    {
+      "block_id": "3f729d78-ee68-8060-b242-f0a7aa9ec4e9",
+      "href": null,
+      "kind": "video",
+      "name": "1754533848.0703_68940fd8-59a4-4d51-9d6a-420b01e255b5.mp4",
+      "size": "610.6 KB",
+      "source": "attachment:bb50b49c-daca-4a73-abf0-b49687f75e1c:1754533848.0703_68940fd8-59a4-4d51-9d6a-420b01e255b5.mp4"
+    },
+    {
+      "block_id": "3f729d78-ee68-80d4-a777-defcfc1e65c7",
+      "href": null,
+      "kind": "video",
+      "name": "1754533920.1883_68941020-6e08-4f47-a09e-421501e255b5.mp4",
+      "size": "581 KB",
+      "source": "attachment:d3101979-8211-4ad9-a5f6-4fba44c141da:1754533920.1883_68941020-6e08-4f47-a09e-421501e255b5.mp4"
+    },
+    {
+      "block_id": "3f729d78-ee68-80ae-bd9b-c5b5c7dcf1dc",
+      "href": null,
+      "kind": "video",
+      "name": "1754534012.0337_6894107c-6a1c-4392-a00d-421501e255b5.mp4",
+      "size": "312 KB",
+      "source": "attachment:af780f82-83bb-4192-a991-46d2f67cd2d9:1754534012.0337_6894107c-6a1c-4392-a00d-421501e255b5.mp4"
+    }
+  ],
+  "images": [],
+  "external_links": [
+    {
+      "href": "https://publebuble.com/b/kci",
+      "text": "publebuble.com\nhttps://publebuble.com/b/kci"
+    }
+  ],
+  "page_id": "3f729d78-ee68-8000-862c-e07963ee987c",
+  "notion_parent_id": "01b29d78-ee68-83de-98e3-81ab2349cdfb",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/01b29d78-ee68-83de-98e3-81ab2349cdfb",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

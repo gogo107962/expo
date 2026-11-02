@@ -1,0 +1,15 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8071-b5b0-cd85f4b3dcdf",
+  "title": "5. 기타사항",
+  "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "collected_at": "2026-11-02",
+  "text": "5. 기타사항\n해당 페이지에서는 전시회 참가기업이 알아두어야 할 중요한 기타 사항을 안내하고 \n있습니다. \n경비, 보험, 화물 처리 등 내용을 확인하여 더욱 원활하고 안전한 전시 참가가 되길 바랍니다.\n1. 경비 책임\n•\n코엑스에서는 24시간 경비하고 있으나, 전시 기간 중 전시품의 파손이나 분실에 대한 책임은 \n각 출품기업 담당자에게 있습니다. \n•\n특히 전시품의 반, 출입 시 물품의 수량, 상태 등 내용확인 및 인수인계, 세관 검사를 위하여 \n전시장에 입회하여야 합니다.\n2. 보험\n•\n모든 출품기업은 전시품의 제반 사고에 대하여 출발시점에서부터 전시종료 후 최종 도착지에 \n재반송되기까지를 커버하는 보험에 부보하여야 합니다.\n3. 화물 반송구분 및 처분신청\n•\n신속 정확한 반송작업을 위하여 각 출품기업은 해당 지정운수통관업체에서 배부하는 화물반송 구분 \n및 처분신청서(DISPOSAL INSTRUCTION FORM)를 작성하여 각 담당자에게 제출하여야 합니다.\n뒤로가기",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "3f429d78-ee68-8071-b5b0-cd85f4b3dcdf",
+  "notion_parent_id": "7d529d78-ee68-83d9-972d-0192a9c26d49",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

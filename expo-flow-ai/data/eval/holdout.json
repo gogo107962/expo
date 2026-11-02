@@ -1,0 +1,16 @@
+{"event_id":"foodweek2026","note":"개발·튜닝에 쓰지 않은 검증용 질문. 한 번만 실행해 결과를 그대로 기록.","items":[
+{"q":"전시품이 2.4kW가 넘는 기계인데 어떤 전압으로 신청하나요?","expect":"answer","gold":[["foodweek2026-guide",3]]},
+{"q":"압축공기 한 개소 가격 알려줘","expect":"answer","gold":[["foodweek2026-guide",4],["foodweek2026-guide",11]]},
+{"q":"고객 초대용으로 모바일 초청장 몇 장까지 돼?","expect":"answer","gold":[["foodweek2026-guide",16]]},
+{"q":"국내 유통사 입점 상담회 신청 사이트는 어디예요?","expect":"answer","gold":[["foodweek2026-guide",13]]},
+{"q":"K-간편식 쇼케이스는 몇 개사를 뽑나요?","expect":"answer","gold":[["foodweek2026-guide",15]]},
+{"q":"부대시설비 인보이스는 언제 오나요?","expect":"answer","gold":[["foodweek2026-guide",18],["foodweek2026-guide",11]]},
+{"q":"보세 전시품 신고할 때 운송업체 정보도 써야 해?","expect":"answer","gold":[["foodweek2026-guide",17]]},
+{"q":"독립부스인데 부스 시공을 우리 회사가 직접 해도 되나요?","expect":"answer","gold":[["foodweek2026-guide",12]]},
+{"q":"전시장 안에서 화기를 써도 되나요?","expect":"answer","gold":[["coex2026-hall-guide",57]]},
+{"q":"참가업체가 에어바운스를 설치할 수 있나요?","expect":"answer","gold":[["coex2026-hall-guide",61]]},
+{"q":"푸드위크 개최 장소와 날짜는?","expect":"answer","gold":[["foodweek2026-guide",6],["foodweek2026-guide",7]]},
+{"q":"부스 인테리어 업체 추천해 줄 수 있나요?","expect":"abstain","gold":[]},
+{"q":"전시 끝나고 남은 시식용 식품은 어떻게 폐기하나요?","expect":"abstain","gold":[]},
+{"q":"참가비 환불 규정이 어떻게 되나요?","expect":"abstain","gold":[]}
+]}

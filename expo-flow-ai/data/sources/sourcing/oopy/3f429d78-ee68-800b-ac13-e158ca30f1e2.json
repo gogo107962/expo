@@ -1,0 +1,15 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-800b-ac13-e158ca30f1e2",
+  "title": "그립",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "✅\n그립\n그립 셀러와 참가기업을 매칭해 현장 라이브커머스 참여 기회를 제공합니다.\n브랜드는 선정 기준에 따라 검토되며, 선정 관련 안내는 그립X서울라이브에서 개별 연락드릴 예정입니다. 관심 있는 브랜드의 많은 참여 바랍니다!\n1. 참여사 역할 및 소개\n서울라이브 (Seoulive)\n•\n기업 소개: 해외 라이브 커머스 기획/운영 및 해외 유통 채널 연계 전문 인프라 기업\n•\n주요 역할:\n◦\n라이브 현장 및 스튜디오 운영: 코엑스 박람회 현장 라이브 및 야간 스튜디오 라이브 기획·연출·지원\n◦\n해외 글로벌 판로 연계: 글로벌 파트너사(디홀릭, 샵리스트 등) 내 브랜드 입점/런칭 지원 및 글로벌 라이브 커머스 연계 운영\n그립라이브 (Grip Live)\n•\n기업 소개: 국내 대표 라이브 커머스 플랫폼  기업\n•\n주요 역할:\n◦\n셀러/쇼호스트 매칭: 브랜드 특성에 맞춘 최적의 라이브 커머스 셀러 및 쇼호스트 매칭\n◦\n라이브 현장 및 스튜디오 지원: 코엑스 현장 라이브 송출 및 야간 스튜디오 연계 운영\n◦\n정산 및 매출 관리: 라이브 정산 프로세스 전반 관리 및 데이터 제공\n2. 라이브 브랜드 선정 기준 (세부 조건)\n라이브 커머스 특성상 시청자의 즉각적인 구매 전환을 이끌어낼 수 있는 경쟁력 있는 브랜드를 우선 선발합니다.\n평가 항목 | 세부 내용 및 심사 요도\n브랜드 인지도 & 스토리 | · 국내외 시장 내 브랜드 인지도 및 독자적인 브랜드 스토리보드 보유 여부 · SNS/자사몰 기반 팬덤 및 마케팅 활동 이력\n제품 판매 활성도 | · 최근 온라인/오프라인 채널에서의 판매 실적 및 히트 상품 보유 여부 · 라이브 커머스에 적합한 시각적/체험적 요소 및 제품 소구점 명확성\n소비자 평가 (리뷰/평점) | · 주요 커머스 플랫폼 내 제품 평점(4.0 이상 권장) 및 실구매자 리뷰 수 · 제품 품질, 배송 및 고객 만족도(CS) 관리 상태\n공급가 및 프로모션 조건 | · 라이브 전용 타임 할인율: 시중가 대비 라이브 방송 단독 최저가 구성 가능 여부 · 공급 가격 경쟁력: 수수료 및 프로모션 비용 고려 시 마진 구조 확보 여부 · 방송 특전: 라이브 전용 사은품, 1+1 구성, 무료배송 등의 혜택 제공 가능 여부\n재고 및 물류 대응력 | · 방송 중 대량 주문 발생 시 즉시 출고 가능한 물량 확보 여부 · 신속한 배송 및 CS 처리 대응 체계 구축 여부\n뒤로가기",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "3f429d78-ee68-800b-ac13-e158ca30f1e2",
+  "notion_parent_id": "dc429d78-ee68-83e5-b31b-8160401185cc",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+  "discovered_via": "nav-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

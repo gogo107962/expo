@@ -1,0 +1,45 @@
+{
+ "about": "내려받기가 필요한 첨부파일 목록(아직 내려받지 않음)",
+ "files": [
+  {
+   "name": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf (1.1 MiB)",
+   "found_at": "oopy 매뉴얼 첫 화면",
+   "url": "https://sourcinginmarket.oopy.io/ (첨부, URL은 매뉴얼 수집 결과에서 확인)"
+  },
+  {
+   "name": "소싱인마켓 2026 온라인용 브로슈어(국문).pdf",
+   "found_at": "홈페이지 하단",
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93%202026%20%EC%98%A8%EB%9D%BC%EC%9D%B8%EC%9A%A9%20%EB%B8%8C%EB%A1%9C%EC%8A%88%EC%96%B4(%EA%B5%AD%EB%AC%B8).pdf"
+  },
+  {
+   "name": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "found_at": "비즈니스 상담회(sub-09)",
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93%202026%20MD%20%EA%B5%AC%EB%A7%A4%EC%83%81%EB%8B%B4%ED%9A%8C_%EC%83%81%EB%8B%B4%20%EB%A7%A4%EC%B9%AD%20%EC%8B%A0%EC%B2%AD%20%EA%B0%80%EC%9D%B4%EB%93%9C_%EA%B8%B0%EC%97%85.pdf"
+  },
+  {
+   "name": "소싱인마켓 2025 결과보고서.pdf",
+   "found_at": "공지 5502",
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/board/%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93%202025%20%EA%B2%B0%EA%B3%BC%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf"
+  },
+  {
+   "name": "소싱인마켓 2025 브로슈어.pdf",
+   "found_at": "공지 3183",
+   "url": "https://cdn2.micehub.com/home/null20250711_101035_9101613800.pdf"
+  },
+  {
+   "name": "2025 부스배치도·업체리스트(이미지)",
+   "found_at": "부스배치도(booth)",
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_floor_plan.png"
+  },
+  {
+   "name": "소싱인마켓 스폰서십 안내.pdf",
+   "found_at": "스폰서십 안내(sub-07)",
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93%20%EC%8A%A4%ED%8F%B0%EC%84%9C%EC%8B%AD%20%EC%95%88%EB%82%B4.pdf"
+  },
+  {
+   "name": "2026년도 전시장 지정등록업체 리스트.xlsx",
+   "found_at": "코엑스 서비스 협력업체",
+   "url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/06/2026%EB%85%84%EB%8F%84%EC%A0%84%EC%8B%9C%EC%9E%A5%EC%A7%80%EC%A0%95%EB%93%B1%EB%A1%9D%EC%97%85%EC%B2%B4%EB%A6%AC%EC%8A%A4%ED%8A%B8-1.xlsx"
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "event_id": "franchise86",
+ "event": "프랜차이즈 창업박람회 COEX (제86회, 2027)",
+ "collected_at": "2026-11-02",
+ "items": [
+  {
+   "n": 1,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "사전등록은 어떻게 하나요?",
+   "answer": "사전등록 안내 페이지에서 \"사전등록 시작하기\" 버튼을 누르시면 약 1분 안에 등록이 완료됩니다. 이름·휴대전화·이메일만 입력하시면 됩니다. 사전등록 페이지 →",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 2,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "한 번 등록하면 정말 평생 무료입장인가요?",
+   "answer": "네, 맞습니다. 월드전람에서 운영하는 모든 박람회(SETEC·마곡·부산·코엑스)에 추가 등록 없이 평생 무료로 입장하실 수 있습니다. 기존 등록자는 로그인만 하시면 입장 QR 코드가 발급됩니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 3,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "사전등록 후 본인 정보 확인은 어떻게 하나요?",
+   "answer": "사전등록 안내 페이지에서 \"내 정보 확인 / 로그인 →\" 버튼을 누르시면 외부 등록 시스템에서 본인 인증 후 확인 가능합니다. 휴대전화번호로 인증합니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 4,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "가족이나 친구도 같이 입장 가능한가요?",
+   "answer": "동반하시는 분도 각자 사전등록하시면 함께 무료입장하실 수 있습니다. 사전등록 없이 현장등록하실 경우 1인 15,000원이 부과되니, 함께 오시는 분도 방문 전 사전등록(무료)을 권장드립니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 5,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "사전등록 안 하고 현장 등록 가능한가요?",
+   "answer": "현장 등록도 가능하지만 등록비 15,000원이 부과되며 대기시간이 발생할 수 있습니다. 방문 전 사전등록(무료)을 하시면 입장 QR로 빠르게 무료입장하실 수 있습니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 6,
+   "audience": "관람객",
+   "category": "관람 안내",
+   "question": "다음 박람회 일정과 장소가 어떻게 되나요?",
+   "answer": "제86회 프랜차이즈 창업박람회 · 2027. 1월 14(목) ~ 16(토) · COEX (삼성동), 10:00 ~ 17:00",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 7,
+   "audience": "관람객",
+   "category": "관람 안내",
+   "question": "입장료가 있나요?",
+   "answer": "사전등록 후 방문하시면 무료 입장입니다. 사전등록 없이 현장등록하실 경우 등록비 15,000원이 부과됩니다. 한 번 사전등록하면 이후 모든 회차 평생 무료입장입니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 8,
+   "audience": "관람객",
+   "category": "관람 안내",
+   "question": "주차는 가능한가요?",
+   "answer": "전시장 내 주차장 이용 가능합니다. 단, 박람회 기간 중 혼잡이 예상되므로 대중교통 이용을 권장드립니다. 자세한 교통편은 오시는 길 페이지에서 확인하세요.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 9,
+   "audience": "관람객",
+   "category": "관람 안내",
+   "question": "박람회에서 시식이나 시연이 있나요?",
+   "answer": "식음료 브랜드 참가사들은 대부분 시식 코너를 운영합니다. 외식·카페·디저트 브랜드의 신메뉴를 직접 맛볼 수 있습니다. 시식을 운영하는 부스에서는 입장 QR을 스캔한 뒤 시식을 제공할 수 있으며, 이때 참가업체에는 개인정보가 전혀 표시되지 않고 해당 부스에서의 시식 횟수(중복 여부)만 확인됩니다. 각 브랜드의 판단에 따라 1회를 초과한 시식은 제공되지 않을 수 있습니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 10,
+   "audience": "관람객",
+   "category": "관람 안내",
+   "question": "어떤 브랜드가 참가하나요?",
+   "answer": "회차마다 다르지만 외식·카페·교육·뷰티·생활서비스 등 다양한 업종의 200~300개 브랜드가 참가합니다. 참가 브랜드 안내에서 이번 회차 참가사를 확인할 수 있습니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 11,
+   "audience": "관람객",
+   "category": "관람 안내",
+   "question": "휠체어 접근이나 유아 동반이 가능한가요?",
+   "answer": "전시장은 모두 휠체어 접근 가능하며, 유아 동반 가족도 편하게 관람하실 수 있습니다. 일부 시간대는 인파가 많으니 오전 시간대를 권장드립니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 12,
+   "audience": "참가기업",
+   "category": "참가신청",
+   "question": "부스 신청은 어떻게 하나요?",
+   "answer": "참가업체 안내 페이지에서 부스 종류·가격 확인 후 신청 양식 작성 → 본사 검토 → 계약 → 위치 확정 순으로 진행됩니다. 부스 신청 안내 →",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 13,
+   "audience": "참가기업",
+   "category": "참가신청",
+   "question": "부스 가격은 얼마인가요?",
+   "answer": "부스 크기·위치·박람회 회차에 따라 다릅니다. 표준 부스 기준 안내 자료는 참가 신청 페이지에서 다운로드 가능합니다. 정확한 견적은 본사로 직접 문의 부탁드립니다 (02-557-0648).",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 14,
+   "audience": "참가기업",
+   "category": "참가신청",
+   "question": "참가 신청 마감일은 언제인가요?",
+   "answer": "일반적으로 박람회 개최 1개월 전 마감하나, 부스가 조기 매진되는 경우가 많아 2~3개월 전 신청을 권장드립니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 15,
+   "audience": "참가기업",
+   "category": "참가신청",
+   "question": "부스 위치는 선택 가능한가요?",
+   "answer": "선착순 또는 협의를 통해 결정합니다. 본사 검토 후 가능한 위치 옵션을 안내드립니다. 메인 동선 부스는 조기에 마감되므로 일찍 신청하시는 게 유리합니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 16,
+   "audience": "공통",
+   "category": "기타",
+   "question": "광고·홍보 협력은 어떻게 문의하나요?",
+   "answer": "본사로 직접 전화 또는 이메일 부탁드립니다. (전화 02-557-0648 / 이메일 fran@world-expo.co.kr)",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  },
+  {
+   "n": 17,
+   "audience": "공통",
+   "category": "기타",
+   "question": "미디어 취재 신청은?",
+   "answer": "박람회 1주 전까지 본사로 사전 요청 부탁드립니다. 미디어 출입증을 발급해드립니다.",
+   "source_url": "https://www.franchisecoex.co.kr/faq.php"
+  }
+ ]
+}

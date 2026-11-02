@@ -1,0 +1,55 @@
+{
+ "event_id": "kes2026",
+ "event": "KES 2026 한국전자전",
+ "collected_at": "2026-11-02",
+ "items": [
+  {
+   "n": 1,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "KES 2026 사전등록은 어떻게 하나요?",
+   "answer": "KES 공식 홈페이지에서 사전등록을 진행하면 됩니다. 등록을 완료하면 카카오톡 또는 이메일로 입장용 QR(바코드)을 받을 수 있으며, 해당 QR을 현장 등록대에서 스캔하면 출입증으로 출력됩니다. (※ 사전등록 오픈 일정은 추후 공지됩니다.)",
+   "source_url": "https://www.kes.org/fairContents.do?FAIRMENU_IDX=24380&hl=KOR"
+  },
+  {
+   "n": 2,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "사전등록을 하지 않고 KES 2026을 관람할 수 있나요?",
+   "answer": "네, 가능합니다. 현장 등록대에서 현장 티켓(20,000원)을 구매한 뒤 인적사항을 작성하면 출입증을 받아 입장할 수 있습니다. 다만 사전등록 시 무료 입장과 빠른 입장이 가능하므로 사전등록을 권장합니다.",
+   "source_url": "https://www.kes.org/fairContents.do?FAIRMENU_IDX=24380&hl=KOR"
+  },
+  {
+   "n": 3,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "전화로도 사전등록이 가능한가요?",
+   "answer": "사전등록은 온라인(홈페이지)을 통해서만 가능합니다. 단체 사전등록 등 별도 문의가 필요한 경우 KES 사무국으로 연락 주시기 바랍니다.",
+   "source_url": "https://www.kes.org/fairContents.do?FAIRMENU_IDX=24380&hl=KOR"
+  },
+  {
+   "n": 4,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "사전등록을 했는데 안내 문자를 못 받았습니다. 등록이 된 것인가요?",
+   "answer": "등록 시 입력한 연락처·이메일 정보를 다시 확인해 주세요. 입력 오류가 없는데도 안내를 받지 못한 경우, 마이페이지에서 등록 내역을 확인하거나 KES 사무국으로 문의하시면 등록 여부를 확인해 드립니다.",
+   "source_url": "https://www.kes.org/fairContents.do?FAIRMENU_IDX=24380&hl=KOR"
+  },
+  {
+   "n": 5,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "입장 바코드는 언제 받을 수 있나요?",
+   "answer": "사전등록을 완료하면 등록 직후 카카오톡 또는 이메일로 입장용 바코드(QR)가 발송됩니다. 현장에서는 해당 바코드를 등록대에서 스캔해 출입증으로 교환합니다.",
+   "source_url": "https://www.kes.org/fairContents.do?FAIRMENU_IDX=24380&hl=KOR"
+  },
+  {
+   "n": 6,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "사전등록을 했으면 입장은 어떻게 하나요?",
+   "answer": "발급받은 QR 바코드를 코엑스 전시장 등록대에서 스캔하면 출입증이 출력됩니다. 출입증을 수령하면 바로 입장할 수 있습니다. 코엑스 방문 교통편은 교통안내 페이지를 참고하세요.",
+   "source_url": "https://www.kes.org/fairContents.do?FAIRMENU_IDX=24380&hl=KOR"
+  }
+ ]
+}

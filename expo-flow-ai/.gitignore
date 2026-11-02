@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+data/expoflow.db
+data/uploaded/*.json
+.DS_Store

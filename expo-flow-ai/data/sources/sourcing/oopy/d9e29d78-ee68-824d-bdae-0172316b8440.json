@@ -1,0 +1,15 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/d9e29d78-ee68-824d-bdae-0172316b8440",
+  "title": "2. 코엑스 편의시설 안내",
+  "parent_url": "https://sourcinginmarket.oopy.io/70429d78-ee68-8311-8dd3-017efc08687d",
+  "collected_at": "2026-11-02",
+  "text": "2. 코엑스 편의시설 안내\n해당 페이지에서는 코엑스의 편의시설 연락처를 확인할 수 있습니다.  \n코엑스 안내부터 경비실, 응급실 그리고 문화생활 시설까지 다양한 연락처를 확인할 수 있어요!\n시설명 | 전화번호\n코엑스 안내 | (02)6000-0114\n경비상황실 | (02)6000-0112\n우체국(무역센터지점 코엑스 지하 1층) | (02)551-1607/8\n전화국(SK브로드밴드 코엑스 2층) | (02)6000-1588\n은행(신한은행 코엑스 1층) | (02)6000-2600\n응급실(코엑스 1층) | (02)6000-1119\n주차(글로벌피엠코 코엑스 A홀 1실 옆) | (02)6002-7130\n뒤로가기",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "d9e29d78-ee68-824d-bdae-0172316b8440",
+  "notion_parent_id": "5de29d78-ee68-832b-95ff-0127a476a707",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/70429d78-ee68-8311-8dd3-017efc08687d",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

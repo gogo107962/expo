@@ -1,0 +1,15 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8073-b098-eedd5c19cc6c",
+  "title": "2. 선적 서류",
+  "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "collected_at": "2026-11-02",
+  "text": "2. 선적 서류\n해당 페이지에서는 전시물품 운송 시 필요한 서류와 작성 방법을 확인할 수 있습니다. \n선적 서류는 반드시 영문으로 작성되어야 하며, 전시회의 상세 정보, 물품 가격, \n물품 용도(전시용, 판매용 등)의 내용을 구분하여 기재해야 합니다. \n전시품 선적 시에는 관련 서류와 일정을 사전에 지정된 운송업체에 제공해야 합니다. \n1. 국내 보세운송 면허용 구비서류\n서류 종류 | 필요 서류 수량\n선하증권(B/L 또는 AWB) | 원본 1부, 사본 4부\n상업송장(COMMERCIAL INVOICE) | 원본 1부, 사본 4부\n포장명세서(PACKING LIST) | 원본 1부, 사본 4부\n2. 선적서류 작성 유의사항\n 원활한 전시품 조작을 위해 각 출품기업 및 국내 대리점은 선적서류 작성 시, \n      다음 사항에 유의하시기 바랍니다.\n① 수화인 (CONSIGNEE)\nEXHIBITOR'S AGENT IN KOREA (IF ANY) OR EXHIBITOR C/O\nBOOTH No.___  AND HALL C, SOURCING IN MARKET 2026,\nCoex, 513, Yeongdong-daero, GANGNAM-GU, SEOUL, 06164, KOREA\n② 통보인(NOTIFY PARTY) \n•\n지정용역(운수통관)업체, 담당자 및 연락처\n③ 도착지\n•\n해상화물 : 부산\n•\n항공화물 : “INCHEON, KOREA”\n◦\n불필요한 조작지연 및 할증료를 피하기 위해 AWB 상의 최종도착지(FINAL DESTINATION)에 \"SEOUL KOREA\" 대신에 “INCHEON, KOREA\"로 기재바랍니다.\n\n\n④ 선적서류 기재\n•\n품명, 수량 단가 등의 상세한 물품내역을 영문 및 미화(USD)로 기재하여야 합니다.\n⑤ INVOICE상의 전시품 가격\n•\n전시품 가격은 CIF BUSAN/ INCHON PORT 또는 INCHEON AIRPORT가 되어야 하며, \n무환품 (NO COMMERCIAL VALUE)일지라도 반드시 가격이 표시되어야 합니다.\n⑥ 모든 전시품의 B/L, INVOICE 및 PACKING LIST \n•\n“THESE GOODS ARE INTENDED FOR DISPLAY PURPOSE ONLY FOR SOURCING IN MARKET 2026\n(소싱인마켓 2026) AT COEX, SEOUL KOREA DURING Nov. 25 ~ Nov. 27, 2026”을 기재 바랍니다.\n⑦ INVOICE 및 PACKING LIST\n•\n반송품(RETURNED GOODS), 판매물품(SOLD GOODS) 또는 소모품(CONSUMABLE GOODS), \n기증품(GIVEAWAY GOODS) 등을 구분하여 별도작성 바랍니다.\n⑧ 선적서류 작성 시 주의사항\n•\n모든 선적서류 작성 시에는 영문으로 작성바랍니다. \n⑨ 선적서류 및 선적스케줄 통보\n•\n각 출품기업은 전시품이 선적되면 선적서류 및 선적스케줄을 FAX로 지정용역업체에 \n통보 바랍니다. \n•\n특히 늦게 도착되는 전시품인 경우에는 사전에 선적서류를 필히 FAX로 통보하여야 합니다.\n(해상화물: 화물 도착 10일 전 / 항공화물: 화물 도착 3일 전)\n뒤로가기\n다음 단계",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "3f429d78-ee68-8073-b098-eedd5c19cc6c",
+  "notion_parent_id": "7d529d78-ee68-83d9-972d-0192a9c26d49",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

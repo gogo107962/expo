@@ -1,0 +1,23 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/33629d78-ee68-80fa-959a-f048e60de5e6",
+  "title": "사전등록일",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "사전등록일",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "33629d78-ee68-80fa-959a-f048e60de5e6",
+  "notion_parent_id": "88929d78-ee68-8286-91b8-0785d1e02551",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[].",
+  "notion_properties": {
+    "collection": "[전시회 일정 캘린더]",
+    "날짜": {
+      "start_date": "2026-07-01",
+      "end_date": "2026-11-24",
+      "type": "daterange"
+    }
+  }
+}

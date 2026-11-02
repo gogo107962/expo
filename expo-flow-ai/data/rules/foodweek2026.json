@@ -1,0 +1,346 @@
+{
+ "event_id": "foodweek2026",
+ "event": "2026 푸드위크 코리아",
+ "period": "2026-11-04 ~ 2026-11-07, 코엑스 A·B·C홀, The Platz홀, 컨퍼런스룸",
+ "source_doc": "foodweek2026-guide",
+ "ems": {
+  "name": "푸드위크 홈페이지 참가업체 마이페이지",
+  "url": "https://www.foodweek.co.kr/",
+  "source_page": 6
+ },
+ "note": "규칙은 매뉴얼 내용을 팀이 구조화한 것이며, 항목마다 근거 쪽을 함께 둔다.",
+ "topics": [
+  {
+   "id": "facility",
+   "name": "부대사용 신청",
+   "aliases": [
+    "부대사용 신청",
+    "부대사용 신청서"
+   ]
+  },
+  {
+   "id": "sponsor",
+   "name": "경품 협찬",
+   "aliases": [
+    "경품 협찬",
+    "협찬품",
+    "협찬"
+   ]
+  },
+  {
+   "id": "event",
+   "name": "체험/이벤트 신청",
+   "aliases": [
+    "체험/이벤트"
+   ]
+  },
+  {
+   "id": "balance",
+   "name": "잔금 납부",
+   "aliases": [
+    "잔금"
+   ]
+  },
+  {
+   "id": "mdsignup",
+   "name": "국내 상담회 회원가입",
+   "aliases": [
+    "회원가입"
+   ]
+  },
+  {
+   "id": "mdapply",
+   "name": "국내 상담회 상담 신청",
+   "aliases": [
+    "상담 신청기간"
+   ]
+  },
+  {
+   "id": "bigbuyer",
+   "name": "글로벌 빅바이어 상담회",
+   "aliases": [
+    "글로벌 빅바이어",
+    "설문 회신"
+   ]
+  }
+ ],
+ "prices": {
+  "power_day_per_kw": 100000,
+  "power_24h_per_kw": 120000,
+  "lan": 220000,
+  "water": 220000,
+  "air": 220000,
+  "source_pages": [
+   3,
+   4,
+   11
+  ],
+  "vat": "VAT 별도"
+ },
+ "items": [
+  {
+   "id": "directory",
+   "name": "온라인 디렉토리(기업·제품) 등록",
+   "level": "필수",
+   "when": "always",
+   "where": "마이페이지 > [디렉토리] 탭",
+   "deadline": null,
+   "pages": [
+    8
+   ],
+   "note": "기업·제품 정보가 전시회 홈페이지 온라인 디렉토리에 게재됨. 매뉴얼에 별도 마감일 표기 없음."
+  },
+  {
+   "id": "sign",
+   "name": "상호간판(간판명) 신청",
+   "level": "필수",
+   "when": "always",
+   "where": "마이페이지 > [부대사용] 탭",
+   "deadline": "2026-08-28",
+   "pages": [
+    9,
+    10,
+    18
+   ],
+   "note": "부스간판·현황판·리플렛에 쓰이는 명칭. 국문/영문 띄어쓰기·철자 정확히."
+  },
+  {
+   "id": "badge",
+   "name": "출입증 신청",
+   "level": "필수",
+   "when": "always",
+   "where": "마이페이지 > [부대사용] 탭",
+   "deadline": "2026-08-28",
+   "pages": [
+    9,
+    10,
+    18
+   ],
+   "note": "업체당 최대 30개, 상주 인원만 기재(고객·바이어는 초청장)."
+  },
+  {
+   "id": "facility",
+   "name": "부대시설 신청",
+   "level": "필수",
+   "when": "always",
+   "where": "마이페이지 > [부대사용] 탭",
+   "deadline": "2026-08-28",
+   "pages": [
+    9,
+    11,
+    18
+   ],
+   "note": "추가 시설이 없으면 '1. 사용하지 않음'에 1 입력 후 제출(조립·프리미엄 부스)."
+  },
+  {
+   "id": "construction",
+   "name": "장치공사 신고서",
+   "level": "필수",
+   "when": "always",
+   "where": "마이페이지 > [부대사용] 탭",
+   "deadline": "2026-08-28",
+   "pages": [
+    9,
+    12
+   ],
+   "note_by_booth": {
+    "독립": "장치 디자인 파일 업로드 필수, 지정협력업체 시공(자체시공 금지).",
+    "default": "9쪽 표에는 모든 업체 '필수', 12쪽 제목에는 '독립부스 필수'로 표기가 다름 → 사무국 확인 필요."
+   },
+   "conflict_unless": "독립"
+  },
+  {
+   "id": "power_required",
+   "name": "전기 신청(독립부스 필수)",
+   "level": "조건부 필수",
+   "when": "booth == '독립'",
+   "where": "[부대사용] > 부대시설",
+   "deadline": "2026-08-28",
+   "pages": [
+    3,
+    11
+   ],
+   "note": "독립부스는 기본 전기가 없어 전기 신청 필수."
+  },
+  {
+   "id": "power_24h",
+   "name": "24시간 전기 신청",
+   "level": "조건부 필수",
+   "when": "refrigeration",
+   "where": "[부대사용] > 부대시설",
+   "deadline": "2026-08-28",
+   "pages": [
+    3,
+    11
+   ],
+   "note": "냉장고·냉동고 등 24시간 가동 장비는 전시회 4일간 종일 공급되는 24시간 전기로 신청."
+  },
+  {
+   "id": "power_extra",
+   "name": "추가 전기 신청",
+   "level": "조건부 필수",
+   "when": "power_kw > 0",
+   "where": "[부대사용] > 부대시설",
+   "deadline": "2026-08-28",
+   "pages": [
+    3,
+    11
+   ],
+   "note": "조립·프리미엄 기본 제공은 단상 220V 1kW(노트북·휴대폰 충전 수준). 장비 전력은 별도 신청."
+  },
+  {
+   "id": "water",
+   "name": "급배수 신청",
+   "level": "조건부 필수",
+   "when": "water",
+   "where": "[부대사용] > 부대시설",
+   "deadline": "2026-08-28",
+   "pages": [
+    4,
+    11
+   ],
+   "note": "Y자·T자 배수관 금지, 반드시 코엑스 지정협력업체 시공."
+  },
+  {
+   "id": "lan",
+   "name": "유선 LAN 신청",
+   "level": "조건부 필수",
+   "when": "lan",
+   "where": "[부대사용] > 부대시설",
+   "deadline": "2026-08-28",
+   "pages": [
+    11
+   ],
+   "note": "1회선 당 1개 장비, 무선공유기 연결 불가."
+  },
+  {
+   "id": "hazard",
+   "name": "위험물 신고서",
+   "level": "조건부 필수",
+   "when": "hazardous",
+   "where": "[부대사용] 탭",
+   "deadline": null,
+   "pages": [
+    17
+   ],
+   "note": "미신고 시 전시품 반입 불가할 수 있음. 코엑스 공통 규정상 위험물 반출입 허가 신청 승인도 필요(코엑스 안내서 57쪽).",
+   "platform_ref": {
+    "doc_id": "coex2026-hall-guide",
+    "page": 57
+   }
+  },
+  {
+   "id": "heavy",
+   "name": "중량물 신고서",
+   "level": "조건부 필수",
+   "when": "heavy",
+   "where": "[부대사용] 탭",
+   "deadline": null,
+   "pages": [
+    17
+   ],
+   "note": "품목·무게·크기·반입시기 기재. 미신고 시 반입 불가할 수 있음."
+  },
+  {
+   "id": "bonded",
+   "name": "보세 전시품 신고서",
+   "level": "조건부 필수",
+   "when": "bonded",
+   "where": "[부대사용] 탭",
+   "deadline": null,
+   "pages": [
+    17
+   ],
+   "note": "전시품목·제조국가와 운송업체 정보 기재."
+  },
+  {
+   "id": "bigbuyer",
+   "name": "글로벌 빅바이어 상담회",
+   "level": "선택",
+   "when": "business",
+   "where": "외부 구글폼(홈페이지 신청 시 접수 안 됨)",
+   "deadline": "2026-08-28",
+   "pages": [
+    13
+   ],
+   "note": "8/28(금) 오후 6시까지. 매칭 여부·건수 보장 안 됨."
+  },
+  {
+   "id": "mdmeeting",
+   "name": "국내 식품 유통사 입점 상담회",
+   "level": "선택",
+   "when": "business",
+   "where": "한국MD협회 사이트(홈페이지 신청 시 접수 안 됨)",
+   "deadline": "2026-10-12",
+   "pages": [
+    13
+   ],
+   "note": "상담 신청 10/2~10/12. 회원가입 기한은 같은 쪽에 9/30과 8/28로 다르게 적혀 있음 → 확인 필요."
+  },
+  {
+   "id": "sponsor",
+   "name": "경품 협찬",
+   "level": "선택",
+   "when": "sponsor",
+   "where": "외부 구글폼(홈페이지 신청 시 접수 안 됨)",
+   "deadline": "2026-09-29",
+   "pages": [
+    1,
+    14,
+    18
+   ],
+   "note": "1·18쪽과 14쪽 제목은 9/29, 14쪽 본문은 8/28 마감으로 다름 → 사무국 확인 필요."
+  },
+  {
+   "id": "showcase",
+   "name": "신제품·K-간편식 쇼케이스",
+   "level": "선택",
+   "when": "showcase",
+   "where": "외부 구글폼",
+   "deadline": null,
+   "pages": [
+    15
+   ],
+   "note": "참가비 무료, 신제품 50개사·K-간편식 20개사 선정 예정. 마감일 표기 없음."
+  },
+  {
+   "id": "invite",
+   "name": "초청장 신청",
+   "level": "선택",
+   "when": "always_optional",
+   "where": "[부대사용] 탭",
+   "deadline": "2026-08-28",
+   "pages": [
+    16
+   ],
+   "note": "온라인 최대 100매, 지류 최대 50매."
+  },
+  {
+   "id": "event",
+   "name": "체험/이벤트 신청",
+   "level": "선택",
+   "when": "event",
+   "where": "마이페이지 > [체험/이벤트] 탭",
+   "deadline": "2026-10-30",
+   "pages": [
+    16,
+    18
+   ],
+   "note": "홈페이지 체험/이벤트 페이지에 게시."
+  },
+  {
+   "id": "balance",
+   "name": "잔금·부대시설비 납부",
+   "level": "필수",
+   "when": "always",
+   "where": "사무국 인보이스",
+   "deadline": "2026-09-03",
+   "pages": [
+    11,
+    18
+   ],
+   "note": "부대시설 신청 후 사무국이 잔금+부대시설비 인보이스 발송."
+  }
+ ],
+ "period_source_page": 6
+}

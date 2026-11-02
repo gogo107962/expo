@@ -1,0 +1,15 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/65429d78-ee68-836f-9b5e-816982a2a345",
+  "title": "[Section 5] 참가업체 사전설명회 영상 확인하기",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "[Section 5] 참가업체 사전설명회 영상 확인하기\nINDEX\n2026 참가업체 온라인설명회\nHOME",
+  "attachments": [],
+  "images": [],
+  "external_links": [],
+  "page_id": "65429d78-ee68-836f-9b5e-816982a2a345",
+  "notion_parent_id": "a5a29d78-ee68-8309-aaf8-072e67419941",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+  "discovered_via": "child-block",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

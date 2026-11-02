@@ -1,0 +1,25 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-803b-a3b2-d41f7d783b89",
+  "title": "3. 포장 및 박스 MARKING",
+  "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "collected_at": "2026-11-02",
+  "text": "3. 포장 및 박스 MARKING\n해당 페이지에서는 전시품 손상을 최소화하기 위한 포장 및 박스 마킹 지침을 안내해드리고 \n있습니다. \n전시품의 안전한 운송과 전시회 기간동안의 효율적인 관리를 보장하기 위해, 참가기업은 \n해당 지침을 준수해주세요! \n1. 포장 \n•\n각 출품기업은 전시품이 운송 및 장내 작업 중 손상되지 않도록 포장을 견고하게 해야 하며, \n컨테이너로 발송되더라도 견고한 포장은 필요합니다. \n•\n더욱이 재반출 시 재사용을 위하여 포장은 충분히 견고해야 합니다. \n2. 박스 MARKING\n모든 전시품의 포장 면에는 아래와 같이 MARKING 하시기 바랍니다: \n[박스 MARKING 예시]\n뒤로가기\n다음 단계",
+  "attachments": [],
+  "images": [
+    {
+      "alt": "",
+      "block_id": "3f429d78-ee68-802d-b9cb-d7c987e44be4",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:ab8ab698-bcd6-4775-875d-5e3056ec2d56:매뉴얼3.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3Aab8ab698-bcd6-4775-875d-5e3056ec2d56%3A%EB%A7%A4%EB%89%B4%EC%96%BC3.png&blockId=3f429d78-ee68-802d-b9cb-d7c987e44be4"
+    }
+  ],
+  "external_links": [],
+  "page_id": "3f429d78-ee68-803b-a3b2-d41f7d783b89",
+  "notion_parent_id": "7d529d78-ee68-83d9-972d-0192a9c26d49",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

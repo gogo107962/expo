@@ -1,0 +1,73 @@
+"""사무국 질문함 + 승인 FAQ 저장소 (SQLite).
+
+근거를 못 찾은 질문 → 질문함(open) → 사무국 답변·승인 → 승인 FAQ 문서로 색인되어 다음 답변에 쓰임.
+"""
+import sqlite3
+from datetime import datetime
+
+
+class Store:
+    def __init__(self, path: str):
+        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("""CREATE TABLE IF NOT EXISTS questions(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT, question TEXT, asked_at TEXT,
+            status TEXT DEFAULT 'open', answer TEXT, answered_by TEXT, answered_at TEXT, count INTEGER DEFAULT 1)""")
+        self.db.execute("""CREATE TABLE IF NOT EXISTS notices(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT, title TEXT, body TEXT, author TEXT, created_at TEXT)""")
+        self.db.commit()
+
+    # ----- 공지사항: 주최사가 쓰면 바로 색인되어 AI 답변 근거가 된다 -----
+    def add_notice(self, event_id, title, body, author="사무국"):
+        cur = self.db.execute("INSERT INTO notices(event_id, title, body, author, created_at) VALUES(?,?,?,?,?)",
+                              (event_id, title, body, author, datetime.now().isoformat(timespec="seconds")))
+        self.db.commit()
+        return cur.lastrowid
+
+    def list_notices(self, event_id=None):
+        q = "SELECT * FROM notices" + (" WHERE event_id=?" if event_id else "") + " ORDER BY id DESC"
+        return [dict(r) for r in self.db.execute(q, (event_id,) if event_id else ())]
+
+    def notice_docs(self):
+        by_event = {}
+        for r in self.db.execute("SELECT * FROM notices ORDER BY id"):
+            by_event.setdefault(r["event_id"], []).append(r)
+        return [{"doc_id": f"notice-{ev}", "title": "사무국 공지사항", "short": "사무국 공지", "event": ev, "event_id": ev,
+                 "year": 2026, "doc_type": "공지",
+                 "pages": [{"page": r["id"], "text": f"[공지 {r['created_at'][:10]}] {r['title']} — {r['body']}"} for r in rows]}
+                for ev, rows in by_event.items()]
+
+    def add_question(self, event_id, question):
+        row = self.db.execute("SELECT id FROM questions WHERE event_id=? AND question=? AND status='open'",
+                              (event_id, question)).fetchone()
+        if row:
+            self.db.execute("UPDATE questions SET count=count+1 WHERE id=?", (row["id"],))
+            self.db.commit()
+            return row["id"]
+        cur = self.db.execute("INSERT INTO questions(event_id, question, asked_at) VALUES(?,?,?)",
+                              (event_id, question, datetime.now().isoformat(timespec="seconds")))
+        self.db.commit()
+        return cur.lastrowid
+
+    def list_questions(self, status=None):
+        q = "SELECT * FROM questions" + (" WHERE status=?" if status else "") + " ORDER BY id DESC"
+        return [dict(r) for r in self.db.execute(q, (status,) if status else ())]
+
+    def approve(self, qid, answer, answered_by="사무국"):
+        self.db.execute("UPDATE questions SET status='approved', answer=?, answered_by=?, answered_at=? WHERE id=?",
+                        (answer, answered_by, datetime.now().isoformat(timespec="seconds"), qid))
+        self.db.commit()
+
+    def approved_faq_docs(self):
+        """승인된 답변을 행사별 'FAQ 문서'로 만들어 색인에 넣는다(한 질문 = 한 쪽)."""
+        by_event = {}
+        for r in self.db.execute("SELECT * FROM questions WHERE status='approved' ORDER BY id"):
+            by_event.setdefault(r["event_id"], []).append(r)
+        docs = []
+        for ev, rows in by_event.items():
+            docs.append({
+                "doc_id": f"faq-{ev}", "title": "사무국 승인 FAQ", "event": ev, "event_id": ev, "year": 2026,
+                "doc_type": "승인 FAQ", "approved_by": "사무국", "short": "사무국 승인 FAQ",
+                "pages": [{"page": r["id"], "text": f"[사무국 답변] {r['question'].rstrip('?？ ')} — {r['answer']}"} for r in rows],
+            })
+        return docs

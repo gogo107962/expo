@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXPO FLOW AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" type="button" data-go="home" aria-label="첫 화면"><span class="logo">EF</span><span><b>EXPO FLOW AI</b><small>전시 통합 플랫폼 · 업무지식 AI Assistant</small></span></button>
+  <div class="ctrls">
+    <label class="sel"><span>행사</span><select id="event"></select></label>
+    <div id="who" class="who"></div>
+  </div>
+</header>
+<div id="modeBanner" class="banner" hidden></div>
+
+<div class="shell">
+  <nav id="nav" class="nav" aria-label="메뉴"></nav>
+
+  <main id="main" class="main">
+    <!-- 비로그인: 행사 안내 -->
+    <section class="page" data-page="home">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">지금 준비 중인 행사</p>
+          <h1 id="evName">행사</h1>
+          <p id="evPeriod" class="period"></p>
+          <p class="muted">신청·제출·결제는 행사 공식 시스템(<span id="evEms"></span>)에서 합니다. EXPO FLOW AI는 그 앞에서 <b>규정을 찾아 주고, 내 조건에 맞는 할 일을 정리하고, 문서끼리 다른 곳을 알려 줍니다.</b></p>
+        </div>
+        <div class="hero-cta">
+          <button class="btn primary" type="button" data-open-ai>AI Assistant에게 묻기</button>
+          <button class="btn" type="button" data-login>로그인</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <section class="card">
+          <div class="phead"><h2>사무국 공지</h2><span class="muted">작성 즉시 AI 답변 근거로 쓰입니다</span></div>
+          <div id="homeNotices"></div>
+        </section>
+        <section class="card">
+          <div class="phead"><h2>AI가 읽은 공식 문서</h2></div>
+          <div id="homeDocs"></div>
+        </section>
+      </div>
+      <section class="card roles3">
+        <h2>로그인하면</h2>
+        <div class="r3">
+          <div><b>참가기업</b><p>AI 업무 질문 · 내 조건 맞춤 체크리스트 · 공지 확인</p></div>
+          <div><b>전시 주최·사무국</b><p>AI가 못 답한 질문함 · 공지 작성 · 문서 등록과 충돌 확인</p></div>
+          <div class="later"><b>관람객 <span class="pill opt">다음 단계</span></b><p>부스 지도 · 북마크 · 사전등록은 이번 MVP 범위에서 뺐습니다.</p></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 참가기업 -->
+    <section class="page" data-page="ex-check" hidden>
+      <div class="phead"><h2>내 준비 체크리스트</h2><span class="muted">조건을 바꾸면 바로 다시 계산</span></div>
+      <div class="card">
+        <form id="profile" class="profile">
+          <fieldset class="seg"><legend>부스 유형</legend>
+            <label><input type="radio" name="booth" value="조립" checked>조립</label>
+            <label><input type="radio" name="booth" value="프리미엄">프리미엄</label>
+            <label><input type="radio" name="booth" value="독립">독립</label>
+          </fieldset>
+          <fieldset class="chips"><legend>전시품·장비</legend>
+            <label><input type="checkbox" name="refrigeration">냉장·냉동 장비</label>
+            <label><input type="checkbox" name="water">급배수</label>
+            <label><input type="checkbox" name="lan">유선 LAN</label>
+            <label><input type="checkbox" name="air">압축공기</label>
+            <label><input type="checkbox" name="hazardous">위험물</label>
+            <label><input type="checkbox" name="heavy">중량물</label>
+            <label><input type="checkbox" name="bonded">보세(해외 반입)</label>
+          </fieldset>
+          <fieldset class="chips"><legend>참여 프로그램</legend>
+            <label><input type="checkbox" name="business">비즈니스 상담회</label>
+            <label><input type="checkbox" name="sponsor">경품 협찬</label>
+            <label><input type="checkbox" name="showcase">쇼케이스</label>
+            <label><input type="checkbox" name="event">체험/이벤트</label>
+          </fieldset>
+          <div class="row2">
+            <label class="num">추가 전기 <input type="number" name="power_kw" min="0" step="1" value="0"> kW</label>
+            <label class="num">기준일 <input type="date" name="today" id="today"></label>
+            <button type="button" class="btn sm" id="demoDate">신청 기간 중으로 보기 (8/14)</button>
+          </div>
+        </form>
+      </div>
+      <div id="checkOut"></div>
+    </section>
+
+    <section class="page" data-page="ex-notice" hidden>
+      <div class="phead"><h2>사무국 공지</h2></div>
+      <div id="exNotices" class="card"></div>
+    </section>
+
+    <!-- 전시 주최·사무국 -->
+    <section class="page" data-page="org-inbox" hidden>
+      <div class="phead"><h2>질문함</h2><span class="muted">AI가 근거를 못 찾아 답을 보류한 질문</span></div>
+      <div class="card"><p class="muted">답을 쓰고 승인하면 'FAQ 문서'로 색인되어, 같은 질문에 AI가 그 답을 근거로 답합니다.</p><div id="inbox"></div></div>
+    </section>
+
+    <section class="page" data-page="org-notice" hidden>
+      <div class="phead"><h2>공지사항 관리</h2><span class="muted">작성 즉시 색인 → AI가 출처로 인용</span></div>
+      <form id="noticeForm" class="card form">
+        <input name="title" required placeholder="공지 제목">
+        <textarea name="body" required rows="4" placeholder="공지 내용"></textarea>
+        <div class="row2"><button class="btn primary">게시하고 AI에 반영</button><button type="button" class="btn sm" id="noticeSample">시연용 예시 채우기</button><span id="noticeMsg" class="muted"></span></div>
+      </form>
+      <div id="orgNotices" class="card"></div>
+    </section>
+
+    <section class="page" data-page="org-docs" hidden>
+      <div class="phead"><h2>문서 관리</h2><span class="muted">등록한 문서가 AI 지식이 됩니다</span></div>
+      <section class="card">
+        <h3>문서 충돌 <span class="muted">같은 항목에 다른 날짜 — AI는 어느 쪽도 고르지 않고 확인 필요로 답합니다</span></h3>
+        <div id="conflicts"></div>
+      </section>
+      <section class="card">
+        <h3>등록 문서</h3>
+        <div id="docs"></div>
+        <form id="upload" class="form upload">
+          <h3>문서 등록 (PDF)</h3>
+          <input type="file" name="file" accept="application/pdf" required>
+          <input name="title" placeholder="문서 제목" required>
+          <select name="doc_type"><option>참가업체 매뉴얼</option><option>FAQ</option><option>전시장 규정</option></select>
+          <button class="btn primary">등록하고 색인</button>
+          <p class="muted" id="upMsg"></p>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <!-- AI Assistant: 모든 화면에 붙어 있는 플랫폼의 중심 기능 -->
+  <aside id="assistant" class="assistant" aria-label="AI Assistant">
+    <div class="ahd">
+      <div><b>AI Assistant</b><small id="aiScope">공식 문서 근거로만 답합니다</small></div>
+      <button type="button" class="x" id="aiClose" aria-label="닫기">닫기</button>
+    </div>
+    <div id="thread" class="thread" aria-live="polite">
+      <div class="hello">행사 매뉴얼·전시장 규정·사무국 공지에서 찾아 답하고, 출처 쪽을 함께 보여 드립니다. 문서에 없으면 추측하지 않고 사무국에 넘깁니다.</div>
+    </div>
+    <div class="sugg" id="sugg"></div>
+    <form id="askForm" class="askbar">
+      <input id="q" autocomplete="off" placeholder="무엇이든 물어보세요">
+      <button type="submit">질문</button>
+    </form>
+    <p class="muted tiny" id="llmMode"></p>
+  </aside>
+</div>
+<button type="button" class="fab" id="fab" data-open-ai>AI에게 묻기</button>
+
+<dialog id="loginDlg">
+  <form method="dialog"><button class="x" aria-label="닫기">닫기</button></form>
+  <h3>시연용 계정으로 로그인</h3>
+  <p class="muted">MVP에는 실제 인증이 없습니다. 역할을 고르면 그 역할의 화면으로 들어갑니다.</p>
+  <div class="accts">
+    <button type="button" data-role="exhibitor"><b>참가기업</b><span>(시연) 데모식품 담당자</span></button>
+    <button type="button" data-role="organizer"><b>전시 주최·사무국</b><span>(시연) 푸드위크 사무국</span></button>
+  </div>
+</dialog>
+
+<dialog id="pageDlg">
+  <form method="dialog"><button class="x" aria-label="닫기">닫기</button></form>
+  <h3 id="pgTitle"></h3>
+  <div id="pgText" class="pgtext"></div>
+</dialog>
+
+<footer class="foot">근거 문서: 코엑스 전시장 User's Guide 2026 · 2026 푸드위크 코리아 참가업체 부대사용 신청 가이드 · 사무국 공지·승인 FAQ. 신청·제출은 각 행사 공식 시스템에서 진행하며, 이 화면은 제출·승인 상태를 알지 못합니다.</footer>
+<script src="demo-data.js" onerror="window.DEMO=null"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+  "title": "7. 부스 매뉴얼",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "7. 부스 매뉴얼\n해당 페이지에서는 조립부스, 알파부스, 프리미엄부스, 픽셀마켓 매뉴얼을 확인하실 수 있는 페이지입니다. \n1. 조립부스 매뉴얼\n소싱인마켓2026_조립부스 매뉴얼_1030.pdf\n1.8 MiB\n2. 알파 부스 매뉴얼\n소싱인마켓2026_알파부스 매뉴얼(2).pdf\n1.9 MiB\n3. 프리미엄 부스 매뉴얼\n•\n프리미엄부스는 A/B타입 중 선택 가능하십니다. \n소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf\n1.7 MiB\n소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf\n1.7 MiB\nB타입\n4. 픽셀마켓 부스 매뉴얼\n소싱인마켓_픽셀마켓 매뉴얼.pdf\n815.4 KiB\n뒤로가기",
+  "attachments": [
+    {
+      "block_id": "40929d78-ee68-803a-9b0d-f882d972d2b1",
+      "href": null,
+      "kind": "file",
+      "name": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+      "size": "1.8 MiB",
+      "source": "attachment:ed831dba-0e41-409c-b08c-b570601b757c:소싱인마켓2026_조립부스_매뉴얼_1030.pdf"
+    },
+    {
+      "block_id": "3fe29d78-ee68-8009-a94b-e93caa3b0e22",
+      "href": null,
+      "kind": "file",
+      "name": "소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+      "size": "1.9 MiB",
+      "source": "attachment:b1cacc89-623e-4162-8fa8-7093e9beb62a:소싱인마켓2026_알파부스_매뉴얼(2).pdf"
+    },
+    {
+      "block_id": "3fa29d78-ee68-8069-894e-e8aa9f61f7af",
+      "href": null,
+      "kind": "file",
+      "name": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+      "size": "1.7 MiB",
+      "source": "attachment:f4e4daca-fd59-4df0-95c9-b8bdbf53a133:소싱인_마켓_2026_(주)우인_프리미엄A_부스_매뉴얼.pdf"
+    },
+    {
+      "block_id": "3fa29d78-ee68-80a1-ae54-e56296fe838b",
+      "href": null,
+      "kind": "file",
+      "name": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+      "size": "1.7 MiB",
+      "source": "attachment:07956b15-669d-46eb-964e-f43235a83928:소싱인_마켓_2026_(주)우인_프리미엄B_부스_매뉴얼.pdf"
+    },
+    {
+      "block_id": "3fb29d78-ee68-80b9-9320-d3b331b03ded",
+      "href": null,
+      "kind": "file",
+      "name": "소싱인마켓_픽셀마켓 매뉴얼.pdf",
+      "size": "815.4 KiB",
+      "source": "attachment:b6271e29-4b4b-45a2-bd59-42652dc1c8f4:소싱인마켓_픽셀마켓_매뉴얼.pdf"
+    }
+  ],
+  "images": [
+    {
+      "alt": "",
+      "block_id": "40929d78-ee68-80d2-a4c5-c014a657749a",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:576957ca-bd25-4324-a2b6-3624ea9a075b:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3A576957ca-bd25-4324-a2b6-3624ea9a075b%3Aimage.png&blockId=40929d78-ee68-80d2-a4c5-c014a657749a"
+    },
+    {
+      "alt": "",
+      "block_id": "3fe29d78-ee68-80d7-b927-db3a7909711e",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:ac181281-f29b-4d78-8cef-03e6e3905743:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3Aac181281-f29b-4d78-8cef-03e6e3905743%3Aimage.png&blockId=3fe29d78-ee68-80d7-b927-db3a7909711e"
+    },
+    {
+      "alt": "",
+      "block_id": "3fe29d78-ee68-803e-8d2a-c26bcc97269d",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:1c0bb906-60c3-422a-811e-06fed97b49ce:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3A1c0bb906-60c3-422a-811e-06fed97b49ce%3Aimage.png&blockId=3fe29d78-ee68-803e-8d2a-c26bcc97269d"
+    },
+    {
+      "alt": "",
+      "block_id": "3fe29d78-ee68-8053-98ee-fc3ba2d29b7a",
+      "block_type": "image",
+      "caption": "B타입",
+      "rm_caption": "B타입",
+      "rm_source": "attachment:c6c95215-7df9-4a1f-9bf6-12a3710f9546:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3Ac6c95215-7df9-4a1f-9bf6-12a3710f9546%3Aimage.png&blockId=3fe29d78-ee68-8053-98ee-fc3ba2d29b7a"
+    },
+    {
+      "alt": "",
+      "block_id": "3fb29d78-ee68-80b9-9a62-c904654ab9eb",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:783888d1-c00b-4950-8ad7-bcf9da723dc4:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3A783888d1-c00b-4950-8ad7-bcf9da723dc4%3Aimage.png&blockId=3fb29d78-ee68-80b9-9a62-c904654ab9eb"
+    }
+  ],
+  "external_links": [],
+  "page_id": "8ab29d78-ee68-821d-9173-8100bcec562e",
+  "notion_parent_id": "5fb29d78-ee68-8214-a783-81b277181899",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

@@ -1,0 +1,43 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/ab329d78-ee68-836a-b44a-81f365969f05",
+  "title": "팝티브",
+  "parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+  "collected_at": "2026-11-02",
+  "text": "✅\n팝티브\n뒤로가기",
+  "attachments": [],
+  "images": [
+    {
+      "alt": "",
+      "block_id": "3f729d78-ee68-805c-aed9-e04eeb484956",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:a0d8ae17-f7c5-4c6f-964a-bedd5001ccf6:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3Aa0d8ae17-f7c5-4c6f-964a-bedd5001ccf6%3Aimage.png&blockId=3f729d78-ee68-805c-aed9-e04eeb484956"
+    },
+    {
+      "alt": "",
+      "block_id": "3f729d78-ee68-80ad-9473-ca9df1546326",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:2c8116e9-367b-4f17-a7f6-1ff062eede96:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3A2c8116e9-367b-4f17-a7f6-1ff062eede96%3Aimage.png&blockId=3f729d78-ee68-80ad-9473-ca9df1546326"
+    },
+    {
+      "alt": "",
+      "block_id": "3f729d78-ee68-808d-95e8-c749b586a3e7",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:ba4a4d86-daac-41b8-9012-a3434f524acd:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3Aba4a4d86-daac-41b8-9012-a3434f524acd%3Aimage.png&blockId=3f729d78-ee68-808d-95e8-c749b586a3e7"
+    }
+  ],
+  "external_links": [],
+  "page_id": "ab329d78-ee68-836a-b44a-81f365969f05",
+  "notion_parent_id": "dc429d78-ee68-83e5-b31b-8160401185cc",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

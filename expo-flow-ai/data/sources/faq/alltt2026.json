@@ -1,0 +1,79 @@
+{
+ "event_id": "alltt2026",
+ "event": "올댓트래블 2026",
+ "collected_at": "2026-11-02",
+ "items": [
+  {
+   "n": 1,
+   "audience": "참가기업",
+   "category": "기타",
+   "question": "전시회 참가는 어떻게 하나요?",
+   "answer": "'참가신청' 탭에 들어가 부스 참가신청 버튼을 눌러 신청서를 작성하여 제출한 후 담당자 승인을 받으면 신청이 완료됩니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  },
+  {
+   "n": 2,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "독립부스의 경우, 코엑스에서 지정한 업체에서만 부스 공사가 가능한가요?",
+   "answer": "1) 코엑스 전문 전시장의 안전 관리 및 효율적 운영을 위하여 서비스 협력업체를 선정하여 운영하고 있으니 반드시 '코엑스 지정 협력업체' 명단을 참고하시어,\n그 중 1개 업체를 선정하시기 바랍니다.\n2) 단, 부득이하게 부스를 직접 시공해야 할 경우 반드시 부스 설계도면, 작업자 명단 및 자체 시공 서약서를 전시사무국에 제출하여 사전 승낙을 받아야 합니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  },
+  {
+   "n": 3,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "부스 배치도는 언제 확인할 수 있나요?",
+   "answer": "부스 배치도는 행사 1주 전에 공개되오니, 이점 참고 부탁드립니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  },
+  {
+   "n": 4,
+   "audience": "참가기업",
+   "category": "교통·주차",
+   "question": "전시장 주차장 이용에 대해 알 수 있나요?",
+   "answer": "1) 코엑스에서는 참가업체 대상으로 주차권을 무료 배포해 드리지 않고 있습니다.\n2) 승용차일 경우 1시간 6,000원이며 카카오T 주차로 모바일 결제하시면 1시간 4,800원으로 이용 가능합니다.\n3) 장치 및 철거 기간 중 화물차량에 한하여 3시간 무료주차를 지원하고 있으니 무료 QR 코드 이용 바랍니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  },
+  {
+   "n": 5,
+   "audience": "참가기업",
+   "category": "참가비·세금계산서",
+   "question": "참가비 납부에 대한 세금계산서는 언제 발행하나요?",
+   "answer": "세금계산서는 일반적으로 전시회 종료 후에 이데일리 측에서 일괄 발행해 드리고 있습니다. 별도의 문의사항이 있는 경우 이데일리 측으로 문의 부탁드립니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  },
+  {
+   "n": 6,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "전기는 언제부터 공급하나요?",
+   "answer": "전기는 장치 공사 마지막 날 오후 4시 이후에 일괄 공급됩니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  },
+  {
+   "n": 7,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "전시장에서 인터넷을 이용하려면 어떻게 해야 하나요?",
+   "answer": "부대시설 사용 신청서에서 LAN 신청서를 작성하여 사무국으로 제출하시면 됩니다. 와이파이가 필요한 상황이면 SK 브로드밴드(02-6000-1588)로 문의 부탁드립니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  },
+  {
+   "n": 8,
+   "audience": "참가기업",
+   "category": "기타",
+   "question": "전시회 출입증은 어떻게 받을 수 있나요?",
+   "answer": "전시회 출입증은 장치 공사 마지막 날 오후 2시부터 신분증이나 명함을 지참해 전시장 입구 등록데스크에서 발급받으실 수 있습니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  },
+  {
+   "n": 9,
+   "audience": "참가기업",
+   "category": "등록·입장",
+   "question": "전시회 재입장이 가능한가요?",
+   "answer": "출입증을 소지하시면 전시회 입장은 계속 가능하오니 참고 부탁드립니다.",
+   "source_url": "https://alltt.ems.coex.co.kr/faq"
+  }
+ ]
+}

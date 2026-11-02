@@ -1,0 +1,63 @@
+{
+ "doc_id": "coex-lease-forms",
+ "title": "코엑스 전시장 신청서 및 신고서 목록",
+ "short": "코엑스 신청서 양식",
+ "event_id": "coex",
+ "owner": "코엑스",
+ "category": "신청서 양식",
+ "audience": "주최사·시공업체",
+ "source_url": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/form/",
+ "collected_at": "2026-11-02",
+ "publisher": "(주)코엑스",
+ "note": "양식 파일 자체는 내려받지 않았고 목록·게시일·파일명·URL만 기록. 대부분 임대 주최사·시공업체(현장대리인)용 서식으로, 참가기업 신청서(출입증·간판 등)는 행사 EMS에서 온라인 제출.",
+ "fields": [
+  "양식명",
+  "게시일",
+  "파일",
+  "URL"
+ ],
+ "records": [
+  {
+   "양식명": "전문전시장 로봇 마킹 서비스 사용 신청서 (250526)",
+   "게시일": "2025.02.12",
+   "파일": "19_전문전시장-로봇-마킹-서비스-사용-신청서_250526.hwp / .docx",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2025/02/19_%EC%A0%84%EB%AC%B8%EC%A0%84%EC%8B%9C%EC%9E%A5-%EB%A1%9C%EB%B4%87-%EB%A7%88%ED%82%B9-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%82%AC%EC%9A%A9-%EC%8B%A0%EC%B2%AD%EC%84%9C_250526.hwp"
+  },
+  {
+   "양식명": "홀매니저실 제출서류 일괄 다운로드(기술지원신청)",
+   "게시일": "2023.02.20",
+   "파일": "홀매니저_제출서류_일괄_다운로드_한글파일_260818.zip / MS워드_260818.zip",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/02/%ED%99%80%EB%A7%A4%EB%8B%88%EC%A0%80_%EC%A0%9C%EC%B6%9C%EC%84%9C%EB%A5%98_%EC%9D%BC%EA%B4%84_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C_%ED%95%9C%EA%B8%80%ED%8C%8C%EC%9D%BC_260818.zip"
+  },
+  {
+   "양식명": "코엑스 전시장 임대차계약 변경/취소 신청서",
+   "게시일": "2021.01.15",
+   "파일": "코엑스-전시장-임대변경-신청서-양식-1.hwp / 코엑스-전시장-임대취소-신청서-양식.hwp",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2021/01/%EC%BD%94%EC%97%91%EC%8A%A4-%EC%A0%84%EC%8B%9C%EC%9E%A5-%EC%9E%84%EB%8C%80%EB%B3%80%EA%B2%BD-%EC%8B%A0%EC%B2%AD%EC%84%9C-%EC%96%91%EC%8B%9D-1.hwp"
+  },
+  {
+   "양식명": "카페테리아 영업 및 폐업신고",
+   "게시일": "2017.01.06",
+   "파일": "코엑스-전문전시장-카페테리아-영업-및-폐업신고1.hwp / 코엑스-행사매장-영업신고-서류1.jpg / 영업신고서식.zip",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2017/01/%EC%BD%94%EC%97%91%EC%8A%A4-%EC%A0%84%EB%AC%B8%EC%A0%84%EC%8B%9C%EC%9E%A5-%EC%B9%B4%ED%8E%98%ED%85%8C%EB%A6%AC%EC%95%84-%EC%98%81%EC%97%85-%EB%B0%8F-%ED%8F%90%EC%97%85%EC%8B%A0%EA%B3%A01.hwp"
+  },
+  {
+   "양식명": "현장대리인 선임 신고서 양식",
+   "게시일": "2012.01.30",
+   "파일": "현장대리인-선임신고서-.xlsx",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2012/01/%ED%98%84%EC%9E%A5%EB%8C%80%EB%A6%AC%EC%9D%B8-%EC%84%A0%EC%9E%84%EC%8B%A0%EA%B3%A0%EC%84%9C-.xlsx"
+  },
+  {
+   "양식명": "작업신고 현장대리인계 (철거)",
+   "게시일": "2011.04.15",
+   "파일": "현장대리인계철거.doc",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/02/%ED%98%84%EC%9E%A5%EB%8C%80%EB%A6%AC%EC%9D%B8%EA%B3%84%EC%B2%A0%EA%B1%B0.doc"
+  },
+  {
+   "양식명": "작업신고 현장대리인계 (전기시설)",
+   "게시일": "2011.04.13",
+   "파일": "현장대리인계전기시설.doc",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2011/04/%ED%98%84%EC%9E%A5%EB%8C%80%EB%A6%AC%EC%9D%B8%EA%B3%84%EC%A0%84%EA%B8%B0%EC%8B%9C%EC%84%A4.doc"
+  }
+ ]
+}

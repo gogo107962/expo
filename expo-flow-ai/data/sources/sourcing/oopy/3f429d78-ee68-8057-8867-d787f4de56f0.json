@@ -1,0 +1,25 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8057-8867-d787f4de56f0",
+  "title": "2025 소싱인스토리가 궁금하다면?",
+  "parent_url": "https://sourcinginmarket.oopy.io/8bf29d78-ee68-838a-9412-819d2e563228",
+  "collected_at": "2026-11-02",
+  "text": "➡️\n2025 소싱인스토리가 궁금하다면?\n1. 소싱인 스토리 안내",
+  "attachments": [],
+  "images": [
+    {
+      "alt": "",
+      "block_id": "3f429d78-ee68-808c-b4c8-c6042a701fd5",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:d59fe317-e915-48b1-8c99-9171f1811430:소싱인마켓_2025_세미나.jpg",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3Ad59fe317-e915-48b1-8c99-9171f1811430%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93_2025_%EC%84%B8%EB%AF%B8%EB%82%98.jpg&blockId=3f429d78-ee68-808c-b4c8-c6042a701fd5"
+    }
+  ],
+  "external_links": [],
+  "page_id": "3f429d78-ee68-8057-8867-d787f4de56f0",
+  "notion_parent_id": "8bf29d78-ee68-838a-9412-819d2e563228",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/8bf29d78-ee68-838a-9412-819d2e563228",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

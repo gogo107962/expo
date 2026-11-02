@@ -1,0 +1,65 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/90c29d78-ee68-827d-baee-01dc39f64ff9",
+  "title": "2. 부대사용 신청 제출 방법",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "2. 부대사용 신청 제출 방법\n해당 페이지에서는 부대사용 신청 제출 방법을 확인할 수 있습니다.  참가업체 부스 신청 시, 아래 링크를 통해 기업계정 생성 이후 신청서를 제출해주셔야 하니 반드시 참고해주세요!\n2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf\n1.1 MiB\n 소싱인마켓 2026 참가신청바로가기\n 소싱인마켓 사무국의 참가신청 승인 및 계약금 인보이스(30%) 송부\n→ 계약금 인보이스 발행일로부터 7일 내 계약금 납부\n 부대사용 추가 신청(~26.10.23)\n 전체 참가비 납부 및 최종 참가 확정 (~26.10.30)\n1. 소싱인마켓 2026 페이지 접속 및 참가업체 로그인\n모든 참가업체는 기업계정 생성 후 참가신청이 가능합니다 \n소싱인마켓 2026 참가신청바로가기\n2. 참가신청서 클릭 후 약관동의, 신청 정보 입력하기\n3. 소싱인마켓 사무국에서 신청서 확인 후 계약금 인보이스 송부\n소싱인마켓 사무국에서 참가신청 승인 및 계약금 인보이스(30%)를 송부하셔야 합니다. \n•\n계약금 인보이스 발행일로부터 7일 내에 계약금 납부\n5. 부대사용  신청(~26.10.23)\n6. 소싱인마켓 사무국에서 부대사용 신청 내역 확인 후, 참가비 잔금 인보이스 송부\n6. 전체 참가비 납부 및 최종 참가 확정 (~26.10.30)\n뒤로가기",
+  "attachments": [
+    {
+      "block_id": "3f729d78-ee68-80aa-aeeb-f4483db0ba89",
+      "href": null,
+      "kind": "file",
+      "name": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf",
+      "size": "1.1 MiB",
+      "source": "attachment:d27bae99-1333-4eb3-8b12-4808fbefcacf:2026_소싱인마켓_온라인신청시스템_EMS_매뉴얼.pdf"
+    }
+  ],
+  "images": [
+    {
+      "alt": "",
+      "block_id": "3f729d78-ee68-80c0-87ea-f3467e730e8b",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:e30780ee-cd30-4962-b16d-fddc56d77037:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3Ae30780ee-cd30-4962-b16d-fddc56d77037%3Aimage.png&blockId=3f729d78-ee68-80c0-87ea-f3467e730e8b"
+    },
+    {
+      "alt": "",
+      "block_id": "3f729d78-ee68-80d0-b5b0-fa9c0325794b",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:38e924c3-13b9-4638-bf67-45ece4a935df:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3A38e924c3-13b9-4638-bf67-45ece4a935df%3Aimage.png&blockId=3f729d78-ee68-80d0-b5b0-fa9c0325794b"
+    },
+    {
+      "alt": "",
+      "block_id": "3f729d78-ee68-80ad-9564-fefc599ad52f",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:cfde42f4-eace-4f92-b2ec-05c28f38d621:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3Acfde42f4-eace-4f92-b2ec-05c28f38d621%3Aimage.png&blockId=3f729d78-ee68-80ad-9564-fefc599ad52f"
+    }
+  ],
+  "external_links": [
+    {
+      "href": "https://sourcinginmarket.co.kr/mypage/events-regist",
+      "text": ""
+    },
+    {
+      "href": "https://sourcinginmarket.co.kr/sub-03",
+      "text": "소싱인마켓 2026 참가신청바로가기"
+    },
+    {
+      "href": "https://sourcinginmarket.co.kr/company-sign-in",
+      "text": "소싱인마켓 2026 참가신청바로가기"
+    }
+  ],
+  "page_id": "90c29d78-ee68-827d-baee-01dc39f64ff9",
+  "notion_parent_id": "72029d78-ee68-8246-b4fc-819996f8bc92",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/49729d78-ee68-8293-b16e-011896dcdba8",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

@@ -1,0 +1,24 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/9a829d78-ee68-82bb-bfc4-01115263cdd9",
+  "title": "2026 참가업체 온라인설명회",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "2026 참가업체 온라인설명회\n2026 소싱인마켓 사전사업설명회.mp4\n910.2 MiB\n뒤로가기",
+  "attachments": [
+    {
+      "block_id": "3ff29d78-ee68-802f-85de-c60c4b5e107b",
+      "href": null,
+      "kind": "file",
+      "name": "2026 소싱인마켓 사전사업설명회.mp4",
+      "size": "910.2 MiB",
+      "source": "attachment:55d5b23c-1799-4377-83ec-fd0a3cec3bcd:2026_소싱인마켓_사전사업설명회.mp4"
+    }
+  ],
+  "images": [],
+  "external_links": [],
+  "page_id": "9a829d78-ee68-82bb-bfc4-01115263cdd9",
+  "notion_parent_id": "06929d78-ee68-8270-8a05-81a9f40df1ba",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/65429d78-ee68-836f-9b5e-816982a2a345",
+  "discovered_via": "nav-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

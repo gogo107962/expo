@@ -1,0 +1,39 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8027-9d48-fff5d305e893",
+  "title": "굿플랜",
+  "parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+  "collected_at": "2026-11-02",
+  "text": "✅\n굿플랜\n굿플랜은 코엑스가 운영하는 MICE 이벤트 서비스 브랜드입니다. 전시·컨퍼런스·국제회의 현장에 필요한 장치, A/V, 가구, 사인물, 운영 서비스를 제공합니다.\n굿플랜 가구렌탈서비스 안내.pdf\n672.3 KiB\n굿플랜 포토폴리오 바로가기\n뒤로가기",
+  "attachments": [
+    {
+      "block_id": "3f729d78-ee68-8035-92fb-e3bf61a0d9fa",
+      "href": null,
+      "kind": "file",
+      "name": "굿플랜 가구렌탈서비스 안내.pdf",
+      "size": "672.3 KiB",
+      "source": "attachment:876da5d0-24f1-49a0-b7c2-1c64ff9aa4a7:굿플랜_가구렌탈서비스_안내.pdf"
+    }
+  ],
+  "images": [
+    {
+      "alt": "",
+      "block_id": "3f729d78-ee68-80b4-8ce0-e38534e601a9",
+      "block_type": "image",
+      "caption": "",
+      "rm_caption": "",
+      "rm_source": "attachment:50f7588b-0d31-41f1-b0c0-e59b119a8f55:image.png",
+      "src": "https://oopy.lazyrockets.com/api/v2/notion/image?src=attachment%3A50f7588b-0d31-41f1-b0c0-e59b119a8f55%3Aimage.png&blockId=3f729d78-ee68-80b4-8ce0-e38534e601a9"
+    }
+  ],
+  "external_links": [
+    {
+      "href": "https://www.goodplan-coex.com/300234cf-3e26-4400-b50d-679a5bb81881",
+      "text": "굿플랜 포토폴리오 바로가기"
+    }
+  ],
+  "page_id": "3f429d78-ee68-8027-9d48-fff5d305e893",
+  "notion_parent_id": "dc429d78-ee68-83e5-b31b-8160401185cc",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

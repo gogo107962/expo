@@ -1,0 +1,70 @@
+{
+ "doc_id": "coex-floor-plans",
+ "title": "코엑스 전시장 도면 목록",
+ "short": "코엑스 도면",
+ "event_id": "coex",
+ "owner": "코엑스",
+ "category": "배치도",
+ "audience": "공통",
+ "source_url": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/floor-plan/",
+ "collected_at": "2026-11-02",
+ "publisher": "(주)코엑스",
+ "note": "도면 파일은 내려받지 않고 목록·게시일·대표 파일 URL만 기록(목록 1쪽, 2쪽 미확인). 소싱인마켓은 Hall C 개최.",
+ "fields": [
+  "도면명",
+  "게시일",
+  "URL"
+ ],
+ "records": [
+  {
+   "도면명": "Hall A 평면도 (DWG / PDF)",
+   "게시일": "2025.01.10",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2009/10/Hall_A-cad-2024%EB%85%84.pdf"
+  },
+  {
+   "도면명": "Hall B 평면도 (DWG / PDF)",
+   "게시일": "2025.01.10",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2025/01/Hall_B-cad-2024%EB%85%84-%EC%88%98%EC%A0%95.pdf"
+  },
+  {
+   "도면명": "Hall C 평면도 (DWG / PDF)",
+   "게시일": "2025.01.10",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2009/10/Hall_C-cad-2024%EB%85%84.pdf"
+  },
+  {
+   "도면명": "Hall D 평면도 (DWG / PDF)",
+   "게시일": "2025.01.10",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2025/01/Hall_D-cad-2024%EB%85%84-%EC%88%98%EC%A0%95.pdf"
+  },
+  {
+   "도면명": "전시장 부스 배치 시 기본 도면",
+   "게시일": "2018.03.14",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2018/03/%EC%A0%84%EC%8B%9C%EC%9E%A5-%EB%B6%80%EC%8A%A4-%EB%B0%B0%EC%B9%98%EC%8B%9C-%EA%B8%B0%EB%B3%B8-%EB%8F%84%EB%A9%B4-3%EC%B8%B5.jpg"
+  },
+  {
+   "도면명": "광고사인물위치도면",
+   "게시일": "2011.09.08",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2011/09/%EC%A0%84%EC%8B%9C%EC%9E%A5-B%ED%99%80-%EB%B0%B0%EB%84%88%EA%B1%B8%EC%9D%B4-%EB%B0%B0%EC%B9%98%EB%8F%84-191225-1.pdf"
+  },
+  {
+   "도면명": "부대시설 위치 도면",
+   "게시일": "2010.01.24",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2010/01/%EB%B6%80%EB%8C%80%EC%8B%9C%EC%84%A4-%EC%9C%84%EC%B9%98-%EB%8F%84%EB%A9%B4.pdf"
+  },
+  {
+   "도면명": "1층 전체평면도 (PDF / CAD)",
+   "게시일": "2009.10.26",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2009/10/%EC%BD%94%EC%97%91%EC%8A%A4-1F-%EC%A0%84%EC%B2%B4%ED%8F%89%EB%A9%B4%EB%8F%84.pdf"
+  },
+  {
+   "도면명": "3층 전체평면도 (PDF / CAD)",
+   "게시일": "2009.10.26",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2009/10/%EC%BD%94%EC%97%91%EC%8A%A4-3F-%EC%A0%84%EC%B2%B4%ED%8F%89%EB%A9%B4%EB%8F%84.pdf"
+  },
+  {
+   "도면명": "화물차량 동선 안내도면",
+   "게시일": "2009.10.07",
+   "URL": "https://business.coex.co.kr/wp-content/uploads/sites/2/2009/10/%ED%99%94%EB%AC%BC%EC%B0%A8-%EB%A1%9C%EB%94%A9%EB%8D%95-%EC%A7%84%EC%9E%85-%EB%8F%99%EC%84%A0-%EC%95%88%EB%82%B4.png"
+  }
+ ]
+}

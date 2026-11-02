@@ -1,0 +1,183 @@
+{
+ "event_id": "incos",
+ "event": "in-cosmetics Korea",
+ "collected_at": "2026-11-02",
+ "items": [
+  {
+   "n": 1,
+   "audience": "관람객",
+   "category": "관람시간",
+   "question": "What are the show dates and opening hours?",
+   "answer": "Tuesday 22 June 2027 10:00 - 17:00\nWednesday 23 June 2027 10:00 - 17:00\nThursday 24 June 2027 10:00 - 17:00",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 2,
+   "audience": "관람객",
+   "category": "입장료·티켓",
+   "question": "Does it cost for me to register as a visitor at the show?",
+   "answer": "It costs $25 to register at the show as an onsite visitor. There is no cost if you register on the in-cosmetics Korea website before the show.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 3,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "Will I be able to print off my visitor badge at the venue?",
+   "answer": "It's recommended to print your badge in advance at home as there will be long queues, you will be able to print it until two days before the show. Our registration staff will be able to print off your badge at the venue. You will need to show the staff your details and our system will be able to recognise these details if you pre-registered with us.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 4,
+   "audience": "관람객",
+   "category": "프로그램",
+   "question": "Are the Marketing & Regulation Seminar and Technical Seminars free to attend?",
+   "answer": "Yes, these sessions are free to attend. We advise that you arrive at least 15 minutes before the session is due to begin, to ensure that you get a seat in the theatres.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 5,
+   "audience": "관람객",
+   "category": "기타",
+   "question": "How do I obtain a Letter of Invitation for my Visa application?",
+   "answer": "The organiser does not provide invitation letters for visa application purposes. Please contact your existing business partner to obtain an invitation letter and any supporting documents accepted by the South Korean consulate.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 6,
+   "audience": "관람객",
+   "category": "교통·주차",
+   "question": "How do I get to COEX from Incheon International Airport?",
+   "answer": "COEX is a one-hour drive from Incheon International Airport, and located in the World Trade Center Complex in Gangnam District, which is easily accessible by car, subway or bus. The exact address is 159, Samseong-dong, Gangnam-gu, Seoul 135-731, South Korea.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 7,
+   "audience": "관람객",
+   "category": "교통·주차",
+   "question": "What is the closest public transport station to COEX?",
+   "answer": "COEX is located in the World Trade Center Complex in Gangnam District and the nearest subway station is Samseong on subway line no. 2 or Bongeunsa on subway line no.9.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 8,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "Can I bring my child with me to in-cosmetics Korea?",
+   "answer": "Unfortunately, we do not allow any children under the age of 16 into the exhibition halls.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 9,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "Will there be Wi-Fi inside the exhibition halls?",
+   "answer": "The exhibition hall is Wi-Fi enabled, but due to high volume of people using simultaneously, the connection is not always reliable.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 10,
+   "audience": "관람객",
+   "category": "등록·입장",
+   "question": "How do I navigate my way around the exhibition?",
+   "answer": "We have a floorplan available in the in-cosmetics Korea app to help you navigate your way around the exhibition.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 11,
+   "audience": "참가기업",
+   "category": "기타",
+   "question": "What time can I enter the exhibition hall from on the show opening days?",
+   "answer": "Exhibitors will be able to enter the halls from 08:00 on Day 1 and 09:00 on Days 2 and 3 of the show.\nFor more detailed time table, please check the Exhibitor Manual.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 12,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "How do I access the Exhibitor Hub?",
+   "answer": "To access the Exhibitor Hub, go to the website homepage, click on 'login' in the top right-hand corner, and then enter your login details. If you have not received these details, click on 'activate your account/reset password' and these details will be sent to you in an email.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 13,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "When will the Exhibitor Manual go live and how can I access it?",
+   "answer": "The Exhibitor Manual that contains important deadline dates will ONLY be available to main standholders who have signed and returned their contract. The manual for in-cosmetics Korea will go live around 6 months out from the show. It is very important that you grant access to the individual(s) responsible for managing your participation. Your unique access details can only be issued to agents and/or contractors on receipt of written authority from you. Tha Manual can be found in the Exhibitor Hub.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 14,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "How do I register my sharers?",
+   "answer": "As Reed Exhibitions and in-cosmetics Korea only have a contractual relationship with main standholders, the sharer fee is charged to main standholder companies - not sharing companies. Sharers wishing to pay for their own registration fee should make payment arrangements directly with the main standholder. The main standholder will be able to register each sharer via the Exhibitor Hub, only after having informed their in-cosmetics Korea account manager of the exact number of sharers you would like to register. You can access the Exhibitor Hub through the 'Manage my Participation' page of the website.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 15,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "How do I book a meeting room at the show?",
+   "answer": "Please contact your local Sales Manager via our contact us page.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 16,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "Is there Wi-Fi inside the hall?",
+   "answer": "Yes, but it is highly recommended that you order a hard-wire internet connection for your stand via the Exhibitor Manual, as the Wi-Fi is public and only strong enough to send and receive emails.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 17,
+   "audience": "참가기업",
+   "category": "부스·시설",
+   "question": "When is the deadline to change my stand type?",
+   "answer": "The deadline is the 19th of May, by contacting your local Sales Manager via our contact us page.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 18,
+   "audience": "참가기업",
+   "category": "등록·입장",
+   "question": "I have a question about my exhibitor badge. Who do I contact?",
+   "answer": "Exhibitor badges will be available online in May through the Exhibitor Portal. Please contact your sales representative if you have further questions.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 19,
+   "audience": "공통",
+   "category": "미디어",
+   "question": "I am a member of the media; how do I register to attend?",
+   "answer": "To attend the event, please complete our press registration form. Media badges are restricted to publishers, editors, journalists, broadcasters, and web bloggers associated with the industry. Please be prepared to provide accreditation details during the registration process, as all press registrations are subject to a vetting procedure.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 20,
+   "audience": "공통",
+   "category": "미디어",
+   "question": "Can I use the logo for your event on my website or as my personal email signature?",
+   "answer": "Yes, you are allowed to use the in-cosmetics logo on your website and promotion. You can download the event logos in the media and press hub. Additionally, if you are an exhibitor, you can access personalized banners with your stand number in the Exhibitor Portal, which you may add to your website or use in your email signature.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 21,
+   "audience": "공통",
+   "category": "미디어",
+   "question": "Can I upload a press release to the website?",
+   "answer": "Exhibitors can upload their press releases directly to their exhibitor profile via the Exhibitor Portal. Simply log in to your profile, navigate to the relevant section, and follow the instructions to add your press release.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  },
+  {
+   "n": 22,
+   "audience": "공통",
+   "category": "미디어",
+   "question": "How can I access and use the press releases on your website?",
+   "answer": "You can view the latest press release on in-cosmetics Connect. If you wish to use any of our press releases, please ensure that you do not alter the content, and include a link back to the in-cosmetics Korea site.",
+   "source_url": "https://www.in-cosmetics.com/korea/en-gb/help/faqs.html"
+  }
+ ]
+}

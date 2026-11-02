@@ -1,0 +1,561 @@
+{
+  "site": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "n_pages": 51,
+  "pages": [
+    {
+      "url": "https://sourcinginmarket.oopy.io/",
+      "title": "코엑스 소싱인마켓 참가기업 매뉴얼",
+      "parent_url": null,
+      "logical_parent_url": null,
+      "file": "index.json",
+      "text_chars": 1985,
+      "n_attachments": 1,
+      "n_images": 13
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+      "title": "7. 부스 매뉴얼",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "file": "8ab29d78-ee68-821d-9173-8100bcec562e.json",
+      "text_chars": 347,
+      "n_attachments": 5,
+      "n_images": 5
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/90c29d78-ee68-827d-baee-01dc39f64ff9",
+      "title": "2. 부대사용 신청 제출 방법",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/49729d78-ee68-8293-b16e-011896dcdba8",
+      "file": "90c29d78-ee68-827d-baee-01dc39f64ff9.json",
+      "text_chars": 645,
+      "n_attachments": 1,
+      "n_images": 3
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/ab529d78-ee68-830a-bb56-812ed804582e",
+      "title": "4. 소싱인 비즈니스 상담회(비즈매칭) 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "file": "ab529d78-ee68-830a-bb56-812ed804582e.json",
+      "text_chars": 1239,
+      "n_attachments": 1,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/33629d78-ee68-80fa-959a-f048e60de5e6",
+      "title": "사전등록일",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "33629d78-ee68-80fa-959a-f048e60de5e6.json",
+      "text_chars": 5,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/33629d78-ee68-803c-ab2b-c8ba41959257",
+      "title": "장치공사일",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "33629d78-ee68-803c-ab2b-c8ba41959257.json",
+      "text_chars": 5,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/33629d78-ee68-801e-ba94-e09aeceac822",
+      "title": "전시일",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "33629d78-ee68-801e-ba94-e09aeceac822.json",
+      "text_chars": 3,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/33629d78-ee68-80ec-b077-cc555c0bd164",
+      "title": "철거일",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "33629d78-ee68-80ec-b077-cc555c0bd164.json",
+      "text_chars": 3,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "title": "[Section 1] 주요 체크리스트",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "50529d78-ee68-82b8-9711-81f0a1789bcb.json",
+      "text_chars": 143,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/49729d78-ee68-8293-b16e-011896dcdba8",
+      "title": "[Section 2] 각종신청 및 이용안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "49729d78-ee68-8293-b16e-011896dcdba8.json",
+      "text_chars": 62,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/bc729d78-ee68-8329-b4d6-0126ce9cc5c3",
+      "title": "[Section 3] 장치공사 및 전시품 반/출입",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "bc729d78-ee68-8329-b4d6-0126ce9cc5c3.json",
+      "text_chars": 77,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "title": "[Section 4] 참가업체 마케팅 지원 패키지",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "f1729d78-ee68-8207-a9a7-81437355ca2a.json",
+      "text_chars": 163,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/65429d78-ee68-836f-9b5e-816982a2a345",
+      "title": "[Section 5] 참가업체 사전설명회 영상 확인하기",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "65429d78-ee68-836f-9b5e-816982a2a345.json",
+      "text_chars": 58,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/c0a29d78-ee68-83f1-b16f-01531a3e30ab",
+      "title": "[Section 6] 참가업체 프로모션 가이드",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "c0a29d78-ee68-83f1-b16f-01531a3e30ab.json",
+      "text_chars": 58,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "title": "[Section 7] 선적/운송/통관",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "f8f29d78-ee68-8369-a932-81e6f877777e.json",
+      "text_chars": 84,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/70429d78-ee68-8311-8dd3-017efc08687d",
+      "title": "[Section 8] 교통 ・ 주차 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "70429d78-ee68-8311-8dd3-017efc08687d.json",
+      "text_chars": 57,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/8b529d78-ee68-82dc-8934-017e6a9a7680",
+      "title": "[Section 9] 지정 협력 업체",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "8b529d78-ee68-82dc-8934-017e6a9a7680.json",
+      "text_chars": 71,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/e9f29d78-ee68-838a-a17b-01db92c8b7c3",
+      "title": "[Section 10] 소싱인마켓 Q&A",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/",
+      "file": "e9f29d78-ee68-838a-a17b-01db92c8b7c3.json",
+      "text_chars": 42,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/08029d78-ee68-83bd-9eeb-81d67cd92720",
+      "title": "1. 전시회 개요",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "file": "08029d78-ee68-83bd-9eeb-81d67cd92720.json",
+      "text_chars": 1415,
+      "n_attachments": 0,
+      "n_images": 1
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/a9c29d78-ee68-827e-8326-01aae44b245d",
+      "title": "2. 전시회 주요일정",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "file": "a9c29d78-ee68-827e-8326-01aae44b245d.json",
+      "text_chars": 1666,
+      "n_attachments": 1,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/0a129d78-ee68-8337-b2ff-016ce39c3355",
+      "title": "3. 비상 연락망",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "file": "0a129d78-ee68-8337-b2ff-016ce39c3355.json",
+      "text_chars": 1013,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-80eb-b118-f9766b06b423",
+      "title": "6. 하이(HIGH) 소싱피칭",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "file": "3f429d78-ee68-80eb-b118-f9766b06b423.json",
+      "text_chars": 1656,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/1a429d78-ee68-822d-9370-8180c6783097",
+      "title": "1. 신청양식 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/49729d78-ee68-8293-b16e-011896dcdba8",
+      "file": "1a429d78-ee68-822d-9370-8180c6783097.json",
+      "text_chars": 1344,
+      "n_attachments": 1,
+      "n_images": 1
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/2c729d78-ee68-82d1-902e-818b71bc6fd8",
+      "title": "1. 일반 준비사항 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/bc729d78-ee68-8329-b4d6-0126ce9cc5c3",
+      "file": "2c729d78-ee68-82d1-902e-818b71bc6fd8.json",
+      "text_chars": 3501,
+      "n_attachments": 2,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d",
+      "title": "2. 전시장 및 부대시설 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/bc729d78-ee68-8329-b4d6-0126ce9cc5c3",
+      "file": "0ce29d78-ee68-83cb-8528-810a9768141d.json",
+      "text_chars": 2062,
+      "n_attachments": 0,
+      "n_images": 2
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/96929d78-ee68-828a-986b-812b5dc1ccf4",
+      "title": "3. 제반규정",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/bc729d78-ee68-8329-b4d6-0126ce9cc5c3",
+      "file": "96929d78-ee68-828a-986b-812b5dc1ccf4.json",
+      "text_chars": 3753,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/9a829d78-ee68-82bb-bfc4-01115263cdd9",
+      "title": "2026 참가업체 온라인설명회",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/65429d78-ee68-836f-9b5e-816982a2a345",
+      "file": "9a829d78-ee68-82bb-bfc4-01115263cdd9.json",
+      "text_chars": 54,
+      "n_attachments": 1,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-800b-ac13-e158ca30f1e2",
+      "title": "그립",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "3f429d78-ee68-800b-ac13-e158ca30f1e2.json",
+      "text_chars": 1164,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/01b29d78-ee68-83de-98e3-81ab2349cdfb",
+      "title": "KCI(AI 쇼호스트)",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "01b29d78-ee68-83de-98e3-81ab2349cdfb.json",
+      "text_chars": 388,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/32029d78-ee68-830b-bb8d-018dc5039e78",
+      "title": "EMI(전시회 성과 분석 서비스)",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "32029d78-ee68-830b-bb8d-018dc5039e78.json",
+      "text_chars": 2445,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/b3129d78-ee68-83c8-afab-816e990e8822",
+      "title": "코엑스 XPACE 홍보 패키지",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "b3129d78-ee68-83c8-afab-816e990e8822.json",
+      "text_chars": 280,
+      "n_attachments": 0,
+      "n_images": 9
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/8bf29d78-ee68-838a-9412-819d2e563228",
+      "title": "5. 소싱인 스토리 세미나 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "file": "8bf29d78-ee68-838a-9412-819d2e563228.json",
+      "text_chars": 634,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3ff29d78-ee68-8008-8dc2-cf0566f46684",
+      "title": "국/영문 브로슈어",
+      "parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+      "file": "3ff29d78-ee68-8008-8dc2-cf0566f46684.json",
+      "text_chars": 81,
+      "n_attachments": 2,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/ab329d78-ee68-836a-b44a-81f365969f05",
+      "title": "팝티브",
+      "parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "ab329d78-ee68-836a-b44a-81f365969f05.json",
+      "text_chars": 10,
+      "n_attachments": 0,
+      "n_images": 3
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8027-9d48-fff5d305e893",
+      "title": "굿플랜",
+      "parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "3f429d78-ee68-8027-9d48-fff5d305e893.json",
+      "text_chars": 144,
+      "n_attachments": 1,
+      "n_images": 1
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/c7829d78-ee68-824a-8d44-018f57eecc6c",
+      "title": "한국도심공항(CALT)",
+      "parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "c7829d78-ee68-824a-8d44-018f57eecc6c.json",
+      "text_chars": 3196,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/58029d78-ee68-8355-8b41-810bebf7ff66",
+      "title": "소싱인마켓 HOT ITEMS (인터뷰)",
+      "parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "58029d78-ee68-8355-8b41-810bebf7ff66.json",
+      "text_chars": 416,
+      "n_attachments": 0,
+      "n_images": 1
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f729d78-ee68-806b-a2a7-f832b21a5f27",
+      "title": "소싱포굿(Sourcing for Good)기부 캠페인",
+      "parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+      "file": "3f729d78-ee68-806b-a2a7-f832b21a5f27.json",
+      "text_chars": 1936,
+      "n_attachments": 1,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/c3129d78-ee68-8304-8fbd-81417e7cc54f",
+      "title": "1. 사전 프로모션",
+      "parent_url": "https://sourcinginmarket.oopy.io/c0a29d78-ee68-83f1-b16f-01531a3e30ab",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/c0a29d78-ee68-83f1-b16f-01531a3e30ab",
+      "file": "c3129d78-ee68-8304-8fbd-81417e7cc54f.json",
+      "text_chars": 626,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/66f29d78-ee68-8341-b5a6-81a4b44410f4",
+      "title": "2. 현장 프로모션",
+      "parent_url": "https://sourcinginmarket.oopy.io/c0a29d78-ee68-83f1-b16f-01531a3e30ab",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/c0a29d78-ee68-83f1-b16f-01531a3e30ab",
+      "file": "66f29d78-ee68-8341-b5a6-81a4b44410f4.json",
+      "text_chars": 446,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/95e29d78-ee68-8330-a7ad-01f365ef8214",
+      "title": "1. 일반 사항",
+      "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "file": "95e29d78-ee68-8330-a7ad-01f365ef8214.json",
+      "text_chars": 1196,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8073-b098-eedd5c19cc6c",
+      "title": "2. 선적 서류",
+      "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "file": "3f429d78-ee68-8073-b098-eedd5c19cc6c.json",
+      "text_chars": 1539,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-803b-a3b2-d41f7d783b89",
+      "title": "3. 포장 및 박스 MARKING",
+      "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "file": "3f429d78-ee68-803b-a3b2-d41f7d783b89.json",
+      "text_chars": 351,
+      "n_attachments": 0,
+      "n_images": 1
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8085-bfa9-e31fbf538202",
+      "title": "4. 면세물품",
+      "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "file": "3f429d78-ee68-8085-bfa9-e31fbf538202.json",
+      "text_chars": 413,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8071-b5b0-cd85f4b3dcdf",
+      "title": "5. 기타사항",
+      "parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/f8f29d78-ee68-8369-a932-81e6f877777e",
+      "file": "3f429d78-ee68-8071-b5b0-cd85f4b3dcdf.json",
+      "text_chars": 492,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/54529d78-ee68-821e-b9fe-01893983aac4",
+      "title": "1. 주차 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/70429d78-ee68-8311-8dd3-017efc08687d",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/70429d78-ee68-8311-8dd3-017efc08687d",
+      "file": "54529d78-ee68-821e-b9fe-01893983aac4.json",
+      "text_chars": 2030,
+      "n_attachments": 1,
+      "n_images": 4
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/d9e29d78-ee68-824d-bdae-0172316b8440",
+      "title": "2. 코엑스 편의시설 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/70429d78-ee68-8311-8dd3-017efc08687d",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/70429d78-ee68-8311-8dd3-017efc08687d",
+      "file": "d9e29d78-ee68-824d-bdae-0172316b8440.json",
+      "text_chars": 340,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/7a729d78-ee68-832a-9202-8178cdb4b0f4",
+      "title": "자주 하는 질문",
+      "parent_url": "https://sourcinginmarket.oopy.io/e9f29d78-ee68-838a-a17b-01db92c8b7c3",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/e9f29d78-ee68-838a-a17b-01db92c8b7c3",
+      "file": "7a729d78-ee68-832a-9202-8178cdb4b0f4.json",
+      "text_chars": 3124,
+      "n_attachments": 0,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f729d78-ee68-8000-862c-e07963ee987c",
+      "title": "소싱인마켓 2025 사례 바로가기 클릭!",
+      "parent_url": "https://sourcinginmarket.oopy.io/01b29d78-ee68-83de-98e3-81ab2349cdfb",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/01b29d78-ee68-83de-98e3-81ab2349cdfb",
+      "file": "3f729d78-ee68-8000-862c-e07963ee987c.json",
+      "text_chars": 87,
+      "n_attachments": 4,
+      "n_images": 0
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f729d78-ee68-80b6-800f-d93f75dcff72",
+      "title": "소싱인마켓 2025 사례 바로가기 클릭!",
+      "parent_url": "https://sourcinginmarket.oopy.io/32029d78-ee68-830b-bb8d-018dc5039e78",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/32029d78-ee68-830b-bb8d-018dc5039e78",
+      "file": "3f729d78-ee68-80b6-800f-d93f75dcff72.json",
+      "text_chars": 537,
+      "n_attachments": 3,
+      "n_images": 3
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8057-8867-d787f4de56f0",
+      "title": "2025 소싱인스토리가 궁금하다면?",
+      "parent_url": "https://sourcinginmarket.oopy.io/8bf29d78-ee68-838a-9412-819d2e563228",
+      "logical_parent_url": "https://sourcinginmarket.oopy.io/8bf29d78-ee68-838a-9412-819d2e563228",
+      "file": "3f429d78-ee68-8057-8867-d787f4de56f0.json",
+      "text_chars": 36,
+      "n_attachments": 0,
+      "n_images": 1
+    }
+  ],
+  "failed_or_skipped": [
+    {
+      "url": "https://sourcinginmarket.oopy.io/241a6839-fbba-80e9-94d3-f409d7de1eaf",
+      "nav_title": "전시회 주요 사항",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "reason": "sidebar nav link redirects off-host to https://copper-seashore-985.notion.site (a different Notion workspace); not crawled because only sourcinginmarket.oopy.io is in scope/allowed. Equivalent content exists on oopy as the gallery Section pages."
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/241a6839-fbba-8077-9d8d-ccb90a2ea3e0",
+      "nav_title": "각종 신청&이용 안내",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "reason": "sidebar nav link redirects off-host to https://copper-seashore-985.notion.site (a different Notion workspace); not crawled because only sourcinginmarket.oopy.io is in scope/allowed. Equivalent content exists on oopy as the gallery Section pages."
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/241a6839-fbba-80ed-a754-de6ad50b9463",
+      "nav_title": "장치공사 및 전시품 반/출입",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "reason": "sidebar nav link redirects off-host to https://copper-seashore-985.notion.site (a different Notion workspace); not crawled because only sourcinginmarket.oopy.io is in scope/allowed. Equivalent content exists on oopy as the gallery Section pages."
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/241a6839-fbba-8012-9c69-e48ce92546d9",
+      "nav_title": "참가업체 설명회 영상 확인하기",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "reason": "sidebar nav link redirects off-host to https://copper-seashore-985.notion.site (a different Notion workspace); not crawled because only sourcinginmarket.oopy.io is in scope/allowed. Equivalent content exists on oopy as the gallery Section pages."
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/24da6839-fbba-80da-9260-d2f78f347487",
+      "nav_title": "참가업체 마케팅 지원 패키지",
+      "parent_url": "https://sourcinginmarket.oopy.io/",
+      "reason": "sidebar nav link redirects off-host to https://copper-seashore-985.notion.site (a different Notion workspace); not crawled because only sourcinginmarket.oopy.io is in scope/allowed. Equivalent content exists on oopy as the gallery Section pages."
+    },
+    {
+      "url": "https://sourcinginmarket.oopy.io/2a2a6839-fbba-8085-aa06-f59813504f2c",
+      "nav_title": "2025 회차 부스 매뉴얼 (requested extra page)",
+      "parent_url": null,
+      "reason": "no longer served on oopy: browser navigation is redirected to the current root page https://sourcinginmarket.oopy.io/ (same-origin fetch fails on a cross-origin redirect hop). No 2025 content could be collected; no edition_note files written."
+    }
+  ],
+  "deduplicated": [
+    {
+      "url": "https://sourcinginmarket.oopy.io/3b029d78-ee68-8213-ad00-81748b656273",
+      "reason": "redirects to / (root page id); deduplicated"
+    }
+  ]
+}

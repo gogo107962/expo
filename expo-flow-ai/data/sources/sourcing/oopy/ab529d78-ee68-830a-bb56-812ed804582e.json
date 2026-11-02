@@ -1,0 +1,29 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/ab529d78-ee68-830a-bb56-812ed804582e",
+  "title": "4. 소싱인 비즈니스 상담회(비즈매칭) 안내",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "4. 소싱인 비즈니스 상담회(비즈매칭) 안내\n해당 페이지에서는 소싱인 비즈니스 상담회(비즈매칭)에 대한 안내를 확인할 수 있습니다.  \n상담회 종류와 대상, 개요, 상담회 신청부터 매칭 프로세스 등을 한눈에 볼 수 있어요!\n1. 유통 바이어 상담회\n항목 | 내용\n대상 | 소싱인마켓 2026  참가기업 중 E-소싱플랫폼에 제품등록을 완료한 기업\n개요 | 사전 매칭 없이 바이어의 현장 부스 방문 및 상담 예정\n2. MD 구매 상담회\n소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf\n963 KiB\n항목 | 내용\n대상 | 소싱인마켓 2026 참가기업\n개요 | 카테고리별 온·오프라인 채널 담당 MD 150여명을 초청하여 참가기업 입점상담 지원\n매칭 프로세스 | 1. 회원가입 ① 상담회 전용 사이트 접속 후, 우측 상단 회원가입 버튼 클릭!(‘기업’ 소속으로 회원가입 필수) 상담신청 바로가기 (https://dream-matching.net/) 2. 행사신청 ① ‘2026 소싱인마켓’ 행사이미지 클릭! ② 행사신청 정보 기입 & 상담날짜, 상담시간 설정필수! ③ ‘행사신청’ 버튼 클릭 후, 관리자가 승인할때까지 대기 3. 상담신청 용어설명 ① 나의 신청 : 참가기업이 MD에게 참가신청 ② 상호 신청 : 참가기업이 MD에게 상담 신청 후 MD가 상담 수락, 또는 MD가 참가기업에게 상담 신청 후 참가기업이 상담 수락 (매칭확률 가장 높음★) ③ 상대 신청 : MD가 참가기업에게 상담신청 4. 상담신청 ① 행사신청 관리자 승인완료 후, 행사이미지를 클릭해서 마이페이지 접속 ② 상담신청 버튼 클릭 ③ 관심있는 MD의 상세정보 클릭 ④ 관심있는 MD에게 상담신청 요청(최대 6건까지 상담신청 가능★) ⑤ 신청현황 확인 & 원하는 상담 순서가 있을경우, 화살표를 이용하여 상담 우선순위 조정 ⑥ MD에게 상담신청을 받았을 경우, 수락 or 거절버튼을 꼭 누르기! ⑦ 수락버튼을 누를 경우 상호신청으로 표시되고, 거절 버튼을 누르면 상담취소로 표시 상호신청이 완료되었어도 상담확정이 확정된 부분은 아니며, 참가기업당 평균 3-4회만 상담진행\n3. 해외 바이어 초청 상담회\n항목 | 내용\n대상 | 소싱인마켓 2026 참가기업\n개요 | 사전매칭 없이 해외 바이어의 현장 부스 방문 및 상담 예정\n4. 소싱 인사이트 상담회\n항목 | 내용\n대상 | 소싱인마켓 2026 참여기업 중 1인 창업자, 스타트업, 스몰브랜드(3인 이하)\n운영 방식 | 추후 안내 예정\n신청 페이지 | 추후 안내 예정\n뒤로가기",
+  "attachments": [
+    {
+      "block_id": "3f729d78-ee68-80cd-8e07-ca3d3b9cfa9d",
+      "href": null,
+      "kind": "file",
+      "name": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+      "size": "963 KiB",
+      "source": "attachment:954269aa-fbd9-4bff-a429-2ceea86ea9cd:소싱인마켓_2026_MD_구매상담회_상담_매칭_신청_가이드_기업.pdf"
+    }
+  ],
+  "images": [],
+  "external_links": [
+    {
+      "href": "https://dream-matching.net/",
+      "text": "https://dream-matching.net/"
+    }
+  ],
+  "page_id": "ab529d78-ee68-830a-bb56-812ed804582e",
+  "notion_parent_id": "5fb29d78-ee68-8214-a783-81b277181899",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+  "discovered_via": "content-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}

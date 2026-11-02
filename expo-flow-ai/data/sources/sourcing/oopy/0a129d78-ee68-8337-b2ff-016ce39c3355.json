@@ -1,0 +1,20 @@
+{
+  "url": "https://sourcinginmarket.oopy.io/0a129d78-ee68-8337-b2ff-016ce39c3355",
+  "title": "3. 비상 연락망",
+  "parent_url": "https://sourcinginmarket.oopy.io/",
+  "collected_at": "2026-11-02",
+  "text": "3. 비상 연락망\n해당 페이지에서는 전시회 비상 연락망을 확인할 수 있습니다.  \n전시주최사무국 코엑스 전시 담당자의 연락처와 담당 업무 내용을 확인할 수 있어요\n협력업체 부스 설치, 가구, 초청 등록 등의 정보를 확인할 수 있어요 \n전시회 준비 중에 궁금한 점이 생기면 언제든 연락해주세요!\n 전시 주최 사무국\n담당 | 성명 및 직책 | 전화 | 이메일\n총괄 | 이인희 선임부장 | 02-6000-1399 | mathlee@coex.co.kr\n국내 | 김유미 주임 | 02-6000-8091 | youmi@coex.co.kr\n홍보 | 송윤화 주임 | 02-6000-8694 | syh1014@coex.co.kr\n국내 | 장지민 주임 | 02-6000-8576 | jjm@coex.co.kr\n 협력 업체\n회사 | 협력업체명 | 전화 | 비고\n프로디자인 | 조립부스 | 010-2046-1814 | \n우인디자인 | 알파, 프리미엄부스 | 010-9283-0002 | \n나노전기 | 전기공사 | 010-9550-6568 | \n태성 | 바닥, 파이텍스 | 010-3356-0969 | \n고벤트 | 등록, RF시스템 | 010-8563-5174 | \n이레렌탈 | 비품임대 | 02-551-6893/6890 | • eraerent@daum.net • eraerent777@naver.com\nKTNET | LAN 설치 | 010-8563-1420 | \nSK Broadband | 무선LAN 설치 | 02-6000-1588 | \n고려가스산업 | 급배수, 압축공기 | 010-6215-9971 | \n광고사인물 | 라이브피알 | 010-6308-7089 | \n경비 | TSC | 010-3334-2078 | \n전시장 청소 | 녹색사람들 | 02-855-5102 | \n코엑스 의무실 | 코엑스 1층 서문 옆 | 02-6000-1119 | \n주차고객 서비스센터 | 주차권 구매 및 기타 | 02-6002-7130 | \n코엑스 지정 협력업체 확인하기\n [협력업체] 비품임대 연락처 : 이레렌탈 02-551-6893/6890\n뒤로가기",
+  "attachments": [],
+  "images": [],
+  "external_links": [
+    {
+      "href": "https://business.coex.co.kr/exhibition-hall/cooperative-firm/",
+      "text": "코엑스 지정 협력업체 확인하기"
+    }
+  ],
+  "page_id": "0a129d78-ee68-8337-b2ff-016ce39c3355",
+  "notion_parent_id": "5fb29d78-ee68-8214-a783-81b277181899",
+  "logical_parent_url": "https://sourcinginmarket.oopy.io/50529d78-ee68-82b8-9711-81f0a1789bcb",
+  "discovered_via": "nav-link",
+  "extraction_note": "text = innerText of the rendered oopy page frame (.notion-frame .notion-scroller), captured in the built-in browser; leading/trailing whitespace trimmed only. Notion simple tables were rewritten to one row per line with cells joined by \" | \" (line breaks inside a single cell collapsed to one space). Attachment href is null because Notion file blocks expose no static link (the signed URL is generated on click); \"source\" is the file reference from the page recordMap. Built-in Notion icon images (/icons/*.svg) were omitted from images[]."
+}
