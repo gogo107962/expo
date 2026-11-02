@@ -1,0 +1,25 @@
+{
+ "url": "https://copper-seashore-985.notion.site/241a6839fbba80779d8dccb90a2ea3e0",
+ "title": "[Section 6] 각종신청 및 이용안내",
+ "parent_url": null,
+ "collected_at": "2026-11-02",
+ "text": "INDEX\n1. 신청양식 안내\n2. 참가신청서 및 부대사용 신청 제출 방법\nHOME",
+ "attachments": [],
+ "images": [],
+ "external_links": [],
+ "page_id": "241a6839-fbba-8077-9d8d-ccb90a2ea3e0",
+ "notion_parent_id": "241a6839-fbba-8180-8516-000b4445e575",
+ "notion_parent_table": "collection",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba8005a2dcce0b9a12c690?pvs=25",
+   "text": "HOME"
+  }
+ ],
+ "child_page_ids": [
+  "24ba6839-fbba-806b-9c94-f63f8fafec94",
+  "24ba6839-fbba-80c9-9eec-f5e0ee0d008d"
+ ],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "cddcdc2ae9806df0"
+}

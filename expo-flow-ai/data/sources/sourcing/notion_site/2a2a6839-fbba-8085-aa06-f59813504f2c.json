@@ -1,0 +1,60 @@
+{
+ "url": "https://copper-seashore-985.notion.site/2a2a6839fbba8085aa06f59813504f2c",
+ "title": "6. 부스 매뉴얼",
+ "parent_url": null,
+ "collected_at": "2026-11-02",
+ "text": "해당 페이지에서는 조립부스, 프리미엄부스 매뉴얼을 확인하실 수 있는 페이지입니다. \n1. 조립부스 매뉴얼\n소싱인마켓 2025 조립부스 국문 매뉴얼.pdf\n소싱인마켓 2025 조립부스 영문 매뉴얼.pdf\n2. 프리미엄 부스 매뉴얼\n소싱인마켓 2025 프리미엄부스 국문 매뉴얼\n소싱인마켓 2025 프리미엄부스 영문 매뉴얼\n뒤로가기",
+ "attachments": [
+  {
+   "block_id": "2a2a6839-fbba-8077-95df-d88e0d36863f",
+   "kind": "file",
+   "name": "소싱인마켓 2025 조립부스 국문 매뉴얼.pdf",
+   "size": "1.3 MiB",
+   "source": "attachment:2c3f146e-adb3-4029-9660-518885bda856:소싱인마켓_2025_조립부스_국문_매뉴얼.pdf"
+  },
+  {
+   "block_id": "2a2a6839-fbba-8005-8cf5-dbbd6ec80877",
+   "kind": "file",
+   "name": "소싱인마켓 2025 조립부스 영문 매뉴얼.pdf",
+   "size": "1.3 MiB",
+   "source": "attachment:078505c6-0127-4094-b730-8e635f689b05:소싱인마켓_2025_조립부스_영문_매뉴얼.pdf"
+  },
+  {
+   "block_id": "2a4a6839-fbba-80f3-8a96-e69f4042c7c1",
+   "kind": "file",
+   "name": "소싱인마켓 2025 프리미엄부스 국문 매뉴얼",
+   "source": "https://drive.google.com/file/d/1PZQMcSvV4VcoOPdWr0o548Y6uQWN4yeP/view?usp=sharing"
+  },
+  {
+   "block_id": "2afa6839-fbba-803d-9c09-fb45172f5f25",
+   "kind": "file",
+   "name": "소싱인마켓 2025 프리미엄부스 영문 매뉴얼",
+   "source": "https://drive.google.com/file/d/1oGgdNs-mPMJWSYEFKvIA6Oi4cr_fOjQ3/view?usp=sharing"
+  }
+ ],
+ "images": [
+  {
+   "block_id": "2a3a6839-fbba-8046-aa28-fc00ab15a248",
+   "source": "attachment:127190f9-e08c-4073-ad85-81ef909a2b21:image.png",
+   "caption": ""
+  },
+  {
+   "block_id": "2a4a6839-fbba-80d7-b3a3-e58610bae40f",
+   "source": "attachment:924c2e66-50e8-489c-a17a-2ef2917f14cd:image.png",
+   "caption": ""
+  }
+ ],
+ "external_links": [],
+ "page_id": "2a2a6839-fbba-8085-aa06-f59813504f2c",
+ "notion_parent_id": "241a6839-fbba-80f5-b62a-dd72c0163bff",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba80e994d3f409d7de1eaf?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "29d4ae08676774b2"
+}

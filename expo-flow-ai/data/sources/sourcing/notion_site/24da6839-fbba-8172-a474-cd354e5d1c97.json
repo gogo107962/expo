@@ -1,0 +1,29 @@
+{
+ "url": "https://copper-seashore-985.notion.site/24da6839fbba8172a474cd354e5d1c97",
+ "title": "1. 참가업체 사전설명회 확인하기",
+ "parent_url": "https://copper-seashore-985.notion.site/241a6839fbba80129c69e48ce92546d9",
+ "collected_at": "2026-11-02",
+ "text": "소싱인마켓 2025 참가업체 사전설명회 바로가기\n뒤로가기",
+ "attachments": [
+  {
+   "block_id": "26fa6839-fbba-80d7-b6e2-ff4c933ff823",
+   "kind": "file",
+   "name": "소싱인마켓 2025 참가업체 사전설명회 바로가기",
+   "source": "https://drive.google.com/file/d/1CyQhsTuCcxugwzKKwjqWl27fH_xxqYiM/view?usp=sharing"
+  }
+ ],
+ "images": [],
+ "external_links": [],
+ "page_id": "24da6839-fbba-8172-a474-cd354e5d1c97",
+ "notion_parent_id": "24da6839-fbba-8061-a599-c6d54b40c7a0",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba80129c69e48ce92546d9?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "f32b2756d51f5f82"
+}

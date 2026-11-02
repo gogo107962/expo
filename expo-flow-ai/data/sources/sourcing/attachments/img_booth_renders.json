@@ -1,0 +1,76 @@
+{
+ "name": "7. 부스 매뉴얼 — 부스 렌더 이미지 5종 사양 패널",
+ "source_url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+ "found_on": "7. 부스 매뉴얼 — https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+ "method": "이미지 전사",
+ "images": [
+  {
+   "key": "booth_render_assembly",
+   "page": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+   "page_title": "7. 부스 매뉴얼",
+   "block_id": "40929d78-ee68-80d2-a4c5-c014a657749a",
+   "file": "image.png",
+   "natural": [
+    1519,
+    916
+   ],
+   "text": "[이미지 전사] (조립부스 렌더 — 조립부스 매뉴얼 p.3 시안과 동일 구성)\n(렌더 라벨) 회사명이 들어가요 Company Name / C100\n★ 1부스/2면오픈형태 (코너부스)    ★ 1부스/1면오픈형태 (사이부스)\n★안내데스크는 부스 수에 상관없이 업체 당 1set 기본 제공입니다.\n★부스 시안의 현수막 및 부스색은 변동 될 수 있습니다.\n  부스 사이즈에는 변동이 없으므로 부스 규격과, 기본제공내용 참고 부탁드립니다.\n장치시공내역\n옥타 시스템 1식\n안내데스크&접의자 1세트\n파이텍스 9m²\n스포트라이트 5개\n콘센트(2구/220V) 1개\n현수막 & 안내데스크 캘지 1식",
+   "notes": "우측 하단의 \"3\"은 원본 페이지 번호."
+  },
+  {
+   "key": "booth_render_alpha",
+   "page": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+   "page_title": "7. 부스 매뉴얼",
+   "block_id": "3fe29d78-ee68-80d7-b927-db3a7909711e",
+   "file": "image.png",
+   "natural": [
+    1577,
+    845
+   ],
+   "text": "[이미지 전사] (알파부스 렌더)\n(렌더 라벨) Sourcing in Market / 참가업체명 COMPANY NAME / A01 / Sourcing in Market 2026 / 소싱인 마켓 2026 / COMPANY NAME\n※ 위의 시안은 코너부스 2면 오픈 형태입니다.\n장치시공내역\n옥타 시스템 1 식\n파이텍스(바닥) 9 ㎡\n상호간판A (상부현수막) 2760x1010mm\n서브간판B (도광판) 1755x355 mm\n안내데스크&의자 1set\n주광색 스포트라이트 4 개\n콘센트 (2구/220V-1kw) 1 개",
+   "notes": ""
+  },
+  {
+   "key": "booth_render_premiumA",
+   "page": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+   "page_title": "7. 부스 매뉴얼",
+   "block_id": "3fe29d78-ee68-803e-8d2a-c26bcc97269d",
+   "file": "image.png",
+   "natural": [
+    1571,
+    865
+   ],
+   "text": "[이미지 전사] (프리미엄 A타입 렌더로 추정 — 1면 오픈)\n(렌더 라벨) 참가업체명 COMPANY NAME / B01 / 소싱인 마켓 2026 / Sourcing in Market 2026 / COMPANY NAME\n※ 위의 시안은 1면 오픈 형태입니다.\n장치시공내역\n아트월 시스템 1 식\n상호간판 (도광판) 1755x355 mm\n안내데스크&접의자 1 set\n파이텍스 9 ㎡\n암스포트라이트 3 개\n콘센트 (2구/220V) 1개",
+   "notes": "이미지 자체에 A/B 타입 표기 없음. 1면 오픈 형태로 프리미엄 A 매뉴얼(1면 오픈) 사양과 일치하므로 A타입으로 추정."
+  },
+  {
+   "key": "booth_render_premiumB",
+   "page": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+   "page_title": "7. 부스 매뉴얼",
+   "block_id": "3fe29d78-ee68-8053-98ee-fc3ba2d29b7a",
+   "file": "image.png (캡션: B타입)",
+   "natural": [
+    1540,
+    791
+   ],
+   "text": "[이미지 전사] (캡션: B타입)\n(렌더 라벨) 참가업체명 COMPANY NAME / Sourcing in Market 2026 / COMPANY NAME\n※ 위의 시안은 2면 오픈 형태입니다.\n장치시공내역\n아트월 시스템 1 식\n상호간판 (도광판) 1755x355 mm\n안내데스크&접의자 1 set\n파이텍스 9 ㎡\n암스포트라이트 3 개\n콘센트 (2구/220V) 1개",
+   "notes": "노션 이미지 캡션 \"B타입\"."
+  },
+  {
+   "key": "booth_render_pixel",
+   "page": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+   "page_title": "7. 부스 매뉴얼",
+   "block_id": "3fb29d78-ee68-80b9-9a62-c904654ab9eb",
+   "file": "image.png",
+   "natural": [
+    1614,
+    1104
+   ],
+   "text": "[이미지 전사] (픽셀마켓 부스 타입 — 픽셀마켓 매뉴얼 p.4와 동일 내용)\n| 부스 타입  총 3가지 타입 중 선택할 수 있습니다.\nA 카운터형 — 상담/응대에 적합한 카운터 중심 구성 — 카운터사이즈 800*350*907 / 의자 컬러 랜덤 / *A 카운터는 B 일반전시대와 동일 제품으로 뒷쪽에 상품 보관 가능\nB 일반 전시대 — 제품 진열에 적합한 기본형 전시 구성 — 전시대사이즈 800*350*907 / 의자 컬러 랜덤\nC 타공판 + 기울기 선반형 — 타공판과 기울기 선반을 결합한 확장 진열 구성 — 전시대사이즈 800*319*1403 / 의자 컬러 랜덤",
+   "notes": "A 카운터 하단의 작은 글씨는 픽셀마켓 매뉴얼 PDF p.4 텍스트와 대조하여 기재."
+  }
+ ],
+ "text": "[booth_render_assembly / block 40929d78-ee68-80d2-a4c5-c014a657749a]\n[이미지 전사] (조립부스 렌더 — 조립부스 매뉴얼 p.3 시안과 동일 구성)\n(렌더 라벨) 회사명이 들어가요 Company Name / C100\n★ 1부스/2면오픈형태 (코너부스)    ★ 1부스/1면오픈형태 (사이부스)\n★안내데스크는 부스 수에 상관없이 업체 당 1set 기본 제공입니다.\n★부스 시안의 현수막 및 부스색은 변동 될 수 있습니다.\n  부스 사이즈에는 변동이 없으므로 부스 규격과, 기본제공내용 참고 부탁드립니다.\n장치시공내역\n옥타 시스템 1식\n안내데스크&접의자 1세트\n파이텍스 9m²\n스포트라이트 5개\n콘센트(2구/220V) 1개\n현수막 & 안내데스크 캘지 1식\n\n[booth_render_alpha / block 3fe29d78-ee68-80d7-b927-db3a7909711e]\n[이미지 전사] (알파부스 렌더)\n(렌더 라벨) Sourcing in Market / 참가업체명 COMPANY NAME / A01 / Sourcing in Market 2026 / 소싱인 마켓 2026 / COMPANY NAME\n※ 위의 시안은 코너부스 2면 오픈 형태입니다.\n장치시공내역\n옥타 시스템 1 식\n파이텍스(바닥) 9 ㎡\n상호간판A (상부현수막) 2760x1010mm\n서브간판B (도광판) 1755x355 mm\n안내데스크&의자 1set\n주광색 스포트라이트 4 개\n콘센트 (2구/220V-1kw) 1 개\n\n[booth_render_premiumA / block 3fe29d78-ee68-803e-8d2a-c26bcc97269d]\n[이미지 전사] (프리미엄 A타입 렌더로 추정 — 1면 오픈)\n(렌더 라벨) 참가업체명 COMPANY NAME / B01 / 소싱인 마켓 2026 / Sourcing in Market 2026 / COMPANY NAME\n※ 위의 시안은 1면 오픈 형태입니다.\n장치시공내역\n아트월 시스템 1 식\n상호간판 (도광판) 1755x355 mm\n안내데스크&접의자 1 set\n파이텍스 9 ㎡\n암스포트라이트 3 개\n콘센트 (2구/220V) 1개\n\n[booth_render_premiumB / block 3fe29d78-ee68-8053-98ee-fc3ba2d29b7a]\n[이미지 전사] (캡션: B타입)\n(렌더 라벨) 참가업체명 COMPANY NAME / Sourcing in Market 2026 / COMPANY NAME\n※ 위의 시안은 2면 오픈 형태입니다.\n장치시공내역\n아트월 시스템 1 식\n상호간판 (도광판) 1755x355 mm\n안내데스크&접의자 1 set\n파이텍스 9 ㎡\n암스포트라이트 3 개\n콘센트 (2구/220V) 1개\n\n[booth_render_pixel / block 3fb29d78-ee68-80b9-9a62-c904654ab9eb]\n[이미지 전사] (픽셀마켓 부스 타입 — 픽셀마켓 매뉴얼 p.4와 동일 내용)\n| 부스 타입  총 3가지 타입 중 선택할 수 있습니다.\nA 카운터형 — 상담/응대에 적합한 카운터 중심 구성 — 카운터사이즈 800*350*907 / 의자 컬러 랜덤 / *A 카운터는 B 일반전시대와 동일 제품으로 뒷쪽에 상품 보관 가능\nB 일반 전시대 — 제품 진열에 적합한 기본형 전시 구성 — 전시대사이즈 800*350*907 / 의자 컬러 랜덤\nC 타공판 + 기울기 선반형 — 타공판과 기울기 선반을 결합한 확장 진열 구성 — 전시대사이즈 800*319*1403 / 의자 컬러 랜덤",
+ "notes": "oopy 이미지 프록시(oopy.lazyrockets.com)로 원본 해상도 이미지를 브라우저 캔버스에 확대 표시 후 스크린샷으로 육안 전사. 사진·도면 속 장식 문구는 생략하고 \"(사진: …)\"로 표시.",
+ "collected_at": "2026-11-02"
+}

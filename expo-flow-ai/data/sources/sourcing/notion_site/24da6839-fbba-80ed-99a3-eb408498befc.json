@@ -1,0 +1,45 @@
+{
+ "url": "https://copper-seashore-985.notion.site/24da6839fbba80ed99a3eb408498befc",
+ "title": "미리디 조립부스 홍보 패키지",
+ "parent_url": "https://copper-seashore-985.notion.site/24da6839fbba80da9260d2f78f347487",
+ "collected_at": "2026-11-02",
+ "text": " [소싱인마켓 2025 X 미리디] 홍보 패키지 안내페이지\n[미리디]소싱인마켓 안내페이지_V2\n[소싱인마켓 2025 X 미리디] 디자인 상담 신청\n2025 소싱인마켓 박람회 상담창구\n뒤로가기",
+ "attachments": [],
+ "images": [
+  {
+   "block_id": "2a4a6839-fbba-80ca-bea2-ffb9a29c4771",
+   "source": "attachment:5b8cdcb8-54d1-4288-818c-5c2d847effa3:미리디_안내페이지_최종.jpg",
+   "caption": ""
+  }
+ ],
+ "external_links": [
+  {
+   "href": "https://www.miricanvas.com/s/3171",
+   "text": "[소싱인마켓 2025 X 미리디] 홍보 패키지 안내페이지"
+  },
+  {
+   "href": "https://www.miricanvas.com/s/3171",
+   "text": "[미리디]소싱인마켓 안내페이지_V2"
+  },
+  {
+   "href": "https://docs.google.com/forms/d/e/1FAIpQLScQeCaIqQsFIMaHbuziwwJB7uoDxxpeXqMzap57OmChfOd9CQ/viewform",
+   "text": "[소싱인마켓 2025 X 미리디] 디자인 상담 신청"
+  },
+  {
+   "href": "https://docs.google.com/forms/d/e/1FAIpQLScQeCaIqQsFIMaHbuziwwJB7uoDxxpeXqMzap57OmChfOd9CQ/viewform",
+   "text": "2025 소싱인마켓 박람회 상담창구"
+  }
+ ],
+ "page_id": "24da6839-fbba-80ed-99a3-eb408498befc",
+ "notion_parent_id": "24da6839-fbba-811d-9ae8-f076b1e0049e",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/24da6839fbba80da9260d2f78f347487?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "e9155a854c1442e3"
+}

@@ -1,0 +1,56 @@
+{
+ "url": "https://copper-seashore-985.notion.site/24da6839fbba80f5b424f9dc27c5eeed",
+ "title": "KCI AI 쇼호스트",
+ "parent_url": "https://copper-seashore-985.notion.site/24da6839fbba80da9260d2f78f347487",
+ "collected_at": "2026-11-02",
+ "text": "소싱인마켓 2025 X KCI \npublebuble.com\n1754533782.9974_68940f96-e8fc-4b71-9618-421c01e255b5.mp4\n1754533848.0703_68940fd8-59a4-4d51-9d6a-420b01e255b5.mp4\n1754533920.1883_68941020-6e08-4f47-a09e-421501e255b5.mp4\n1754534012.0337_6894107c-6a1c-4392-a00d-421501e255b5.mp4\n뒤로가기",
+ "attachments": [
+  {
+   "block_id": "25da6839-fbba-8089-a110-c13d729650c9",
+   "kind": "video",
+   "name": "1754533782.9974_68940f96-e8fc-4b71-9618-421c01e255b5.mp4",
+   "size": "458.2 KB",
+   "source": "attachment:94387b00-95d5-4ca6-8210-fa86432ab1a6:1754533782.9974_68940f96-e8fc-4b71-9618-421c01e255b5.mp4"
+  },
+  {
+   "block_id": "25da6839-fbba-80cd-93cc-ebea8b084ff7",
+   "kind": "video",
+   "name": "1754533848.0703_68940fd8-59a4-4d51-9d6a-420b01e255b5.mp4",
+   "size": "610.6 KB",
+   "source": "attachment:bb50b49c-daca-4a73-abf0-b49687f75e1c:1754533848.0703_68940fd8-59a4-4d51-9d6a-420b01e255b5.mp4"
+  },
+  {
+   "block_id": "25da6839-fbba-804a-b0d6-f1b2df007b51",
+   "kind": "video",
+   "name": "1754533920.1883_68941020-6e08-4f47-a09e-421501e255b5.mp4",
+   "size": "581 KB",
+   "source": "attachment:d3101979-8211-4ad9-a5f6-4fba44c141da:1754533920.1883_68941020-6e08-4f47-a09e-421501e255b5.mp4"
+  },
+  {
+   "block_id": "25da6839-fbba-8012-ac8b-d27909c6fa88",
+   "kind": "video",
+   "name": "1754534012.0337_6894107c-6a1c-4392-a00d-421501e255b5.mp4",
+   "size": "312 KB",
+   "source": "attachment:af780f82-83bb-4192-a991-46d2f67cd2d9:1754534012.0337_6894107c-6a1c-4392-a00d-421501e255b5.mp4"
+  }
+ ],
+ "images": [],
+ "external_links": [
+  {
+   "href": "https://publebuble.com/b/kci",
+   "text": "publebuble.com"
+  }
+ ],
+ "page_id": "24da6839-fbba-80f5-b424-f9dc27c5eeed",
+ "notion_parent_id": "24da6839-fbba-811d-9ae8-f076b1e0049e",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/24da6839fbba80da9260d2f78f347487?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "414e3e33418ee723"
+}

@@ -1,0 +1,28 @@
+{
+ "url": "https://copper-seashore-985.notion.site/29da6839fbba806b8bccf3ba5169b3db",
+ "title": "5. 소싱인 스토리 세미나 안내",
+ "parent_url": "https://copper-seashore-985.notion.site/241a6839fbba80e994d3f409d7de1eaf",
+ "collected_at": "2026-11-02",
+ "text": "해당 페이지에서는 소싱인 스토리 세미나에 대한 안내를 확인할 수 있습니다.  \n소싱인 스토리의 주제, 연사, 신청 방법 등을 한눈에 볼 수 있어요!\n1. 소싱인 스토리 안내\n뒤로가기",
+ "attachments": [],
+ "images": [
+  {
+   "block_id": "2aea6839-fbba-80eb-a6e3-ff3d9693588b",
+   "source": "attachment:d59fe317-e915-48b1-8c99-9171f1811430:소싱인마켓_2025_세미나.jpg",
+   "caption": ""
+  }
+ ],
+ "external_links": [],
+ "page_id": "29da6839-fbba-806b-8bcc-f3ba5169b3db",
+ "notion_parent_id": "241a6839-fbba-80f5-b62a-dd72c0163bff",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba80e994d3f409d7de1eaf?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "bddff562d30066c6"
+}

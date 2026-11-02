@@ -1,0 +1,52 @@
+{
+ "url": "https://copper-seashore-985.notion.site/24ba6839fbba80c99eecf5e0ee0d008d",
+ "title": "2. 참가신청서 및 부대사용 신청 제출 방법",
+ "parent_url": "https://copper-seashore-985.notion.site/241a6839fbba80779d8dccb90a2ea3e0",
+ "collected_at": "2026-11-02",
+ "text": "해당 페이지에서는 참가신청서 및 부대사용 신청 제출 방법을 확인할 수 있습니다.  \n참가업체 부스 신청 시, 아래 링크를 통해 신청서를 제출해주셔야 하니 반드시 참고해주세요!\n 소싱인마켓 2025  참가신청 바로가기\n\n✅ 소싱인마켓 사무국의 참가신청 승인 및 계약금 인보이스(30%) 송부\n→ 계약금 인보이스 발행일로부터 7일 내 계약금 납부\n✅ 부대사용 추가 신청(~25.10.31)\n✅ 전체 참가비 납부 및 최종 참가 확정 (~25.10.31)\n1. 소싱인마켓 2025 페이지 접속 및 참가기업 로그인\n👉🏻 소싱인마켓 2025  참가신청 바로가기\n2. 로그인  후 소싱인마켓 2025 참가 버튼 클릭\n3. 참가신청서 클릭 후 약관동의, 신청 정보 입력하기\n4. 소싱인마켓 사무국에서 신청서 확인 후 계약금 인보이스 송부\n서울국제소싱페어 사무국에서 참가신청 승인 및 계약금 인보이스(30%)를 송부하셔야 합니다. \n계약금 인보이스 발행일로부터 7일 내에 계약금 납부\n5. 부대사용  신청(~25.10.31)\n6. 소싱인마켓 사무국에서 부대사용 신청 내역 확인 후, 참가비 잔금 인보이스 송부\n6. 전체 참가비 납부 및 최종 참가 확정 (~25.10.31)\n뒤로가기",
+ "attachments": [],
+ "images": [
+  {
+   "block_id": "28da6839-fbba-809b-b43c-e41b6195c640",
+   "source": "attachment:74faef8b-626b-4e36-bbbe-808efa16effc:image.png",
+   "caption": ""
+  },
+  {
+   "block_id": "28da6839-fbba-80bc-bdb7-ce920f3c2b60",
+   "source": "attachment:511161d9-dcd8-42a6-aab0-81c2f95cdbda:image.png",
+   "caption": ""
+  },
+  {
+   "block_id": "28da6839-fbba-80fe-aa06-dee5de6d8753",
+   "source": "attachment:fa7de05a-da78-40f7-9227-81858f223808:image.png",
+   "caption": ""
+  },
+  {
+   "block_id": "28da6839-fbba-80d8-8d70-e714c8cd0066",
+   "source": "attachment:df201201-5ba7-42dc-a666-9216f13c251d:image.png",
+   "caption": ""
+  }
+ ],
+ "external_links": [
+  {
+   "href": "https://sourcinginmarket2025.ems.coex.co.kr/",
+   "text": " 소싱인마켓 2025  참가신청 바로가기"
+  },
+  {
+   "href": "https://sourcinginmarket2025.ems.coex.co.kr/",
+   "text": "👉🏻 소싱인마켓 2025  참가신청 바로가기"
+  }
+ ],
+ "page_id": "24ba6839-fbba-80c9-9eec-f5e0ee0d008d",
+ "notion_parent_id": "241a6839-fbba-808a-9f59-cf289e3a2f76",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba80779d8dccb90a2ea3e0?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "d21a2149fbd0071f"
+}

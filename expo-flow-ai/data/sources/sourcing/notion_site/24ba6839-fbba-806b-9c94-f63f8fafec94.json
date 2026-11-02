@@ -1,0 +1,42 @@
+{
+ "url": "https://copper-seashore-985.notion.site/24ba6839fbba806b9c94f63f8fafec94",
+ "title": "1. 신청양식 안내",
+ "parent_url": "https://copper-seashore-985.notion.site/241a6839fbba80779d8dccb90a2ea3e0",
+ "collected_at": "2026-11-02",
+ "text": "해당 페이지에서는 신청 양식 안내 사항을 확인할 수 있습니다.  \n전시 참가 시 필수적으로 제출해야 하는 서류 양식과 설명을 참고하신 후, 코엑스 홈페이지에서 온라인 제출을 해주셔야 합니다. \n📄 신청양식 및 제출방법 안내\n✅  소싱인마켓 2025  신청서 제출 바로가기\n뒤로가기",
+ "attachments": [],
+ "images": [
+  {
+   "block_id": "29da6839-fbba-8026-ab0d-ce32b01b6068",
+   "source": "attachment:fe94d2c2-3152-4ed8-952b-49fe840cd6a9:참가업체_매뉴얼_수정.jpg",
+   "caption": ""
+  },
+  {
+   "block_id": "24ba6839-fbba-80e7-aa32-f627119b5dbe",
+   "source": "attachment:627d5575-5ae5-40d5-ad63-fae4aea27dc1:스크린샷_2025-08-10_오후_7.14.54.png",
+   "caption": ""
+  }
+ ],
+ "external_links": [
+  {
+   "href": "https://sourcinginmarket2025.ems.coex.co.kr/",
+   "text": "코엑스 홈페이지"
+  },
+  {
+   "href": "https://sourcinginmarket2025.ems.coex.co.kr/",
+   "text": " 소싱인마켓 2025  신청서 제출 바로가기"
+  }
+ ],
+ "page_id": "24ba6839-fbba-806b-9c94-f63f8fafec94",
+ "notion_parent_id": "241a6839-fbba-808a-9f59-cf289e3a2f76",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba80779d8dccb90a2ea3e0?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "8afaa3074ecdd821"
+}

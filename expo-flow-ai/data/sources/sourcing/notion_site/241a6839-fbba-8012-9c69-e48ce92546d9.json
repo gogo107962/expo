@@ -1,0 +1,25 @@
+{
+ "url": "https://copper-seashore-985.notion.site/241a6839fbba80129c69e48ce92546d9",
+ "title": "참가업체 사전설명회 영상 확인하기",
+ "parent_url": null,
+ "collected_at": "2026-11-02",
+ "text": "INDEX\n1. 참가업체 사전설명회 확인하기\n2. 참가업체 온라인 설명회 바로가기\nHOME",
+ "attachments": [],
+ "images": [],
+ "external_links": [],
+ "page_id": "241a6839-fbba-8012-9c69-e48ce92546d9",
+ "notion_parent_id": "241a6839-fbba-8180-8516-000b4445e575",
+ "notion_parent_table": "collection",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba8005a2dcce0b9a12c690?pvs=25",
+   "text": "HOME"
+  }
+ ],
+ "child_page_ids": [
+  "24da6839-fbba-8172-a474-cd354e5d1c97",
+  "2a4a6839-fbba-802f-a706-ce15de37bc08"
+ ],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "78677842e68a4327"
+}

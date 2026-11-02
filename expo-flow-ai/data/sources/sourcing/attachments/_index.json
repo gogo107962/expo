@@ -1,0 +1,346 @@
+{
+ "collected_at": "2026-11-02",
+ "base": "/tmp/claude-0/-home-claude/9adb10da-e0b9-5d4a-a9d6-1a13dd0142d9/scratchpad/mvp/data/sources/sourcing/attachments",
+ "raw_copies_on_device": "C:\\Users\\User\\Downloads\\_claude_sourcing_raw (01~04 PDF + pdfjs JSON; 컨테이너 /mnt/user-data/uploads/Downloads/_claude_sourcing_raw 로 스테이징됨)",
+ "items": [
+  {
+   "item": 1,
+   "name": "소싱인마켓 2025 결과보고서.pdf",
+   "file": "attachments/result_report_2025.json",
+   "status": "done",
+   "pages": 37,
+   "chars": 31294,
+   "method": "pdfjs",
+   "image_pages": [
+    34
+   ],
+   "sha256": "e974c4608f0fe0b9e53370e833f497e1164066c752c7463f98a88247766ec224",
+   "bytes": 15096014,
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/board/%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93%202025%20%EA%B2%B0%EA%B3%BC%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf"
+  },
+  {
+   "item": 2,
+   "name": "소싱인마켓 2026 온라인용 브로슈어(국문).pdf",
+   "file": "attachments/brochure_2026_ko.json",
+   "status": "done",
+   "pages": 12,
+   "chars": 10577,
+   "method": "pdfjs",
+   "image_pages": [
+    1,
+    11
+   ],
+   "sha256": "50dc7642bc779826605ff474adeeec53301a738cb3a0cc12c25e02428f4fe0c5",
+   "bytes": 28357450,
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93%202026%20%EC%98%A8%EB%9D%BC%EC%9D%B8%EC%9A%A9%20%EB%B8%8C%EB%A1%9C%EC%8A%88%EC%96%B4(%EA%B5%AD%EB%AC%B8).pdf"
+  },
+  {
+   "item": 3,
+   "name": "MD 구매상담회 상담 매칭 신청 가이드",
+   "file": "attachments/md_matching_guide_2026.json",
+   "status": "done",
+   "pages": 14,
+   "chars": 3996,
+   "method": "pdfjs",
+   "image_pages": [],
+   "sha256": "6e659e09317b5adee1d557c438d6ce41ba4c8da9fc16ca916dadd6b435445750",
+   "bytes": 986105,
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93%202026%20MD%20%EA%B5%AC%EB%A7%A4%EC%83%81%EB%8B%B4%ED%9A%8C_%EC%83%81%EB%8B%B4%20%EB%A7%A4%EC%B9%AD%20%EC%8B%A0%EC%B2%AD%20%EA%B0%80%EC%9D%B4%EB%93%9C_%EA%B8%B0%EC%97%85.pdf"
+  },
+  {
+   "item": 4,
+   "name": "소싱인마켓 스폰서십 안내.pdf",
+   "file": "attachments/sponsorship_2026.json",
+   "status": "done",
+   "pages": 17,
+   "chars": 4789,
+   "method": "이미지 전사",
+   "image_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "sha256": "3204e0c306b1e3411143a67f190937e843fb1820ef027b60d57d9632d9e0144b",
+   "bytes": 3052811,
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93%20%EC%8A%A4%ED%8F%B0%EC%84%9C%EC%8B%AD%20%EC%95%88%EB%82%B4.pdf"
+  },
+  {
+   "item": 5,
+   "name": "2026년도 전시장 지정등록업체 리스트.xlsx",
+   "file": "attachments/coex_designated_firms_2026.json",
+   "status": "done",
+   "sheets": 16,
+   "chars": 83081,
+   "method": "sheetjs",
+   "image_pages": [],
+   "sha256": "37db77ec5ab557b212ac242de454a7585277a6102d9fd62417d8348466c00827",
+   "bytes": 114497,
+   "url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/06/2026%EB%85%84%EB%8F%84%EC%A0%84%EC%8B%9C%EC%9E%A5%EC%A7%80%EC%A0%95%EB%93%B1%EB%A1%9D%EC%97%85%EC%B2%B4%EB%A6%AC%EC%8A%A4%ED%8A%B8-1.xlsx"
+  },
+  {
+   "item": 6,
+   "name": "소싱인마켓 2025 브로슈어.pdf",
+   "file": null,
+   "status": "failed",
+   "url": "https://cdn2.micehub.com/home/null20250711_101035_9101613800.pdf",
+   "reason": "2026-11-02 브라우저 접근 시 S3 \"AccessDenied\"(HTTP 403) XML 응답 — 파일이 비공개/삭제됨. 본문 미확인."
+  },
+  {
+   "item": 7,
+   "name": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf",
+   "file": "attachments/ems_manual_2026.json",
+   "status": "done",
+   "pages": 15,
+   "chars": 2908,
+   "method": "pdfjs",
+   "image_pages": [
+    10
+   ],
+   "sha256": "cee4bbc431a93aa77ef6c88958d9437f131b8988688d64aced77ea446ac66237",
+   "bytes": 1135398,
+   "url": "https://sourcinginmarket.oopy.io/ (Notion file block_id=3f729d78-ee68-804d-b009-f36354d72da3)"
+  },
+  {
+   "item": 7,
+   "name": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf (다른 판본)",
+   "file": "attachments/ems_manual_2026_variant_form.json",
+   "status": "done",
+   "pages": 15,
+   "chars": 2826,
+   "method": "pdfjs",
+   "image_pages": [
+    10
+   ],
+   "sha256": "7bbb69629abf14b2d72f0c466669497b23b33bf3b4f5e669f650e820eb5aa9a9",
+   "bytes": 1134594,
+   "url": "https://sourcinginmarket.oopy.io/1a429d78-ee68-822d-9370-8180c6783097 (Notion file block_id=3fe29d78-ee68-8067-9971-e4dbdfafd864)"
+  },
+  {
+   "item": 8,
+   "name": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "file": "attachments/booth_manual_assembly_2026.json",
+   "status": "done",
+   "pages": 11,
+   "chars": 3727,
+   "method": "pdfjs",
+   "image_pages": [
+    1
+   ],
+   "sha256": "bd7fb4c1839d677faf612969ae4d3d3c291aa12006e79ef4b0ce6ae5649089f5",
+   "bytes": 1882702,
+   "url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e (Notion file block_id=40929d78-ee68-803a-9b0d-f882d972d2b1)"
+  },
+  {
+   "item": 9,
+   "name": "소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "file": "attachments/booth_manual_alpha_2026.json",
+   "status": "done",
+   "pages": 9,
+   "chars": 3463,
+   "method": "pdfjs",
+   "image_pages": [
+    7
+   ],
+   "sha256": "430bb1a3f5edf264346570eb8c590c79e56e084d827e7b5368be72fa6e9ddca2",
+   "bytes": 2022653,
+   "url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e (Notion file block_id=3fe29d78-ee68-8009-a94b-e93caa3b0e22)"
+  },
+  {
+   "item": 10,
+   "name": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "file": "attachments/booth_manual_premiumA_2026.json",
+   "status": "done",
+   "pages": 7,
+   "chars": 2626,
+   "method": "pdfjs",
+   "image_pages": [
+    5
+   ],
+   "sha256": "60fed6f61fb4b4447c6bcd95bcd0a74bd5891cf267f64cfaa3270846e96493bb",
+   "bytes": 1788820,
+   "url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e (Notion file block_id=3fa29d78-ee68-8069-894e-e8aa9f61f7af)"
+  },
+  {
+   "item": 11,
+   "name": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "file": "attachments/booth_manual_premiumB_2026.json",
+   "status": "done",
+   "pages": 7,
+   "chars": 2646,
+   "method": "pdfjs",
+   "image_pages": [
+    5
+   ],
+   "sha256": "9bd16d0590ec102447859ee34fa731c29d7b7e6a984ad2169307855315cbe5f4",
+   "bytes": 1763367,
+   "url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e (Notion file block_id=3fa29d78-ee68-80a1-ae54-e56296fe838b)"
+  },
+  {
+   "item": 12,
+   "name": "소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "file": "attachments/booth_manual_pixel_2026.json",
+   "status": "done",
+   "pages": 11,
+   "chars": 2252,
+   "method": "pdfjs",
+   "image_pages": [],
+   "sha256": "b9a110ddf37fa6696e6d6e90baf2cd22383d0aa6a7886946a0ee2c7f7d59536f",
+   "bytes": 834928,
+   "url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e (Notion file block_id=3fb29d78-ee68-80b9-9320-d3b331b03ded)"
+  },
+  {
+   "item": 13,
+   "name": "11_ 코엑스 작업신고서.hwp",
+   "file": "attachments/hwp_coex_work_report.json",
+   "status": "done",
+   "chars": 509,
+   "method": "hwp(CFB+deflate)",
+   "image_pages": [],
+   "sha256": "011c7ff7759a2b76adccb6eb781268114a68f29cb7e33a41580870fa96207c20",
+   "bytes": 109568,
+   "url": "https://sourcinginmarket.oopy.io/2c729d78-ee68-82d1-902e-818b71bc6fd8 (block_id=40729d78-ee68-8054-9d7f-ed395dd6d3e0)"
+  },
+  {
+   "item": 14,
+   "name": "11_자체시공서약서양식.hwp",
+   "file": "attachments/hwp_self_construction_pledge.json",
+   "status": "done",
+   "chars": 1193,
+   "method": "hwp(CFB+deflate)",
+   "image_pages": [],
+   "sha256": "df0e4e1ddf4c79fcb203a1b691bfbf44769e73a89bde2a87d07487fb16bc5de3",
+   "bytes": 33280,
+   "url": "https://sourcinginmarket.oopy.io/2c729d78-ee68-82d1-902e-818b71bc6fd8 (block_id=40729d78-ee68-80fc-9444-e14f868221ab)"
+  },
+  {
+   "item": 15,
+   "name": "코엑스 전시 참가업체 무인주차장 이용 안내 (카카오T).pdf",
+   "file": "attachments/parking_kakaot_guide.json",
+   "status": "done",
+   "pages": 6,
+   "chars": 3632,
+   "method": "pdfjs",
+   "image_pages": [],
+   "sha256": "fd619544cf1e1982cbd679e76f116f2ce1df7584a3483b776cbd66e8e5959c94",
+   "bytes": 731587,
+   "url": "https://sourcinginmarket.oopy.io/54529d78-ee68-821e-b9fe-01893983aac4 (Notion file block_id=3f429d78-ee68-8020-ac4b-c478c0534c7f)"
+  },
+  {
+   "item": 16,
+   "name": "소싱인마켓 2026 온라인용 브로슈어(영문).pdf",
+   "file": "attachments/brochure_2026_en.json",
+   "status": "done",
+   "pages": 12,
+   "chars": 22090,
+   "method": "pdfjs",
+   "image_pages": [
+    1
+   ],
+   "sha256": "ae4603308b3bc43fb8c58dbef2c806d52b62bdd0482cca7ed0c1187cfda56d07",
+   "bytes": 28283998,
+   "url": "https://sourcinginmarket.oopy.io/3ff29d78-ee68-8008-8dc2-cf0566f46684 (Notion file block_id=3ff29d78-ee68-8018-9017-c59b2e438443)"
+  },
+  {
+   "item": 17,
+   "name": "굿플랜 가구렌탈서비스 안내.pdf",
+   "file": "attachments/goodplan_furniture_rental.json",
+   "status": "done",
+   "pages": 5,
+   "chars": 2771,
+   "method": "pdfjs",
+   "image_pages": [],
+   "sha256": "4ee9cfb01d0e0ad3db564bbb1e31a59c542a5086e72e2eadb193e473cfae20b9",
+   "bytes": 688478,
+   "url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-8027-9d48-fff5d305e893 (Notion file block_id=3f729d78-ee68-8035-92fb-e3bf61a0d9fa)"
+  },
+  {
+   "item": 18,
+   "name": "소싱인마켓2026_굿윌스토어_기부리스트(기업명).xlsx",
+   "file": "attachments/goodwill_donation_list_2026.json",
+   "status": "done",
+   "sheets": 3,
+   "chars": 2124,
+   "method": "sheetjs",
+   "image_pages": [],
+   "sha256": "38d1bfc065792449cb0824c8229e83c7dc33492e74ba3799123429ae8ede5852",
+   "bytes": 19630,
+   "url": "https://sourcinginmarket.oopy.io/3f729d78-ee68-806b-a2a7-f832b21a5f27 (block_id=3fb29d78-ee68-80fe-a128-e5a74abf2680)"
+  },
+  {
+   "item": 19,
+   "name": "소싱인마켓 전시마케팅 성과관리 서비스(EMI).pdf",
+   "file": "attachments/emi_performance_service.json",
+   "status": "done",
+   "pages": 4,
+   "chars": 3750,
+   "method": "pdfjs",
+   "image_pages": [],
+   "sha256": "eb5eb59d6af7f7d84f904ce0c310dab5f1d1d7695f7a547125f91a292cf3cfcd",
+   "bytes": 4132012,
+   "url": "https://sourcinginmarket.oopy.io/3f729d78-ee68-80b6-800f-d93f75dcff72 (Notion file block_id=3f729d78-ee68-8054-953c-e05760011e87)"
+  },
+  {
+   "item": 20,
+   "name": "2. 전시장 및 부대시설 안내 — 부대시설 가격표·시설현황표 이미지",
+   "file": "attachments/img_facility_tables.json",
+   "status": "done",
+   "images": 2,
+   "chars": 619,
+   "method": "이미지 전사",
+   "image_pages": null,
+   "url": "https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d"
+  },
+  {
+   "item": 21,
+   "name": "1. 주차 안내 — 이미지 4종(화물출입구 위치, 코엑스 약도, 무료주차 기준, 주차요금표)",
+   "file": "attachments/img_parking.json",
+   "status": "done",
+   "images": 4,
+   "chars": 1374,
+   "method": "이미지 전사",
+   "image_pages": null,
+   "url": "https://sourcinginmarket.oopy.io/54529d78-ee68-821e-b9fe-01893983aac4"
+  },
+  {
+   "item": 22,
+   "name": "7. 부스 매뉴얼 — 부스 렌더 이미지 5종 사양 패널",
+   "file": "attachments/img_booth_renders.json",
+   "status": "done",
+   "images": 5,
+   "chars": 1373,
+   "method": "이미지 전사",
+   "image_pages": null,
+   "url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e"
+  },
+  {
+   "item": 23,
+   "name": "팝티브 페이지 이미지 3종",
+   "file": "attachments/img_poptive.json",
+   "status": "done",
+   "images": 3,
+   "chars": 1166,
+   "method": "이미지 전사",
+   "image_pages": null,
+   "url": "https://sourcinginmarket.oopy.io/ab329d78-ee68-836a-b44a-81f365969f05"
+  }
+ ],
+ "skipped": [
+  "2026 소싱인마켓 사전사업설명회.mp4 (910.2 MiB)",
+  "KCI AI 쇼호스트 mp4 4건",
+  "Google Drive 링크 2건(EMI 소개영상, EMI 서비스 가이드) — 외부 링크로 미수집"
+ ]
+}

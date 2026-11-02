@@ -1,0 +1,33 @@
+{
+ "url": "https://copper-seashore-985.notion.site/24aa6839fbba80cc95d4e427872ee896",
+ "title": "3. 비상 연락망",
+ "parent_url": "https://copper-seashore-985.notion.site/241a6839fbba80e994d3f409d7de1eaf",
+ "collected_at": "2026-11-02",
+ "text": "해당 페이지에서는 전시회 비상 연락망을 확인할 수 있습니다.  \n전시주최사무국 코엑스 전시 담당자의 연락처와 담당 업무 내용을 확인할 수 있어요\n협력업체 부스 설치, 가구, 초청 등록 등의 정보를 확인할 수 있어요 \n전시회 준비 중에 궁금한 점이 생기면 언제든 연락해주세요!🙌\n📞 전시 주최 사무국\n담당 | 성명 및 직책 | 전화 | 이메일\n총괄 | 이인희 선임부장 | 02-6000-1399 | mathlee@coex.co.kr\n총괄 | 최소영 주임 | 02-6000-8196 | soyeong.choi@coex.co.kr\n해외 | 김도현 주임 | 02-6000-8152 | denniskim1707@coex.co.kr\n국내 | 우효정 주임 | 02-6000-8091 | whj@coex.co.kr\n국내 | 박규리 주임 | 02-6000-8195 | kr_park@coex.co.kr\n홍보 | 이예진 주임 | 02-6000-8180 | yejin6620@coex.co.kr\n📞 협력 업체\n👉🏻코엑스 지정 협력업체 확인하기\n☎ [협력업체] 비품임대 연락처 : 이레렌탈 02-551-6893/6890\n뒤로가기",
+ "attachments": [],
+ "images": [
+  {
+   "block_id": "24ba6839-fbba-80ae-add3-fb25862c04db",
+   "source": "attachment:9d76dd29-4c81-43d2-bfdb-b23c7bebcfbc:스크린샷_2025-08-10_오후_7.43.39.png",
+   "caption": ""
+  }
+ ],
+ "external_links": [
+  {
+   "href": "https://business.coex.co.kr/exhibition-hall/cooperative-firm/",
+   "text": "👉🏻코엑스 지정 협력업체 확인하기"
+  }
+ ],
+ "page_id": "24aa6839-fbba-80cc-95d4-e427872ee896",
+ "notion_parent_id": "241a6839-fbba-80f5-b62a-dd72c0163bff",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba80e994d3f409d7de1eaf?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "e22f13ca87515b3a"
+}

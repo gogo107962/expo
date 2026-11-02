@@ -1,0 +1,37 @@
+{
+ "name": "2. 전시장 및 부대시설 안내 — 부대시설 가격표·시설현황표 이미지",
+ "source_url": "https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d",
+ "found_on": "2. 전시장 및 부대시설 안내 — https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d",
+ "method": "이미지 전사",
+ "images": [
+  {
+   "key": "facility_price",
+   "page": "https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d",
+   "page_title": "2. 전시장 및 부대시설 안내",
+   "block_id": "3f429d78-ee68-80b5-8395-cbac388bb0ae",
+   "file": "image.png",
+   "natural": [
+    1044,
+    430
+   ],
+   "text": "[이미지 전사] 부대시설 가격 안내(VAT 별도)\n항목 | 단위 | 금액(VAT 별도)\n전기 | 단상 220V/60Hz kw / 삼상 220V/60Hz kw / 삼상 380V/60Hz kw ※ 모든 전기는 1KW 기준임 | 60,000 원\n전기 | 24시간 | 80,000 원\n인터넷 | 1port | 150,000 원\nRF시스템 | 1대 | 200,000 원\n급배수 | 1식 | 150,000 원\n압축공기 | 압축공기 | 150,000 원",
+   "notes": "\"부대시설 가격 안내(VAT 별도)\" 제목 아래 이미지. EMS 실제 신청 화면 단가와의 일치 여부는 미확인."
+  },
+  {
+   "key": "facility_spec",
+   "page": "https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d",
+   "page_title": "2. 전시장 및 부대시설 안내",
+   "block_id": "74129d78-ee68-8243-9015-0109dc54df6b",
+   "file": "스크린샷_2025-08-09_오후_10.25.25.png",
+   "natural": [
+    928,
+    478
+   ],
+   "text": "[이미지 전사]\n구 분 | | 시 설 현 황\n전 기 | Power supply | 3ψ 4W 390-220V / 3ψ 4W 208-120V / 3ψ 3W 220\n전 기 | Frequency | 60Hz\n전 화 | | 2,500 Lines\n급수시설 | 밸브형식 | Ball Valve\n급수시설 | 급수파이프 규격 | 50mm/15mm(ψ)\n급수시설 | 배수파이프 규격 | 150mm(ψ)(max)\n급수시설 | 압력 | 1.5kg/㎡(max)\n배수시설 | Sub piping size | 25mm(ψ)(max)\n압축공기 | 밸브형식 | Ball Valve\n압축공기 | Pressure | 6.6 ~ 7.7kg/㎡(max)\n압축공기 | 파이프규격 | 50mm/15mm(ψ)",
+   "notes": "표 이미지(2025-08-09 스크린샷). 페이지 텍스트의 \"전기 공급: 220V/60Hz/단상, 220V/60Hz/삼상, 380V/60Hz/삼상\"과 표의 \"3ψ 4W 390-220V\" 표기가 다름(이미지 표기 그대로 전사). 압력 단위는 이미지에 ㎡로 표기됨."
+  }
+ ],
+ "text": "[facility_price / block 3f429d78-ee68-80b5-8395-cbac388bb0ae]\n[이미지 전사] 부대시설 가격 안내(VAT 별도)\n항목 | 단위 | 금액(VAT 별도)\n전기 | 단상 220V/60Hz kw / 삼상 220V/60Hz kw / 삼상 380V/60Hz kw ※ 모든 전기는 1KW 기준임 | 60,000 원\n전기 | 24시간 | 80,000 원\n인터넷 | 1port | 150,000 원\nRF시스템 | 1대 | 200,000 원\n급배수 | 1식 | 150,000 원\n압축공기 | 압축공기 | 150,000 원\n\n[facility_spec / block 74129d78-ee68-8243-9015-0109dc54df6b]\n[이미지 전사]\n구 분 | | 시 설 현 황\n전 기 | Power supply | 3ψ 4W 390-220V / 3ψ 4W 208-120V / 3ψ 3W 220\n전 기 | Frequency | 60Hz\n전 화 | | 2,500 Lines\n급수시설 | 밸브형식 | Ball Valve\n급수시설 | 급수파이프 규격 | 50mm/15mm(ψ)\n급수시설 | 배수파이프 규격 | 150mm(ψ)(max)\n급수시설 | 압력 | 1.5kg/㎡(max)\n배수시설 | Sub piping size | 25mm(ψ)(max)\n압축공기 | 밸브형식 | Ball Valve\n압축공기 | Pressure | 6.6 ~ 7.7kg/㎡(max)\n압축공기 | 파이프규격 | 50mm/15mm(ψ)",
+ "notes": "oopy 이미지 프록시(oopy.lazyrockets.com)로 원본 해상도 이미지를 브라우저 캔버스에 확대 표시 후 스크린샷으로 육안 전사. 사진·도면 속 장식 문구는 생략하고 \"(사진: …)\"로 표시.",
+ "collected_at": "2026-11-02"
+}

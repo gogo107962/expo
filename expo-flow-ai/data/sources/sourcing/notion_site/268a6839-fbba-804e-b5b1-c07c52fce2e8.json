@@ -1,0 +1,57 @@
+{
+ "url": "https://copper-seashore-985.notion.site/268a6839fbba804eb5b1c07c52fce2e8",
+ "title": "전시회 성과 분석 서비스",
+ "parent_url": "https://copper-seashore-985.notion.site/24da6839fbba80da9260d2f78f347487",
+ "collected_at": "2026-11-02",
+ "text": "전시회 참가 성과, 제대로 관리하고 계신가요 ? \n성공적인 전시회 참가를 위해서는 체계적인 성과 분석이 필수입니다. \n소싱인마켓 2025는 참가업체의 성공을 돕기 위해\n ‘데이터 기반 전시마케팅 성과관리 플랫폼(EMI, Exhibit Marketing Intelligence) 서비스를 소개합니다. \n자세한 정보는 아래 파일을 확인해주세요 ! \n소싱인마켓 2025_전시회 성과 분석 서비스 소개 영상 바로가기\n소싱인마켓 전시마케팅 성과관리 서비스(EMI).pdf\n소싱인마켓 EMI 서비스 가이드\n전시회 성과분석, 입력·클릭으로 끝 - 데이터 기반 전시 마케팅 성과관리 플랫폼 EMI - YouTube\n전시회 성과분석, 입력·클릭으로 끝 - 데이터 기반 전시 마케팅 성과관리 플랫폼 EMI\n뒤로가기",
+ "attachments": [
+  {
+   "block_id": "294a6839-fbba-8062-ae7d-daf2979316aa",
+   "kind": "file",
+   "name": "소싱인마켓 2025_전시회 성과 분석 서비스 소개 영상 바로가기",
+   "source": "https://drive.google.com/file/d/1Ui48s9rANdb_g5MWAcRiM2gNxh1VHfPQ/view?usp=sharing"
+  },
+  {
+   "block_id": "268a6839-fbba-8089-900d-eae20406d3e8",
+   "kind": "file",
+   "name": "소싱인마켓 전시마케팅 성과관리 서비스(EMI).pdf",
+   "size": "3.9 MB",
+   "source": "attachment:beff65e2-3ef9-4ab2-a3b0-551cd407d1bc:소싱인마켓_전시마케팅_성과관리_서비스(EMI).pdf"
+  },
+  {
+   "block_id": "26aa6839-fbba-806a-ae88-de8c15411134",
+   "kind": "file",
+   "name": "소싱인마켓 EMI 서비스 가이드",
+   "source": "https://drive.google.com/file/d/1llrGhFhNl7l9VMtjC3B55F_eUFQNXF4v/view?usp=sharing"
+  }
+ ],
+ "images": [
+  {
+   "block_id": "268a6839-fbba-8062-b9e6-efe8a1689d59",
+   "source": "attachment:115c8334-cee4-4acd-a3ac-acd27bb964a6:스크린샷_2025-09-08_141343.png",
+   "caption": ""
+  }
+ ],
+ "external_links": [
+  {
+   "href": "https://www.youtube.com/watch?v=aclGlr6aoDo",
+   "text": "전시회 성과분석, 입력·클릭으로 끝 - 데이터 기반 전시 마케팅 성과관리 플랫폼 EMI - YouTube"
+  },
+  {
+   "href": "https://www.youtube.com/watch?v=aclGlr6aoDo",
+   "text": "전시회 성과분석, 입력·클릭으로 끝 - 데이터 기반 전시 마케팅 성과관리 플랫폼 EMI"
+  }
+ ],
+ "page_id": "268a6839-fbba-804e-b5b1-c07c52fce2e8",
+ "notion_parent_id": "24da6839-fbba-811d-9ae8-f076b1e0049e",
+ "notion_parent_table": "block",
+ "internal_links": [
+  {
+   "href": "/24da6839fbba80da9260d2f78f347487?pvs=25",
+   "text": "뒤로가기"
+  }
+ ],
+ "child_page_ids": [],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "508cf980d3c08351"
+}

@@ -1,0 +1,29 @@
+{
+ "url": "https://copper-seashore-985.notion.site/241a6839fbba80e994d3f409d7de1eaf",
+ "title": "[Section 1] 전시회 주요사항",
+ "parent_url": null,
+ "collected_at": "2026-11-02",
+ "text": "INDEX\n1. 전시회 개요\n2. 전시회 주요일정\n3. 비상 연락망\n4. 소싱인 비즈니스 상담회(비즈매칭) 안내\n5. 소싱인 스토리 세미나 안내\n6. 부스 매뉴얼\nHOME",
+ "attachments": [],
+ "images": [],
+ "external_links": [],
+ "page_id": "241a6839-fbba-80e9-94d3-f409d7de1eaf",
+ "notion_parent_id": "241a6839-fbba-8180-8516-000b4445e575",
+ "notion_parent_table": "collection",
+ "internal_links": [
+  {
+   "href": "/241a6839fbba8005a2dcce0b9a12c690?pvs=25",
+   "text": "HOME"
+  }
+ ],
+ "child_page_ids": [
+  "241a6839-fbba-804c-b8c9-d237469aac39",
+  "24aa6839-fbba-8061-9f54-c718c262cbc5",
+  "24aa6839-fbba-80cc-95d4-e427872ee896",
+  "29da6839-fbba-8098-b4cd-c3c6b5594509",
+  "29da6839-fbba-806b-8bcc-f3ba5169b3db",
+  "2a2a6839-fbba-8085-aa06-f59813504f2c"
+ ],
+ "extraction_note": "copper-seashore-985.notion.site 공개 페이지를 브라우저에서 열고 동일 출처 /api/v3/loadPageChunk 응답(recordMap)의 블록 트리를 content 순서대로 직렬화(토글 내부 포함). 표는 행마다 \" | \"로 셀 연결(셀 내 줄바꿈→공백). 텍스트 sha256(앞 16자리)을 브라우저 측 값과 대조해 일치 확인. NBSP·탭 등 원문 문자 보존.",
+ "text_sha256_16": "fac2e6a52b6c432d"
+}
