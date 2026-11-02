@@ -95,7 +95,7 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 | FAQ | 소싱인마켓 FAQ 21문항 + 매뉴얼 Q&A 15문항, 코엑스 개최 30개 행사 공식 FAQ 233문항 | `data/sources/faq/`, `data/sources/faq_coex_exhibitions_2026.xlsx` |
 | 공지 | 공지사항 목록·본문 | `data/sources/sourcing/site/notices.json` |
 
-상세 현황: [`data/sources/INVENTORY.md`](data/sources/INVENTORY.md) · 첨부파일 처리 결과: `data/sources/sourcing/attachments/_index.json`
+**수집 과정 상세(방법·도구·검증·실패 사유)**: [`docs/DATA_COLLECTION.md`](docs/DATA_COLLECTION.md) · 상세 현황: [`data/sources/INVENTORY.md`](data/sources/INVENTORY.md) · 첨부파일 처리 결과: `data/sources/sourcing/attachments/_index.json`
 
 ### 4-3. 수집 중 찾은 공식 문서 간 차이 (충돌 감지 시연 후보)
 
