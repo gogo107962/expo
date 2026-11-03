@@ -1,0 +1,264 @@
+{
+ "url": "https://sourcinginmarket.co.kr/booth-events",
+ "collected_at": "2026-11-03",
+ "list_page_text": "체험/이벤트\n1개의 목록이 있습니다.\n체험행사\n소싱인마켓 테스트\n2026-10-07 16:31 ~ 2026-10-08 16:31\n주식회사 코엑스 / 111\n1",
+ "entries": [
+  {
+   "idx": 255,
+   "title": "소싱인마켓 테스트",
+   "category": "체험행사",
+   "company": "주식회사 코엑스",
+   "booth": "111",
+   "target": "참관객 전원",
+   "participation_cond": "참관객 전원",
+   "description": "굿즈드려요",
+   "event_dates": [
+    {
+     "start": "2026-10-07 16:31:00",
+     "end": "2026-10-08 16:31:00"
+    }
+   ],
+   "youtube": "https://www.youtube.com/watch?v=Bg7jkr1awfI",
+   "instagram": "https://www.instagram.com/sourcing_in_market/",
+   "homepage": "https://sourcinginmarket.co.kr/",
+   "thumbnail": {
+    "name": "KakaoTalk_20260804_163117068_01.jpg",
+    "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/directory/KakaoTalk_20260804_163117068_01.jpg",
+    "zip_path": "booth_events/255/KakaoTalk_20260804_163117068_01.jpg"
+   },
+   "detail_url": "https://sourcinginmarket.co.kr/booth-events/255",
+   "detail_text": "체험/이벤트\n주식회사 코엑스\n111\n체험행사\n소싱인마켓 테스트\n부스번호\n111\n체험/이벤트 일자\n2026-10-07 16:31 ~ 2026-10-08 16:31\n체험/이벤트 대상\n참관객 전원\n체험/이벤트 상세 내용\n굿즈드려요\n인스타그램 링크\n→\n홈페이지 링크\n→",
+   "detail_status": "stable"
+  }
+ ],
+ "settings_api": {
+  "isUse": true,
+  "submissionDeadlines": [
+   {
+    "language": "ko",
+    "startDate": 1791356253499,
+    "endDate": 1795791540000
+   },
+   {
+    "language": "en",
+    "startDate": 1791356253499,
+    "endDate": 1795791540000
+   }
+  ],
+  "categories": [
+   {
+    "idx": 20,
+    "displayOrder": 1,
+    "names": [
+     {
+      "language": "en",
+      "value": ""
+     },
+     {
+      "language": "ko",
+      "value": "체험행사"
+     }
+    ]
+   },
+   {
+    "idx": 21,
+    "displayOrder": 2,
+    "names": [
+     {
+      "language": "en",
+      "value": ""
+     },
+     {
+      "language": "ko",
+      "value": "할인행사"
+     }
+    ]
+   },
+   {
+    "idx": 22,
+    "displayOrder": 3,
+    "names": [
+     {
+      "language": "en",
+      "value": ""
+     },
+     {
+      "language": "ko",
+      "value": "기타"
+     }
+    ]
+   }
+  ],
+  "max": 0,
+  "isUpdateRequest": true,
+  "updateRequestDates": [
+   {
+    "language": "ko",
+    "updateRequestDate": 1794927600000
+   },
+   {
+    "language": "en",
+    "updateRequestDate": 1794927600000
+   }
+  ],
+  "formFilterConfig": {
+   "searchPlaceholders": [],
+   "listLayoutConfigs": {
+    "list": {
+     "slotConfigs": [
+      {
+       "options": {},
+       "language": "ko",
+       "value": {
+        "thumbnail": [
+         "thumbnailFile"
+        ],
+        "point-text": [
+         "categoryIdx"
+        ],
+        "dates": [
+         "eventDates"
+        ],
+        "primary-text": [
+         "title"
+        ],
+        "info": [
+         "companyName",
+         "boothNumber"
+        ]
+       }
+      },
+      {
+       "options": {},
+       "language": "en",
+       "value": {
+        "thumbnail": [
+         "thumbnailFile"
+        ],
+        "point-text": [
+         "categoryIdx"
+        ],
+        "dates": [
+         "eventDates"
+        ],
+        "primary-text": [
+         "title"
+        ],
+        "info": [
+         "companyName",
+         "boothNumber"
+        ]
+       }
+      }
+     ],
+     "options": {
+      "pageSize": 15
+     },
+     "enabled": true
+    },
+    "card": {
+     "slotConfigs": [
+      {
+       "options": {},
+       "language": "ko",
+       "value": {
+        "thumbnail": [
+         "thumbnailFile"
+        ],
+        "point-text": [
+         "categoryIdx"
+        ],
+        "dates": [
+         "eventDates"
+        ],
+        "primary-text": [
+         "title"
+        ],
+        "info": [
+         "companyName",
+         "boothNumber"
+        ]
+       }
+      },
+      {
+       "options": {},
+       "language": "en",
+       "value": {
+        "thumbnail": [
+         "thumbnailFile"
+        ],
+        "point-text": [
+         "categoryIdx"
+        ],
+        "dates": [
+         "eventDates"
+        ],
+        "primary-text": [
+         "title"
+        ],
+        "info": [
+         "companyName",
+         "boothNumber"
+        ]
+       }
+      }
+     ],
+     "options": {
+      "pageSize": 12
+     },
+     "enabled": true
+    }
+   },
+   "slotConfigs": [
+    {
+     "language": "en",
+     "value": {
+      "intro": [],
+      "subtitle": [],
+      "link": [],
+      "photo-slide": [],
+      "title": [
+       "title"
+      ],
+      "info": []
+     }
+    },
+    {
+     "language": "ko",
+     "value": {
+      "intro": [],
+      "subtitle": [
+       "companyName",
+       "boothNumber",
+       "categoryIdx"
+      ],
+      "link": [
+       "instagramUrl",
+       "homepageUrl"
+      ],
+      "photo-slide": [
+       "detailImageFiles"
+      ],
+      "title": [
+       "title"
+      ],
+      "info": [
+       "boothNumber",
+       "eventDates",
+       "target",
+       "description"
+      ]
+     }
+    }
+   ],
+   "formIdx": null,
+   "textFields": [],
+   "archiveSettings": [],
+   "categoryFields": [],
+   "sortFields": [],
+   "templateId": "booth-event-1"
+  }
+ },
+ "status": "수집 완료",
+ "note": "Only one public entry is listed (title \"소싱인마켓 테스트\", looks like a test entry posted by the organizer); recorded verbatim as published."
+}

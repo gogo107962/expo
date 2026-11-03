@@ -1,0 +1,65 @@
+{
+ "url": "https://sourcinginmarket.co.kr/souring-story",
+ "final_url": "https://sourcinginmarket.co.kr/souring-story",
+ "title": "소싱인스토리(세미나) - 소싱인마켓 2026",
+ "menu": "프로그램",
+ "menu_order": 5,
+ "page_order": 1,
+ "collected_at": "2026-11-03",
+ "text": "소싱인스토리(세미나)\n/souring-story\n2026\n2025\n2026 소싱인스토리\n업계 종사자부터 예비 창업자까지, 글로벌 마케팅과 소비재에 관심 있는 모두를 위한 폴인(fol:in)과 함께하는 현업 전문가들의 실전 인사이트",
+ "tabs": [
+  {
+   "name": "2026",
+   "text": "2026 소싱인스토리\n업계 종사자부터 예비 창업자까지, 글로벌 마케팅과 소비재에 관심 있는 모두를 위한 폴인(fol:in)과 함께하는 현업 전문가들의 실전 인사이트",
+   "data_tab": "tab2",
+   "default_active": true,
+   "images": [
+    "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/coming-soon-sourcing.jpg"
+   ]
+  },
+  {
+   "name": "2025",
+   "text": "",
+   "data_tab": "tab1",
+   "default_active": true,
+   "images": [
+    "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_sourcing-program.jpg"
+   ]
+  }
+ ],
+ "images": [
+  {
+   "src": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/coming-soon-sourcing.jpg",
+   "alt": "Coffee Expo Seoul - Coming Soon",
+   "natural_size": [
+    468,
+    374
+   ],
+   "zip_path": "pages/souring-story/coming-soon-sourcing.jpg",
+   "note": null
+  },
+  {
+   "src": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_sourcing-program.jpg",
+   "alt": null,
+   "natural_size": [
+    1280,
+    6753
+   ],
+   "zip_path": "pages/souring-story/2025_sourcing-program.jpg",
+   "note": "hidden in default view (e.g. inactive tab/slide)"
+  }
+ ],
+ "attachments": [],
+ "links": [
+  {
+   "text": "2026",
+   "url": "javascript:void(0)"
+  },
+  {
+   "text": "2025",
+   "url": "javascript:void(0)"
+  }
+ ],
+ "status": "수집 완료",
+ "note": null
+}

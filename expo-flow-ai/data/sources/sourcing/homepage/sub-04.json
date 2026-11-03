@@ -1,0 +1,15 @@
+{
+ "url": "https://sourcinginmarket.co.kr/sub-04",
+ "final_url": "https://sourcinginmarket.oopy.io/",
+ "title": "코엑스 소싱인마켓 참가기업 매뉴얼",
+ "menu": "참가업체",
+ "menu_order": 2,
+ "page_order": 5,
+ "collected_at": "2026-11-03",
+ "text": "",
+ "images": [],
+ "attachments": [],
+ "links": [],
+ "status": "별도 검증 필요",
+ "note": "Menu item 참가업체 매뉴얼 (/sub-04) issues an HTTP redirect to the external site https://sourcinginmarket.oopy.io/ (title \"코엑스 소싱인마켓 참가기업 매뉴얼\"). Not collected here; it was collected separately in data/sources/sourcing/oopy/ (see oopy_originals_manifest.json)."
+}

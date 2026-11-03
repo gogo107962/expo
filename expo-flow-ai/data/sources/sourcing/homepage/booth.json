@@ -1,0 +1,92 @@
+{
+ "url": "https://sourcinginmarket.co.kr/booth",
+ "final_url": "https://sourcinginmarket.co.kr/booth",
+ "title": "부스배치도 - 소싱인마켓 2026",
+ "menu": "참관객",
+ "menu_order": 4,
+ "page_order": 3,
+ "collected_at": "2026-11-03",
+ "text": "부스배치도\n/booth\n2026\n2025",
+ "tabs": [
+  {
+   "name": "2026",
+   "text": "",
+   "data_tab": "tab2",
+   "default_active": false,
+   "alerts_on_click": [
+    "준비 중입니다."
+   ]
+  },
+  {
+   "name": "2025",
+   "text": "",
+   "data_tab": "tab1",
+   "default_active": true,
+   "images": [
+    "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_floor_plan.png",
+    "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_01.png",
+    "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_02.png"
+   ]
+  }
+ ],
+ "images": [
+  {
+   "src": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_floor_plan.png",
+   "alt": "부스배치도",
+   "natural_size": [
+    3000,
+    1705
+   ],
+   "zip_path": "pages/booth/2025_floor_plan.png",
+   "note": null
+  },
+  {
+   "src": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_01.png",
+   "alt": "업체리스트",
+   "natural_size": [
+    3143,
+    2130
+   ],
+   "zip_path": "pages/booth/2025_exhibitor_list_01.png",
+   "note": null
+  },
+  {
+   "src": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_02.png",
+   "alt": "업체리스트",
+   "natural_size": [
+    3142,
+    1975
+   ],
+   "zip_path": "pages/booth/2025_exhibitor_list_02.png",
+   "note": null
+  }
+ ],
+ "attachments": [],
+ "links": [
+  {
+   "text": "2026",
+   "url": "javascript:void(0)"
+  },
+  {
+   "text": "2025",
+   "url": "javascript:void(0)"
+  },
+  {
+   "text": "[img] 부스배치도",
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_floor_plan.png"
+  },
+  {
+   "text": "[img] 업체리스트",
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_01.png"
+  },
+  {
+   "text": "[img] 업체리스트",
+   "url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_02.png"
+  }
+ ],
+ "alerts": [
+  "준비 중입니다."
+ ],
+ "status": "수집 완료",
+ "note": null
+}

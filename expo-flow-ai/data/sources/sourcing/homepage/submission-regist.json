@@ -1,0 +1,15 @@
+{
+ "url": "https://sourcinginmarket.co.kr/submission-regist",
+ "final_url": "https://sourcinginmarket.co.kr/submission-regist",
+ "title": "소싱인마켓 2026",
+ "menu": "추가 발견",
+ "menu_order": 8,
+ "page_order": 3,
+ "collected_at": "2026-11-03",
+ "text": "",
+ "images": [],
+ "attachments": [],
+ "links": [],
+ "status": "접근 불가",
+ "note": "추가 발견 (linked from sub-03 참가신청). Page redirects to a cross-origin login/authentication page (EMS account); not followed because login is out of scope. Main content was empty before redirect."
+}

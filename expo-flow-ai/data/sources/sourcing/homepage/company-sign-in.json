@@ -1,0 +1,20 @@
+{
+ "url": "https://sourcinginmarket.co.kr/company-sign-in",
+ "final_url": "https://sourcinginmarket.co.kr/company-sign-in",
+ "title": "소싱인마켓 2026",
+ "menu": "추가 발견",
+ "menu_order": 8,
+ "page_order": 1,
+ "collected_at": "2026-11-03",
+ "text": "참가업체 로그인\n소싱인마켓 2026에 오신것을 환영합니다.\n기업 계정\n기업 계정이 없으신가요?\n기업 계정 만들기\n이 기업으로 로그인\n코엑스는 안전한 개인정보 관리와 편의를 위해 통합 회원가입 및 로그인 기능을 제공합니다.\n계정을 생성하면, 통합 기업계정 하나로 코엑스의 모든 전시 참가할 수 있습니다.",
+ "images": [],
+ "attachments": [],
+ "links": [
+  {
+   "text": "기업 계정 만들기",
+   "url": "https://sourcinginmarket.co.kr/company-sign-up"
+  }
+ ],
+ "status": "수집 완료",
+ "note": "추가 발견 (header link 참가업체). Login page: text recorded only; no login attempted."
+}
