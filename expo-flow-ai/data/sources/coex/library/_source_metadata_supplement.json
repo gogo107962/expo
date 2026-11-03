@@ -1,0 +1,119 @@
+{
+ "note": "팀원 정제본 머리말에 없는 출처 정보 보충(원본 md는 고치지 않음). 조사일 2026-11-03, 출처 목록 페이지: https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+ "documents": [
+  {
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "source_file": "수정전시장-이용-안내서_엑스박스-추가_20260821.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2025/02/수정전시장-이용-안내서_엑스박스-추가_20260821.pdf",
+   "source_page": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+   "source_posted": "2025-02-25",
+   "checked_at": "2026-11-03",
+   "note": "게시 목록 제목 '전시장 이용 안내서(2026)'. 게시일은 2025-02-25이나 파일명은 20260821 수정본 — 게시 후 파일 교체로 보임(추정)"
+  },
+  {
+   "doc_id": "coex-facility-operation-rules",
+   "source_file": "전시장-시설운영규정_ver.2023.1월.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/01/전시장-시설운영규정_ver.2023.1월.pdf",
+   "source_page": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+   "source_posted": "2023-01-20",
+   "checked_at": "2026-11-03",
+   "note": "영문판(Coex-Exhibition-Hall-operational-RegulationENG_ver.20230314.pdf)도 같은 게시물에 있음"
+  },
+  {
+   "doc_id": "coex-service-partner-manual",
+   "source_file": "2025년도-서비스협력업체-운영매뉴얼.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2022/09/2025년도-서비스협력업체-운영매뉴얼.pdf",
+   "source_page": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+   "source_posted": "2025-02-07",
+   "checked_at": "2026-11-03",
+   "note": ""
+  },
+  {
+   "doc_id": "coex-media-gate-manual",
+   "source_file": "Coex-Exhibition-Halls-Media-Gate-Manual.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/01/Coex-Exhibition-Halls-Media-Gate-Manual.pdf",
+   "source_page": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+   "source_posted": "2023-01-06",
+   "checked_at": "2026-11-03",
+   "note": "게시 제목 'Gate Media (입구현판) 제작 메뉴얼'. 정제본 쪽 표시가 '<!-- p.N -->'가 아니라 제목 안 '(p.N)' 형식"
+  },
+  {
+   "doc_id": "seoul-mice-esg-guideline",
+   "source_file": "서울-마이스-ESG-가이드라인_2024년12월-1.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2025/04/서울-마이스-ESG-가이드라인_2024년12월-1.pdf",
+   "source_page": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+   "source_posted": "2025-04-10",
+   "checked_at": "2026-11-03",
+   "note": "'친환경 행사 운영 가이드(국/영)' 게시물의 첨부. 코엑스 친환경 페이지에는 '-1' 없는 같은 이름 파일도 링크됨"
+  },
+  {
+   "doc_id": "coex-hall-rental-rates-2026",
+   "source_file": "2026년_코엑스_전시장_임대료_요율표.docx",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2024/12/2026년-코엑스-전시장-임대료-요율표.hwp",
+   "source_page": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+   "source_posted": "2024-12-09",
+   "checked_at": "2026-11-03",
+   "note": "홈페이지 원본은 HWP, 받은 파일은 DOCX"
+  },
+  {
+   "doc_id": "coex-water-supply-drainage-precautions",
+   "source_file": "전시장_급배수_사용시_주의사항.docx",
+   "source_url": "미확인",
+   "source_page": "미확인",
+   "source_posted": "미확인",
+   "checked_at": "2026-11-03",
+   "note": "코엑스 BUSINESS 안내자료 목록·검색에서 찾지 못함. 시설운영규정 개정 전 조문 인용(정제본 '확인 필요' 참고)"
+  },
+  {
+   "doc_id": "coex-eco-friendly-event-guide",
+   "source_file": "친환경-행사운영-가이드_국문-1.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2025/04/친환경-행사운영-가이드_국문-1.pdf",
+   "source_page": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+   "source_posted": "2025-04-10",
+   "checked_at": "2026-11-03",
+   "note": "영문판 Sustainable-Event-Management-Guide-for-Organizers.pdf는 받지 않음"
+  }
+ ],
+ "not_converted_originals": [
+  {
+   "file": "★-ExBox-전시물류-주문-접수-매뉴얼.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/10/★-ExBox-전시물류-주문-접수-매뉴얼.pdf",
+   "source_posted": "2026-10-29"
+  },
+  {
+   "file": "★-공사안전관리-시스템-교육자료_02230525.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/06/★-공사안전관리-시스템-교육자료_02230525.pdf",
+   "source_posted": "2023-06-02"
+  },
+  {
+   "file": "Coex-Venue-Guide_2025.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2022/02/Coex-Venue-Guide_2025.pdf",
+   "source_posted": "2022-02-01 (게시물 날짜, 파일은 2025.04판)"
+  },
+  {
+   "file": "카카오T주차for-managers-이용안내전시참가업체용1.pdf",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2021/05/카카오T주차for-managers-이용안내전시참가업체용1.pdf",
+   "source_posted": "2025-02-24",
+   "note": "소싱인마켓 매뉴얼 첨부로 이미 정제됨(parking_kakaot_guide)"
+  },
+  {
+   "file": "국문코엑스_홈페이지_전시일정_게재양식ver.2024.08.xlsx",
+   "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/03/국문코엑스_홈페이지_전시일정_게재양식ver.2024.08.xlsx",
+   "source_posted": "2025-03-06"
+  },
+  {
+   "file": "코엑스-전시장-비상-시-운영매뉴얼리뉴얼.pdf",
+   "source_url": "미확인",
+   "source_posted": "미확인"
+  },
+  {
+   "file": "공사안내문.pdf",
+   "source_url": "미확인",
+   "source_posted": "미확인"
+  },
+  {
+   "file": "Coex-Exhibition-Halls-Media-Gate-Manual.pdf",
+   "note": "정제본 이미 있음(coex-media-gate-manual.md) — 미완료 폴더에 잘못 들어간 것으로 보임"
+  }
+ ]
+}
