@@ -3,243 +3,1023 @@
  "event": "소싱인마켓 2026",
  "rules_version": "2026-11-02",
  "period": "2026-11-25 ~ 2026-11-27, 코엑스 3층 C홀 (준비 11.23~24, 철거 11.27)",
- "period_source": {"ref": "m_overview", "quote": "장소 | 코엑스(Coex) 3층 C홀"},
- "ems": {"name": "소싱인마켓 2026 참가업체 페이지(코엑스 EMS)", "url": "https://sourcing.ems.coex.co.kr/",
-         "source": {"ref": "ems", "loc": 6, "quote": "로그인 후 마이페이지 홈 – 참가신청 클릭"}},
+ "period_source": {
+  "ref": "m_overview",
+  "quote": "장소 | 코엑스(Coex) 3층 C홀"
+ },
+ "ems": {
+  "name": "소싱인마켓 2026 참가업체 페이지(코엑스 EMS)",
+  "url": "https://sourcing.ems.coex.co.kr/",
+  "source": {
+   "ref": "ems",
+   "loc": 6,
+   "quote": "로그인 후 마이페이지 홈 – 참가신청 클릭"
+  }
+ },
  "note": "팀이 공식 자료를 구조화한 규칙. 모든 항목·단가·충돌은 refs의 원문 인용(quote)을 근거로 가지며 scripts/validate_rules.py가 인용이 원문에 실제로 있는지 검사한다. 문서끼리 날짜가 다르면 하나를 고르지 않고 deadline_candidates로 모두 둔다. EMS 연동이 없으므로 제출·승인 상태는 알 수 없다.",
-
  "refs": {
-  "m_schedule": {"file": "sourcing/oopy/a9c29d78-ee68-827e-8326-01aae44b245d.json", "title": "참가기업 매뉴얼 · 2. 전시회 주요일정", "owner": "주최사"},
-  "m_forms": {"file": "sourcing/oopy/1a429d78-ee68-822d-9370-8180c6783097.json", "title": "참가기업 매뉴얼 · 1. 신청양식 안내", "owner": "주최사"},
-  "m_facility": {"file": "sourcing/oopy/90c29d78-ee68-827d-baee-01dc39f64ff9.json", "title": "참가기업 매뉴얼 · 2. 부대사용 신청 제출 방법", "owner": "주최사"},
-  "m_overview": {"file": "sourcing/oopy/08029d78-ee68-83bd-9eeb-81d67cd92720.json", "title": "참가기업 매뉴얼 · 1. 전시회 개요", "owner": "주최사"},
-  "m_general": {"file": "sourcing/oopy/2c729d78-ee68-82d1-902e-818b71bc6fd8.json", "title": "참가기업 매뉴얼 · 1. 일반 준비사항 안내", "owner": "주최사"},
-  "m_customs": {"file": "sourcing/oopy/95e29d78-ee68-8330-a7ad-01f365ef8214.json", "title": "참가기업 매뉴얼 · 선적/운송/통관 1. 일반 사항", "owner": "주최사"},
-  "m_contacts": {"file": "sourcing/oopy/0a129d78-ee68-8337-b2ff-016ce39c3355.json", "title": "참가기업 매뉴얼 · 3. 비상 연락망", "owner": "주최사"},
-  "m_prereg": {"file": "sourcing/oopy/33629d78-ee68-80fa-959a-f048e60de5e6.json", "title": "참가기업 매뉴얼 · 전시회 일정 캘린더 '사전등록일'", "owner": "주최사"},
-  "faq": {"file": "faq/sourcing2026.json", "title": "소싱인마켓 공식 홈페이지 FAQ", "owner": "주최사"},
-  "hp_booth": {"file": "sourcing/site/sub-03.json", "title": "공식 홈페이지 · 부스신청", "owner": "주최사"},
-  "hp_ticket": {"file": "sourcing/site/sub-16.json", "title": "공식 홈페이지 · 입장권 안내", "owner": "주최사"},
-  "ems": {"file": "sourcing/attachments/ems_manual_2026.json", "title": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼", "owner": "주최사"},
-  "brochure_ko": {"file": "sourcing/attachments/brochure_2026_ko.json", "title": "소싱인마켓 2026 국문 브로슈어", "owner": "주최사"},
-  "sponsorship": {"file": "sourcing/attachments/sponsorship_2026.json", "title": "소싱인마켓 스폰서십 안내(이미지 전사)", "owner": "주최사"},
-  "bm_assembly": {"file": "sourcing/attachments/booth_manual_assembly_2026.json", "title": "조립부스 매뉴얼 2026", "owner": "주최사"},
-  "bm_alpha": {"file": "sourcing/attachments/booth_manual_alpha_2026.json", "title": "알파부스 매뉴얼 2026", "owner": "주최사"},
-  "bm_premium": {"file": "sourcing/attachments/booth_manual_premiumA_2026.json", "title": "프리미엄부스 매뉴얼 2026", "owner": "주최사"},
-  "parking_pdf": {"file": "sourcing/attachments/parking_kakaot_guide.json", "title": "주차 카카오T 안내 PDF", "owner": "주최사"},
-  "img_facility": {"file": "sourcing/attachments/img_facility_tables.json", "title": "매뉴얼 부대시설 표 이미지(전사)", "owner": "주최사"}
+  "m_schedule": {
+   "file": "sourcing/oopy/a9c29d78-ee68-827e-8326-01aae44b245d.json",
+   "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+   "owner": "주최사"
+  },
+  "m_forms": {
+   "file": "sourcing/oopy/1a429d78-ee68-822d-9370-8180c6783097.json",
+   "title": "참가기업 매뉴얼 · 1. 신청양식 안내",
+   "owner": "주최사"
+  },
+  "m_facility": {
+   "file": "sourcing/oopy/90c29d78-ee68-827d-baee-01dc39f64ff9.json",
+   "title": "참가기업 매뉴얼 · 2. 부대사용 신청 제출 방법",
+   "owner": "주최사"
+  },
+  "m_overview": {
+   "file": "sourcing/oopy/08029d78-ee68-83bd-9eeb-81d67cd92720.json",
+   "title": "참가기업 매뉴얼 · 1. 전시회 개요",
+   "owner": "주최사"
+  },
+  "m_general": {
+   "file": "sourcing/oopy/2c729d78-ee68-82d1-902e-818b71bc6fd8.json",
+   "title": "참가기업 매뉴얼 · 1. 일반 준비사항 안내",
+   "owner": "주최사"
+  },
+  "m_customs": {
+   "file": "sourcing/oopy/95e29d78-ee68-8330-a7ad-01f365ef8214.json",
+   "title": "참가기업 매뉴얼 · 선적/운송/통관 1. 일반 사항",
+   "owner": "주최사"
+  },
+  "m_contacts": {
+   "file": "sourcing/oopy/0a129d78-ee68-8337-b2ff-016ce39c3355.json",
+   "title": "참가기업 매뉴얼 · 3. 비상 연락망",
+   "owner": "주최사"
+  },
+  "m_prereg": {
+   "file": "sourcing/oopy/33629d78-ee68-80fa-959a-f048e60de5e6.json",
+   "title": "참가기업 매뉴얼 · 전시회 일정 캘린더 '사전등록일'",
+   "owner": "주최사"
+  },
+  "faq": {
+   "file": "faq/sourcing2026.json",
+   "title": "소싱인마켓 공식 홈페이지 FAQ",
+   "owner": "주최사"
+  },
+  "hp_booth": {
+   "file": "sourcing/site/sub-03.json",
+   "title": "공식 홈페이지 · 부스신청",
+   "owner": "주최사"
+  },
+  "hp_ticket": {
+   "file": "sourcing/site/sub-16.json",
+   "title": "공식 홈페이지 · 입장권 안내",
+   "owner": "주최사"
+  },
+  "ems": {
+   "file": "sourcing/attachments/ems_manual_2026.json",
+   "title": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼",
+   "owner": "주최사"
+  },
+  "brochure_ko": {
+   "file": "sourcing/attachments/brochure_2026_ko.json",
+   "title": "소싱인마켓 2026 국문 브로슈어",
+   "owner": "주최사"
+  },
+  "sponsorship": {
+   "file": "sourcing/attachments/sponsorship_2026.json",
+   "title": "소싱인마켓 스폰서십 안내(이미지 전사)",
+   "owner": "주최사"
+  },
+  "bm_assembly": {
+   "file": "sourcing/attachments/booth_manual_assembly_2026.json",
+   "title": "조립부스 매뉴얼 2026",
+   "owner": "주최사"
+  },
+  "bm_alpha": {
+   "file": "sourcing/attachments/booth_manual_alpha_2026.json",
+   "title": "알파부스 매뉴얼 2026",
+   "owner": "주최사"
+  },
+  "bm_premium": {
+   "file": "sourcing/attachments/booth_manual_premiumA_2026.json",
+   "title": "프리미엄부스 매뉴얼 2026",
+   "owner": "주최사"
+  },
+  "parking_pdf": {
+   "file": "sourcing/attachments/parking_kakaot_guide.json",
+   "title": "주차 카카오T 안내 PDF",
+   "owner": "주최사"
+  },
+  "img_facility": {
+   "file": "sourcing/attachments/img_facility_tables.json",
+   "title": "매뉴얼 부대시설 표 이미지(전사)",
+   "owner": "주최사"
+  },
+  "img_manual": {
+   "file": "sourcing/attachments/img_manual_rest.json",
+   "title": "참가기업 매뉴얼 이미지(전사) — EMS 화면 캡처·안내 이미지",
+   "owner": "주최사"
+  }
  },
-
  "conditions": {
-  "booth": {"label": "부스 유형", "values": ["조립", "알파", "프리미엄", "독립", "픽셀"]},
-  "power_kw": {"label": "추가 전기(kW)", "type": "number"},
-  "refrigeration": {"label": "24시간 전기(냉장·냉동 등)"},
-  "lan": {"label": "유선 인터넷"}, "water": {"label": "급배수"}, "air": {"label": "압축공기"}, "rf": {"label": "RF 고객관리 시스템"},
-  "hazardous": {"label": "위험물(가스·난방·석유 등) 반입"},
-  "heavy": {"label": "중량물(㎡당 1.5t 이상) 반입"},
-  "bonded": {"label": "해외 반입 전시품(보세)"},
-  "self_build": {"label": "독립부스 자체시공(지정업체 미사용)"},
-  "double_deck": {"label": "복층 구조물"},
-  "overtime": {"label": "준비·철거 중 20시 이후 작업"},
-  "event": {"label": "체험·이벤트 진행"},
-  "business": {"label": "MD 구매상담회 참여"},
-  "invite": {"label": "초청장 추가 필요"}
+  "booth": {
+   "label": "부스 유형",
+   "values": [
+    "조립",
+    "알파",
+    "프리미엄",
+    "독립",
+    "픽셀"
+   ]
+  },
+  "power_kw": {
+   "label": "추가 전기(kW)",
+   "type": "number"
+  },
+  "refrigeration": {
+   "label": "24시간 전기(냉장·냉동 등)"
+  },
+  "lan": {
+   "label": "유선 인터넷"
+  },
+  "water": {
+   "label": "급배수"
+  },
+  "air": {
+   "label": "압축공기"
+  },
+  "rf": {
+   "label": "RF 고객관리 시스템"
+  },
+  "hazardous": {
+   "label": "위험물(가스·난방·석유 등) 반입"
+  },
+  "heavy": {
+   "label": "중량물(㎡당 1.5t 이상) 반입"
+  },
+  "bonded": {
+   "label": "해외 반입 전시품(보세)"
+  },
+  "self_build": {
+   "label": "독립부스 자체시공(지정업체 미사용)"
+  },
+  "double_deck": {
+   "label": "복층 구조물"
+  },
+  "overtime": {
+   "label": "준비·철거 중 20시 이후 작업"
+  },
+  "event": {
+   "label": "체험·이벤트 진행"
+  },
+  "business": {
+   "label": "MD 구매상담회 참여"
+  },
+  "invite": {
+   "label": "초청장 추가 필요"
+  }
  },
-
  "topics": [
-  {"id": "apply", "name": "참가신청 마감", "aliases": ["참가신청 마감", "일반신청 마감", "신청 기한", "일반신청"]},
-  {"id": "balance", "name": "잔금 납부", "aliases": ["잔금"]},
-  {"id": "facility", "name": "부대시설 신청", "aliases": ["부대시설 신청", "부대사용 신청", "부대사용 추가 신청"]},
-  {"id": "mdsignup", "name": "MD 구매상담회 회원가입", "aliases": ["회원가입"]},
-  {"id": "mdapply", "name": "MD 구매상담회 상담신청", "aliases": ["상담신청"]},
-  {"id": "prereg", "name": "관람객 사전등록", "aliases": ["사전등록"]}
+  {
+   "id": "apply",
+   "name": "참가신청 마감",
+   "aliases": [
+    "참가신청 마감",
+    "일반신청 마감",
+    "신청 기한",
+    "일반신청"
+   ]
+  },
+  {
+   "id": "balance",
+   "name": "잔금 납부",
+   "aliases": [
+    "잔금"
+   ]
+  },
+  {
+   "id": "facility",
+   "name": "부대시설 신청",
+   "aliases": [
+    "부대시설 신청",
+    "부대사용 신청",
+    "부대사용 추가 신청"
+   ]
+  },
+  {
+   "id": "mdsignup",
+   "name": "MD 구매상담회 회원가입",
+   "aliases": [
+    "회원가입"
+   ]
+  },
+  {
+   "id": "mdapply",
+   "name": "MD 구매상담회 상담신청",
+   "aliases": [
+    "상담신청"
+   ]
+  },
+  {
+   "id": "prereg",
+   "name": "관람객 사전등록",
+   "aliases": [
+    "사전등록"
+   ]
+  }
  ],
-
  "prices": {
   "vat": "VAT 별도",
-  "power_day_per_kw": 60000, "power_24h_per_kw": 80000, "lan": 150000, "rf": 200000, "water": 150000, "air": 150000,
-  "booth": {"조립": {"early": 2500000, "regular": 2900000}, "알파": {"early": 3000000, "regular": 3400000},
-            "프리미엄": {"early": 3500000, "regular": 3900000}, "독립": {"early": 2200000, "regular": 2600000}},
+  "power_day_per_kw": 60000,
+  "power_24h_per_kw": 80000,
+  "lan": 150000,
+  "rf": 200000,
+  "water": 150000,
+  "air": 150000,
+  "booth": {
+   "조립": {
+    "early": 2500000,
+    "regular": 2900000
+   },
+   "알파": {
+    "early": 3000000,
+    "regular": 3400000
+   },
+   "프리미엄": {
+    "early": 3500000,
+    "regular": 3900000
+   },
+   "독립": {
+    "early": 2200000,
+    "regular": 2600000
+   }
+  },
   "corner_option": 300000,
   "sources": [
-   {"ref": "hp_booth", "quote": "전기 | 단상 220V/60Hz"},
-   {"ref": "hp_booth", "quote": "24시간 | 80,000 원 |"},
-   {"ref": "hp_booth", "quote": "인터넷 | 1port | 150,000 원 |"},
-   {"ref": "hp_booth", "quote": "RF시스템 | 1대 | 200,000 원 |"},
-   {"ref": "hp_booth", "quote": "급배수 | 1식 | 150,000 원 |"},
-   {"ref": "hp_booth", "quote": "압축공기 | 압축공기 | 150,000 원 |"},
-   {"ref": "hp_booth", "quote": "(~8.7.(금)) | 2,500,000 원 | 3,000,000 원 | 3,500,000 원 | 2,200,000 원 |"},
-   {"ref": "hp_booth", "quote": "(~10.23.(금)) | 2,900,000 원 | 3,400,000 원 | 3,900,000 원 | 2,600,000 원 |"},
-   {"ref": "hp_booth", "quote": "(옵션) | 300,000 원 |"}
+   {
+    "ref": "hp_booth",
+    "quote": "전기 | 단상 220V/60Hz"
+   },
+   {
+    "ref": "hp_booth",
+    "quote": "24시간 | 80,000 원 |"
+   },
+   {
+    "ref": "hp_booth",
+    "quote": "인터넷 | 1port | 150,000 원 |"
+   },
+   {
+    "ref": "hp_booth",
+    "quote": "RF시스템 | 1대 | 200,000 원 |"
+   },
+   {
+    "ref": "hp_booth",
+    "quote": "급배수 | 1식 | 150,000 원 |"
+   },
+   {
+    "ref": "hp_booth",
+    "quote": "압축공기 | 압축공기 | 150,000 원 |"
+   },
+   {
+    "ref": "hp_booth",
+    "quote": "(~8.7.(금)) | 2,500,000 원 | 3,000,000 원 | 3,500,000 원 | 2,200,000 원 |"
+   },
+   {
+    "ref": "hp_booth",
+    "quote": "(~10.23.(금)) | 2,900,000 원 | 3,400,000 원 | 3,900,000 원 | 2,600,000 원 |"
+   },
+   {
+    "ref": "hp_booth",
+    "quote": "(옵션) | 300,000 원 |"
+   }
   ],
-  "note": "홈페이지 부스신청 페이지 단가. 픽셀마켓 단가는 홈페이지에 표기 없음(미확인). 실제 청구액은 사무국 인보이스 기준."
+  "note": "홈페이지 부스신청 페이지 단가. 픽셀마켓 단가는 홈페이지에 표기 없음(미확인). 실제 청구액은 사무국 인보이스 기준.",
+  "extra": [
+   {
+    "구분": "마케팅",
+    "항목": "소싱인 HOT ITEMS 참가업체 인터뷰",
+    "단위": "1건",
+    "value": 200000,
+    "source": {
+     "ref": "img_manual",
+     "quote": "20만원(VAT 별도)로 진행됩니다."
+    }
+   }
+  ]
  },
-
  "items": [
-  {"id": "apply", "phase": "신청 전", "name": "참가신청서 제출", "level": "필수", "when": "always",
+  {
+   "id": "apply",
+   "phase": "신청 전",
+   "name": "참가신청서 제출",
+   "level": "필수",
+   "when": "always",
    "where": "EMS 마이페이지 홈 > 참가신청 (기업계정 생성 후)",
-   "deadline": null, "deadline_candidates": [
-     {"date": "2026-10-23", "ref": "faq", "loc": 1, "quote": "일반신청 마감: 2026년 10월 23일(금)"},
-     {"date": "2026-10-23", "ref": "ems", "loc": 1, "quote": "신청 기한 : ~2026.10.23"},
-     {"date": "2026-10-30", "ref": "m_schedule", "quote": "참가신청 마감 | 2026. 10 .30. (금)"}],
-   "sources": [{"ref": "ems", "loc": 7, "quote": "신청서 타입 단계에서 “ 참가 신청서 ” 선택"}],
-   "note": "조기신청은 2026.8.7까지(조기 단가 적용)."},
-
-  {"id": "deposit", "phase": "신청 전", "name": "계약금(부스비 30%) 납부", "level": "필수", "when": "always",
+   "deadline": null,
+   "deadline_candidates": [
+    {
+     "date": "2026-10-23",
+     "ref": "faq",
+     "loc": 1,
+     "quote": "일반신청 마감: 2026년 10월 23일(금)"
+    },
+    {
+     "date": "2026-10-23",
+     "ref": "ems",
+     "loc": 1,
+     "quote": "신청 기한 : ~2026.10.23"
+    },
+    {
+     "date": "2026-10-30",
+     "ref": "m_schedule",
+     "quote": "참가신청 마감 | 2026. 10 .30. (금)"
+    },
+    {
+     "date": "2026-10-31",
+     "ref": "img_manual",
+     "quote": "신청 가능 기간 : 2026-02-13 00:00 ~ 2026-10-31 00:00"
+    }
+   ],
+   "sources": [
+    {
+     "ref": "ems",
+     "loc": 7,
+     "quote": "신청서 타입 단계에서 “ 참가 신청서 ” 선택"
+    }
+   ],
+   "note": "조기신청은 2026.8.7까지(조기 단가 적용)."
+  },
+  {
+   "id": "deposit",
+   "phase": "신청 전",
+   "name": "계약금(부스비 30%) 납부",
+   "level": "필수",
+   "when": "always",
    "where": "사무국이 보낸 계약금 인보이스",
-   "deadline": null, "deadline_rule": "계약금 인보이스 발행일로부터 7일 이내",
-   "sources": [{"ref": "m_facility", "quote": "계약금 인보이스 발행일로부터 7일 내 계약금 납부"}]},
-
-  {"id": "sign", "phase": "승인 후", "name": "상호간판명·현황판 신청", "level": "필수", "when": "always",
+   "deadline": null,
+   "deadline_rule": "계약금 인보이스 발행일로부터 7일 이내",
+   "sources": [
+    {
+     "ref": "m_facility",
+     "quote": "계약금 인보이스 발행일로부터 7일 내 계약금 납부"
+    }
+   ]
+  },
+  {
+   "id": "sign",
+   "phase": "승인 후",
+   "name": "상호간판명·현황판 신청",
+   "level": "필수",
+   "when": "always",
    "where": "EMS 마이페이지 > (승인 후) 현황판 및 상호간판 신청",
    "deadline": null,
-   "sources": [{"ref": "ems", "loc": 11, "quote": "( 필수 ) 현황판 및 상호간판 신청"},
-               {"ref": "m_forms", "quote": "신청기업이 작성한 그대로 게재된다는 점 참고 부탁드립니다."}],
-   "note": "국문/영문 업체명을 정확히. 독립부스는 상호간판이 제공되지 않음(FAQ 8)."},
-
-  {"id": "badge", "phase": "승인 후", "name": "출입증 신청", "level": "필수", "when": "always",
+   "sources": [
+    {
+     "ref": "ems",
+     "loc": 11,
+     "quote": "( 필수 ) 현황판 및 상호간판 신청"
+    },
+    {
+     "ref": "m_forms",
+     "quote": "신청기업이 작성한 그대로 게재된다는 점 참고 부탁드립니다."
+    }
+   ],
+   "note": "국문/영문 업체명을 정확히. 독립부스는 상호간판이 제공되지 않음(FAQ 8)."
+  },
+  {
+   "id": "badge",
+   "phase": "승인 후",
+   "name": "출입증 신청",
+   "level": "필수",
+   "when": "always",
    "where": "EMS 마이페이지 > (승인 후) 출입증 신청",
    "deadline": null,
-   "sources": [{"ref": "ems", "loc": 12, "quote": "( 필수 ) 출입증 신청"},
-               {"ref": "m_schedule", "quote": "출입증 배포 | - | - | 2026.11.24(화) 14:00 ~ | • 전시장 C홀 등록입구 발급"}],
-   "note": "출입증은 11.24(화) 14:00부터 C홀 등록입구에서 배포."},
-
-  {"id": "directory", "phase": "승인 후", "name": "온라인 디렉토리(e-소싱) 기업·제품 등록", "level": "필수", "when": "always",
+   "sources": [
+    {
+     "ref": "ems",
+     "loc": 12,
+     "quote": "( 필수 ) 출입증 신청"
+    },
+    {
+     "ref": "m_schedule",
+     "quote": "출입증 배포 | - | - | 2026.11.24(화) 14:00 ~ | • 전시장 C홀 등록입구 발급"
+    }
+   ],
+   "note": "출입증은 11.24(화) 14:00부터 C홀 등록입구에서 배포."
+  },
+  {
+   "id": "directory",
+   "phase": "승인 후",
+   "name": "온라인 디렉토리(e-소싱) 기업·제품 등록",
+   "level": "필수",
+   "when": "always",
    "where": "EMS 마이페이지 > (승인 후) 기업 디렉토리(E-소싱)",
    "deadline": null,
-   "sources": [{"ref": "ems", "loc": 13, "quote": "( 필수 ) 기업 디렉토리 (E - 소싱 ) 신청"}]},
-
-  {"id": "facility", "phase": "승인 후", "name": "부대시설 사용 신청(전기·인터넷·급배수·압축공기·RF)", "level": "선택",
-   "level_if": {"facility_needed": "조건부 필수"}, "when": "always",
+   "sources": [
+    {
+     "ref": "ems",
+     "loc": 13,
+     "quote": "( 필수 ) 기업 디렉토리 (E - 소싱 ) 신청"
+    }
+   ]
+  },
+  {
+   "id": "facility",
+   "phase": "승인 후",
+   "name": "부대시설 사용 신청(전기·인터넷·급배수·압축공기·RF)",
+   "level": "선택",
+   "level_if": {
+    "facility_needed": "조건부 필수"
+   },
+   "when": "always",
    "where": "EMS 마이페이지 > (승인 후) 부대시설 신청서",
    "deadline": "2026-10-23",
-   "sources": [{"ref": "m_schedule", "quote": "부대시설 신청 마감 | 2026. 10 .23. (금)"},
-               {"ref": "m_forms", "quote": "독립부스의 경우 전기 제공이 없으므로 사용량에 맞게 신청해야 합니다."},
-               {"ref": "m_forms", "quote": "기본부스의 경우 조명용 전기를 포함하여 약 1KW의 전기만 제공됩니다."}],
+   "sources": [
+    {
+     "ref": "m_schedule",
+     "quote": "부대시설 신청 마감 | 2026. 10 .23. (금)"
+    },
+    {
+     "ref": "m_forms",
+     "quote": "독립부스의 경우 전기 제공이 없으므로 사용량에 맞게 신청해야 합니다."
+    },
+    {
+     "ref": "m_forms",
+     "quote": "기본부스의 경우 조명용 전기를 포함하여 약 1KW의 전기만 제공됩니다."
+    }
+   ],
    "note": "독립부스이거나 기본 제공(약 1kW) 외 전기·인터넷 등이 필요하면 반드시 신청. FAQ 6은 '전시 개최 한 달 전까지 추가 구매 및 수정'으로 안내 → 수정 가능 기한은 사무국 확인 필요.",
-   "flag": "문서 간 기한 표기 차이 · 사무국 확인 필요"},
-
-  {"id": "balance", "phase": "승인 후", "name": "잔금(부스비 70% + 부대시설 비용) 납부", "level": "필수", "when": "always",
+   "flag": "문서 간 기한 표기 차이 · 사무국 확인 필요"
+  },
+  {
+   "id": "balance",
+   "phase": "승인 후",
+   "name": "잔금(부스비 70% + 부대시설 비용) 납부",
+   "level": "필수",
+   "when": "always",
    "where": "사무국이 보낸 잔금 인보이스",
-   "deadline": null, "deadline_candidates": [
-     {"date": "2026-10-23", "ref": "faq", "loc": 4, "quote": "잔금 70%는 10월 23일(금)까지 납부해주시기 바랍니다."},
-     {"date": "2026-10-23", "ref": "brochure_ko", "loc": 10, "quote": "잔금 납부 10월 23일까지"},
-     {"date": "2026-10-30", "ref": "m_schedule", "quote": "잔금납부 마감 | 2026. 10 .30. (금)"},
-     {"date": "2026-10-30", "ref": "m_facility", "quote": "전체 참가비 납부 및 최종 참가 확정 (~26.10.30)"}],
-   "sources": []},
-
-  {"id": "event", "phase": "승인 후", "name": "체험·이벤트 등록", "level": "선택", "when": "always",
+   "deadline": null,
+   "deadline_candidates": [
+    {
+     "date": "2026-10-23",
+     "ref": "faq",
+     "loc": 4,
+     "quote": "잔금 70%는 10월 23일(금)까지 납부해주시기 바랍니다."
+    },
+    {
+     "date": "2026-10-23",
+     "ref": "brochure_ko",
+     "loc": 10,
+     "quote": "잔금 납부 10월 23일까지"
+    },
+    {
+     "date": "2026-10-30",
+     "ref": "m_schedule",
+     "quote": "잔금납부 마감 | 2026. 10 .30. (금)"
+    },
+    {
+     "date": "2026-10-30",
+     "ref": "m_facility",
+     "quote": "전체 참가비 납부 및 최종 참가 확정 (~26.10.30)"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "event",
+   "phase": "승인 후",
+   "name": "체험·이벤트 등록",
+   "level": "선택",
+   "when": "always",
    "where": "EMS 마이페이지 > (승인 후) 체험/이벤트",
    "deadline": null,
-   "sources": [{"ref": "ems", "loc": 14, "quote": "( 선택 ) 체험 / 이벤트"}],
+   "sources": [
+    {
+     "ref": "ems",
+     "loc": 14,
+     "quote": "( 선택 ) 체험 / 이벤트"
+    }
+   ],
    "note": "참관객 사전홍보용으로 공식 홈페이지에 노출. EMS 매뉴얼 2쪽에 필수·선택이 함께 적혀 있음 → 확인 필요.",
-   "flag": "문서 내 표기 차이 · 사무국 확인 필요"},
-
-  {"id": "hazardous", "phase": "승인 후", "name": "위험물 반입 신청서", "level": "조건부 필수", "when": "hazardous",
-   "where": "매뉴얼 신청양식 안내 > 위험물 반입 신청서", "deadline": null,
-   "sources": [{"ref": "m_forms", "quote": "가스, 난방, 석유 사용 등 위험물 반입 시 사전신고 신청"}]},
-
-  {"id": "heavy", "phase": "승인 후", "name": "중량물 반입 신고서", "level": "조건부 필수", "when": "heavy",
-   "where": "매뉴얼 신청양식 안내 > 중량물 반입 신고서", "deadline": null,
-   "sources": [{"ref": "m_forms", "quote": "평방미터당 1.5t 이상의 하중을 가진 물품에 대한 신고"},
-               {"ref": "m_schedule", "quote": "중량품 중 1.5ton이상 하중 전시품은 사전 통보 및 협의 요망"}]},
-
-  {"id": "bonded", "phase": "승인 후", "name": "보세 전시품 신고서", "level": "조건부 필수", "when": "bonded",
-   "where": "사이버코엑스 보세신고 페이지", "deadline": null,
-   "sources": [{"ref": "m_forms", "quote": "해외에서 들어오는 제품의 관세를 일시적으로 매기지 않기 위하여 제출하는 신고서"},
-               {"ref": "m_customs", "quote": "보세전시품의 상세내역을 0000년 00월 00일까지 사이버코엑스 내 보세신고 페이지를 통해 신청해야 합니다."}],
+   "flag": "문서 내 표기 차이 · 사무국 확인 필요"
+  },
+  {
+   "id": "hazardous",
+   "phase": "승인 후",
+   "name": "위험물 반입 신청서",
+   "level": "조건부 필수",
+   "when": "hazardous",
+   "where": "매뉴얼 신청양식 안내 > 위험물 반입 신청서",
+   "deadline": null,
+   "sources": [
+    {
+     "ref": "m_forms",
+     "quote": "가스, 난방, 석유 사용 등 위험물 반입 시 사전신고 신청"
+    }
+   ]
+  },
+  {
+   "id": "heavy",
+   "phase": "승인 후",
+   "name": "중량물 반입 신고서",
+   "level": "조건부 필수",
+   "when": "heavy",
+   "where": "매뉴얼 신청양식 안내 > 중량물 반입 신고서",
+   "deadline": null,
+   "sources": [
+    {
+     "ref": "m_forms",
+     "quote": "평방미터당 1.5t 이상의 하중을 가진 물품에 대한 신고"
+    },
+    {
+     "ref": "m_schedule",
+     "quote": "중량품 중 1.5ton이상 하중 전시품은 사전 통보 및 협의 요망"
+    }
+   ]
+  },
+  {
+   "id": "bonded",
+   "phase": "승인 후",
+   "name": "보세 전시품 신고서",
+   "level": "조건부 필수",
+   "when": "bonded",
+   "where": "사이버코엑스 보세신고 페이지",
+   "deadline": null,
+   "sources": [
+    {
+     "ref": "m_forms",
+     "quote": "해외에서 들어오는 제품의 관세를 일시적으로 매기지 않기 위하여 제출하는 신고서"
+    },
+    {
+     "ref": "m_customs",
+     "quote": "보세전시품의 상세내역을 0000년 00월 00일까지 사이버코엑스 내 보세신고 페이지를 통해 신청해야 합니다."
+    }
+   ],
    "note": "매뉴얼의 신고 기한이 '0000년 00월 00일'로 비어 있음.",
-   "flag": "매뉴얼 기한 미기재 · 사무국 확인 필요"},
-
-  {"id": "indep_construction", "phase": "승인 후", "name": "독립부스 장치공사 신고·설계도면 제출", "level": "조건부 필수", "when": "booth == '독립'",
-   "where": "장치업체를 통해 홀매니저실 제출 + 사무국 고지", "deadline": null, "deadline_rule": "D-3주(매뉴얼 표기, 기준일 미표기)",
-   "sources": [{"ref": "m_forms", "quote": "별도의 시공업체가 있는 경우 장치공사 신고서 제출 후 사무국 승인을 필수적으로 받아야 합니다."},
-               {"ref": "m_general", "quote": "부스 설계도 제출(컬러 제출, D-3주)"},
-               {"ref": "m_general", "quote": "독립부스의 전시장치 공사는 코엑스에 지정된 공사업체를 통해야만 작업이 가능합니다."}],
-   "note": "부스 높이 최대 5m. 코엑스 지정 협력업체만 시공 가능."},
-
-  {"id": "self_build", "phase": "승인 후", "name": "자체시공 필수 서류(작업신고서·자체시공 서약서·방염필증·부스 사양·설계도면)", "level": "조건부 필수", "when": "self_build",
-   "where": "홀매니저실 제출 서류(매뉴얼 첨부 hwp 양식)", "deadline": null,
-   "sources": [{"ref": "m_general", "quote": "만약, 지정업체가 아닌 참가업체에서 직접 자체 시공 시 필수 제출서류를 제출하셔야 합니다."},
-               {"ref": "m_general", "quote": "사전에 자료 제출 후 승인을 받은 후에 공사 가능"}]},
-
-  {"id": "double_deck", "phase": "승인 후", "name": "복층 구조계산서·현장 감리 확인서", "level": "조건부 필수", "when": "double_deck",
-   "where": "코엑스 제출 + 사무국 사전 연락", "deadline": null, "deadline_rule": "구조계산서는 전시개최 2주 전까지",
-   "sources": [{"ref": "m_general", "quote": "복층 설치업체는 안전에 대한 세부적인 구조계산서를 전시개최 2주 전까지 코엑스에 제출하여야 하며"}]},
-
-  {"id": "graphics", "phase": "승인 후", "name": "기본부스 추가옵션·그래픽 제출", "level": "선택", "when": "booth in ['조립','알파','프리미엄']",
-   "where": "부스 유형별 시공사 이메일(부스 매뉴얼 참조)", "deadline": null,
+   "flag": "매뉴얼 기한 미기재 · 사무국 확인 필요"
+  },
+  {
+   "id": "indep_construction",
+   "phase": "승인 후",
+   "name": "독립부스 장치공사 신고·설계도면 제출",
+   "level": "조건부 필수",
+   "when": "booth == '독립'",
+   "where": "장치업체를 통해 홀매니저실 제출 + 사무국 고지",
+   "deadline": null,
+   "deadline_rule": "D-3주(매뉴얼 표기, 기준일 미표기)",
+   "sources": [
+    {
+     "ref": "m_forms",
+     "quote": "별도의 시공업체가 있는 경우 장치공사 신고서 제출 후 사무국 승인을 필수적으로 받아야 합니다."
+    },
+    {
+     "ref": "m_general",
+     "quote": "부스 설계도 제출(컬러 제출, D-3주)"
+    },
+    {
+     "ref": "m_general",
+     "quote": "독립부스의 전시장치 공사는 코엑스에 지정된 공사업체를 통해야만 작업이 가능합니다."
+    }
+   ],
+   "note": "부스 높이 최대 5m. 코엑스 지정 협력업체만 시공 가능."
+  },
+  {
+   "id": "self_build",
+   "phase": "승인 후",
+   "name": "자체시공 필수 서류(작업신고서·자체시공 서약서·방염필증·부스 사양·설계도면)",
+   "level": "조건부 필수",
+   "when": "self_build",
+   "where": "홀매니저실 제출 서류(매뉴얼 첨부 hwp 양식)",
+   "deadline": null,
+   "sources": [
+    {
+     "ref": "m_general",
+     "quote": "만약, 지정업체가 아닌 참가업체에서 직접 자체 시공 시 필수 제출서류를 제출하셔야 합니다."
+    },
+    {
+     "ref": "m_general",
+     "quote": "사전에 자료 제출 후 승인을 받은 후에 공사 가능"
+    }
+   ]
+  },
+  {
+   "id": "double_deck",
+   "phase": "승인 후",
+   "name": "복층 구조계산서·현장 감리 확인서",
+   "level": "조건부 필수",
+   "when": "double_deck",
+   "where": "코엑스 제출 + 사무국 사전 연락",
+   "deadline": null,
+   "deadline_rule": "구조계산서는 전시개최 2주 전까지",
+   "sources": [
+    {
+     "ref": "m_general",
+     "quote": "복층 설치업체는 안전에 대한 세부적인 구조계산서를 전시개최 2주 전까지 코엑스에 제출하여야 하며"
+    }
+   ]
+  },
+  {
+   "id": "graphics",
+   "phase": "승인 후",
+   "name": "기본부스 추가옵션·그래픽 제출",
+   "level": "선택",
+   "when": "booth in ['조립','알파','프리미엄']",
+   "where": "부스 유형별 시공사 이메일(부스 매뉴얼 참조)",
+   "deadline": null,
    "deadline_by_booth": {
-     "조립": {"date": "2026-11-11", "ref": "bm_assembly", "loc": 8, "quote": "추가옵션 신청 및 그래픽 제출 마감날짜 2026년 11월 11일"},
-     "알파": {"date": "2026-11-09", "ref": "bm_alpha", "loc": 6, "quote": "추가옵션 신청 및 그래픽 제출 마감날짜 26 년 11 월 9 일"},
-     "프리미엄": {"date": "2026-11-09", "ref": "bm_premium", "loc": 4, "quote": "추가옵션 신청 및 그래픽 제출 마감날짜 26 년 11 월 9 일"}},
-   "sources": [{"ref": "bm_alpha", "loc": 6, "quote": "제작 의뢰시에는 행사 최소 3 주전에는 의뢰를 주셔야 가능합니다 . _ ~11/2 까지 )"}],
-   "note": "부스 유형마다 시공사가 달라 마감일이 다름. 알파·프리미엄은 그래픽 제작 의뢰 시 11/2까지."},
-
-  {"id": "overtime", "phase": "현장", "name": "전시장 시간 외 사용 신청", "level": "조건부 필수", "when": "overtime",
-   "where": "현장 전시 사무국", "deadline": null, "deadline_rule": "작업 당일 16:00까지",
-   "sources": [{"ref": "m_general", "quote": "당일 16:00까지 각종 신청서 양식 중 전시장 시간 외 사용 신청서를 현장 전시 사무국에 제출하여야 하며"}]},
-
-  {"id": "invite", "phase": "승인 후", "name": "초청장 추가 발송 신청", "level": "선택", "when": "invite",
-   "where": "매뉴얼 신청양식 안내 > 초청장 추가 발송 신청서", "deadline": null,
-   "sources": [{"ref": "m_forms", "quote": "기본 발송 초청장 외 추가 초청장 신청"}]},
-
-  {"id": "mdmeeting", "phase": "승인 후", "name": "MD 구매상담회 회원가입·상담신청", "level": "선택", "when": "business",
-   "where": "매뉴얼 주요일정 > MD 구매상담회 신청 바로가기", "deadline": "2026-11-13",
-   "sources": [{"ref": "m_schedule", "quote": "회원가입: 2026.10.14(수) ~ 10.30(금) • 상담신청: 2026.11.02(월) ~ 11.13(금)"}],
-   "note": "회원가입 10.14~10.30, 상담신청 11.02~11.13."}
+    "조립": {
+     "date": "2026-11-11",
+     "ref": "bm_assembly",
+     "loc": 8,
+     "quote": "추가옵션 신청 및 그래픽 제출 마감날짜 2026년 11월 11일"
+    },
+    "알파": {
+     "date": "2026-11-09",
+     "ref": "bm_alpha",
+     "loc": 6,
+     "quote": "추가옵션 신청 및 그래픽 제출 마감날짜 26 년 11 월 9 일"
+    },
+    "프리미엄": {
+     "date": "2026-11-09",
+     "ref": "bm_premium",
+     "loc": 4,
+     "quote": "추가옵션 신청 및 그래픽 제출 마감날짜 26 년 11 월 9 일"
+    }
+   },
+   "sources": [
+    {
+     "ref": "bm_alpha",
+     "loc": 6,
+     "quote": "제작 의뢰시에는 행사 최소 3 주전에는 의뢰를 주셔야 가능합니다 . _ ~11/2 까지 )"
+    }
+   ],
+   "note": "부스 유형마다 시공사가 달라 마감일이 다름. 알파·프리미엄은 그래픽 제작 의뢰 시 11/2까지."
+  },
+  {
+   "id": "overtime",
+   "phase": "현장",
+   "name": "전시장 시간 외 사용 신청",
+   "level": "조건부 필수",
+   "when": "overtime",
+   "where": "현장 전시 사무국",
+   "deadline": null,
+   "deadline_rule": "작업 당일 16:00까지",
+   "sources": [
+    {
+     "ref": "m_general",
+     "quote": "당일 16:00까지 각종 신청서 양식 중 전시장 시간 외 사용 신청서를 현장 전시 사무국에 제출하여야 하며"
+    }
+   ]
+  },
+  {
+   "id": "invite",
+   "phase": "승인 후",
+   "name": "초청장 추가 발송 신청",
+   "level": "선택",
+   "when": "invite",
+   "where": "매뉴얼 신청양식 안내 > 초청장 추가 발송 신청서",
+   "deadline": null,
+   "sources": [
+    {
+     "ref": "m_forms",
+     "quote": "기본 발송 초청장 외 추가 초청장 신청"
+    }
+   ]
+  },
+  {
+   "id": "mdmeeting",
+   "phase": "승인 후",
+   "name": "MD 구매상담회 회원가입·상담신청",
+   "level": "선택",
+   "when": "business",
+   "where": "매뉴얼 주요일정 > MD 구매상담회 신청 바로가기",
+   "deadline": "2026-11-13",
+   "sources": [
+    {
+     "ref": "m_schedule",
+     "quote": "회원가입: 2026.10.14(수) ~ 10.30(금) • 상담신청: 2026.11.02(월) ~ 11.13(금)"
+    }
+   ],
+   "note": "회원가입 10.14~10.30, 상담신청 11.02~11.13."
+  }
  ],
-
  "known_conflicts": [
-  {"id": "apply_deadline", "topic": "참가신청(일반) 마감", "kind": "날짜",
-   "sources": [{"value": "10.23", "ref": "faq", "loc": 1, "quote": "일반신청 마감: 2026년 10월 23일(금)"},
-               {"value": "10.23", "ref": "hp_booth", "quote": "(~10.23.(금))"},
-               {"value": "10.23", "ref": "ems", "loc": 1, "quote": "신청 기한 : ~2026.10.23"},
-               {"value": "10.30", "ref": "m_schedule", "quote": "참가신청 마감 | 2026. 10 .30. (금)"}]},
-  {"id": "balance_deadline", "topic": "잔금 납부 마감", "kind": "날짜",
-   "sources": [{"value": "10.23", "ref": "faq", "loc": 4, "quote": "잔금 70%는 10월 23일(금)까지 납부해주시기 바랍니다."},
-               {"value": "10.23", "ref": "brochure_ko", "loc": 10, "quote": "잔금 납부 10월 23일까지"},
-               {"value": "10.30", "ref": "m_schedule", "quote": "잔금납부 마감 | 2026. 10 .30. (금)"}]},
-  {"id": "facility_deadline", "topic": "부대시설 신청·수정 기한", "kind": "날짜",
-   "sources": [{"value": "10.23", "ref": "m_schedule", "quote": "부대시설 신청 마감 | 2026. 10 .23. (금)"},
-               {"value": "전시 개최 한 달 전", "ref": "faq", "loc": 6, "quote": "전시 개최 한 달 전까지 추가 구매 및 수정할 수 있습니다."}]},
-  {"id": "entry_fee", "topic": "현장 입장료(일반)", "kind": "금액",
-   "sources": [{"value": "20,000원", "ref": "faq", "loc": 14, "quote": "사전등록 시 무료, 현장등록 시 20,000원 입니다."},
-               {"value": "10,000원", "ref": "hp_ticket", "quote": "현장등록 | 일반관람객(개인) | 10,000원 | 2026.11.25 ~ 11.27 |"},
-               {"value": "10,000원", "ref": "m_overview", "quote": "입장료 | 10,000원"}]},
-  {"id": "prereg_period", "topic": "관람객 사전등록 기간", "kind": "날짜",
-   "sources": [{"value": "07.01~11.24", "ref": "m_prereg", "field": "notion_properties", "quote": "2026-07-01"},
-               {"value": "8.3~11.24", "ref": "hp_ticket", "quote": "사전등록 | 일반참관객(개인/단체) | 무료 | 2026.8.3 ~ 11.24 |"}]},
-  {"id": "sign_logo", "topic": "상호간판 로고 표기", "kind": "안내",
-   "sources": [{"value": "로고는 부스 내부에", "ref": "faq", "loc": 8, "quote": "별도의 로고 및 트레이드마크는 부스 내부를 활용하여 디스플레이 해주시기 바랍니다."},
-               {"value": "공사업체 확인 후 가능(추가 비용)", "ref": "m_general", "quote": "이미지 삽입은 공사업체를 통해 가능여부를 확인하여야 하며, 이 경우 추가 비용이 발생하오니"}]},
-  {"id": "booth_height_assembly", "topic": "조립부스 높이", "kind": "사양",
-   "sources": [{"value": "2.44m", "ref": "hp_booth", "quote": "높이 2.44m"},
-               {"value": "2.44m", "ref": "brochure_ko", "quote": "높이 2.44m"},
-               {"value": "3.5m", "ref": "bm_assembly", "loc": 3, "quote": "규격 3mX3mX3.5m(h)"}]},
-  {"id": "booth_height_premium", "topic": "프리미엄부스 높이", "kind": "사양",
-   "sources": [{"value": "3.5m", "ref": "hp_booth", "quote": "높이 3.5m"},
-               {"value": "2.87m", "ref": "bm_premium", "loc": 2, "quote": "3mX3mX(H)2.87m"}]},
-  {"id": "scale", "topic": "개최 규모", "kind": "수치",
-   "sources": [{"value": "300개사 400부스", "ref": "m_overview", "quote": "약 300개사, 400부스"},
-               {"value": "300개사 400부스", "ref": "brochure_ko", "loc": 4, "quote": "300개사 400부스"},
-               {"value": "350개사 400부스", "ref": "sponsorship", "loc": 2, "quote": "350개사 400부스"}]},
-  {"id": "teardown_time", "topic": "철거 시간", "kind": "시간",
+  {
+   "id": "apply_deadline",
+   "topic": "참가신청(일반) 마감",
+   "kind": "날짜",
+   "sources": [
+    {
+     "value": "10.23",
+     "ref": "faq",
+     "loc": 1,
+     "quote": "일반신청 마감: 2026년 10월 23일(금)"
+    },
+    {
+     "value": "10.23",
+     "ref": "hp_booth",
+     "quote": "(~10.23.(금))"
+    },
+    {
+     "value": "10.23",
+     "ref": "ems",
+     "loc": 1,
+     "quote": "신청 기한 : ~2026.10.23"
+    },
+    {
+     "value": "10.30",
+     "ref": "m_schedule",
+     "quote": "참가신청 마감 | 2026. 10 .30. (금)"
+    },
+    {
+     "value": "10.31(EMS 화면 신청 가능 기간)",
+     "ref": "img_manual",
+     "quote": "신청 가능 기간 : 2026-02-13 00:00 ~ 2026-10-31 00:00"
+    }
+   ]
+  },
+  {
+   "id": "balance_deadline",
+   "topic": "잔금 납부 마감",
+   "kind": "날짜",
+   "sources": [
+    {
+     "value": "10.23",
+     "ref": "faq",
+     "loc": 4,
+     "quote": "잔금 70%는 10월 23일(금)까지 납부해주시기 바랍니다."
+    },
+    {
+     "value": "10.23",
+     "ref": "brochure_ko",
+     "loc": 10,
+     "quote": "잔금 납부 10월 23일까지"
+    },
+    {
+     "value": "10.30",
+     "ref": "m_schedule",
+     "quote": "잔금납부 마감 | 2026. 10 .30. (금)"
+    }
+   ]
+  },
+  {
+   "id": "facility_deadline",
+   "topic": "부대시설 신청·수정 기한",
+   "kind": "날짜",
+   "sources": [
+    {
+     "value": "10.23",
+     "ref": "m_schedule",
+     "quote": "부대시설 신청 마감 | 2026. 10 .23. (금)"
+    },
+    {
+     "value": "전시 개최 한 달 전",
+     "ref": "faq",
+     "loc": 6,
+     "quote": "전시 개최 한 달 전까지 추가 구매 및 수정할 수 있습니다."
+    },
+    {
+     "value": "10.31(EMS 화면 신청 가능 기간)",
+     "ref": "img_manual",
+     "quote": "1 | 부대시설 | 필수 | | 2026-02-13 ~ 2026-10-31"
+    }
+   ]
+  },
+  {
+   "id": "entry_fee",
+   "topic": "현장 입장료(일반)",
+   "kind": "금액",
+   "sources": [
+    {
+     "value": "20,000원",
+     "ref": "faq",
+     "loc": 14,
+     "quote": "사전등록 시 무료, 현장등록 시 20,000원 입니다."
+    },
+    {
+     "value": "10,000원",
+     "ref": "hp_ticket",
+     "quote": "현장등록 | 일반관람객(개인) | 10,000원 | 2026.11.25 ~ 11.27 |"
+    },
+    {
+     "value": "10,000원",
+     "ref": "m_overview",
+     "quote": "입장료 | 10,000원"
+    }
+   ]
+  },
+  {
+   "id": "prereg_period",
+   "topic": "관람객 사전등록 기간",
+   "kind": "날짜",
+   "sources": [
+    {
+     "value": "07.01~11.24",
+     "ref": "m_prereg",
+     "field": "notion_properties",
+     "quote": "2026-07-01"
+    },
+    {
+     "value": "8.3~11.24",
+     "ref": "hp_ticket",
+     "quote": "사전등록 | 일반참관객(개인/단체) | 무료 | 2026.8.3 ~ 11.24 |"
+    }
+   ]
+  },
+  {
+   "id": "sign_logo",
+   "topic": "상호간판 로고 표기",
+   "kind": "안내",
+   "sources": [
+    {
+     "value": "로고는 부스 내부에",
+     "ref": "faq",
+     "loc": 8,
+     "quote": "별도의 로고 및 트레이드마크는 부스 내부를 활용하여 디스플레이 해주시기 바랍니다."
+    },
+    {
+     "value": "공사업체 확인 후 가능(추가 비용)",
+     "ref": "m_general",
+     "quote": "이미지 삽입은 공사업체를 통해 가능여부를 확인하여야 하며, 이 경우 추가 비용이 발생하오니"
+    }
+   ]
+  },
+  {
+   "id": "booth_height_assembly",
+   "topic": "조립부스 높이",
+   "kind": "사양",
+   "sources": [
+    {
+     "value": "2.44m",
+     "ref": "hp_booth",
+     "quote": "높이 2.44m"
+    },
+    {
+     "value": "2.44m",
+     "ref": "brochure_ko",
+     "quote": "높이 2.44m"
+    },
+    {
+     "value": "3.5m",
+     "ref": "bm_assembly",
+     "loc": 3,
+     "quote": "규격 3mX3mX3.5m(h)"
+    }
+   ]
+  },
+  {
+   "id": "booth_height_premium",
+   "topic": "프리미엄부스 높이",
+   "kind": "사양",
+   "sources": [
+    {
+     "value": "3.5m",
+     "ref": "hp_booth",
+     "quote": "높이 3.5m"
+    },
+    {
+     "value": "2.87m",
+     "ref": "bm_premium",
+     "loc": 2,
+     "quote": "3mX3mX(H)2.87m"
+    }
+   ]
+  },
+  {
+   "id": "scale",
+   "topic": "개최 규모",
+   "kind": "수치",
+   "sources": [
+    {
+     "value": "300개사 400부스",
+     "ref": "m_overview",
+     "quote": "약 300개사, 400부스"
+    },
+    {
+     "value": "300개사 400부스",
+     "ref": "brochure_ko",
+     "loc": 4,
+     "quote": "300개사 400부스"
+    },
+    {
+     "value": "350개사 400부스",
+     "ref": "sponsorship",
+     "loc": 2,
+     "quote": "350개사 400부스"
+    }
+   ]
+  },
+  {
+   "id": "teardown_time",
+   "topic": "철거 시간",
+   "kind": "시간",
    "note": "주요일정은 반출(17:30~21:00)과 장치 철거(21:00~23:59)를 나눠 적고, 일반 준비사항은 철거 전체를 17:00~24:00으로 적음 → 범위 표기 차이일 수 있음",
-   "sources": [{"value": "21:00~23:59", "ref": "m_schedule", "quote": "장치 철거 | - | - | 2026.11.27(금) 21:00 ~ 23:59"},
-               {"value": "17:00~24:00", "ref": "m_general", "quote": "C홀 철거 일정: 당일 철거 (11/27 금 17:00 – 24:00)"}]},
-  {"id": "parking_phone", "topic": "주차고객서비스센터 전화", "kind": "연락처",
-   "sources": [{"value": "02-6005-7130", "ref": "parking_pdf", "loc": 3, "quote": "주차고객서비스센터 (02 - 6005 - 7130)"},
-               {"value": "02-6002-7130", "ref": "m_contacts", "quote": "02-6002-7130"}]},
-  {"id": "power_voltage", "topic": "삼상 전기 전압", "kind": "사양",
-   "sources": [{"value": "390-220V", "ref": "img_facility", "quote": "3ψ 4W 390-220V"},
-               {"value": "380V", "ref": "hp_booth", "quote": "삼상 380V/60Hz"}]},
-  {"id": "event_level", "topic": "체험·이벤트 제출 구분", "kind": "필수 여부",
-   "sources": [{"value": "선택", "ref": "ems", "loc": 2, "quote": "참가업체 선택 제출"},
-               {"value": "필수(같은 쪽)", "ref": "ems", "loc": 2, "quote": "제출서류 4 번 = 해당 참가업체 필수 제출"}]},
-  {"id": "bonded_blank", "topic": "보세 전시품 신고 기한", "kind": "누락",
-   "sources": [{"value": "0000년 00월 00일", "ref": "m_customs", "quote": "0000년 00월 00일까지"}]},
-  {"id": "assembly_header", "topic": "조립부스 매뉴얼 머리글의 행사명", "kind": "오기",
-   "sources": [{"value": "AI Summit Seoul & Expo 사무국", "ref": "bm_assembly", "loc": 2, "quote": "AI Summit Seoul & Expo 사무국"}]}
+   "sources": [
+    {
+     "value": "21:00~23:59",
+     "ref": "m_schedule",
+     "quote": "장치 철거 | - | - | 2026.11.27(금) 21:00 ~ 23:59"
+    },
+    {
+     "value": "17:00~24:00",
+     "ref": "m_general",
+     "quote": "C홀 철거 일정: 당일 철거 (11/27 금 17:00 – 24:00)"
+    }
+   ]
+  },
+  {
+   "id": "parking_phone",
+   "topic": "주차고객서비스센터 전화",
+   "kind": "연락처",
+   "sources": [
+    {
+     "value": "02-6005-7130",
+     "ref": "parking_pdf",
+     "loc": 3,
+     "quote": "주차고객서비스센터 (02 - 6005 - 7130)"
+    },
+    {
+     "value": "02-6002-7130",
+     "ref": "m_contacts",
+     "quote": "02-6002-7130"
+    }
+   ]
+  },
+  {
+   "id": "power_voltage",
+   "topic": "삼상 전기 전압",
+   "kind": "사양",
+   "sources": [
+    {
+     "value": "390-220V",
+     "ref": "img_facility",
+     "quote": "3ψ 4W 390-220V"
+    },
+    {
+     "value": "380V",
+     "ref": "hp_booth",
+     "quote": "삼상 380V/60Hz"
+    }
+   ]
+  },
+  {
+   "id": "event_level",
+   "topic": "체험·이벤트 제출 구분",
+   "kind": "필수 여부",
+   "sources": [
+    {
+     "value": "선택",
+     "ref": "ems",
+     "loc": 2,
+     "quote": "참가업체 선택 제출"
+    },
+    {
+     "value": "필수(같은 쪽)",
+     "ref": "ems",
+     "loc": 2,
+     "quote": "제출서류 4 번 = 해당 참가업체 필수 제출"
+    }
+   ]
+  },
+  {
+   "id": "bonded_blank",
+   "topic": "보세 전시품 신고 기한",
+   "kind": "누락",
+   "sources": [
+    {
+     "value": "0000년 00월 00일",
+     "ref": "m_customs",
+     "quote": "0000년 00월 00일까지"
+    }
+   ]
+  },
+  {
+   "id": "assembly_header",
+   "topic": "조립부스 매뉴얼 머리글의 행사명",
+   "kind": "오기",
+   "sources": [
+    {
+     "value": "AI Summit Seoul & Expo 사무국",
+     "ref": "bm_assembly",
+     "loc": 2,
+     "quote": "AI Summit Seoul & Expo 사무국"
+    }
+   ]
+  },
+  {
+   "id": "facility_level",
+   "topic": "부대시설 사용 신청서 필수 여부",
+   "kind": "필수 여부",
+   "sources": [
+    {
+     "value": "선택 제출",
+     "ref": "m_schedule",
+     "quote": "체험/이벤트 부대시설 사용 신청서 위험물 반입 신고서 중량물 반입 신고서 보세 전시품 신고서 | 선택 제출"
+    },
+    {
+     "value": "필수(EMS 화면)",
+     "ref": "img_manual",
+     "quote": "1 | 부대시설 | 필수"
+    }
+   ]
+  }
  ]
 }

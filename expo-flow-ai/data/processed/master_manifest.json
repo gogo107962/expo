@@ -5,9 +5,9 @@
   "raw_documents": 130,
   "raw_units": 385,
   "documents": 130,
-  "chunks": 716,
+  "chunks": 752,
   "images": 121,
-  "conflicts": 32,
+  "conflicts": 36,
   "suspected_errors": 8,
   "not_collected": 34
  },
@@ -18,7 +18,7 @@
    "page_title": "코엑스 소싱인마켓 참가기업 매뉴얼",
    "category": "매뉴얼",
    "subcategory": "목차",
-   "document_type": "목차 페이지",
+   "document_type": "목차 페이지(안내 문구 포함)",
    "operator": "소싱인마켓 2026 사무국 (주최: 코엑스, (사)한국MD협회)",
    "owner": "주최사",
    "facility": "코엑스 C홀",
@@ -61,10 +61,8 @@
     "sourcing2026-manual-30",
     "sourcing2026-manual-31"
    ],
-   "notes": [
-    "하위 페이지 목록(갤러리)이라 청크 제외"
-   ],
-   "chunks": 0
+   "notes": [],
+   "chunks": 12
   },
   {
    "document_id": "sourcing2026-manual-02",
@@ -111,12 +109,12 @@
    "source_url": "https://sourcinginmarket.oopy.io/90c29d78-ee68-827d-baee-01dc39f64ff9",
    "collected_at": "2026-11-02",
    "collection_status": "수집 완료",
-   "validation_status": "원문 대조 완료",
+   "validation_status": "원문 대조 완료 · 일부 항목 별도 검증 필요",
    "related_documents": [
     "sourcing2026-manual-01"
    ],
    "notes": [],
-   "chunks": 3
+   "chunks": 6
   },
   {
    "document_id": "sourcing2026-manual-04",
@@ -335,7 +333,7 @@
    "page_title": "[Section 5] 참가업체 사전설명회 영상 확인하기",
    "category": "전시회 정보",
    "subcategory": "참가업체 설명회",
-   "document_type": "목차 페이지",
+   "document_type": "웹페이지(매뉴얼)",
    "operator": "소싱인마켓 2026 사무국 (주최: 코엑스, (사)한국MD협회)",
    "owner": "주최사",
    "facility": "코엑스 C홀",
@@ -348,10 +346,8 @@
    "related_documents": [
     "sourcing2026-manual-01"
    ],
-   "notes": [
-    "본문이 하위 페이지 목록뿐이라 청크 제외(하위 페이지가 각각 문서로 들어감)"
-   ],
-   "chunks": 0
+   "notes": [],
+   "chunks": 1
   },
   {
    "document_id": "sourcing2026-manual-14",
@@ -440,7 +436,7 @@
    "page_title": "[Section 9] 지정 협력 업체",
    "category": "협력업체",
    "subcategory": "지정 협력업체",
-   "document_type": "목차 페이지",
+   "document_type": "웹페이지(매뉴얼)",
    "operator": "소싱인마켓 2026 사무국 (주최: 코엑스, (사)한국MD협회)",
    "owner": "주최사",
    "facility": "코엑스 C홀",
@@ -453,10 +449,8 @@
    "related_documents": [
     "sourcing2026-manual-01"
    ],
-   "notes": [
-    "본문이 하위 페이지 목록뿐이라 청크 제외(하위 페이지가 각각 문서로 들어감)"
-   ],
-   "chunks": 0
+   "notes": [],
+   "chunks": 1
   },
   {
    "document_id": "sourcing2026-manual-18",
@@ -503,7 +497,7 @@
     "sourcing2026-manual-01"
    ],
    "notes": [],
-   "chunks": 4
+   "chunks": 5
   },
   {
    "document_id": "sourcing2026-manual-20",
@@ -592,7 +586,7 @@
     "sourcing2026-manual-01"
    ],
    "notes": [],
-   "chunks": 1
+   "chunks": 2
   },
   {
    "document_id": "sourcing2026-manual-24",
@@ -668,7 +662,7 @@
    "page_title": "2026 참가업체 온라인설명회",
    "category": "전시회 정보",
    "subcategory": "참가업체 설명회",
-   "document_type": "목차 페이지",
+   "document_type": "웹페이지(매뉴얼)",
    "operator": "소싱인마켓 2026 사무국 (주최: 코엑스, (사)한국MD협회)",
    "owner": "주최사",
    "facility": "코엑스 C홀",
@@ -681,10 +675,8 @@
    "related_documents": [
     "sourcing2026-manual-01"
    ],
-   "notes": [
-    "본문이 하위 페이지 목록뿐이라 청크 제외(하위 페이지가 각각 문서로 들어감)"
-   ],
-   "chunks": 0
+   "notes": [],
+   "chunks": 1
   },
   {
    "document_id": "sourcing2026-manual-28",
@@ -774,7 +766,7 @@
     "sourcing2026-manual-01"
    ],
    "notes": [],
-   "chunks": 1
+   "chunks": 8
   },
   {
    "document_id": "sourcing2026-manual-32",
@@ -868,7 +860,7 @@
     "sourcing2026-manual-12"
    ],
    "notes": [],
-   "chunks": 1
+   "chunks": 2
   },
   {
    "document_id": "sourcing2026-manual-36",
@@ -912,7 +904,7 @@
     "sourcing2026-manual-12"
    ],
    "notes": [],
-   "chunks": 1
+   "chunks": 2
   },
   {
    "document_id": "sourcing2026-manual-38",
@@ -1045,7 +1037,7 @@
     "sourcing2026-manual-15"
    ],
    "notes": [],
-   "chunks": 2
+   "chunks": 3
   },
   {
    "document_id": "sourcing2026-manual-44",
@@ -1201,7 +1193,7 @@
     "sourcing2026-manual-30"
    ],
    "notes": [],
-   "chunks": 2
+   "chunks": 5
   },
   {
    "document_id": "sourcing2026-manual-51",
@@ -1225,7 +1217,7 @@
    "notes": [
     "본문이 하위 페이지 목록뿐이라 청크 제외(하위 페이지가 각각 문서로 들어감)"
    ],
-   "chunks": 0
+   "chunks": 1
   },
   {
    "document_id": "sourcing2026-web-sub-01",
@@ -1828,7 +1820,7 @@
    "page_title": "1. 참가업체 사전설명회 확인하기",
    "category": "전시회 정보",
    "subcategory": "참가업체 설명회",
-   "document_type": "목차 페이지",
+   "document_type": "웹페이지(매뉴얼)",
    "operator": "소싱인마켓 2025 사무국 (주최: 코엑스, (사)한국MD협회)",
    "owner": "주최사",
    "facility": "코엑스 C홀",
@@ -1841,10 +1833,8 @@
    "related_documents": [
     "sourcing2025-manual-01"
    ],
-   "notes": [
-    "본문이 하위 페이지 목록뿐이라 청크 제외(하위 페이지가 각각 문서로 들어감)"
-   ],
-   "chunks": 0
+   "notes": [],
+   "chunks": 1
   },
   {
    "document_id": "sourcing2025-manual-18",
@@ -1969,7 +1959,7 @@
    "page_title": "2. 참가업체 온라인 설명회 바로가기",
    "category": "전시회 정보",
    "subcategory": "참가업체 설명회",
-   "document_type": "목차 페이지",
+   "document_type": "웹페이지(매뉴얼)",
    "operator": "소싱인마켓 2025 사무국 (주최: 코엑스, (사)한국MD협회)",
    "owner": "주최사",
    "facility": "코엑스 C홀",
@@ -1982,10 +1972,8 @@
    "related_documents": [
     "sourcing2025-manual-01"
    ],
-   "notes": [
-    "본문이 하위 페이지 목록뿐이라 청크 제외(하위 페이지가 각각 문서로 들어감)"
-   ],
-   "chunks": 0
+   "notes": [],
+   "chunks": 1
   },
   {
    "document_id": "sourcing2026-att-result-report-2025",

@@ -95,6 +95,8 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 | FAQ | 소싱인마켓 FAQ 21문항 + 매뉴얼 Q&A 15문항, 코엑스 개최 30개 행사 공식 FAQ 233문항 | `data/sources/faq/`, `data/sources/faq_coex_exhibitions_2026.xlsx` |
 | 공지 | 공지사항 목록·본문 | `data/sources/sourcing/site/notices.json` |
 
+**참가기업 매뉴얼(사이트 메뉴 구조) 산출물**: [`data/processed/manual/`](data/processed/manual/) — 원문 `소싱인마켓-2026-참가기업-매뉴얼_원문.xlsx`, 정제본 `sourcing-in-market-2026.md` (섹션 1~10 → 페이지 → 본문·첨부·사진 전사). 원본 파일·사진 67개(약 100MB)는 저장소에 넣지 않고 `data/sources/sourcing/oopy_originals_manifest.json`에 크기·sha256 기록. 빌드: `python scripts/export_manual.py <출력> <원본 zip manifest>`
+
 **팀즈 공유용 산출물**: [`data/processed/teams/원문/소싱인마켓-2026-참가기업-자료_원문.xlsx`](data/processed/teams/) · [`data/processed/teams/정제본/sourcing-in-market-2026.md`](data/processed/teams/) — 팀「업무지식 데이터 수집 및 RAG 데이터셋 구축 지침」 기준 원문(A)·정제(B)·보강(C) 분리. 빌드: `python -m backend.pipeline.build && python scripts/export_teams.py` (RAG 청크: `data/processed/chunks.jsonl`, 문서 목록: `master_manifest.json`, 품질 점검: `collection_report.md`)
 
 **수집 과정 상세(방법·도구·검증·실패 사유)**: [`docs/DATA_COLLECTION.md`](docs/DATA_COLLECTION.md) · 상세 현황: [`data/sources/INVENTORY.md`](data/sources/INVENTORY.md) · 첨부파일 처리 결과: `data/sources/sourcing/attachments/_index.json`

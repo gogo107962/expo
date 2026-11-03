@@ -1,0 +1,624 @@
+{
+ "site": "https://sourcinginmarket.oopy.io/",
+ "collected_at": "2026-11-03T10:10:08.078Z",
+ "items": [
+  {
+   "p": "images/01_1. 전시회 개요.png",
+   "ok": true,
+   "bytes": 1175707,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "cff9fa23e89301fbfabeead0d3de6f10898ab3c4743833facf4eaf7c323d6ed6",
+   "ms": 1863
+  },
+  {
+   "p": "images/02_2. 전시장 및 부대시설 안내.png",
+   "ok": true,
+   "bytes": 86536,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "d8eac53cf32f05ea6e99df98b0724d7f00f7da8fe94d4acf0e9e19620df94bab",
+   "ms": 1589
+  },
+  {
+   "p": "images/03_2. 전시장 및 부대시설 안내.png",
+   "ok": true,
+   "bytes": 34565,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "2e696a0fafd2ab68c5a746241c2a11999db5e020ac7cdbdad11cc8eb927bb98c",
+   "ms": 1450
+  },
+  {
+   "p": "files/2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf",
+   "ok": true,
+   "bytes": 1134594,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "7bbb69629abf14b2d72f0c466669497b23b33bf3b4f5e669f650e820eb5aa9a9",
+   "ms": 1923
+  },
+  {
+   "p": "images/04_1. 신청양식 안내.png",
+   "ok": true,
+   "bytes": 215086,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "ce9174721740b37e87680d62d068ee0e87ddb6b4e27e94a7715d85aca1b98776",
+   "ms": 1632
+  },
+  {
+   "p": "files/11_ 코엑스 작업신고서.hwp",
+   "ok": true,
+   "bytes": 109568,
+   "ct": "application/haansofthwp",
+   "orig": true,
+   "sha": "011c7ff7759a2b76adccb6eb781268114a68f29cb7e33a41580870fa96207c20",
+   "ms": 1372
+  },
+  {
+   "p": "files/11_자체시공서약서양식.hwp",
+   "ok": true,
+   "bytes": 33280,
+   "ct": "application/haansofthwp",
+   "orig": true,
+   "sha": "df0e4e1ddf4c79fcb203a1b691bfbf44769e73a89bde2a87d07487fb16bc5de3",
+   "ms": 1434
+  },
+  {
+   "p": "files/굿플랜 가구렌탈서비스 안내.pdf",
+   "ok": true,
+   "bytes": 688478,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "4ee9cfb01d0e0ad3db564bbb1e31a59c542a5086e72e2eadb193e473cfae20b9",
+   "ms": 1586
+  },
+  {
+   "p": "images/05_굿플랜.png",
+   "ok": true,
+   "bytes": 1618858,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "0d5776f10a93ad7366ff8402442dbdf28f159373d33ac9d70969a11ff50a9e62",
+   "ms": 1949
+  },
+  {
+   "p": "images/06_3. 포장 및 박스 MARKING.png",
+   "ok": true,
+   "bytes": 948298,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "96f420c519ce9f30b93974c1ba8849b398b44ccfaa39b9ea6a856de6fdfb90e6",
+   "ms": 1856
+  },
+  {
+   "p": "images/07_2025 소싱인스토리가 궁금하다면_.jpg",
+   "ok": true,
+   "bytes": 753425,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "99593b5c287ecbaec4256f1ad2a7712f34b294ffdb25e21f1acd0a0d916b6b12",
+   "ms": 1727
+  },
+  {
+   "p": "videos/1754533782.9974_68940f96-e8fc-4b71-9618-421c01e255b5.mp4",
+   "ok": true,
+   "bytes": 469215,
+   "ct": "video/mp4",
+   "orig": true,
+   "sha": "e4963280ee360d9366ccdce3ebfd62bed6600e0e5ff2c18c0f692b939b369a43",
+   "ms": 1944
+  },
+  {
+   "p": "videos/1754533848.0703_68940fd8-59a4-4d51-9d6a-420b01e255b5.mp4",
+   "ok": true,
+   "bytes": 625262,
+   "ct": "video/mp4",
+   "orig": true,
+   "sha": "161c3003a96b3d29e8e9397f03daa59011ad09ba3a76a30356e261cdaefd6f3b",
+   "ms": 1887
+  },
+  {
+   "p": "videos/1754533920.1883_68941020-6e08-4f47-a09e-421501e255b5.mp4",
+   "ok": true,
+   "bytes": 594931,
+   "ct": "video/mp4",
+   "orig": true,
+   "sha": "77d17a2614f456cf827623e54e0ec785224c876e832eaea08a6f52f057de1385",
+   "ms": 1964
+  },
+  {
+   "p": "videos/1754534012.0337_6894107c-6a1c-4392-a00d-421501e255b5.mp4",
+   "ok": true,
+   "bytes": 319482,
+   "ct": "video/mp4",
+   "orig": true,
+   "sha": "e290add091b7ea96d38c7bafe5dd2991037f85c86e80c2a62ea083cc7c97630b",
+   "ms": 1542
+  },
+  {
+   "p": "files/소싱인마켓2026_굿윌스토어_기부리스트(기업명).xlsx",
+   "ok": true,
+   "bytes": 19630,
+   "ct": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "orig": true,
+   "sha": "38d1bfc065792449cb0824c8229e83c7dc33492e74ba3799123429ae8ede5852",
+   "ms": 1327
+  },
+  {
+   "p": "files/소싱인마켓 전시마케팅 성과관리 서비스(EMI).pdf",
+   "ok": true,
+   "bytes": 4132012,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "eb5eb59d6af7f7d84f904ce0c310dab5f1d1d7695f7a547125f91a292cf3cfcd",
+   "ms": 2225
+  },
+  {
+   "p": "images/08_소싱인마켓 2025 사례 바로가기 클릭!.png",
+   "ok": true,
+   "bytes": 349585,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "ce249e03cbc94a3ac9b69ccc0143cb4564c0d0d8d9716f39600f998ff90102d6",
+   "ms": 1748
+  },
+  {
+   "p": "images/09_소싱인마켓 2025 사례 바로가기 클릭!.jpg",
+   "ok": true,
+   "bytes": 86040,
+   "ct": "image/jpeg",
+   "orig": false,
+   "sha": "50065ff6db2c20336b0f27f6f264bdbe3cf53db9487ddf1e79e0662b91990f55",
+   "ms": 989
+  },
+  {
+   "p": "images/10_소싱인마켓 2025 사례 바로가기 클릭!.png",
+   "ok": false,
+   "err": "Error: HTTP 404"
+  },
+  {
+   "p": "files/소싱인마켓 2026 온라인용 브로슈어(국문).pdf",
+   "ok": true,
+   "bytes": 28357450,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "50dc7642bc779826605ff474adeeec53301a738cb3a0cc12c25e02428f4fe0c5",
+   "ms": 3582
+  },
+  {
+   "p": "files/소싱인마켓 2026 온라인용 브로슈어(영문).pdf",
+   "ok": true,
+   "bytes": 28283998,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "ae4603308b3bc43fb8c58dbef2c806d52b62bdd0482cca7ed0c1187cfda56d07",
+   "ms": 2943
+  },
+  {
+   "p": "files/코엑스 전시 참가업체 무인주차장 이용 안내 (카카오T).pdf",
+   "ok": true,
+   "bytes": 731587,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "fd619544cf1e1982cbd679e76f116f2ce1df7584a3483b776cbd66e8e5959c94",
+   "ms": 1926
+  },
+  {
+   "p": "images/11_1. 주차 안내.png",
+   "ok": true,
+   "bytes": 438230,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "bc049e622356997253fef1719be8c430f2bb57a9e1343703130c0e3ed8b91b1c",
+   "ms": 1897
+  },
+  {
+   "p": "images/12_1. 주차 안내.webp",
+   "ok": true,
+   "bytes": 88560,
+   "ct": "image/webp",
+   "orig": false,
+   "sha": "60dd87f5613f75e66d5f1b73609b40faff5d91b69b4e6b7ef839ec456f4f59e6",
+   "ms": 2044
+  },
+  {
+   "p": "images/13_1. 주차 안내.jpg",
+   "ok": true,
+   "bytes": 186061,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "679ecf1f559d18b46af4744ee6f0ac4fa1b18570a2ca402470b44050bb88ea71",
+   "ms": 1640
+  },
+  {
+   "p": "images/14_1. 주차 안내.png",
+   "ok": true,
+   "bytes": 79783,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "6db95d3f2cd850571a9eedfcc3b07b0a7189bc60b6555b5601cc3d42affe68ee",
+   "ms": 1426
+  },
+  {
+   "p": "images/15_소싱인마켓 HOT ITEMS (인터뷰).jpg",
+   "ok": true,
+   "bytes": 491427,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "71b6577a7ccc3c8607d083f64984cd95c184bea58ddfbb8c27051aa52fa237d6",
+   "ms": 1149
+  },
+  {
+   "p": "files/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "ok": true,
+   "bytes": 1882702,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "bd7fb4c1839d677faf612969ae4d3d3c291aa12006e79ef4b0ce6ae5649089f5",
+   "ms": 1883
+  },
+  {
+   "p": "files/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "ok": true,
+   "bytes": 2022653,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "430bb1a3f5edf264346570eb8c590c79e56e084d827e7b5368be72fa6e9ddca2",
+   "ms": 1998
+  },
+  {
+   "p": "files/소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "ok": true,
+   "bytes": 1788820,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "60fed6f61fb4b4447c6bcd95bcd0a74bd5891cf267f64cfaa3270846e96493bb",
+   "ms": 2361
+  },
+  {
+   "p": "files/소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "ok": true,
+   "bytes": 1763367,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "9bd16d0590ec102447859ee34fa731c29d7b7e6a984ad2169307855315cbe5f4",
+   "ms": 1916
+  },
+  {
+   "p": "files/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "ok": true,
+   "bytes": 834928,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "b9a110ddf37fa6696e6d6e90baf2cd22383d0aa6a7886946a0ee2c7f7d59536f",
+   "ms": 1834
+  },
+  {
+   "p": "images/16_7. 부스 매뉴얼.png",
+   "ok": true,
+   "bytes": 573095,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "17f0319985874552d6840bf0609ec1316d68b81389ac535668336b52a81b6d02",
+   "ms": 1762
+  },
+  {
+   "p": "images/17_7. 부스 매뉴얼.png",
+   "ok": true,
+   "bytes": 461965,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "cb286896d50db9290eadf91a409b1bd1e81c5f539e69777b41db1a43d452b227",
+   "ms": 1854
+  },
+  {
+   "p": "images/18_7. 부스 매뉴얼.png",
+   "ok": true,
+   "bytes": 653672,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "c26da5b1b30fddac313010092feef1083d35a97e6c1bc066392b06c10b1f6292",
+   "ms": 2442
+  },
+  {
+   "p": "images/19_7. 부스 매뉴얼.png",
+   "ok": true,
+   "bytes": 605447,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "d4eb3ac12e4232c7c848a2526dada64eb6ffd2be5a5270224c6dbf6a706eb8fa",
+   "ms": 1810
+  },
+  {
+   "p": "images/20_7. 부스 매뉴얼.png",
+   "ok": true,
+   "bytes": 945019,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "3c5f2916908a066c1da26ee7bd199e0504ed724b453e73943709fb843643e702",
+   "ms": 1852
+  },
+  {
+   "p": "files/2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼_사본1.pdf",
+   "ok": true,
+   "bytes": 1135398,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "cee4bbc431a93aa77ef6c88958d9437f131b8988688d64aced77ea446ac66237",
+   "ms": 1814
+  },
+  {
+   "p": "images/21_2. 부대사용 신청 제출 방법.png",
+   "ok": true,
+   "bytes": 88311,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "9bd1fc55d0547a3757bf853562f4538985a3dabe5f7d06aa59aee5328b871546",
+   "ms": 1384
+  },
+  {
+   "p": "images/22_2. 부대사용 신청 제출 방법.png",
+   "ok": true,
+   "bytes": 93087,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "ff2d656ab7800bc48e98cab4e0331e6583a355626c558eb13ea66d20bec62fd6",
+   "ms": 2019
+  },
+  {
+   "p": "images/23_2. 부대사용 신청 제출 방법.png",
+   "ok": true,
+   "bytes": 162494,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "ec51d1f01c7863ffb5cee0da2f35e3f9ca97dd854a09b999d3b7af08025e303c",
+   "ms": 1888
+  },
+  {
+   "p": "files/2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼_사본2.pdf",
+   "ok": true,
+   "bytes": 1135398,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "cee4bbc431a93aa77ef6c88958d9437f131b8988688d64aced77ea446ac66237",
+   "ms": 1832
+  },
+  {
+   "p": "images/24_팝티브.png",
+   "ok": true,
+   "bytes": 554468,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "cbd8dd62c9e3d7686d9ecacaa434f4e6a2a7251ccd79679e078b141b3ab56c6b",
+   "ms": 1469
+  },
+  {
+   "p": "images/25_팝티브.png",
+   "ok": true,
+   "bytes": 1112656,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "2bb90ec777c06afa485a39e6265ebde3bd82e3d5a573f5a802be5222a1304de1",
+   "ms": 1964
+  },
+  {
+   "p": "images/26_팝티브.png",
+   "ok": true,
+   "bytes": 2224398,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "a65e6b1f4031e2dc1f873b8886a31f2ab2bf80f7c31751db633719e34f479804",
+   "ms": 1957
+  },
+  {
+   "p": "files/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "ok": true,
+   "bytes": 986105,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "6e659e09317b5adee1d557c438d6ce41ba4c8da9fc16ca916dadd6b435445750",
+   "ms": 1787
+  },
+  {
+   "p": "images/27_코엑스 XPACE 홍보 패키지.png",
+   "ok": true,
+   "bytes": 96419,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "ddec73d0c988f4c88139dc6832d442b7e16cbf3b88a324b9fc8640a478192176",
+   "ms": 1519
+  },
+  {
+   "p": "images/28_코엑스 XPACE 홍보 패키지.png",
+   "ok": true,
+   "bytes": 87027,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "0fc29e1455f14a4dab31e172e3b2ef6aff39bdb72ac269d59b33926ca1374323",
+   "ms": 1572
+  },
+  {
+   "p": "images/29_코엑스 XPACE 홍보 패키지.png",
+   "ok": true,
+   "bytes": 799571,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "9a24008e2eb1d132437c5ee693bb06d02e424c857a558fe88e6c30b6591806d4",
+   "ms": 2470
+  },
+  {
+   "p": "images/30_코엑스 XPACE 홍보 패키지.png",
+   "ok": true,
+   "bytes": 1665472,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "42e43dcf8873d89e7880d13d9e9a76caf853fd084d4c75d2a6179fdbe596d83c",
+   "ms": 2876
+  },
+  {
+   "p": "images/31_코엑스 XPACE 홍보 패키지.png",
+   "ok": true,
+   "bytes": 1707561,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "ba7e0e6810c3250d7306d9d5fcb75e76188fd9f201785a6cd8cdc49fba826200",
+   "ms": 1997
+  },
+  {
+   "p": "images/32_코엑스 XPACE 홍보 패키지.png",
+   "ok": true,
+   "bytes": 1457084,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "206519dff1dea408182246fd2fabc45e761a28f0408ce4bff94f6f20cb463fa8",
+   "ms": 2336
+  },
+  {
+   "p": "images/33_코엑스 XPACE 홍보 패키지.png",
+   "ok": true,
+   "bytes": 1344857,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "33922ba7832dae55d63ca9660eabf1aab27edd6917481557ba52883ec5e97e16",
+   "ms": 2378
+  },
+  {
+   "p": "images/34_코엑스 XPACE 홍보 패키지.png",
+   "ok": false,
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "p": "images/35_코엑스 XPACE 홍보 패키지.png",
+   "ok": false,
+   "err": "TypeError: Failed to fetch"
+  },
+  {
+   "p": "files/2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼_사본3.pdf",
+   "ok": true,
+   "bytes": 1135398,
+   "ct": "application/pdf",
+   "orig": true,
+   "sha": "cee4bbc431a93aa77ef6c88958d9437f131b8988688d64aced77ea446ac66237",
+   "ms": 1115
+  },
+  {
+   "p": "images/36_코엑스 소싱인마켓 참가기업 매뉴얼.webp",
+   "ok": true,
+   "bytes": 288,
+   "ct": "image/webp",
+   "orig": false,
+   "sha": "47cf3f69917a7b29345588283855df2b5de2a7044d52070aa64551d2c457fd8e",
+   "ms": 2235
+  },
+  {
+   "p": "images/37_코엑스 소싱인마켓 참가기업 매뉴얼.png",
+   "ok": true,
+   "bytes": 117918,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "70768f5d981d4cab4d49413586d080ddb6982fd8c4523062789c93939188bee7",
+   "ms": 1463
+  },
+  {
+   "p": "images/38_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 430920,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "a1f34bbf75f4cb738c9e0ac3201723b327f5b77aef4794be332acf0618dbcdb7",
+   "ms": 1561
+  },
+  {
+   "p": "images/39_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 510013,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "b6d48a1c3289767685bb6038f4f911344098183f04693f899996755571ed7836",
+   "ms": 1702
+  },
+  {
+   "p": "images/40_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 583652,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "1f853b8fff67a00dcee220ab2a68fa438f83e7bd6569fc2812a4ee7d7e837159",
+   "ms": 2112
+  },
+  {
+   "p": "images/41_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 528540,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "8b4075bf9893c63f11507481301ab309a7520d0e6afd9627e8098cd19ee347ca",
+   "ms": 1774
+  },
+  {
+   "p": "images/42_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 596547,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "10b9245b80b03893d8914e8631425691980e4724e510f983e17aa295d2bd1a46",
+   "ms": 1737
+  },
+  {
+   "p": "images/43_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 472806,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "25237535dcb490fc9cdb0948063cf5df5c01a583122fafaf4b01835d0876e66c",
+   "ms": 1711
+  },
+  {
+   "p": "images/44_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 525215,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "3e2034b6f42d995fed69d3213b74ad48e56f6fd0d43d1f339967d61972048423",
+   "ms": 1943
+  },
+  {
+   "p": "images/45_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 478703,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "8078122607c0933632643762fbfa5292ce8bed51d5e6903a709c317dc4b307f3",
+   "ms": 1635
+  },
+  {
+   "p": "images/46_코엑스 소싱인마켓 참가기업 매뉴얼.jpg",
+   "ok": true,
+   "bytes": 470683,
+   "ct": "image/jpeg",
+   "orig": true,
+   "sha": "8e8082bf6974110f110b049025b9a5ffd4cfab5f6ed6499f2347fa04976d1ec3",
+   "ms": 1700
+  },
+  {
+   "p": "images/47_코엑스 소싱인마켓 참가기업 매뉴얼.png",
+   "ok": true,
+   "bytes": 6626,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "1c87b69311b31fa780dc802acce68daa1a07c1f33bdebf7778d4ed3f05dbcf9d",
+   "ms": 1132
+  },
+  {
+   "p": "images/48_코엑스 소싱인마켓 참가기업 매뉴얼.png",
+   "ok": true,
+   "bytes": 1051747,
+   "ct": "image/png",
+   "orig": true,
+   "sha": "e17bc6b558e4be9d89e49d2c2377da5f9535035706c2eae89ebfa1609e87200b",
+   "ms": 1821
+  }
+ ]
+}

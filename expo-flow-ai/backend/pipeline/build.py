@@ -442,7 +442,7 @@ def web_doc_chunks(d, text, props=None):
         lines.append(f"일정: {dt.get('start_date')}" + (f" ~ {dt.get('end_date')}" if dt.get("end_date") else "") + f" ({props.get('collection', '')})")
     secs = sectionize(lines, d["page_title"])
     body_chars = sum(len(l) for _, ls in secs for l in ls)
-    if body_chars < 40 and not props:
+    if body_chars < 15 and not props:
         d["document_type"] = "목차 페이지"
         d["notes"].append("본문이 하위 페이지 목록뿐이라 청크 제외(하위 페이지가 각각 문서로 들어감)")
         return
@@ -490,9 +490,14 @@ def build_docs():
                 d["validation_status"] = "중복 제외"
             else:
                 seen_text[key] = d["document_id"]
-                if sub == "목차":
+                titles = {r["title"] for r in raw_docs if r["family"] == fam}
+                extra = [l for l in normalize_lines(t) if l not in titles and l != rd["title"] and not l.startswith("[Section")]
+                if sub == "목차" and len("".join(extra)) < 20:
                     d["document_type"] = "목차 페이지"
                     d["notes"].append("하위 페이지 목록(갤러리)이라 청크 제외")
+                elif sub == "목차":
+                    d["document_type"] = "목차 페이지(안내 문구 포함)"
+                    add_chunk(d, rd["title"], "\n".join(extra))
                 else:
                     web_doc_chunks(d, t, rd.get("notion_properties"))
             url2doc[rd["source_url"]] = d["document_id"]
@@ -603,7 +608,9 @@ def build_enriched(url2doc):
             if isinstance(im, str):
                 im = {"src": im}
             n += 1
-            t = transcribed.get(im.get("block_id"))
+            t = transcribed.get(im.get("block_id")) if im.get("block_id") else None
+            if "page-cover" in (im.get("src") or "") and t and "page-cover" not in t[0].get("text", "") and "커버" not in t[0].get("text", ""):
+                t = None  # 같은 블록의 페이지 커버(장식) 이미지에는 로고 전사를 붙이지 않음
             row = {"image_id": f"IMG-{n:03d}", "document_id": did, "page_title": rd["title"],
                    "image_type": "이미지", "image_description": (im.get("caption") or im.get("alt") or "").strip() or "(원문 설명 없음 · 미분석)",
                    "source_url": im.get("src") or im.get("rm_source"), "storage_path": None,
@@ -742,6 +749,9 @@ def build_structured():
             rows.append({"구분": "부스", "항목": f"{booth}부스 {lbl}", "단위": "1부스(3m×3m)", **src(p["sources"][idx]), "normalized_value": v[kind],
                          "통화": "KRW", "부가세": p["vat"], "validation_status": "단일 출처 확인",
                          "validation_note": "일반신청 기한(10.23)은 매뉴얼 주요일정(10.30)과 다름" if kind == "regular" else ""})
+    for ex in p.get("extra", []):
+        rows.append({"구분": ex["구분"], "항목": ex["항목"], "단위": ex["단위"], **src(ex["source"]), "normalized_value": ex["value"], "통화": "KRW",
+                     "부가세": "VAT 별도", "validation_status": "이미지에만 있음 · 전사본 확인", "validation_note": "원문이 이미지라 전사본 기준"})
     rows.append({"구분": "부스", "항목": "코너부스 옵션", "단위": "1부스", **src(p["sources"][8]), "normalized_value": p["corner_option"],
                  "통화": "KRW", "부가세": p["vat"], "validation_status": "단일 출처 확인", "validation_note": ""})
     rows.append({"구분": "부스", "항목": "픽셀마켓", "단위": "1.5m×1.5m", "document_id": None, "근거 문서": "공식 홈페이지 · 부스신청", "위치": None,

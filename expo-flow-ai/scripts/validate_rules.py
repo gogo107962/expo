@@ -84,6 +84,8 @@ def check(path):
         verify(rules["ems"]["source"], "ems")
     for i, s in enumerate(rules.get("prices", {}).get("sources", [])):
         verify(s, f"prices.sources[{i}]")
+    for i, ex in enumerate(rules.get("prices", {}).get("extra", [])):
+        verify(ex["source"], f"prices.extra[{i}]")
 
     ids = set()
     for it in rules["items"]:
