@@ -109,6 +109,7 @@ def clean_text(s):
     """표기 정리만 한다(의미 변경 금지): 공백 정리, 괄호 안 공백, 쪼개진 전화번호, 문장부호 앞 공백."""
     s = s.replace(" ", " ")
     s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", s)  # PDF 추출 제어문자(NUL 등) 제거
+    s = re.sub(r"(^|\s)\ufe0f", r"\1", s)  # 노션 아이콘 이모지가 빠지고 남은 변형 선택자 제거
     s = re.sub(r"[ \t]{2,}", " ", s)
     s = re.sub(r"\(\s+", "(", s)
     s = re.sub(r"\s+\)", ")", s)
@@ -617,10 +618,10 @@ def build_enriched(url2doc):
                    "transcription": None, "validation_status": "미분석"}
             if t:
                 im2, src_file = t
-                row.update({"image_type": im2.get("key", "정보 이미지"), "image_description": (im2.get("notes") or "")[:200] or row["image_description"],
+                row.update({"image_type": im2.get("image_type") or im2.get("key", "정보 이미지"), "image_description": (im2.get("notes") or "")[:200] or row["image_description"],
                             "transcription": im2["text"], "validation_status": "전사본 · 별도 검증 필요"})
                 if did:
-                    c = add_chunk(by_doc[did], f"이미지 전사 · {im2.get('key')}", im2["text"].replace("[이미지 전사]", "").strip(),
+                    c = add_chunk(by_doc[did], f"이미지 전사 · {im2.get('image_type') or im2.get('key')}", im2["text"].replace("[이미지 전사]", "").strip(),
                                   source_type="이미지 전사(보강)", validation="전사본 · 별도 검증 필요", image_ref=row["image_id"])
             enriched_images.append(row)
     # 스폰서십(전 쪽 이미지) 전사
