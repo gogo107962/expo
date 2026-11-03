@@ -1,0 +1,70 @@
+{
+ "collected_at": "2026-11-02",
+ "edition": 2025,
+ "items": [
+  {
+   "name": "소싱인마켓 2025 조립부스 국문 매뉴얼.pdf",
+   "file": "attachments_2025/booth_manual_assembly_2025_ko.json",
+   "status": "수집 완료",
+   "pages": 11,
+   "chars": 5065,
+   "method": "pdfjs"
+  },
+  {
+   "name": "소싱인마켓 2025 조립부스 영문 매뉴얼.pdf",
+   "file": "attachments_2025/booth_manual_assembly_2025_en.json",
+   "status": "수집 완료",
+   "pages": 11,
+   "chars": 7106,
+   "method": "pdfjs"
+  },
+  {
+   "name": "소싱인마켓 2025 프리미엄부스 국문 매뉴얼",
+   "url": "https://drive.google.com/file/d/1PZQMcSvV4VcoOPdWr0o548Y6uQWN4yeP/view",
+   "status": "미수집",
+   "reason": "Google Drive 링크. 추출 작업 중단(세션 종료)으로 미수집"
+  },
+  {
+   "name": "소싱인마켓 2025 프리미엄부스 영문 매뉴얼",
+   "url": "https://drive.google.com/file/d/1oGgdNs-mPMJWSYEFKvIA6Oi4cr_fOjQ3/view",
+   "status": "미수집",
+   "reason": "Google Drive 링크. 추출 작업 중단으로 미수집"
+  },
+  {
+   "name": "소싱인마켓 전시마케팅 성과관리 서비스(EMI).pdf (2025 페이지)",
+   "url": "attachment:beff65e2-3ef9-4ab2-a3b0-551cd407d1bc",
+   "status": "미수집",
+   "reason": "추출 작업 중단으로 미수집. 2026 EMI 안내와 같은 파일인지 미확인"
+  },
+  {
+   "name": "소싱인마켓 EMI 서비스 가이드",
+   "url": "https://drive.google.com/file/d/1llrGhFhNl7l9VMtjC3B55F_eUFQNXF4v/view",
+   "status": "미수집",
+   "reason": "Google Drive 링크. 추출 작업 중단으로 미수집"
+  },
+  {
+   "name": "2025 전시회 성과 분석 서비스 소개 영상",
+   "url": "https://drive.google.com/file/d/1Ui48s9rANdb_g5MWAcRiM2gNxh1VHfPQ/view",
+   "status": "제외",
+   "reason": "영상(텍스트 아님)"
+  },
+  {
+   "name": "2025 참가업체 온라인 설명회 녹화본",
+   "url": "https://drive.google.com/file/d/1Qy626mRfaIG7f-RLQVKkUZF_suylYSaQ/view",
+   "status": "제외",
+   "reason": "영상(텍스트 아님)"
+  },
+  {
+   "name": "2025 참가업체 사전설명회",
+   "url": "https://drive.google.com/file/d/1CyQhsTuCcxugwzKKwjqWl27fH_xxqYiM/view",
+   "status": "제외",
+   "reason": "영상(텍스트 아님)"
+  },
+  {
+   "name": "KCI AI 쇼호스트 mp4 4건",
+   "url": "copper-seashore-985.notion.site KCI AI 쇼호스트 페이지",
+   "status": "제외",
+   "reason": "영상(텍스트 아님)"
+  }
+ ]
+}

@@ -95,6 +95,8 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 | FAQ | 소싱인마켓 FAQ 21문항 + 매뉴얼 Q&A 15문항, 코엑스 개최 30개 행사 공식 FAQ 233문항 | `data/sources/faq/`, `data/sources/faq_coex_exhibitions_2026.xlsx` |
 | 공지 | 공지사항 목록·본문 | `data/sources/sourcing/site/notices.json` |
 
+**팀즈 공유용 산출물**: [`data/processed/teams/원문/소싱인마켓-2026-참가기업-자료_원문.xlsx`](data/processed/teams/) · [`data/processed/teams/정제본/sourcing-in-market-2026.md`](data/processed/teams/) — 팀「업무지식 데이터 수집 및 RAG 데이터셋 구축 지침」 기준 원문(A)·정제(B)·보강(C) 분리. 빌드: `python -m backend.pipeline.build && python scripts/export_teams.py` (RAG 청크: `data/processed/chunks.jsonl`, 문서 목록: `master_manifest.json`, 품질 점검: `collection_report.md`)
+
 **수집 과정 상세(방법·도구·검증·실패 사유)**: [`docs/DATA_COLLECTION.md`](docs/DATA_COLLECTION.md) · 상세 현황: [`data/sources/INVENTORY.md`](data/sources/INVENTORY.md) · 첨부파일 처리 결과: `data/sources/sourcing/attachments/_index.json`
 
 ### 4-3. 수집 중 찾은 공식 문서 간 차이 (충돌 감지 시연 후보)
