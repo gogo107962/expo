@@ -3,3 +3,6 @@ __pycache__/
 data/expoflow.db
 data/uploaded/*.json
 .DS_Store
+data/db/expo.db
+data/db/expo.db-wal
+data/db/expo.db-shm

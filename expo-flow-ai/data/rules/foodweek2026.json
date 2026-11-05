@@ -342,5 +342,50 @@
    "note": "부대시설 신청 후 사무국이 잔금+부대시설비 인보이스 발송."
   }
  ],
- "period_source_page": 6
+ "period_source_page": 6,
+ "conditions": {
+  "booth": {
+   "label": "부스 유형",
+   "values": [
+    "조립",
+    "프리미엄",
+    "독립"
+   ]
+  },
+  "power_kw": {
+   "label": "추가 전기(kW)",
+   "type": "number"
+  },
+  "refrigeration": {
+   "label": "24시간 전기(냉장·냉동 등)"
+  },
+  "water": {
+   "label": "급배수"
+  },
+  "lan": {
+   "label": "유선 인터넷"
+  },
+  "hazardous": {
+   "label": "위험물 반입"
+  },
+  "heavy": {
+   "label": "중량물 반입"
+  },
+  "bonded": {
+   "label": "해외 반입 전시품(보세)"
+  },
+  "business": {
+   "label": "상담회 참여"
+  },
+  "sponsor": {
+   "label": "경품 협찬 참여"
+  },
+  "showcase": {
+   "label": "쇼케이스·시연 참여"
+  },
+  "event": {
+   "label": "체험·이벤트 진행"
+  }
+ },
+ "conditions_note": "2026-11-05 추가: items.when에 쓰인 키를 조건 정의로 옮김(소싱인마켓 규칙과 같은 구조). 라벨은 가이드 용어 기준이며 세부 조건은 항목 note 참조."
 }

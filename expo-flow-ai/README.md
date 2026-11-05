@@ -99,6 +99,8 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 
 **공식 홈페이지(sourcinginmarket.co.kr, 메뉴 구조) 산출물**: [`data/processed/homepage/`](data/processed/homepage/) — 원문 `소싱인마켓-2026-공식홈페이지_원문.xlsx`(메뉴 페이지 34 · 게시판 글 597 · 첨부 원문 · 디렉토리 401 · 파일목록), 정제본 `sourcing-in-market-2026-homepage.md`(메뉴 → 페이지 → 탭 → 첨부 내용 → 사진 속 글자, 게시판 5개, 부록 디렉토리·체험이벤트·미수집). 원본 첨부·사진 399개(약 370MB)는 저장소에 넣지 않고 `data/sources/sourcing/homepage/_originals_manifest.json`에 sha256 기록. 사진 사람 전사: `homepage/_human_transcriptions.json`, 파일 텍스트 추출(HWP·PDF·XLSX·OCR): `homepage/_extract_text.json`. 빌드: `python tools/extract_files.py <원본 폴더> <추출 json> <tessdata>` → `python scripts/export_homepage.py <출력> <추출 json> data/sources/sourcing/homepage/_human_transcriptions.json`
 
+**지식 DB(expo.db)**: 정제본·규칙·표를 SQLite 하나로 모은 결과물. 문서 179 · 청크 1,948(검색 대상 1,154) · 제출 항목 38 · 사실값 159 · 충돌 18. 빌드: `python -m backend.pipeline.build_db` (스키마 `backend/pipeline/schema.sql`, 리포트 `data/db/build_report.md`). 설명서: [`docs/DATABASE.md`](docs/DATABASE.md). DB 파일은 저장소에 넣지 않는다.
+
 **팀즈 공유용 산출물**: [`data/processed/teams/원문/소싱인마켓-2026-참가기업-자료_원문.xlsx`](data/processed/teams/) · [`data/processed/teams/정제본/sourcing-in-market-2026.md`](data/processed/teams/) — 팀「업무지식 데이터 수집 및 RAG 데이터셋 구축 지침」 기준 원문(A)·정제(B)·보강(C) 분리. 빌드: `python -m backend.pipeline.build && python scripts/export_teams.py` (RAG 청크: `data/processed/chunks.jsonl`, 문서 목록: `master_manifest.json`, 품질 점검: `collection_report.md`)
 
 **수집 과정 상세(방법·도구·검증·실패 사유)**: [`docs/DATA_COLLECTION.md`](docs/DATA_COLLECTION.md) · 상세 현황: [`data/sources/INVENTORY.md`](data/sources/INVENTORY.md) · 첨부파일 처리 결과: `data/sources/sourcing/attachments/_index.json`

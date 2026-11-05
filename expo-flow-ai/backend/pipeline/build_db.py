@@ -1,0 +1,763 @@
+"""정제본·규칙·표 → expo.db (지식 DB) 빌드.
+
+    python -m backend.pipeline.build_db            # data/db/expo.db 생성 + 점검 리포트
+    python -m backend.pipeline.build_db --check    # DB를 쓰지 않고 점검만
+
+원칙 (DB 계획서 3장)
+- 파일이 원본, DB는 결과물: 매번 지우고 새로 만든다. 원본 파일 sha256을 build_sources에 기록한다.
+- 모든 사실값·근거는 문서·위치·원문 인용을 갖는다. 인용은 빌드 때 원문에서 다시 찾아 quote_verified에 적는다.
+- 모르면 '미확인', 다르면 충돌(conflicts)로 두고 값을 고르지 않는다.
+- OCR 글자는 적재하되 검색에서 뺀다(searchable=0). 사람 전사는 '검수 전' 표시.
+
+입력
+- data/sources/coex/library/정제본/*.md           팀원 정제 코엑스 문서 8개 (+ README 제외)
+- data/sources/coex/library/_source_metadata_supplement.json, _originals_manifest.json
+- data/processed/master_manifest.json, chunks.jsonl, structured.json   기존 파이프라인(build.py) 결과
+- data/raw/*.json                                  쪽 단위 원문(푸드위크 가이드, 코엑스 이용 안내서 추출본)
+- data/sources/sourcing/homepage/*                 공식 홈페이지 2차 수집
+- data/rules/*.json                                행사 규칙(조건·제출 항목·가격·충돌)
+- data/sources/events.json, records/coex_lease_forms.json, data/eval/*.json
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import sys
+from collections import Counter, defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA = os.path.join(ROOT, "data")
+DB_PATH = os.path.join(DATA, "db", "expo.db")
+SCHEMA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.sql")
+COEX_LIB = os.path.join(DATA, "sources", "coex", "library")
+HP = os.path.join(DATA, "sources", "sourcing", "homepage")
+MAX_CHARS = 1000
+TODAY = dt.date.today().isoformat()
+
+# 팀원 README: 사람이 그림을 보고 옮긴 쪽 (검수 필요 표시용)
+HUMAN_PAGES = {
+    "coex-exhibition-hall-users-guide": set(range(4, 9)) | set(range(14, 26)) | {35, 47, 48, 55, 62},
+    "coex-media-gate-manual": set(range(3, 9)) | {10},
+    "coex-service-partner-manual": {7},
+}
+# 코엑스 md의 audience → 검색 필터 값 통일
+AUD_MAP = {"참가업체": "참가업체", "주최자": "주최자", "시공업체": "시공업체", "참관객": "참관객"}
+# 기존 문서 목록(category) → audience/stage 자동 추정 (meta_auto=1)
+CAT_AUD = {"매뉴얼": ["참가업체"], "FAQ": ["참가업체"], "부스 정보": ["참가업체"], "신청서 양식": ["참가업체"],
+           "전시회 정보": ["참가업체", "참관객"], "전시홀 정보": ["주최자", "참가업체"], "협력업체": ["참가업체", "시공업체"],
+           "배치도": ["참가업체", "참관객"], "공지": ["참가업체"]}
+# 2차 홈페이지 수집 중 1차와 겹치는 페이지(1차본이 규칙·충돌 인용과 연결돼 있어 1차를 검색 대상으로)
+HP_OVERLAP = {"sub-01", "sub-02", "sub-03", "sub-07", "sub-09", "sub-10", "sub-11", "sub-15", "sub-16", "booth", "sub-12"}
+HP_TITLES = {"home.json": "메인(홈)", "product-directories.json": "참가업체 디렉토리(e-소싱)", "booth-events.json": "체험/이벤트",
+             "tickets-2692.json": "입장권 구매 상세", "newsletters.json": "뉴스레터 구독", "privacy-policy.json": "개인정보처리방침",
+             "terms-of-service.json": "이용약관", "email-prohibition.json": "이메일무단수집거부", "boards-136-FIELD8.json": "깨진 공지 링크",
+             "company-directories-list.json": "참가기업 디렉토리 목록", "company-sign-in.json": "참가업체 로그인 화면",
+             "sign-in.json": "로그인 화면", "submission-regist.json": "제출 등록 화면", "visit-buyer-regist.json": "방문 바이어 등록 화면"}
+
+NUM_RE = re.compile(r"\d[\d,]*\d|\d")
+
+
+def J(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def jl(x):
+    return json.dumps(x, ensure_ascii=False) if x is not None else None
+
+
+def squash(s):
+    return re.sub(r"\s+", "", s or "")
+
+
+def split_long(text, limit=MAX_CHARS):
+    """문단 경계로 나누고, 그래도 길면 문장 경계로 나눈다."""
+    if len(text) <= limit:
+        return [text]
+    out, buf = [], ""
+    for para in re.split(r"\n{2,}", text):
+        if len(buf) + len(para) + 2 <= limit:
+            buf = (buf + "\n\n" + para) if buf else para
+        else:
+            if buf:
+                out.append(buf)
+            if len(para) <= limit:
+                buf = para
+            else:
+                buf = ""
+                for sent in re.split(r"(?<=[.다요음함됨임])\s+|\n", para):
+                    if len(buf) + len(sent) + 1 <= limit:
+                        buf = (buf + " " + sent) if buf else sent
+                    else:
+                        if buf:
+                            out.append(buf)
+                        buf = sent
+    if buf:
+        out.append(buf)
+    final = []
+    for o in out:  # 문장 경계도 없는 긴 덩어리는 글자 수로 자른다
+        while len(o) > limit + 200:
+            final.append(o[:limit]); o = o[limit:]
+        final.append(o)
+    return final
+
+
+class Build:
+    def __init__(self, check_only=False):
+        self.check_only = check_only
+        self.built_at = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.rows = defaultdict(list)       # table -> rows(dict)
+        self.sources = []                   # (path, sha)
+        self.checks = []                    # (no, name, result, detail)
+        self.doc_text = {}                  # doc_id -> 전체 원문(인용 검증용)
+        self.doc_ids = set()
+        self.raw_to_doc = {}                # raw path -> document_id
+        self.events = {}
+
+    # ------------------------------------------------------------ helpers
+    def src(self, path):
+        self.sources.append((os.path.relpath(path, ROOT), sha(path)))
+        return path
+
+    def add(self, table, **row):
+        self.rows[table].append(row)
+        return row
+
+    def add_doc(self, **d):
+        d.setdefault("source_url", "미확인")
+        d.setdefault("source_posted", "미확인")
+        d.setdefault("meta_auto", 0)
+        d.setdefault("superseded_by", None)
+        for k in ("audience", "stage", "topics", "halls"):
+            if isinstance(d.get(k), list):
+                d[k] = jl(d[k])
+        self.doc_ids.add(d["doc_id"])
+        return self.add("documents", **d)
+
+    def add_chunks(self, doc_id, pieces, review_status, content_type_default="본문", searchable=1):
+        """pieces: [{heading_path, page_from, page_to, loc, content, content_type?, human?}]"""
+        n = 0
+        text_acc = []
+        for p in pieces:
+            for part in split_long(p["content"]):
+                n += 1
+                ct = p.get("content_type") or content_type_default
+                self.add("chunks", chunk_id=f"{doc_id}#{n:03d}", doc_id=doc_id, seq=n, heading_path=p.get("heading_path"),
+                         page_from=p.get("page_from"), page_to=p.get("page_to"), loc=p.get("loc"), content=part,
+                         content_type=ct, human_transcribed=1 if p.get("human") else 0,
+                         review_status=p.get("review_status") or review_status,
+                         searchable=0 if ct == "OCR" else (p.get("searchable", searchable)), char_count=len(part))
+                text_acc.append(part)
+        self.doc_text[doc_id] = "\n".join(text_acc)
+        return n
+
+    # ------------------------------------------------------------ 1. events
+    def load_events(self):
+        ev = J(self.src(os.path.join(DATA, "sources", "events.json")))["events"]
+        rules_ids = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(DATA, "rules")) if f != "coex_common.json"}
+        for e in ev:
+            self.events[e["event_id"]] = e
+            yr = None
+            m = re.search(r"(20\d\d)", (e.get("start") or "") + e["name"])
+            if m:
+                yr = int(m.group(1))
+            self.add("events", event_id=e["event_id"], name=e["name"], series=e.get("series"), year=yr,
+                     period_start=e.get("start"), period_end=e.get("end"), venue=e.get("venue"), hall=e.get("hall"),
+                     organizer=e.get("organizer"), homepage=e.get("homepage"), ems_url=None,
+                     has_rules=1 if e["event_id"] in rules_ids else 0, note=e.get("note"))
+        # 지난 회차
+        self.events["sourcing2025"] = {"name": "소싱인마켓 2025 (지난 회차)"}
+        self.add("events", event_id="sourcing2025", name="소싱인마켓 2025 (지난 회차)", series="sourcing", year=2025,
+                 period_start="2025-11-26", period_end="2025-11-28", venue="코엑스", hall="Hall C", organizer=None,
+                 homepage=None, ems_url=None, has_rules=0, note="2025 회차 자료(현재 기준 아님) — 비교용, 기본 검색 제외")
+
+    # ------------------------------------------------------------ 2. coex md
+    def load_coex_md(self):
+        sup = J(self.src(os.path.join(COEX_LIB, "_source_metadata_supplement.json")))
+        supmap = {d["doc_id"]: d for d in sup["documents"]}
+        man = J(self.src(os.path.join(COEX_LIB, "_originals_manifest.json")))
+        orig = {os.path.basename(f["path"]): f for f in man["files"]}
+        d = os.path.join(COEX_LIB, "정제본")
+        for name in sorted(os.listdir(d)):
+            if not name.endswith(".md") or name == "README.md":
+                continue
+            path = self.src(os.path.join(d, name))
+            txt = open(path, encoding="utf-8").read()
+            m = re.match(r"^---\n(.*?)\n---\n(.*)$", txt, re.S)
+            meta = {}
+            for line in m.group(1).split("\n"):
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    v = v.strip()
+                    if v.startswith("[") and v.endswith("]"):
+                        v = [x.strip() for x in v[1:-1].split(",") if x.strip()]
+                    meta[k.strip()] = v
+            body = m.group(2)
+            doc_id = meta["doc_id"]
+            s = supmap.get(doc_id, {})
+            srcfile = meta.get("source_file", "")
+            o = orig.get(srcfile) or orig.get(srcfile.replace(".docx", ".pdf"))
+            stage = meta.get("stage")
+            if isinstance(stage, str):
+                stage = [stage]
+            self.add_doc(doc_id=doc_id, event_scope="coex", title=meta["title"], source_owner=meta.get("source_owner", "코엑스"),
+                         doc_type=meta.get("doc_type", "문서"), audience=meta.get("audience"), stage=stage,
+                         topics=meta.get("topics"), halls=meta.get("halls"), source_file=srcfile,
+                         source_url=meta.get("source_url") or s.get("source_url", "미확인"),
+                         source_posted=meta.get("source_posted") or s.get("source_posted", "미확인"),
+                         source_version=meta.get("source_version") or meta.get("source_date", "미확인"),
+                         collected_at=meta.get("converted", "미확인"), validation_status="원문 대조 완료(팀원 변환)",
+                         cleaned_path=os.path.relpath(path, ROOT), raw_sha256=o["sha256"] if o else None,
+                         origin="coex_md", note=meta.get("conversion_notes"))
+            self.add_chunks(doc_id, self._sections(body, doc_id), "원문 대조 완료")
+
+    def _sections(self, body, doc_id):
+        """##/### 절 단위. <!-- p.N --> 또는 제목 안 (p.N)으로 쪽 추적. 표는 통째로."""
+        human = HUMAN_PAGES.get(doc_id, set())
+        pieces, h2, h3, cur, page, p_from = [], "", "", [], None, None
+        lines = body.split("\n")
+
+        def flush():
+            text = "\n".join(cur).strip()
+            if not text or re.fullmatch(r"(#+\s*)+", text):
+                return
+            pf, pt = p_from, page
+            hp = " > ".join(x for x in (h2, h3) if x)
+            is_table = text.count("|") > 6 and "---" in text
+            pages = set(range(pf or 0, (pt or pf or 0) + 1)) if pf else set()
+            pieces.append({"heading_path": hp, "page_from": pf, "page_to": pt, "content": f"[{hp}]\n{text}" if hp else text,
+                           "content_type": "표" if is_table else "본문", "human": bool(pages & human),
+                           "review_status": "사람 검수 필요(그림 전사)" if pages & human else "원문 대조 완료"})
+
+        for ln in lines:
+            pm = re.match(r"\s*<!-- p\.(\d+) -->", ln)
+            if pm:
+                page = int(pm.group(1))
+                if p_from is None:
+                    p_from = page
+                continue
+            hm = re.match(r"^(#{2,3}) (.+)$", ln)
+            if hm:
+                flush()
+                cur, p_from = [], page
+                title = hm.group(2).strip()
+                tm = re.search(r"\(p\.(\d+)\)\s*$", title)
+                if tm:
+                    page = int(tm.group(1)); p_from = page
+                    title = title[:tm.start()].strip()
+                if hm.group(1) == "##":
+                    h2, h3 = title, ""
+                else:
+                    h3 = title
+                continue
+            cur.append(ln)
+        flush()
+        return pieces
+
+    # ------------------------------------------------------------ 3. manifest + chunks.jsonl
+    def load_manifest(self):
+        man = J(self.src(os.path.join(DATA, "processed", "master_manifest.json")))
+        cat = J(self.src(os.path.join(DATA, "processed", "raw_catalog.json")))
+        raw_path = {r["raw_id"]: r.get("path") for r in cat["raw_documents"]}
+        chunks = [json.loads(l) for l in open(self.src(os.path.join(DATA, "processed", "chunks.jsonl")), encoding="utf-8")]
+        by_doc = defaultdict(list)
+        for c in chunks:
+            by_doc[c["document_id"]].append(c)
+        for d in man["documents"]:
+            did = d["document_id"]
+            if did.startswith("sourcing2026-"):
+                scope = "sourcing2026"
+            elif did.startswith("sourcing2025-"):
+                scope = "sourcing2025"
+            elif did.startswith("coex-"):
+                scope = "coex"
+            elif did.startswith("faq-"):
+                scope = did[4:]
+            elif did.startswith("foodweek2026"):
+                scope = "foodweek2026"
+            else:
+                scope = "coex"
+            if scope not in self.events:
+                self.checks.append((0, "event_scope", "경고", f"{did}: 행사 {scope} 가 events.json에 없음 → coex로"))
+                scope = "coex"
+            p = raw_path.get(d["raw_id"])
+            if p:
+                self.raw_to_doc[p.replace("data/sources/", "")] = did
+            aud = CAT_AUD.get(d["category"], ["참가업체"])
+            self.add_doc(doc_id=did, event_scope=scope, title=d["page_title"], source_owner=d["operator"], doc_type=d["category"],
+                         audience=aud, stage=None, topics=[d["subcategory"]] if d.get("subcategory") else None,
+                         halls=[d["facility"]] if d.get("facility") else None, source_file=None,
+                         source_url=d.get("source_url") or "미확인", source_version=d["version"], collected_at=d["collected_at"],
+                         validation_status=d["validation_status"], cleaned_path=None, raw_sha256=None, meta_auto=1,
+                         origin="manifest", note="; ".join(d.get("notes") or []) or None)
+            pieces = []
+            for c in by_doc.get(did, []):
+                pf = pt = None
+                lm = re.match(r"(\d+)쪽(?:~(\d+)쪽)?", c.get("loc") or "")
+                if lm:
+                    pf, pt = int(lm.group(1)), int(lm.group(2) or lm.group(1))
+                human = c["source_type"].startswith("이미지 전사")
+                ct = "사람 전사" if human else ("표" if c["content"].count("|") > 6 else "본문")
+                pieces.append({"heading_path": c.get("section"), "page_from": pf, "page_to": pt,
+                               "loc": None if lm else c.get("loc"), "content": c["content"], "content_type": ct, "human": human,
+                               "review_status": c["validation_status"],
+                               "searchable": 0 if scope == "sourcing2025" else 1})
+            self.add_chunks(did, pieces, "원문 대조 완료")
+        self.manifest_not_collected = man.get("not_collected", [])
+
+    # ------------------------------------------------------------ 4. data/raw (쪽 단위 json)
+    def load_raw(self):
+        d = os.path.join(DATA, "raw")
+        for name in sorted(os.listdir(d)):
+            if not name.endswith(".json"):
+                continue
+            doc = J(self.src(os.path.join(d, name)))
+            did = doc["doc_id"]
+            sup = "coex-exhibition-hall-users-guide" if did == "coex2026-hall-guide" else None
+            self.add_doc(doc_id=did, event_scope=doc["event_id"], title=doc["title"], source_owner=doc.get("publisher", "미확인"),
+                         doc_type=doc.get("doc_type", "매뉴얼"), audience=["참가업체"], stage=None, topics=None, halls=None,
+                         source_file=None, source_version=str(doc.get("year", "미확인")), collected_at="2026-10-30",
+                         validation_status="원문 대조 완료" if not sup else "팀원 정제본으로 대체(검색 제외)",
+                         superseded_by=sup, cleaned_path=os.path.relpath(os.path.join(d, name), ROOT), raw_sha256=None,
+                         meta_auto=1, origin="raw_json", note=doc.get("note"))
+            pieces = [{"heading_path": None, "page_from": p["page"], "page_to": p["page"], "content": p["text"],
+                       "content_type": "본문", "searchable": 0 if sup else 1} for p in doc["pages"] if p["text"].strip()]
+            self.add_chunks(did, pieces, "원문 대조 완료")
+
+    # ------------------------------------------------------------ 5. homepage
+    def load_homepage(self):
+        idx = J(self.src(os.path.join(HP, "_index.json")))
+        for p in idx["pages"]:
+            if p["file"].startswith(("directory_", "booth_events")):
+                continue
+            j = J(self.src(os.path.join(HP, p["file"])))
+            key = p["file"].replace(".json", "")
+            did = f"hp2026-{key}"
+            title = HP_TITLES.get(p["file"]) or re.sub(r"\s*-\s*소싱인마켓 2026$", "", j.get("title") or key)
+            overlap = key in HP_OVERLAP
+            minor = p["menu"] in ("기타", "추가 발견")
+            searchable = 0 if (overlap or minor) else 1
+            note = ("1차 수집본(sourcing2026-web-*)과 겹쳐 검색 제외" if overlap else ("로그인·약관 등 보조 화면, 검색 제외" if minor else None))
+            self.add_doc(doc_id=did, event_scope="sourcing2026", title=f"공식 홈페이지 · {p['menu']} › {title}",
+                         source_owner="소싱인마켓 2026 사무국", doc_type="전시회 정보", audience=["참가업체", "참관객"], stage=None,
+                         topics=[p["menu"], title], halls=["코엑스 C홀"], source_file=None, source_url=p["url"],
+                         source_version="2026회차 · 수집 2026-11-03", collected_at="2026-11-03",
+                         validation_status=j.get("status", "수집 완료"), cleaned_path="data/processed/homepage/정제본/sourcing-in-market-2026-homepage.md",
+                         raw_sha256=None, meta_auto=1, origin="homepage_page", note=note)
+            text = j.get("text") or ""
+            for t in j.get("tabs") or []:
+                if t.get("text") and t["text"] not in text:
+                    text += f"\n\n[탭: {t['name']}]\n{t['text']}"
+            pieces = [{"heading_path": f"{p['menu']} > {title}", "loc": p["url"], "content": f"[공식 홈페이지 · {p['menu']} › {title}]\n{text.strip()}",
+                       "content_type": "본문", "searchable": searchable}] if text.strip() else []
+            self.add_chunks(did, pieces, "원문 대조 완료(화면 글자)")
+        for b in idx["boards"]:
+            j = J(self.src(os.path.join(HP, b["file"])))
+            bname = j["board"]
+            did = f"hp2026-board-{b['file'].replace('.json', '').replace('board_', '')}"
+            main = bname == "공지사항"
+            self.add_doc(doc_id=did, event_scope="sourcing2026", title=f"공식 홈페이지 · 게시판 {bname}", source_owner="소싱인마켓 2026 사무국",
+                         doc_type="공지" if main else "게시판", audience=["참가업체"], stage=None, topics=[bname], halls=None,
+                         source_file=None, source_url=j["url"], source_version="2026회차 · 수집 2026-11-03", collected_at="2026-11-03",
+                         validation_status="수집 완료", cleaned_path="data/processed/homepage/정제본/sourcing-in-market-2026-homepage.md",
+                         raw_sha256=None, meta_auto=1, origin="homepage_post",
+                         note=f"글 {len(j['posts'])}개. " + ("2026년 글만 기본 검색" if main else "참가 준비 업무와 관련 약함 → 기본 검색 제외"))
+            pieces = []
+            for x in j["posts"]:
+                body = (x.get("body_html_text") or x.get("text") or "").strip()
+                if len(body) < 30:
+                    continue
+                date = (x.get("date") or "")[:10]
+                sch = 1 if (main and date.startswith("2026")) else 0
+                body = re.sub(r"01[016789]-?\d{3,4}-?\d{4}", "01X-****-****", body)  # 게시글 속 휴대폰 번호 가림(개인정보 원칙)
+                pieces.append({"heading_path": f"{bname} > {x.get('title')}", "loc": x["url"],
+                               "content": f"[{bname} · {x.get('title')} · {date}]\n{body}", "content_type": "본문", "searchable": sch})
+            self.add_chunks(did, pieces, "원문 대조 완료(화면 글자)")
+        for yr in ("2025", "2024"):
+            f = os.path.join(HP, f"directory_{yr}.json")
+            if not os.path.exists(f):
+                continue
+            for e in J(self.src(f)).get("entries", []):
+                self.add("directory", event_scope=f"sourcing{yr}", year=int(yr),
+                         company=e.get("company"), company_eng=e.get("company_eng"), product=e.get("product"), product_eng=e.get("product_eng"),
+                         industry=e.get("industry_type"), country=e.get("country"), homepage=e.get("homepage"),
+                         description=e.get("description_ko"), detail_url=e.get("detail_url"))
+
+    # ------------------------------------------------------------ 6. rules → conditions / items / evidence / facts / conflicts
+    def load_rules(self):
+        d = os.path.join(DATA, "rules")
+        for name in sorted(os.listdir(d)):
+            if name == "coex_common.json":   # 코엑스 공통 충돌은 load_coex_conflicts가 처리
+                continue
+            r = J(self.src(os.path.join(d, name)))
+            ev = r["event_id"]
+            refs = r.get("refs", {})
+            if "source_doc" in r and "manual" not in refs:
+                refs["manual"] = {"file": None, "title": r["source_doc"], "owner": "주최사", "doc_id": r["source_doc"]}
+            if ev in self.events and r.get("ems"):
+                for row in self.rows["events"]:
+                    if row["event_id"] == ev:
+                        row["ems_url"] = r["ems"].get("url")
+            for k, c in (r.get("conditions") or {}).items():
+                self.add("conditions", event_id=ev, cond_key=k, label=c["label"],
+                         type="number" if c.get("type") == "number" else ("enum" if c.get("values") else "bool"), options=jl(c.get("values")))
+            for cf in r.get("known_conflicts", []):
+                cid = f"{ev}:{cf['id']}"
+                self.add("conflicts", conflict_id=cid, event_scope=ev, topic=cf["topic"], kind=cf["kind"],
+                         status=cf.get("status", "사무국 확인 필요"), decided_value=None, decided_by=None, decided_at=None, note=cf.get("note"))
+                for i, s in enumerate(cf["sources"], 1):
+                    fid = f"{cid}#{i}"
+                    self._fact(fid, ev, cf["topic"], cf["kind"], s, refs, "rules")
+                    self.add("conflict_facts", conflict_id=cid, fact_id=fid)
+            for it in r["items"]:
+                expr = it.get("when", "always")
+                expr = {"always_optional": "always"}.get(expr, expr)
+                cands = it.get("deadline_candidates") or []
+                dfid = dcid = None
+                if it.get("deadline") and not cands:
+                    dfid = f"{ev}:{it['id']}:deadline"
+                    self._fact(dfid, ev, f"{it['name']} 마감", "날짜",
+                               {"value": it["deadline"], "ref": "manual", "loc": (it.get("pages") or [None])[0], "quote": None},
+                               refs, "rules", norm=it["deadline"], status="규칙 파일 값(원문 쪽 참조)")
+                elif cands:
+                    # 후보가 여럿: 같은 주제의 known_conflict가 있으면 그것을, 없으면 새 충돌을 만든다
+                    match = next((c for c in r.get("known_conflicts", []) if c["id"].startswith(it["id"])), None)
+                    if match and len({c["date"] for c in cands}) > 1:
+                        dcid = f"{ev}:{match['id']}"
+                    elif len({c["date"] for c in cands}) > 1:
+                        dcid = f"{ev}:{it['id']}_deadline"
+                        self.add("conflicts", conflict_id=dcid, event_scope=ev, topic=f"{it['name']} 마감", kind="날짜",
+                                 status="사무국 확인 필요", decided_value=None, decided_by=None, decided_at=None, note="규칙 파일 deadline_candidates")
+                        for i, c in enumerate(cands, 1):
+                            fid = f"{dcid}#{i}"
+                            self._fact(fid, ev, f"{it['name']} 마감", "날짜", c | {"value": c["date"]}, refs, "rules", norm=c["date"])
+                            self.add("conflict_facts", conflict_id=dcid, fact_id=fid)
+                    else:
+                        dfid = f"{ev}:{it['id']}:deadline"
+                        c = cands[0]
+                        self._fact(dfid, ev, f"{it['name']} 마감", "날짜", c | {"value": c["date"]}, refs, "rules", norm=c["date"])
+                self.add("requirement_items", item_id=it["id"], event_id=ev, phase=it.get("phase"), name=it["name"], level=it["level"],
+                         condition_expr=expr, where_to_submit=it.get("where"), submitter_role=it.get("role", "참가기업"),
+                         form_id=None, deadline_fact_id=dfid, deadline_conflict_id=dcid, note=it.get("note"))
+                srcs = it.get("sources") or [{"ref": "manual", "loc": p, "quote": None} for p in it.get("pages", [])]
+                for s in srcs:
+                    self._evidence(ev, it["id"], s, refs)
+            pr = r.get("prices") or {}
+            for k, v in pr.items():
+                if isinstance(v, (int, float)):
+                    self._fact(f"{ev}:price:{k}", ev, f"단가 {k}", "금액", {"value": str(v), "ref": None, "quote": None}, refs, "rules",
+                               norm=str(int(v)), unit="KRW", status="규칙 파일 값")
+                elif isinstance(v, dict) and k == "booth":
+                    for bt, pv in v.items():
+                        for tier, amt in pv.items():
+                            self._fact(f"{ev}:price:booth:{bt}:{tier}", ev, f"부스비 {bt} {tier}", "금액", {"value": str(amt), "ref": "hp_booth", "quote": None},
+                                       refs, "rules", norm=str(int(amt)), unit="KRW", status="규칙 파일 값")
+                elif isinstance(v, dict) and k == "extra":
+                    for nm, amt in v.items():
+                        self._fact(f"{ev}:price:extra:{nm}", ev, f"단가 {nm}", "금액", {"value": str(amt), "ref": None, "quote": None}, refs, "rules",
+                                   norm=str(int(amt)), unit="KRW", status="규칙 파일 값")
+
+    def _resolve_ref(self, ref, refs):
+        if not ref:
+            return None, None
+        info = refs.get(ref) or {}
+        if info.get("doc_id") and info["doc_id"] in self.doc_ids:
+            return info["doc_id"], info.get("title")
+        f = info.get("file")
+        if f:
+            did = self.raw_to_doc.get(f) or self.raw_to_doc.get("sourcing/" + f)
+            if did:
+                return did, info.get("title")
+        return None, info.get("title")
+
+    def _fact(self, fid, ev, topic, kind, s, refs, origin, norm=None, unit=None, status=None):
+        did, title = self._resolve_ref(s.get("ref"), refs)
+        quote = s.get("quote")
+        self.add("facts", fact_id=fid, event_scope=ev, topic=topic, kind=kind, value_raw=str(s.get("value") or s.get("date")),
+                 value_norm=norm, unit=unit, doc_id=did, ref_key=s.get("ref"), ref_title=title, loc=str(s.get("loc")) if s.get("loc") is not None else None,
+                 quote=quote, validation_status=status or ("원문 인용 있음" if quote else "인용 없음"), origin=origin)
+
+    def _evidence(self, ev, item_id, s, refs):
+        did, title = self._resolve_ref(s.get("ref"), refs)
+        self.add("evidence", event_id=ev, item_id=item_id, doc_id=did, ref_key=s.get("ref"), ref_title=title,
+                 loc=str(s.get("loc")) if s.get("loc") is not None else None, quote=s.get("quote") or "(쪽 참조만)", quote_verified=0)
+
+    # ------------------------------------------------------------ 7. structured.json → facts / halls / partners
+    def load_structured(self):
+        s = J(self.src(os.path.join(DATA, "processed", "structured.json")))
+        for i, row in enumerate(s.get("일정", []), 1):
+            self.add("facts", fact_id=f"structured:schedule:{i}", event_scope="sourcing2026", topic=row["항목"], kind="날짜",
+                     value_raw=row["source_value"], value_norm=row.get("normalized_value"), unit=None, doc_id=row.get("document_id") if row.get("document_id") in self.doc_ids else None,
+                     ref_key=None, ref_title=row.get("근거 문서"), loc=str(row.get("위치")) if row.get("위치") else None, quote=row["source_value"],
+                     validation_status=row["validation_status"], origin="structured")
+        for i, row in enumerate(s.get("비용", []), 1):
+            self.add("facts", fact_id=f"structured:price:{i}", event_scope="sourcing2026", topic=f"{row['구분']} {row['항목']}", kind="금액",
+                     value_raw=row["source_value"], value_norm=str(row.get("normalized_value")), unit=f"KRW/{row.get('단위')}" if row.get("단위") else "KRW",
+                     doc_id=row.get("document_id") if row.get("document_id") in self.doc_ids else None, ref_key=None, ref_title=row.get("근거 문서"),
+                     loc=str(row.get("위치")) if row.get("위치") else None, quote=row["source_value"], validation_status=row["validation_status"], origin="structured")
+        for h in s.get("전시홀", []):
+            self.add("halls", hall=h["facility"], floor=h.get("floor_source"), area_raw=h.get("area_source_value"), area_m2=h.get("area_m2_normalized"),
+                     capacity_raw=h.get("capacity_source_value"), booth_capacity=h.get("booth_capacity_normalized"), use=h.get("use_source_value"),
+                     doc_id=h.get("document_id") if h.get("document_id") in self.doc_ids else None, source_url=h.get("source_url"), validation_status=h.get("validation_status"))
+        for p in s.get("협력업체", []):
+            self.add("partners", category=p["분류"], company=p["회사명"], phone_raw=p.get("연락처(source_value)"), phone=p.get("연락처(normalized)"),
+                     homepage=p.get("홈페이지"), doc_id=p.get("document_id") if p.get("document_id") in self.doc_ids else None, source_url=p.get("source_url"))
+
+    # ------------------------------------------------------------ 8. 임대료 요율표 → facts
+    def load_rental_table(self):
+        did = "coex-hall-rental-rates-2026"
+        if did not in self.doc_text:
+            return
+        txt = open(os.path.join(COEX_LIB, "정제본", f"{did}.md"), encoding="utf-8").read()
+        sec = None
+        n = 0
+        for ln in txt.split("\n"):
+            if ln.startswith("## "):
+                sec = "임대료" if "임대료" in ln else ("관리비 예치금" if "관리비" in ln else None)
+                cols = None
+                continue
+            if sec and ln.startswith("|"):
+                cells = [c.strip() for c in ln.strip("|").split("|")]
+                if cells[0] == "Hall":
+                    cols = cells
+                    continue
+                if cells[0].startswith("---") or not cols:
+                    continue
+                hall = cells[0]
+                for ci, val in enumerate(cells[1:], 1):
+                    if ci >= len(cols):
+                        break
+                    m = re.match(r"([\d,]+)", val)
+                    if not m:
+                        continue
+                    n += 1
+                    col = cols[ci]
+                    kind = "수치" if col.startswith("임대면적") else "금액"
+                    self.add("facts", fact_id=f"coex:rental:{n}", event_scope="coex", topic=f"2026 {sec} · {hall} · {col}", kind=kind,
+                             value_raw=val, value_norm=m.group(1).replace(",", ""), unit="m²" if kind == "수치" else "KRW/홀·일(VAT별도)",
+                             doc_id=did, ref_key=None, ref_title="2026년 코엑스 전시장 임대료 및 관리비 요율표", loc=None, quote=ln.strip(),
+                             validation_status="원문 표(DOCX)와 일치", origin="rental_table")
+
+    # ------------------------------------------------------------ 9. 급배수 조문 충돌(코엑스 공통)
+    def load_coex_conflicts(self):
+        f = os.path.join(DATA, "rules", "coex_common.json")
+        if not os.path.exists(f):
+            return
+        r = J(self.src(f))
+        for cf in r.get("known_conflicts", []):
+            cid = f"coex:{cf['id']}"
+            self.add("conflicts", conflict_id=cid, event_scope="coex", topic=cf["topic"], kind=cf["kind"], status="사무국 확인 필요",
+                     decided_value=None, decided_by=None, decided_at=None, note=cf.get("note"))
+            for i, s in enumerate(cf["sources"], 1):
+                fid = f"{cid}#{i}"
+                self.add("facts", fact_id=fid, event_scope="coex", topic=cf["topic"], kind=cf["kind"], value_raw=s["value"], value_norm=None, unit=None,
+                         doc_id=s.get("doc_id") if s.get("doc_id") in self.doc_ids else None, ref_key=None, ref_title=s.get("title"),
+                         loc=s.get("loc"), quote=s.get("quote"), validation_status="원문 인용 있음", origin="rules")
+                self.add("conflict_facts", conflict_id=cid, fact_id=fid)
+
+    # ------------------------------------------------------------ 10. forms
+    def load_forms(self):
+        lf = J(self.src(os.path.join(DATA, "sources", "records", "coex_lease_forms.json")))
+        for i, rec in enumerate(lf["records"], 1):
+            self.add("forms", form_id=f"coex-form-{i:02d}", event_scope="coex", name=rec["양식명"], submitter="주최자·시공업체(목록 기준, 항목별 확인 필요)",
+                     submit_to="코엑스 홀매니저실", related_item=None, fields=None, file_name=rec.get("파일"), file_sha256=None,
+                     source_url=rec.get("URL"), posted=rec.get("게시일"), note="코엑스 BUSINESS 신청서·신고서 목록")
+        man = J(os.path.join(COEX_LIB, "_originals_manifest.json"))
+        n = 0
+        for f in man["files"]:
+            if f["group"] != "신청서 및 신고서" or not f["path"].lower().endswith((".docx", ".xlsx", ".hwp", ".doc")):
+                continue
+            n += 1
+            base = os.path.basename(f["path"])
+            who = "시공업체" if any(k in base for k in ("현장대리인", "자체시공", "작업신고", "기술지원")) else ("참가기업·주최자" if "카페테리아" in base else "주최자")
+            self.add("forms", form_id=f"coex-file-{n:02d}", event_scope="coex", name=re.sub(r"^\d+_\s*", "", os.path.splitext(base)[0]), submitter=who,
+                     submit_to="코엑스 홀매니저실", related_item=None, fields=None, file_name=f["path"], file_sha256=f["sha256"], source_url=None,
+                     posted=None, note="팀 공유 zip 서식 파일(기재 항목 미추출)")
+        # 소싱인마켓 신청서 양식 문서
+        for row in self.rows["documents"]:
+            if row["origin"] == "manifest" and row["doc_type"] == "신청서 양식" and row["event_scope"] == "sourcing2026":
+                self.add("forms", form_id=f"form-{row['doc_id']}", event_scope="sourcing2026", name=row["title"], submitter="참가기업",
+                         submit_to="소싱인마켓 EMS / 사무국", related_item=None, fields=None, file_name=None, file_sha256=None,
+                         source_url=row["source_url"], posted=None, note="정제본 문서로 적재됨(documents 참조)")
+
+    # ------------------------------------------------------------ 11. eval
+    def load_eval(self):
+        for setname, fname in (("dev", "questions.json"), ("holdout", "holdout.json")):
+            f = os.path.join(DATA, "eval", fname)
+            if not os.path.exists(f):
+                continue
+            e = J(self.src(f))
+            for i, q in enumerate(e["items"], 1):
+                qt = "근거없음" if q.get("expect") == "abstain" else "정상"
+                self.add("eval_questions", qid=f"{e['event_id']}-{setname}-{i:02d}", event_id=e["event_id"], set_name=setname, qtype=qt,
+                         question=q["q"], conditions=None, expect=q.get("expect", "answer"), gold_refs=jl(q.get("gold")))
+
+    # ------------------------------------------------------------ 12. quote verification + checks
+    def verify_quotes(self):
+        ok = tot = 0
+        for e in self.rows["evidence"]:
+            if e["quote"] == "(쪽 참조만)":
+                continue
+            tot += 1
+            t = self.doc_text.get(e["doc_id"]) if e["doc_id"] else None
+            if t and squash(e["quote"])[:60] in squash(t):
+                e["quote_verified"] = 1; ok += 1
+        fk = ft = 0
+        for f in self.rows["facts"]:
+            if not f["quote"] or not f["doc_id"]:
+                continue
+            ft += 1
+            t = self.doc_text.get(f["doc_id"])
+            if t and squash(f["quote"])[:60] in squash(t):
+                fk += 1
+            else:
+                f["validation_status"] += " · 인용 원문 미확인"
+        self.quote_stats = (ok, tot, fk, ft)
+
+    def run_checks(self):
+        docs = self.rows["documents"]; chunks = self.rows["chunks"]
+        by_doc = Counter(c["doc_id"] for c in chunks)
+        c = []
+        # 1 머리말 필수
+        bad = [d["doc_id"] for d in docs if not d["source_url"] or not d["source_version"] or not d["validation_status"]]
+        c.append((1, "머리말 필수 필드", "통과" if not bad else "실패", f"빈 값 문서 {len(bad)}개 {bad[:5]}"))
+        # 2 청크 길이
+        over = [x["chunk_id"] for x in chunks if x["char_count"] > MAX_CHARS + 200]
+        empty = [x["chunk_id"] for x in chunks if x["char_count"] == 0]
+        c.append((2, f"청크 길이 ≤ {MAX_CHARS}(+200 허용)·빈 청크 0", "통과" if not over and not empty else "경고", f"초과 {len(over)}개, 빈 청크 {len(empty)}개"))
+        # 3 청크 없는 문서
+        nochunk = [d["doc_id"] for d in docs if by_doc[d["doc_id"]] == 0]
+        c.append((3, "청크 없는 문서", "통과" if not nochunk else "경고", f"{len(nochunk)}개 {nochunk[:6]}"))
+        # 4 코엑스 md 글자 보존
+        detail = []
+        worst = 100
+        for d in docs:
+            if d["origin"] != "coex_md":
+                continue
+            md = open(os.path.join(ROOT, d["cleaned_path"]), encoding="utf-8").read()
+            body = re.sub(r"^---.*?---", "", md, count=1, flags=re.S)
+            body = re.sub(r"<!-- p\.\d+ -->", "", body)
+            src_n = len(squash(re.sub(r"^#{1,4} .*$", "", body, flags=re.M)))
+            got = sum(len(squash(re.sub(r"^\[[^\n]*\]\n", "", x["content"]))) for x in chunks if x["doc_id"] == d["doc_id"])
+            ratio = got / src_n * 100 if src_n else 0
+            worst = min(worst, ratio)
+            detail.append(f"{d['doc_id']} {ratio:.0f}%")
+        c.append((4, "코엑스 md → 청크 글자 보존율 ≥ 90%", "통과" if worst >= 90 else "실패", "; ".join(detail)))
+        # 5 외래키·참조
+        did = {d["doc_id"] for d in docs}
+        sup_bad = [d["doc_id"] for d in docs if d["superseded_by"] and d["superseded_by"] not in did]
+        ev_ids = {e["event_id"] for e in self.rows["events"]}
+        sc_bad = [d["doc_id"] for d in docs if d["event_scope"] not in ev_ids]
+        fid = {f["fact_id"] for f in self.rows["facts"]}
+        cf_bad = [x for x in self.rows["conflict_facts"] if x["fact_id"] not in fid]
+        c.append((5, "참조 무결성(superseded_by·event_scope·conflict_facts)", "통과" if not (sup_bad or sc_bad or cf_bad) else "실패",
+                  f"superseded {sup_bad}, scope {sc_bad}, conflict_facts {len(cf_bad)}"))
+        # 6 인용 검증
+        ok, tot, fk, ft = self.quote_stats
+        c.append((6, "근거·사실값 인용이 원문에 있음", "통과" if ok == tot and fk == ft else "경고", f"evidence {ok}/{tot}, facts {fk}/{ft}"))
+        # 7 OCR 검색 제외
+        ocr_s = [x["chunk_id"] for x in chunks if x["content_type"] == "OCR" and x["searchable"]]
+        c.append((7, "OCR 청크 검색 제외", "통과" if not ocr_s else "실패", f"{len(ocr_s)}개"))
+        # 8 조건식 키 존재
+        conds = defaultdict(set)
+        for r in self.rows["conditions"]:
+            conds[r["event_id"]].add(r["cond_key"])
+        bad = []
+        for it in self.rows["requirement_items"]:
+            for key in re.findall(r"[a-z_]+", it["condition_expr"]):
+                if key in ("always", "in", "and", "or", "not"):
+                    continue
+                if key not in conds[it["event_id"]]:
+                    bad.append(f"{it['event_id']}.{it['item_id']}:{key}")
+        c.append((8, "조건식 키가 conditions에 있음", "통과" if not bad else "경고", f"없는 키 {len(bad)}개 {bad[:8]}"))
+        # 9 중복 청크(검색 대상)
+        seen, dup = {}, []
+        for x in chunks:
+            if not x["searchable"]:
+                continue
+            k = squash(x["content"])[:300]
+            if k in seen:
+                dup.append((x["chunk_id"], seen[k])); x["searchable"] = 0
+            else:
+                seen[k] = x["chunk_id"]
+        c.append((9, "검색 대상 중복 청크", "통과" if not dup else "경고", f"{len(dup)}개를 검색 제외 처리 {dup[:3]}"))
+        # 10 개인정보 패턴(담당자 휴대폰·이메일)
+        pii = [x["chunk_id"] for x in chunks if re.search(r"01[016789]-?\d{3,4}-?\d{4}", x["content"]) and x["doc_id"].startswith("hp2026-board")]
+        c.append((10, "게시글 휴대폰 번호 패턴", "통과" if not pii else "경고", f"{len(pii)}개 청크(공개 게시글 연락처로 보임 — 확인)"))
+        self.checks = [x for x in self.checks if x[0] != 0] + c
+        self.warn0 = [x for x in self.checks if x[0] == 0]
+
+    # ------------------------------------------------------------ write
+    def write(self):
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        for ext in ("", "-wal", "-shm"):
+            if os.path.exists(DB_PATH + ext):
+                os.remove(DB_PATH + ext)
+        con = sqlite3.connect(DB_PATH)
+        con.executescript(open(SCHEMA, encoding="utf-8").read())
+        order = ["events", "documents", "chunks", "conditions", "requirement_items", "evidence", "facts", "conflicts", "conflict_facts",
+                 "forms", "partners", "halls", "directory", "eval_questions"]
+        for t in order:
+            rows = self.rows[t]
+            if not rows:
+                continue
+            cols = list(rows[0].keys())
+            con.executemany(f"INSERT INTO {t} ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", [[r.get(c) for c in cols] for r in rows])
+        con.executemany("INSERT INTO build_sources VALUES (?,?,?)", [(self.built_at, p, s) for p, s in self.sources])
+        con.executemany("INSERT INTO build_checks VALUES (?,?,?,?,?)", [(self.built_at, *x) for x in self.checks])
+        info = {"schema_version": "1", "max_chunk_chars": str(MAX_CHARS), "built_by": "backend/pipeline/build_db.py"}
+        for t in order:
+            info[f"rows.{t}"] = str(len(self.rows[t]))
+        info["rows.chunks_searchable"] = str(sum(1 for x in self.rows["chunks"] if x["searchable"]))
+        con.executemany("INSERT INTO build_info VALUES (?,?,?)", [(self.built_at, k, v) for k, v in info.items()])
+        con.commit()
+        con.close()
+
+    def report(self):
+        L = [f"# expo.db 빌드 리포트 ({self.built_at})", ""]
+        L.append("| 테이블 | 행 수 |")
+        L.append("|---|---|")
+        for t in ["events", "documents", "chunks", "conditions", "requirement_items", "evidence", "facts", "conflicts", "conflict_facts",
+                  "forms", "partners", "halls", "directory", "eval_questions"]:
+            L.append(f"| {t} | {len(self.rows[t])} |")
+        ch = self.rows["chunks"]
+        L += ["", f"검색 대상 청크: {sum(1 for x in ch if x['searchable'])} / {len(ch)}",
+              f"내용 종류: {dict(Counter(x['content_type'] for x in ch))}",
+              f"사람 전사 청크: {sum(1 for x in ch if x['human_transcribed'])}",
+              f"문서 출처별: {dict(Counter(d['origin'] for d in self.rows['documents']))}",
+              f"행사별 문서: {dict(Counter(d['event_scope'] for d in self.rows['documents']))}", "", "## 점검", "", "| # | 점검 | 결과 | 내용 |", "|---|---|---|---|"]
+        for no, name, res, det in self.checks:
+            L.append(f"| {no} | {name} | {res} | {det} |")
+        for x in self.warn0:
+            L.append(f"| - | {x[1]} | {x[2]} | {x[3]} |")
+        L += ["", f"원본 파일 {len(self.sources)}개 sha256 기록(build_sources)."]
+        return "\n".join(L)
+
+    def run(self):
+        self.load_events(); self.load_coex_md(); self.load_manifest(); self.load_raw(); self.load_homepage()
+        self.load_rules(); self.load_structured(); self.load_rental_table(); self.load_coex_conflicts(); self.load_forms(); self.load_eval()
+        self.verify_quotes(); self.run_checks()
+        rep = self.report()
+        if not self.check_only:
+            self.write()
+            with open(os.path.join(DATA, "db", "build_report.md"), "w", encoding="utf-8") as f:
+                f.write(rep)
+        return rep
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    print(Build(check_only=a.check).run())
