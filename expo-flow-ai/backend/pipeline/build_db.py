@@ -599,15 +599,21 @@ class Build:
 
     # ------------------------------------------------------------ 11. eval
     def load_eval(self):
-        for setname, fname in (("dev", "questions.json"), ("holdout", "holdout.json")):
+        files = [("dev", "questions.json"), ("holdout", "holdout.json")]
+        for fn in sorted(os.listdir(os.path.join(DATA, "eval"))):
+            m = re.match(r"(.+)_(questions|holdout)\.json$", fn)
+            if m:
+                files.append(("dev" if m.group(2) == "questions" else "holdout", fn))
+        for setname, fname in files:
             f = os.path.join(DATA, "eval", fname)
             if not os.path.exists(f):
                 continue
             e = J(self.src(f))
             for i, q in enumerate(e["items"], 1):
-                qt = "근거없음" if q.get("expect") == "abstain" else "정상"
+                qt = q.get("type") or ("근거없음" if q.get("expect") == "abstain" else "정상")
+                extra = {k: q[k] for k in ("conflict_id", "note") if q.get(k)}
                 self.add("eval_questions", qid=f"{e['event_id']}-{setname}-{i:02d}", event_id=e["event_id"], set_name=setname, qtype=qt,
-                         question=q["q"], conditions=None, expect=q.get("expect", "answer"), gold_refs=jl(q.get("gold")))
+                         question=q["q"], conditions=jl(extra) if extra else None, expect=q.get("expect", "answer"), gold_refs=jl(q.get("gold")))
 
     # ------------------------------------------------------------ 12. quote verification + checks
     def verify_quotes(self):

@@ -84,9 +84,17 @@ class Service:
     def ask(self, question, event_id, record=True, include_archive=False):
         topics = self.topics.get(event_id, [])
         res = qa.answer(self.index, question, event_id, self.conflicts(event_id), topics)
-        # 검색된 청크의 문서가 충돌 출처면 그 충돌도 붙인다(값이 본문에 있을 때만)
-        hit_chunks = [self.db.chunk(c["chunk_id"]) for c in res.get("citations", []) if "#" in c.get("chunk_id", "")]
-        extra = self.db.conflicts_for_chunks([h for h in hit_chunks if h])
+        # 충돌은 두 경로로만 붙인다 (검색된 청크 어딘가에 값이 있다는 이유만으로는 붙이지 않는다 — 모든 답이 '확인 필요'가 되는 것을 막음)
+        #  1) 질문 자체가 충돌 주제를 가리킴 (예: '부대시설 사용 신청서 필수인가요' → facility_level)
+        #  2) 답에 실제로 인용한 문장 안에 충돌 값(출처 인용문)이 들어 있음
+        extra = list(self.db.conflicts_for_question(event_id, question))
+        ids = {c["conflict_id"] for c in extra}
+        used_text = " ".join(e.get("sentence", "") for e in res.get("evidence", [])) + " " + (res.get("answer") or "")
+        used_docs = {e.get("doc_id") for e in res.get("evidence", [])}
+        if used_docs:
+            for c in self.db.conflicts_for_chunks([{"doc_id": d, "content": used_text} for d in used_docs if d]):
+                if c["conflict_id"] not in ids:
+                    extra.append(c); ids.add(c["conflict_id"])
         seen = {c.get("conflict_id") or c["topic"] for c in res.get("conflicts", [])}
         for c in extra:
             if c["conflict_id"] not in seen:

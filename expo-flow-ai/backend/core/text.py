@@ -43,14 +43,55 @@ def _strip_josa(word: str) -> str:
     return word
 
 
+# 질문 기능어: 색인·검색 점수에서 제외 (동의어 확장에는 그대로 쓰인다 — '언제'→'마감·기한', '얼마'→'금액·원').
+STOPWORDS = {
+    "언제", "어디", "어디서", "어떻게", "무엇", "뭐", "뭔가요", "얼마", "얼마나", "몇", "어떤", "어느", "왜",
+    "하나요", "되나요", "있나요", "인가요", "하면", "해야", "받나요", "주나요", "가능한가요", "되나", "있나", "하는", "하고",
+    "그리고", "또는", "및", "등", "수", "것", "때", "경우", "해주세요", "알려주세요", "주세요", "좀", "혹시", "만약",
+    "제가", "저희", "우리", "요", "네", "있는", "없는", "대한", "위한", "관련", "해당", "이", "그", "저", "더",
+}
+ONE_CHAR_OK = {"홀", "층", "관", "동"}  # 한 글자지만 뜻이 있는 말(C홀, 1층, 전시관, 동관)
+
+# 용언 어미: 어절 끝에서 떼어낸다 ('신청해야'→'신청', '열리나요'→'열리').
+_ENDINGS = sorted(["가능한가요", "하려면", "하려고", "합니다", "입니다", "됩니다", "하세요", "주세요", "하나요", "인가요", "되나요", "있나요",
+                   "해야", "하면", "해서", "하고", "나요", "되면", "이면", "에서는", "으로는"], key=len, reverse=True)
+
+
+def _strip_ending(word: str) -> str:
+    for e in _ENDINGS:
+        if len(word) > len(e) + 1 and word.endswith(e):
+            return word[: -len(e)]
+    return word
+
+
+def word_tokens(text: str) -> list:
+    """어절 단위 토큰만(bigram 없음): 조사·어미 제거, 기능어 제외. 문서빈도 계산용."""
+    text = normalize(text).lower()
+    out = []
+    for w in re.findall(r"[가-힣]+|[a-z]+|\d+(?:\.\d+)?", text):
+        if re.match(r"[가-힣]", w):
+            if w in STOPWORDS:
+                continue
+            base = _strip_ending(_strip_josa(w))
+            if base and base not in STOPWORDS:
+                out.append(base)
+        else:
+            out.append(w)
+    return out
+
+
 def tokenize(text: str, expand: bool = False) -> list:
-    """검색용 토큰: 어절(조사 제거) + 한글 bigram + 영문/숫자 단어."""
+    """검색용 토큰: 어절(조사·어미 제거, 기능어 제외) + 한글 bigram + 영문/숫자 단어."""
     text = normalize(text).lower()
     words = re.findall(r"[가-힣]+|[a-z]+|\d+(?:\.\d+)?", text)
     tokens = []
     for w in words:
         if re.match(r"[가-힣]", w):
-            base = _strip_josa(w)
+            if w in STOPWORDS:
+                continue
+            base = _strip_ending(_strip_josa(w))
+            if base in STOPWORDS or not base or (len(base) == 1 and base not in ONE_CHAR_OK):
+                continue
             tokens.append(base)
             if len(base) >= 2:
                 tokens.extend(base[i:i + 2] for i in range(len(base) - 1))
@@ -60,7 +101,7 @@ def tokenize(text: str, expand: bool = False) -> list:
         extra = []
         for w in words:
             base = _strip_josa(w)
-            for key in (w, base):
+            for key in {w, base, _strip_ending(base)}:
                 for syn in SYNONYMS.get(key, []):
                     extra.extend(tokenize(syn))
         tokens.extend(extra)

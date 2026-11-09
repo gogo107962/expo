@@ -16,8 +16,9 @@ from .text import split_sentences, tokenize
 STOP = {"어떻게", "무엇", "뭐", "되나요", "하나요", "있나요", "인가요", "알려", "주세요", "해야", "하나",
         "어디", "언제", "얼마", "까지", "우리", "저희", "회사", "제가", "어떤", "무슨", "어느", "무엇인가요", "가능한가요", "부스", "신청", "전시", "참가", "업체", "필요", "경우", "되는", "하는"}
 
-MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "6.0"))
-MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))
+MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "15.0"))        # 청크가 1,000자로 커져 점수대가 올라감(2026-11-09 재조정)
+MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))  # 상위 2개 청크 기준
+MIN_COVERAGE_TOP1 = float(os.environ.get("QA_MIN_COVERAGE_TOP1", "0.4"))  # 1위 청크만으로도 핵심어 40%는 있어야 답한다
 
 
 def _content_words(q):
@@ -53,20 +54,31 @@ def _ends_with_rieul(w):
     return "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 == 8
 
 
-def _missing_terms(index, question):
-    """질문의 핵심 명사 중 문서 전체에 한 번도 나오지 않는 단어(예: '점심').
-    이런 단어가 있으면 비슷한 단어만 걸린 것이므로 답하지 않는다."""
+def _missing_terms(index, question, event_id=None):
+    """질문의 핵심 명사 중 (선택한 행사 + 코엑스 공통) 문서에 어절로 한 번도 나오지 않는 단어.
+    - '점심'처럼 어디에도 없는 단어 → ('점심', None)
+    - '푸드위크'처럼 다른 행사 자료에만 있는 단어 → ('푸드위크', '다른 행사')
+    이런 단어가 있으면 비슷한 단어만 걸린 것이므로 답하지 않는다.
+    어절 단위로 세므로 '비자'가 '소비자'의 조각으로 잡히지 않는다."""
     missing = []
     for w in _content_words(question):
         if w.endswith(_VERBISH) or len(w) < 2 or _ends_with_rieul(w):
             continue
-        bigrams = [w[i:i + 2] for i in range(len(w) - 1)]
-        if index._df.get(w, 0) or any(index._df.get(b, 0) for b in bigrams):
+        own = index.word_df(w, event_id, include_platform=False) if event_id else index.word_df(w)
+        glob = index.word_df(w)
+        if own:
+            continue
+        # 선택한 행사 자료에는 없고, 코엑스 공통 문서에 예시로 한두 번 스칠 뿐 다른 행사 자료에 주로 나오는 단어(예: '푸드위크')
+        if index.word_df(w, event_id) and not (glob >= 5 and index.word_df(w, event_id) <= max(1, glob // 10)):
             continue
         # 동의어(가격→금액, 날짜→일자 등)가 문서에 있으면 없는 단어로 보지 않는다
-        if any(index._df.get(s, 0) for s in tokenize(w, expand=True)[len(tokenize(w)):]):
+        syns = tokenize(w, expand=True)[len(tokenize(w)):]
+        if any(index.word_df(s, event_id) for s in syns if len(s) >= 2):
             continue
-        missing.append(w)
+        # 복합어는 구성 어절 bigram이 어절로 존재하면 통과시키지 않는다(엄격) — 단, 3자 이상 접두 어절이 있으면 통과('참가업체'→'참가')
+        if len(w) >= 4 and any(index.word_df(w[:i], event_id) for i in range(3, len(w))):
+            continue
+        missing.append((w, "다른 행사" if glob else None))
     return missing
 
 
@@ -149,7 +161,16 @@ def _foreign_numbers(text, chunks):
     return out
 
 
+OPINION = ("추천", "어떤 게 좋", "뭐가 좋", "괜찮은", "제일 좋", "가장 좋", "어디가 좋")
+
+
 def answer(index, question, event_id, conflicts=None, topics=None, k=5):
+    if any(w in question for w in OPINION):
+        # 공식 문서는 업체·제품을 추천하지 않는다. 판단을 대신하지 않고 목록으로 안내한다.
+        return {"status": "확인 필요", "mode": "none",
+                "answer": "공식 문서는 특정 업체나 방법을 추천하지 않습니다. 코엑스 등록 서비스협력업체 목록(협력업체 탭)에서 분야별 업체를 확인하시고, "
+                          "선택은 참가기업이 직접 하셔야 합니다.",
+                "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "추천·의견 질문"}, "candidates": []}
     hits = index.search(question, event_id=event_id, k=k)
     conflicts = conflicts or []
     related = []
@@ -159,16 +180,23 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5):
 
     top = hits[0] if hits else None
     coverage = _coverage(question, " ".join(h["text"] for h in hits[:2])) if hits else 0.0
-    missing = _missing_terms(index, question)
-    grounded = bool(top) and top["score"] >= MIN_SCORE and coverage >= MIN_COVERAGE and not missing
+    coverage1 = _coverage(question, top["text"]) if top else 0.0
+    missing = _missing_terms(index, question, event_id)
+    grounded = bool(top) and top["score"] >= MIN_SCORE and coverage >= MIN_COVERAGE and coverage1 >= MIN_COVERAGE_TOP1 and not missing
 
     if not grounded:
-        why = f" (문서에 없는 표현: {', '.join(missing)})" if missing else ""
+        other = [w for w, kind in missing if kind == "다른 행사"]
+        none_ = [w for w, kind in missing if kind is None]
+        why = ""
+        if none_:
+            why += f" (문서에 없는 표현: {', '.join(none_)})"
+        if other:
+            why += f" ('{', '.join(other)}'은(는) 선택한 행사 자료가 아니라 다른 행사 자료에만 나옵니다 — 행사 선택을 확인해 주세요)"
         return {"status": "확인 필요", "mode": "none",
                 "answer": "등록된 공식 문서에서 이 질문의 근거를 찾지 못했습니다" + why
                           + ". 추측해서 답하지 않고 사무국 질문함에 전달합니다.",
                 "evidence": [], "citations": [], "conflicts": related,
-                "debug": {"top_score": top["score"] if top else 0, "coverage": round(coverage, 2), "missing": missing},
+                "debug": {"top_score": top["score"] if top else 0, "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "missing": missing},
                 "candidates": [_cite(h) | {"score": h["score"]} for h in hits[:3]]}
 
     used = hits[:3]
@@ -198,4 +226,4 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5):
             seen.add(key)
             citations.append(_cite(c) | {"score": c["score"]})
     return {"status": status, "mode": mode, "answer": text, "evidence": evidence, "citations": citations,
-            "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2)}}
+            "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2)}}

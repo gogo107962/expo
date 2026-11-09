@@ -58,7 +58,7 @@ frontend/      index.html · app.js · style.css · demo-data.js(정적 데모�
 data/
   raw/         MVP에서 색인 중인 문서(코엑스 이용 안내서, 푸드위크 가이드)
   rules/       행사별 체크리스트·충돌 감지 규칙
-  eval/        평가 질문(개발용 30, 검증용 14)
+  eval/        평가 질문(푸드위크 dev 30·holdout 14, 소싱인마켓 dev 20·holdout 10)
   sources/     ★ 수집한 공식 자료 (아래 4장)
 docs/          서비스 흐름도(png/svg)
 scripts/       evaluate.py · build_demo.py · import_faq.py
@@ -99,7 +99,7 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 
 **공식 홈페이지(sourcinginmarket.co.kr, 메뉴 구조) 산출물**: [`data/processed/homepage/`](data/processed/homepage/) — 원문 `소싱인마켓-2026-공식홈페이지_원문.xlsx`(메뉴 페이지 34 · 게시판 글 597 · 첨부 원문 · 디렉토리 401 · 파일목록), 정제본 `sourcing-in-market-2026-homepage.md`(메뉴 → 페이지 → 탭 → 첨부 내용 → 사진 속 글자, 게시판 5개, 부록 디렉토리·체험이벤트·미수집). 원본 첨부·사진 399개(약 370MB)는 저장소에 넣지 않고 `data/sources/sourcing/homepage/_originals_manifest.json`에 sha256 기록. 사진 사람 전사: `homepage/_human_transcriptions.json`, 파일 텍스트 추출(HWP·PDF·XLSX·OCR): `homepage/_extract_text.json`. 빌드: `python tools/extract_files.py <원본 폴더> <추출 json> <tessdata>` → `python scripts/export_homepage.py <출력> <추출 json> data/sources/sourcing/homepage/_human_transcriptions.json`
 
-**백엔드 v0.2-db (2026-11-09)**: 서버가 `data/raw` 대신 `expo.db`를 읽는다(`core/db.py`). 새 모듈 `core/rules.py`(조건식 평가기·조건 추출), `core/checklist.py`(DB 기반 판정·점검). 새 API `POST /api/judge`, `GET /api/forms`, `GET /api/chunk`. 테스트 `python tests/test_rules.py`, 평가 `python -m backend.eval.run --event foodweek2026 --set dev [--baseline]` (dev Recall@5 26/26, holdout 11/11; 보류 성공률 dev 2/4·holdout 2/3 — 6주차 개선 대상). 사용자 데이터(질문함·공지·승인 FAQ)는 `expoflow.db`에 그대로.
+**백엔드 v0.2-db (2026-11-09)**: 서버가 `data/raw` 대신 `expo.db`를 읽는다(`core/db.py`). 새 모듈 `core/rules.py`(조건식 평가기·조건 추출), `core/checklist.py`(DB 기반 판정·점검). 새 API `POST /api/judge`, `GET /api/forms`, `GET /api/chunk`. 테스트 `python tests/test_rules.py`, 평가 `python -m backend.eval.run --event foodweek2026 --set dev [--baseline]` (수치는 5절). 사용자 데이터(질문함·공지·승인 FAQ)는 `expoflow.db`에 그대로.
 
 **지식 DB(expo.db)**: 정제본·규칙·표를 SQLite 하나로 모은 결과물. 문서 179 · 청크 1,948(검색 대상 1,154) · 제출 항목 38 · 사실값 159 · 충돌 18. 빌드: `python -m backend.pipeline.build_db` (스키마 `backend/pipeline/schema.sql`, 리포트 `data/db/build_report.md`). 설명서: [`docs/DATABASE.md`](docs/DATABASE.md). DB 파일은 저장소에 넣지 않는다.
 
@@ -128,10 +128,23 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 
 ---
 
-## 5. 현재 MVP 검증 결과 (추출형, 푸드위크 가이드 + 코엑스 안내서 기준)
+## 5. 현재 MVP 검증 결과 (expo.db 색인, 추출형 답변, 2026-11-09)
 
-| 세트 | 결과 | 주의 |
-|---|---|---|
+`python -m backend.eval.run --event <event> --set dev|holdout --verbose`
+
+| 행사 | 세트 | Recall@5 | 근거 없음 보류 | 충돌 안내 | 주의 |
+|---|---|---|---|---|---|
+| 소싱인마켓 2026 | dev 20문항 (정상 13·충돌 3·근거없음 2·교란 1·역할 1) | 17/17 | 3/3 | 3/3 | 토큰화·보류 기준 조정에 사용 → 과대평가 |
+| 소싱인마켓 2026 | holdout 10문항 (정상 3·충돌 4·근거없음 1·교란 1·역할 1) | 8/8 | 2/2 | 4/4 | 이번 라운드의 실패 사례를 보고 고쳤으므로 '깨끗한' 검증이 아님 |
+| 푸드위크 2026 | dev 30문항 | 26/26 | 4/4 | – | 개발 중 튜닝에 사용 |
+| 푸드위크 2026 | holdout 14문항 | 11/11 | 3/3 | – | 규칙 수정에 참고 |
+
+- 질문과 정답 근거(문서·쪽)는 Claude가 expo.db 본문을 보고 초안을 만든 것 → **김형준 검토 필요**. 검토 뒤 손대지 않은 새 holdout을 하나 더 만들어 최종 수치로 쓴다.
+- 충돌 안내 = 출처별 값이 다른 질문(참가신청 마감·잔금·입장료·조립부스 높이·철거 시간·부대시설 신청서 필수 여부 등)에 등록된 충돌 17건 중 해당 건이 붙었는지. "자동 탐지"가 아니라 **사람이 등록한 충돌을 질문에 맞게 붙이는 것**이다.
+- 교란 = 다른 행사(푸드위크) 단가를 소싱인마켓 선택 상태에서 물었을 때 소싱 단가로 답하지 않고 "다른 행사 자료에만 나옵니다"로 보류하는지.
+- 시간 절감 비교(사람이 문서를 뒤지는 시간 vs 어시스턴트)는 아직 측정하지 않았다.
+
+---|---|---|
 | 개발용 30문항 | 근거 있는 질문 26/26, 근거 없는 질문 보류 4/4 | 개발 중 튜닝에 사용 → 과대평가 |
 | 검증용 14문항 | 12/14 | 규칙 수정에 참고했으므로 새 질문으로 재검증 필요 |
 

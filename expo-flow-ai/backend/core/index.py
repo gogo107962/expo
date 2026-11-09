@@ -9,7 +9,7 @@ import math
 import os
 from collections import Counter, defaultdict
 
-from .text import normalize, split_sentences, tokenize
+from .text import word_tokens, normalize, split_sentences, tokenize
 
 CHUNK_CHARS = 350
 PLATFORM_EVENT = "coex"  # 코엑스 전시장 공통 규정: 모든 코엑스 행사에 적용
@@ -96,13 +96,29 @@ class Index:
                 c.setdefault("content_type", "사무국 답변" if doc["doc_id"].startswith(("notice-", "faq-")) else "본문")
                 self.chunks.append(c)
         self._tf, self._len, self._df = [], [], Counter()
+        # 어절 단위 문서빈도(bigram 제외): 행사별 + 전체. '비자'가 '소비자'의 조각으로 잡히는 일을 막고,
+        # 선택한 행사 자료에는 없고 다른 행사 자료에만 있는 단어(교란 질문)를 가려내는 데 쓴다.
+        self._wdf, self._wdf_event = Counter(), {}
         for c in self.chunks:
             toks = tokenize(c["title"] + " " + (c.get("heading_path") or "") + " " + c["text"])
             tf = Counter(toks)
             self._tf.append(tf)
             self._len.append(len(toks))
             self._df.update(tf.keys())
+            if c.get("searchable", True):
+                words = set(word_tokens(c["title"] + " " + (c.get("heading_path") or "") + " " + c["text"]))
+                self._wdf.update(words)
+                self._wdf_event.setdefault(c["event_id"], Counter()).update(words)
         self._avg = (sum(self._len) / len(self._len)) if self._len else 1.0
+
+    def word_df(self, word: str, event_id: str = None, include_platform: bool = True) -> int:
+        """어절 단위 문서빈도. event_id를 주면 그 행사 + 플랫폼 공통 문서만 센다."""
+        if not event_id:
+            return self._wdf.get(word, 0)
+        n = self._wdf_event.get(event_id, Counter()).get(word, 0)
+        if include_platform and event_id != PLATFORM_EVENT:
+            n += self._wdf_event.get(PLATFORM_EVENT, Counter()).get(word, 0)
+        return n
 
     def events(self) -> list:
         seen = {}
@@ -113,10 +129,14 @@ class Index:
     # ---------- 검색 ----------
     def search(self, query: str, event_id: str = None, k: int = 5, include_platform: bool = True,
                include_archive: bool = False, content_types: set = None) -> list:
+        base = tokenize(query)
         q = tokenize(query, expand=True)
         if not q or not self.chunks:
             return []
         qtf = Counter(q)
+        # 동의어로 늘린 토큰('언제'→'마감·기한' 등)은 원래 질문 단어의 절반 가중치
+        base_set = set(base)
+        qw = {t: (1.0 if t in base_set else 0.5) for t in qtf}
         N = len(self.chunks)
         k1, b = 1.2, 0.75
         scored = []
@@ -136,7 +156,7 @@ class Index:
                 if not f:
                     continue
                 idf = math.log(1 + (N - self._df[t] + 0.5) / (self._df[t] + 0.5))
-                s += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * self._len[i] / self._avg)) * min(qn, 2)
+                s += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * self._len[i] / self._avg)) * min(qn, 2) * qw[t]
             # 선택 행사 문서를 공통 문서보다 살짝 우선
             if event_id and c["event_id"] == event_id:
                 s *= 1.08

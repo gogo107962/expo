@@ -122,6 +122,22 @@ class KnowledgeDB:
                 out.append(c)
         return out
 
+    def conflicts_for_question(self, event_scope, question):
+        """질문에 충돌 주제어가 들어 있으면 그 충돌을 돌려준다 (검색 청크와 무관하게).
+        주제어 2개면 첫 어절(핵심어)이 있어야 하고, 3개 이상이면 60% 이상 겹쳐야 한다."""
+        from .text import word_tokens
+        qw = set(word_tokens(question))
+        out = []
+        for c in self.conflicts(event_scope):
+            tw = word_tokens(c["topic"].replace("(", " ").replace(")", " "))
+            if not tw:
+                continue
+            m = [w for w in tw if w in qw or any(x.startswith(w) or w.startswith(x) for x in qw if len(x) >= 2 and len(w) >= 2)]
+            need = 1 if len(tw) <= 2 else -(-len(tw) * 3 // 5)
+            if len(m) >= need and (len(tw) != 2 or tw[0] in m):
+                out.append(c)
+        return out
+
     # ---------- 서식·참고 ----------
     def forms(self, event_scope=None):
         rows = self.q("SELECT * FROM forms" + (" WHERE event_scope IN (?, 'coex')" if event_scope else "") + " ORDER BY event_scope, form_id",
