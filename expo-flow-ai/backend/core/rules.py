@@ -165,6 +165,51 @@ def validate(expr, known_keys):
     return True
 
 
+_TRUE = {"true", "1", "yes", "y", "예", "네", "있음", "필요", "사용", "on"}
+_FALSE = {"false", "0", "no", "n", "아니오", "아니요", "없음", "불필요", "미사용", "off", ""}
+
+
+def coerce_conditions(values, condition_defs):
+    """사용자가 보낸 조건 값을 정의(type: bool/number/enum)에 맞게 바꾼다.
+    돌려주는 값: (정리된 dict, 오류 목록[{key, value, reason}]). 정의에 없는 키·형식이 틀린 값은 오류로 보고 버린다.
+    None은 '아직 모름'으로 그대로 둔다(→ 판정에서 추가 질문)."""
+    defs = {c["cond_key"]: c for c in condition_defs}
+    clean, errors = {}, []
+    for k, v in (values or {}).items():
+        d = defs.get(k)
+        if not d:
+            errors.append({"key": k, "value": v, "reason": "정의되지 않은 조건 키"}); continue
+        if v is None:
+            clean[k] = None; continue
+        t = d["type"]
+        if t == "bool":
+            if isinstance(v, bool):
+                clean[k] = v
+            elif isinstance(v, (int, float)):
+                clean[k] = bool(v)
+            elif isinstance(v, str) and v.strip().lower() in _TRUE | _FALSE:
+                clean[k] = v.strip().lower() in _TRUE
+            else:
+                errors.append({"key": k, "value": v, "reason": "참/거짓 값이어야 함"})
+        elif t == "number":
+            try:
+                n = float(str(v).replace(",", "").replace("kw", "").replace("kW", "").strip())
+                if n < 0:
+                    raise ValueError
+                clean[k] = n
+            except (TypeError, ValueError):
+                errors.append({"key": k, "value": v, "reason": "0 이상의 숫자여야 함"})
+        elif t == "enum":
+            opts = d.get("options") or []
+            if isinstance(v, str) and v.strip() in opts:
+                clean[k] = v.strip()
+            else:
+                errors.append({"key": k, "value": v, "reason": f"다음 중 하나여야 함: {', '.join(opts)}"})
+        else:
+            clean[k] = v
+    return clean, errors
+
+
 def extract_conditions(text, condition_defs):
     """계획 문장 → 조건 값 (키워드 사전). LLM이 있으면 서비스 계층에서 그 결과로 덮어쓴다.
     돌려주는 값: {key: value}, 그리고 어떤 단어 때문에 그렇게 봤는지 {key: 단어}."""

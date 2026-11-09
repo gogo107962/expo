@@ -1,0 +1,165 @@
+"""전 API 통합 테스트 — 표준 라이브러리 개발 서버(backend/devserver.py)를 임시 포트에 띄워 실제 HTTP로 검사한다.
+FastAPI 서버(app.py)는 같은 Service 메서드를 호출하므로 로직·검증·오류 형식은 여기서 검증된다.
+
+실행: python tests/test_api.py
+- expo.db 가 있어야 한다(python -m backend.pipeline.build_db).
+- 사용자 데이터는 임시 expoflow.db 를 써서 실제 질문함·공지를 건드리지 않는다.
+"""
+import json
+import os
+import sys
+import tempfile
+import threading
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from backend import devserver  # noqa: E402
+from backend.core.service import Service  # noqa: E402
+
+TMP = tempfile.mkdtemp()
+devserver.svc = Service(db_path=os.path.join(TMP, "expoflow-test.db"))
+SERVER = devserver.serve(0)
+PORT = SERVER.server_address[1]
+threading.Thread(target=SERVER.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{PORT}"
+
+
+def call(method, path, body=None, raw=None, headers=None):
+    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
+    req = urllib.request.Request(BASE + path, data=data, method=method, headers={"Content-Type": "application/json", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+def test_health_and_events():
+    st, h = call("GET", "/api/health")
+    assert st == 200 and h["ok"] and "sourcing2026" in h["events"]
+    st, ev = call("GET", "/api/events")
+    assert st == 200 and any(e["event_id"] == "sourcing2026" and e["has_checklist"] for e in ev)
+    st, info = call("GET", "/api/event_info?event_id=sourcing2026")
+    assert st == 200 and info["deadlines"] and info["conflicts"] >= 10
+    st, e = call("GET", "/api/event_info?event_id=nope")
+    assert st == 404 and "error" in e and "known" in e["detail"]
+
+
+def test_documents_chunk_page():
+    st, docs = call("GET", "/api/documents?event_id=sourcing2026")
+    assert st == 200 and len(docs) > 20 and all(d["event_id"] == "sourcing2026" for d in docs)
+    st, c = call("GET", "/api/chunk?chunk_id=sourcing2026-manual-25%23008")
+    assert st == 200 and "150,000" in c["content"]
+    assert call("GET", "/api/chunk?chunk_id=zzz")[0] == 404
+    st, pg = call("GET", "/api/page?doc_id=coex-exhibition-hall-users-guide&page=52")
+    assert st == 200 and "자체시공" in pg["text"]
+    assert call("GET", "/api/page?doc_id=coex-exhibition-hall-users-guide&page=x")[0] == 400
+    assert call("GET", "/api/page?doc_id=nodoc&page=1")[0] == 404
+
+
+def test_ask_grounded_conflict_abstain():
+    st, r = call("POST", "/api/ask", {"question": "유선 인터넷 1회선 비용은 얼마인가요?", "event_id": "sourcing2026"})
+    assert st == 200 and r["status"] == "근거 있음" and r["citations"] and "150,000" in r["answer"]
+    st, r = call("POST", "/api/ask", {"question": "일반 참가신청 마감일은 언제인가요?", "event_id": "sourcing2026"})
+    assert r["status"] == "사무국 확인 필요" and any(c.get("conflict_id") == "sourcing2026:apply_deadline" for c in r["conflicts"])
+    st, r = call("POST", "/api/ask", {"question": "참가기업에게 점심 도시락이 제공되나요?", "event_id": "sourcing2026"})
+    assert r["status"] == "확인 필요" and r.get("question_id")  # 질문함에 들어감
+    st, r = call("POST", "/api/ask", {"question": "푸드위크 전기 단가는 얼마인가요?", "event_id": "sourcing2026"})
+    assert r["status"] == "확인 필요" and "다른 행사" in r["answer"]
+    st, r = call("POST", "/api/ask", {"question": "부스 인테리어 업체 추천해 주세요", "event_id": "sourcing2026"})
+    assert r["status"] == "확인 필요" and "추천하지 않습니다" in r["answer"]
+    # 입력 오류
+    assert call("POST", "/api/ask", {"question": "  ", "event_id": "sourcing2026"})[0] == 400
+    assert call("POST", "/api/ask", {"question": "x" * 501, "event_id": "sourcing2026"})[0] == 400
+    assert call("POST", "/api/ask", {"question": "출입증", "event_id": "nope"})[0] == 404
+    st, e = call("POST", "/api/ask", {"event_id": "sourcing2026"})
+    assert st == 400 and e["detail"]["missing"] == ["question"]
+    assert call("POST", "/api/ask", raw=b"{not json")[0] == 400
+
+
+def test_items_conditions_judge_checklist():
+    st, items = call("GET", "/api/items?event_id=sourcing2026")
+    assert st == 200 and len(items) == 18 and any(i["deadline"] and "candidates" in i["deadline"] for i in items)
+    st, conds = call("GET", "/api/conditions?event_id=sourcing2026")
+    assert st == 200 and {c["cond_key"] for c in conds} >= {"booth", "power_kw", "refrigeration"}
+    assert call("GET", "/api/items?event_id=coex")[0] == 400  # 규칙 없는 행사
+
+    st, j = call("POST", "/api/judge", {"event_id": "sourcing2026", "conditions": {"booth": "독립", "lan": "예", "power_kw": "3kW"}, "today": "2026-11-09"})
+    assert st == 200 and j["conditions"] == {"booth": "독립", "lan": True, "power_kw": 3.0}
+    by = {i["id"]: i for i in j["items"]}
+    assert by["facility"]["judgement"] == "필수 여부 확인 필요" and by["facility"]["level_conflict"]["candidates"]  # 독립부스: 적용되지만 필수/선택 표기가 문서마다 다름
+    assert by["facility"]["dday"].startswith("마감일이 문서마다") and by["event"]["judgement"] == "필수 여부 확인 필요"
+    assert by["indep_construction"]["judgement"] == "조건부 필수(해당)" and by["graphics"]["judgement"] == "해당 없음"
+    assert by["balance"]["evidence"]
+    assert all(i["status"] == "제출 여부 확인 필요" for i in j["items"])
+    assert j["questions"]  # 모르는 조건은 추가 질문
+    # 계획 문장에서 조건 추출
+    st, j = call("POST", "/api/judge", {"event_id": "sourcing2026", "plan_text": "독립부스에 냉장고 두고 유선 인터넷 쓰려고요. 해외에서 들여오는 전시품 있음"})
+    assert j["extracted_conditions"]["bonded"]["value"] is True and j["conditions"]["booth"] == "독립" and j["conditions"]["refrigeration"] is True
+    # 입력 오류
+    st, e = call("POST", "/api/judge", {"event_id": "sourcing2026", "conditions": {"booth": "대형", "zzz": 1}})
+    assert st == 400 and {x["key"] for x in e["detail"]["errors"]} == {"booth", "zzz"}
+    assert call("POST", "/api/judge", {"event_id": "sourcing2026", "today": "11/09"})[0] == 400
+    assert call("POST", "/api/judge", {"event_id": "coex"})[0] == 400
+
+    st, c = call("POST", "/api/checklist", {"event_id": "sourcing2026", "profile": {"booth": "독립", "refrigeration": True, "power_kw": 3, "lan": True}})
+    assert st == 200 and c["estimate"]["total"] == 390000 and c["estimate"]["vat"] == "VAT 별도"
+    assert all(i["judgement"] != "해당 없음" for i in c["items"]) and c["forms"]
+
+
+def test_office_flow():
+    # 질문함 → 초안 → 승인 → 승인 FAQ 가 다음 답변의 근거가 된다
+    st, r = call("POST", "/api/ask", {"question": "참가기업에게 점심 도시락이 제공되나요?", "event_id": "sourcing2026"})
+    qid = r["question_id"]
+    st, qs = call("GET", "/api/questions?status=open")
+    assert any(q["id"] == qid for q in qs)
+    st, d = call("GET", f"/api/questions/{qid}/draft")
+    assert st == 200 and "related" in d
+    assert call("GET", "/api/questions/999999/draft")[0] == 404
+    assert call("POST", f"/api/questions/{qid}/approve", {"answer": " "})[0] == 400
+    st, a = call("POST", f"/api/questions/{qid}/approve", {"answer": "도시락은 제공되지 않습니다. 전시장 내 식음료 매장을 이용해 주세요.", "answered_by": "사무국 테스트"})
+    assert st == 200 and a["ok"]
+    st, r = call("POST", "/api/ask", {"question": "참가기업에게 점심 도시락이 제공되나요?", "event_id": "sourcing2026"})
+    assert r["status"] == "근거 있음" and any(c["doc_id"] == "approved-faq-sourcing2026" for c in r["citations"])
+    # 공지
+    assert call("POST", "/api/notices", {"event_id": "sourcing2026", "title": "", "body": "x"})[0] == 400
+    st, n = call("POST", "/api/notices", {"event_id": "sourcing2026", "title": "테스트 공지", "body": "테스트 본문 — 셔틀버스는 운행하지 않습니다."})
+    assert st == 200 and n["indexed"]
+    st, ns = call("GET", "/api/notices?event_id=sourcing2026")
+    assert any(x["title"] == "테스트 공지" for x in ns)
+    st, r = call("POST", "/api/ask", {"question": "셔틀버스 운행하나요?", "event_id": "sourcing2026"})
+    assert any(c["doc_id"] == "notice-sourcing2026" for c in r["citations"])
+
+
+def test_upload_rejects_non_pdf():
+    boundary = "XX"
+    raw = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n테스트\r\n"
+           f"--{boundary}\r\nContent-Disposition: form-data; name=\"event_id\"\r\n\r\nsourcing2026\r\n"
+           f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n"
+           f"--{boundary}--\r\n").encode()
+    st, e = call("POST", "/api/documents/upload", raw=raw, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    assert st == 400 and "PDF" in e["error"]
+
+
+def test_misc():
+    st, f = call("GET", "/api/forms?event_id=sourcing2026")
+    assert st == 200 and f
+    st, c = call("GET", "/api/conflicts?event_id=sourcing2026")
+    assert st == 200 and len(c) >= 17 and all(x["status"] == "사무국 확인 필요" for x in c if x.get("origin", "").startswith("DB"))
+    st, s = call("GET", "/api/stats")
+    assert st == 200 and s["knowledge_db"]["built_at"]
+    st, ev = call("GET", "/api/eval")
+    assert st == 200 and isinstance(ev, list)
+    assert call("GET", "/api/nothing")[0] == 404
+    with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 프런트 정적 파일
+        assert r.status == 200 and b"<html" in r.read().lower()
+
+
+if __name__ == "__main__":
+    try:
+        for name, fn in list(globals().items()):
+            if name.startswith("test_"):
+                fn(); print("ok  ", name)
+    finally:
+        SERVER.shutdown()

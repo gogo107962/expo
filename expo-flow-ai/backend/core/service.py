@@ -9,11 +9,16 @@ import re
 import subprocess
 import tempfile
 import uuid
+from datetime import date
 
 from . import checklist, conflicts, qa, rules
 from .db import KnowledgeDB
+from .errors import BadRequest, NotFound
 from .index import Index
 from .store import Store
+
+MAX_QUESTION_CHARS = 500
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
@@ -44,6 +49,45 @@ class Service:
         self._conf_cache = {}
         self._events = {e["event_id"]: e for e in self.db.events()}
 
+    # ----- 검증 도우미 -----
+    def _event(self, event_id, need_rules=False):
+        ev = self._events.get(event_id or "")
+        if not ev:
+            raise NotFound(f"등록되지 않은 행사입니다: {event_id!r}", {"known": sorted(self._events)})
+        if need_rules and not ev["has_rules"]:
+            raise BadRequest("이 행사는 아직 판정 규칙이 등록되지 않았습니다.", {"event_id": event_id})
+        return ev
+
+    @staticmethod
+    def _today(today):
+        if not today:
+            return None
+        try:
+            return date.fromisoformat(today).isoformat()
+        except ValueError:
+            raise BadRequest("today는 YYYY-MM-DD 형식이어야 합니다.", {"today": today})
+
+    @staticmethod
+    def _text(value, name, max_len):
+        v = (value or "").strip()
+        if not v:
+            raise BadRequest(f"{name}이(가) 비어 있습니다.")
+        if len(v) > max_len:
+            raise BadRequest(f"{name}은(는) {max_len}자 이하여야 합니다.", {"length": len(v)})
+        return v
+
+    def _conditions(self, event_id, conditions):
+        clean, errors = rules.coerce_conditions(conditions or {}, self.db.conditions(event_id))
+        if errors:
+            raise BadRequest("조건 값 형식이 맞지 않습니다.", {"errors": errors})
+        return clean
+
+    def health(self):
+        bi = self.db.build_info()
+        return {"ok": True, "version": "0.3", "knowledge_db": {"built_at": bi.get("built_at"), "documents": bi.get("documents"), "chunks": bi.get("chunks")},
+                "chunks_indexed": len(self.index.chunks), "events": sorted(self._events),
+                "llm": "on" if (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY")) else "off (추출형 답변)"}
+
     # ----- 공통 -----
     def events(self):
         counts = {}
@@ -60,6 +104,8 @@ class Service:
         return out
 
     def documents(self, event_id=None):
+        if event_id:
+            self._event(event_id)
         rows = self.db.documents(event_id)
         out = [{"doc_id": d["doc_id"], "title": d["title"], "short": d["title"], "event_id": d["event_scope"], "doc_type": d["doc_type"],
                 "audience": d["audience"], "source_url": d["source_url"], "source_posted": d["source_posted"], "version": d["source_version"],
@@ -73,6 +119,7 @@ class Service:
 
     def conflicts(self, event_id):
         """DB에 확정된 충돌(사람이 정리) + 업로드·공지 문서에서 자동 탐지한 후보."""
+        self._event(event_id)
         if event_id not in self._conf_cache:
             fixed = [{**c, "origin": "DB(검수됨)"} for c in self.db.conflicts(event_id)]
             topics = self.topics.get(event_id, [])
@@ -82,8 +129,10 @@ class Service:
 
     # ----- 참가기업 -----
     def ask(self, question, event_id, record=True, include_archive=False):
+        self._event(event_id)
+        question = self._text(question, "질문", MAX_QUESTION_CHARS)
         topics = self.topics.get(event_id, [])
-        res = qa.answer(self.index, question, event_id, self.conflicts(event_id), topics)
+        res = qa.answer(self.index, question, event_id, self.conflicts(event_id), topics, include_archive=include_archive)
         # 충돌은 두 경로로만 붙인다 (검색된 청크 어딘가에 값이 있다는 이유만으로는 붙이지 않는다 — 모든 답이 '확인 필요'가 되는 것을 막음)
         #  1) 질문 자체가 충돌 주제를 가리킴 (예: '부대시설 사용 신청서 필수인가요' → facility_level)
         #  2) 답에 실제로 인용한 문장 안에 충돌 값(출처 인용문)이 들어 있음
@@ -107,12 +156,12 @@ class Service:
         return res
 
     def judge(self, event_id, conditions=None, plan_text=None, today=None):
-        ev = self._events.get(event_id)
-        if not ev or not ev["has_rules"]:
-            return {"error": "이 행사는 아직 판정 규칙이 등록되지 않았습니다."}
-        conditions = dict(conditions or {})
+        self._event(event_id, need_rules=True)
+        today = self._today(today)
+        conditions = self._conditions(event_id, conditions)
         extracted = {}
         if plan_text:
+            plan_text = self._text(plan_text, "계획 문장", 2000)
             extracted, why = rules.extract_conditions(plan_text, self.db.conditions(event_id))
             for k, v in extracted.items():
                 conditions.setdefault(k, v)
@@ -123,19 +172,49 @@ class Service:
         return res
 
     def checklist(self, event_id, profile, today=None):
-        ev = self._events.get(event_id)
-        if not ev or not ev["has_rules"]:
-            return {"error": "이 행사는 아직 체크리스트 규칙이 등록되지 않았습니다."}
-        return checklist.build(self.db, event_id, profile or {}, today)
+        self._event(event_id, need_rules=True)
+        return checklist.build(self.db, event_id, self._conditions(event_id, profile), self._today(today))
+
+    def items(self, event_id):
+        """행사 제출 항목 전체(조건식·근거·마감 사실/충돌). 판정 전 '무엇이 있는지' 보여줄 때 쓴다."""
+        self._event(event_id, need_rules=True)
+        out = []
+        for it in self.db.items(event_id):
+            out.append({"id": it["item_id"], "name": it["name"], "level": it["level"], "phase": it["phase"], "condition": it["condition_expr"],
+                        "where": it["where_to_submit"], "role": it["submitter_role"], "note": it["note"], "form_id": it["form_id"],
+                        "evidence": it["evidence"],
+                        "deadline": ({"status": it["deadline_conflict"]["status"], "candidates": it["deadline_conflict"]["values"]} if it["deadline_conflict"]
+                                     else {"date": it["deadline"]["value_norm"], "raw": it["deadline"]["value_raw"]} if it["deadline"] else None)})
+        return out
+
+    def conditions(self, event_id):
+        self._event(event_id, need_rules=True)
+        return self.db.conditions(event_id)
 
     def forms(self, event_id=None, item_id=None):
+        if event_id:
+            self._event(event_id)
         rows = self.db.forms(event_id)
         if item_id:
             rows = [r for r in rows if r.get("related_item") == item_id]
         return rows
 
     def chunk(self, chunk_id):
-        return self.db.chunk(chunk_id) or {"error": "청크가 없습니다."}
+        c = self.db.chunk(chunk_id)
+        if not c:
+            raise NotFound("청크가 없습니다.", {"chunk_id": chunk_id})
+        return c
+
+    def eval_summary(self):
+        """최근 평가 실행 결과(행사·세트별 최신 1건)."""
+        rows = self.db.q("SELECT run_id, at, config AS summary FROM eval_runs ORDER BY at DESC")
+        latest = {}
+        for r in rows:
+            sm = json.loads(r["summary"])
+            key = (sm.get("event"), sm.get("set"))
+            if key not in latest:
+                latest[key] = {"run_id": r["run_id"], "at": r["at"], **sm}
+        return sorted(latest.values(), key=lambda x: (x["event"] or "", x["set"] or ""))
 
     # ----- 사무국 -----
     def questions(self, status=None):
@@ -144,20 +223,22 @@ class Service:
     def draft_answer(self, qid):
         q = next((x for x in self.store.list_questions() if x["id"] == qid), None)
         if not q:
-            return {"error": "질문이 없습니다."}
+            raise NotFound("질문이 없습니다.", {"qid": qid})
         hits = self.index.search(q["question"], event_id=q["event_id"], k=3)
         return {"question": q, "related": [{"doc_id": h["doc_id"], "title": h["title"], "page": h.get("page"), "heading_path": h.get("heading_path"),
                                             "text": h["text"][:300], "score": h["score"]} for h in hits]}
 
     def approve(self, qid, answer, answered_by="사무국"):
-        self.store.approve(qid, answer, answered_by)
+        q = next((x for x in self.store.list_questions() if x["id"] == qid), None)
+        if not q:
+            raise NotFound("질문이 없습니다.", {"qid": qid})
+        answer = self._text(answer, "답변", 4000)
+        self.store.approve(qid, answer, (answered_by or "사무국").strip()[:50])
         self._refresh_derived()
         return {"ok": True}
 
     def event_info(self, event_id):
-        ev = self._events.get(event_id)
-        if not ev:
-            return {"event_id": event_id, "error": "행사 개요가 아직 등록되지 않았습니다."}
+        ev = self._event(event_id)
         deadlines = []
         for it in (self.db.items(event_id) if ev["has_rules"] else []):
             if it["deadline_conflict"]:
@@ -177,7 +258,10 @@ class Service:
         return self.store.list_notices(event_id)
 
     def add_notice(self, event_id, title, body, author="사무국"):
-        nid = self.store.add_notice(event_id, title, body, author)
+        self._event(event_id)
+        title = self._text(title, "제목", 200)
+        body = self._text(body, "본문", 5000)
+        nid = self.store.add_notice(event_id, title, body, (author or "사무국").strip()[:50])
         self._refresh_derived()
         return {"ok": True, "id": nid, "indexed": True}
 
@@ -189,6 +273,12 @@ class Service:
         self._conf_cache.clear()
 
     def upload_pdf(self, filename, data: bytes, title, event_id, event_name, doc_type):
+        self._event(event_id)
+        title = self._text(title, "문서 제목", 200)
+        if not (filename or "").lower().endswith(".pdf") or not data[:5] == b"%PDF-":
+            raise BadRequest("PDF 파일만 업로드할 수 있습니다.", {"filename": filename})
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise BadRequest("파일이 너무 큽니다(20MB 이하).", {"bytes": len(data)})
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
             f.write(data)
             path = f.name
@@ -204,7 +294,7 @@ class Service:
         finally:
             os.unlink(path)
         if not pages:
-            return {"error": "텍스트를 추출할 수 없는 PDF입니다(이미지로만 된 문서는 OCR이 필요합니다).", "skipped": skipped}
+            raise BadRequest("텍스트를 추출할 수 없는 PDF입니다(이미지로만 된 문서는 OCR이 필요합니다).", {"skipped": skipped})
         doc_id = re.sub(r"[^a-zA-Z0-9가-힣_-]+", "-", f"{event_id}-{title}")[:50] + "-" + uuid.uuid4().hex[:6]
         doc = {"doc_id": doc_id, "title": title, "event": event_name, "event_id": event_id, "year": 2026,
                "doc_type": doc_type, "publisher": "업로드", "note": f"원본 파일: {filename} · 미검수", "pages": pages}
@@ -218,7 +308,9 @@ class Service:
         title = self.index.docs.get(doc_id, {}).get("title")
         if title is None:
             d = self.db.one("SELECT title FROM documents WHERE doc_id=?", doc_id)
-            title = d["title"] if d else None
+            if not d:
+                raise NotFound("문서가 없습니다.", {"doc_id": doc_id})
+            title = d["title"]
         return {"doc_id": doc_id, "page": page, "text": self.index.page_text(doc_id, page), "title": title}
 
     def stats(self):

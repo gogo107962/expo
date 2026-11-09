@@ -82,15 +82,26 @@ def _missing_terms(index, question, event_id=None):
     return missing
 
 
+_PRICE_Q = ("얼마", "비용", "가격", "단가", "금액", "요금", "수수료")
+_NUM_WON = re.compile(r"\d[\d,]*\s*(원|만원|천원|%|㎡|m|kw|kW|톤|t\b)")
+
+
 def _pick_sentences(question, chunks, limit=3):
     qset = set(tokenize(question, expand=True))
+    wants_number = any(w in question for w in _PRICE_Q) or re.search(r"몇|언제|기간|시간|높이|규격|크기", question)
     cands = []
     for rank, c in enumerate(chunks):
         for s in split_sentences(c["text"]):
             st = set(tokenize(s))
             overlap = len(qset & st)
-            if overlap:
-                cands.append((overlap / (1 + len(st) ** 0.5) + (0.3 if rank == 0 else 0), s, c))
+            if not overlap:
+                continue
+            score = overlap / (1 + len(st) ** 0.5) + (0.3 if rank == 0 else 0)
+            if len(s) < 12 or re.fullmatch(r"[\s\d.()가-힣A-Za-z·]{0,14}", s):
+                score *= 0.3  # 제목·번호 조각("유선 LAN 설치 1.")은 근거 문장이 아니다
+            if wants_number and _NUM_WON.search(s):
+                score *= 1.6  # 수치를 묻는 질문엔 수치가 있는 문장을 우선
+            cands.append((score, s, c))
     cands.sort(key=lambda x: -x[0])
     chosen, seen = [], set()
     top = cands[0][0] if cands else 0
@@ -162,16 +173,24 @@ def _foreign_numbers(text, chunks):
 
 
 OPINION = ("추천", "어떤 게 좋", "뭐가 좋", "괜찮은", "제일 좋", "가장 좋", "어디가 좋")
+# 코엑스가 아닌 전시장: 이 서비스 자료(코엑스 행사·코엑스 공통 규정)에는 그 전시장 규정이 없다.
+OTHER_VENUES = ("킨텍스", "kintex", "벡스코", "bexco", "엑스코", "exco", "송도컨벤시아", "김대중컨벤션", "aT센터", "at센터", "세텍", "setec", "수원메쎄", "대전컨벤션", "dcc")
 
 
-def answer(index, question, event_id, conflicts=None, topics=None, k=5):
+def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False):
     if any(w in question for w in OPINION):
         # 공식 문서는 업체·제품을 추천하지 않는다. 판단을 대신하지 않고 목록으로 안내한다.
         return {"status": "확인 필요", "mode": "none",
                 "answer": "공식 문서는 특정 업체나 방법을 추천하지 않습니다. 코엑스 등록 서비스협력업체 목록(협력업체 탭)에서 분야별 업체를 확인하시고, "
                           "선택은 참가기업이 직접 하셔야 합니다.",
                 "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "추천·의견 질문"}, "candidates": []}
-    hits = index.search(question, event_id=event_id, k=k)
+    low = question.lower()
+    venue = next((v for v in OTHER_VENUES if v.lower() in low), None)
+    if venue and event_id != "none":
+        return {"status": "확인 필요", "mode": "none",
+                "answer": f"'{venue}'은(는) 이 서비스가 담고 있는 코엑스 행사·코엑스 전시장 규정 범위 밖입니다. 해당 전시장 또는 그 행사 사무국 자료를 확인하세요.",
+                "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "다른 전시장"}, "candidates": []}
+    hits = index.search(question, event_id=event_id, k=k, include_archive=include_archive)
     conflicts = conflicts or []
     related = []
     for t in topics or []:
@@ -200,6 +219,11 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5):
                 "candidates": [_cite(h) | {"score": h["score"]} for h in hits[:3]]}
 
     used = hits[:3]
+    # 수치를 묻는데 상위 3개에 수치 문장이 없으면, 4~5위 중 수치가 있는 청크(가격표 등)를 끌어올린다
+    if any(w in question for w in _PRICE_Q) and not any(_NUM_WON.search(h["text"]) for h in used):
+        extra = next((h for h in hits[3:] if _NUM_WON.search(h["text"])), None)
+        if extra:
+            used = hits[:2] + [extra]
     text, mode = None, "extractive"
     try:
         text = _llm_answer(question, used)

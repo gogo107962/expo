@@ -113,16 +113,17 @@ python -m backend.pipeline.build_db --check   # DB를 쓰지 않고 점검만
 | `condition_expr` | `always` / `hazardous` / `booth == '독립'` / `booth in ['조립','알파','프리미엄']` / `power_kw > 0`. 백엔드 `rules.py`가 직접 파싱(파이썬 eval 아님). 빌드 점검 8번이 모든 키가 `conditions`에 있는지 확인 |
 | `deadline_fact_id` | 마감일이 하나면 그 사실값 |
 | `deadline_conflict_id` | 마감일 후보가 여럿이면 충돌을 가리킴(참가신청·잔금). 이때 D-day는 계산하지 않고 후보를 모두 보여준다 |
+| `level_conflict_id` | 필수/선택 표기가 문서마다 다르면 충돌을 가리킴(소싱 부대시설 신청서·체험 이벤트, 푸드위크 장치공사 신고서·위험물 등 3종). 판정은 "필수 여부 확인 필요"로 나가고 후보·출처를 함께 보여준다. 규칙 파일 `known_conflicts[].kind == "필수 여부"`를 항목 id 접두 또는 `items` 목록으로 연결 |
 | `where_to_submit`, `submitter_role` | EMS 경로, 담당(참가기업/시공업체/사무국) |
 
-**`forms`** (36행) — 서식. 코엑스 신청서 목록 7 + 팀 공유 서식 파일 23(sha256 포함) + 소싱인마켓 신청서 양식 문서 6. `fields`(기재 항목)는 아직 비어 있다.
+**`forms`** (36행) — 서식. 코엑스 신청서 목록 7 + 팀 공유 서식 파일 23(sha256 포함) + 소싱인마켓 신청서 양식 문서 6. `fields`(기재 항목)는 24건에 자동 추출 초안이 들어 있다(`scripts/extract_form_fields.py`가 DOCX/XLSX의 표 셀·`라벨:` 줄에서 뽑아 `_form_fields.json`에 저장 → 빌드가 sha256으로 맞춰 적재; HWP 2종은 정제본 텍스트에서). **사람 검토 전**이며 `note`에 그렇게 적혀 있다. `related_item`으로 제출 항목(self_build·facility·hazardous·overtime·badge)과 연결되어 ① 제출 전 점검의 `forms`에 붙는다.
 
 ### 5-4. 참고·평가·빌드 기록
 
 - **`partners`** 705 — 코엑스 서비스 협력업체(분류·회사·대표번호·홈페이지). **`halls`** 5 — 홀별 면적·수용 부스. **`directory`** 401 — e-소싱 참가업체(2025: 144, 2024: 257), 담당자 필드 없음.
-- **`eval_questions`** 44 — 푸드위크 dev 30 + holdout 14. `gold_refs`는 [[문서, 쪽]]. 소싱인마켓 질문 30개는 작성 대기.
-- **`eval_runs`·`eval_results`** — 평가 스크립트가 쓴다(현재 0행).
-- **`build_info`**, **`build_sources`**(원본 65개 sha256), **`build_checks`**(점검 10종 결과).
+- **`eval_questions`** 74 — 푸드위크 dev 30 + holdout 14, 소싱인마켓 dev 20 + holdout 10(`qtype` 정상/충돌/근거없음/교란/역할, `conditions`에 기대 충돌 id). `gold_refs`는 [[문서, 쪽|null]].
+- **`eval_runs`·`eval_results`** — `python -m backend.eval.run`이 쓴다. 빌드는 이 두 표를 지우지 않는다.
+- **`build_info`**, **`build_sources`**(원본 68개 sha256), **`build_checks`**(점검 11종 결과).
 
 ## 6. 적재 규칙 (어떤 자료가 검색에 들어가나)
 
@@ -153,7 +154,7 @@ python -m backend.pipeline.build_db --check   # DB를 쓰지 않고 점검만
 
 모든 청크 본문 첫 줄에 `[문서·절 경로]`가 붙는다. 검색 토큰(기존 `text.py`: 조사 제거 + 2글자 조각)이 절 제목과도 맞도록 한 것이다.
 
-## 8. 빌드 점검 10종 (2026-11-05 결과)
+## 8. 빌드 점검 11종 (2026-11-09 결과)
 
 | # | 점검 | 결과 | 내용 |
 |---|---|---|---|
@@ -162,11 +163,12 @@ python -m backend.pipeline.build_db --check   # DB를 쓰지 않고 점검만
 | 3 | 청크 없는 문서 | 경고 | 16개 — 그림만 있는 매뉴얼 페이지(sourcing2026-manual-09 등), 로그인 화면, 부스배치도 페이지. 문서 목록에는 남김 |
 | 4 | 코엑스 md → 청크 글자 보존율 ≥ 90% | 통과 | 8개 모두 100~106% |
 | 5 | 참조 무결성(superseded_by·event_scope·conflict_facts) | 통과 | |
-| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 26/26, facts 115/115 |
+| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 66/66, facts 122/122 (잔금 항목 근거 3건, 푸드위크 20개 항목 인용 채움) |
 | 7 | OCR 청크 검색 제외 | 통과 | |
 | 8 | 조건식 키가 conditions에 있음 | 통과 | 푸드위크 규칙에 conditions 12개 추가 후 통과 |
 | 9 | 검색 대상 중복 청크 | 경고 | 1개 자동 제외 |
 | 10 | 게시글 휴대폰 번호 | 통과 | 6개 청크의 번호를 가림 |
+| 11 | 홈페이지 1차(2026-10)·2차(2026-11-03) 수집본 수치·날짜 비교 | 경고 | 겹치는 11쪽을 difflib 유사도 + 한쪽에만 있는 수치로 비교. 2쪽(전시회 개요·아카이브)에서 2차에만 있는 수치 → 수집 범위 차이이지 값 변경은 아님. 표는 build_report '홈페이지 수집본 비교' |
 
 ## 9. 기능별로 DB를 어떻게 쓰나 (SQL 예)
 
@@ -206,13 +208,13 @@ WHERE d.event_scope IN ('sourcing2026','coex') AND c.searchable = 1 AND c.conten
 | 한계 | 할 일 | 담당(안) |
 |---|---|---|
 | 사람 전사 구간 100청크(코엑스 37 + 소싱인마켓 63)가 검수 전 | 이용 안내서·게이트 미디어 숫자 325개 검수 → 정제본 수정 → 재빌드 | 임서현 |
-| `balance`(잔금) 항목에 근거 없음, 푸드위크 항목은 쪽 번호만 있고 인용 없음(35건) | 규칙 파일 `sources`에 인용 채우기 | 김하영 |
-| `forms.fields`(기재 항목) 비어 있음 | 서식 DOCX에서 칸 이름 추출(서류 사전검증 D 기능 전제) | 6주차 |
-| 홈페이지 1차·2차 겹침 11개의 글자 비교 미구현 | 빌드 점검 11번으로 추가 | Claude |
+| ~~`balance` 근거 없음, 푸드위크 인용 없음~~ → 채움(2026-11-09) | 푸드위크 인용은 Claude가 정제본에서 골랐으므로 원문 대조 | 김하영 |
+| `forms.fields` 자동 추출 초안(검토 전) | 24건 라벨 검토·정리, 서류 사전검증(D)에 쓸 필수 항목 표시 | 6주차 |
+| ~~홈페이지 1차·2차 비교 미구현~~ → 점검 11 추가 | 수치 차이가 나오면 규칙 파일 known_conflicts 갱신 | Claude |
 | 벡터 없음 | Recall@5 측정 후 필요 시 bge-m3로 `chunk_vec` 채움 | 임서현 |
-| 소싱인마켓 평가 질문 0개 | 30개 작성 → `data/eval/sourcing2026_*.json` | 김형준 |
+| 소싱인마켓 평가 질문 30개는 Claude 초안 | 검토 시트(`data/eval/소싱인마켓_평가질문_검토시트_20261109.xlsx`)로 검토 후 손대지 않은 holdout 10개 추가 | 김형준 |
 | `documents.audience/stage` 171개가 자동 추정 | 필요한 문서부터 사람이 확인해 머리말에 적기 | 전원 |
-| 백엔드가 아직 `data/raw`를 읽음 | `service.py`를 `db.py` 로드로 교체(백엔드 계획서 6장) | 김하영 |
+| ~~백엔드가 아직 `data/raw`를 읽음~~ → expo.db 연결 완료(v0.2-db), API 정리·테스트 완료(v0.3) | 프런트 `/api/judge`·충돌 표시 연결 | 유승현 |
 
 ## 11. 재빌드 절차
 

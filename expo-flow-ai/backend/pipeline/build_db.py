@@ -453,9 +453,12 @@ class Build:
                         dfid = f"{ev}:{it['id']}:deadline"
                         c = cands[0]
                         self._fact(dfid, ev, f"{it['name']} 마감", "날짜", c | {"value": c["date"]}, refs, "rules", norm=c["date"])
+                lvl_cf = next((c for c in r.get("known_conflicts", []) if c.get("kind") == "필수 여부"
+                               and (it["id"] in c.get("items", []) or (not c.get("items") and c["id"].startswith(it["id"])))), None)
                 self.add("requirement_items", item_id=it["id"], event_id=ev, phase=it.get("phase"), name=it["name"], level=it["level"],
                          condition_expr=expr, where_to_submit=it.get("where"), submitter_role=it.get("role", "참가기업"),
-                         form_id=None, deadline_fact_id=dfid, deadline_conflict_id=dcid, note=it.get("note"))
+                         form_id=None, deadline_fact_id=dfid, deadline_conflict_id=dcid,
+                         level_conflict_id=f"{ev}:{lvl_cf['id']}" if lvl_cf else None, note=it.get("note"))
                 srcs = it.get("sources") or [{"ref": "manual", "loc": p, "quote": None} for p in it.get("pages", [])]
                 for s in srcs:
                     self._evidence(ev, it["id"], s, refs)
@@ -580,6 +583,8 @@ class Build:
                      submit_to="코엑스 홀매니저실", related_item=None, fields=None, file_name=rec.get("파일"), file_sha256=None,
                      source_url=rec.get("URL"), posted=rec.get("게시일"), note="코엑스 BUSINESS 신청서·신고서 목록")
         man = J(os.path.join(COEX_LIB, "_originals_manifest.json"))
+        ff_path = os.path.join(COEX_LIB, "_form_fields.json")
+        ff = J(self.src(ff_path))["forms"] if os.path.exists(ff_path) else {}   # scripts/extract_form_fields.py 결과(sha256 → fields)
         n = 0
         for f in man["files"]:
             if f["group"] != "신청서 및 신고서" or not f["path"].lower().endswith((".docx", ".xlsx", ".hwp", ".doc")):
@@ -587,15 +592,30 @@ class Build:
             n += 1
             base = os.path.basename(f["path"])
             who = "시공업체" if any(k in base for k in ("현장대리인", "자체시공", "작업신고", "기술지원")) else ("참가기업·주최자" if "카페테리아" in base else "주최자")
+            fields = (ff.get(f["sha256"]) or {}).get("fields")
+            rel = next((v for k, v in (("자체시공", "self_build"), ("작업신고", "self_build"), ("위험물", "hazardous"), ("시간외", "overtime"),
+                                        ("기술지원신청", "facility")) if k in base), None)
             self.add("forms", form_id=f"coex-file-{n:02d}", event_scope="coex", name=re.sub(r"^\d+_\s*", "", os.path.splitext(base)[0]), submitter=who,
-                     submit_to="코엑스 홀매니저실", related_item=None, fields=None, file_name=f["path"], file_sha256=f["sha256"], source_url=None,
-                     posted=None, note="팀 공유 zip 서식 파일(기재 항목 미추출)")
-        # 소싱인마켓 신청서 양식 문서
+                     submit_to="코엑스 홀매니저실", related_item=rel, fields=jl(fields) if fields else None, file_name=f["path"], file_sha256=f["sha256"], source_url=None,
+                     posted=None, note="팀 공유 zip 서식 파일 · " + ("기재 항목 자동 추출(검토 전)" if fields else "기재 항목 미추출"))
+        # 소싱인마켓 신청서 양식 문서 (hwp 2종은 정제본 텍스트의 '라벨:' 줄을 기재 항목으로 뽑는다)
+        related = {"sourcing2026-att-hwp-coex-work-report": "self_build", "sourcing2026-att-hwp-self-construction-pledge": "self_build",
+                   "sourcing2026-att-ems-manual-2026": "facility", "sourcing2026-manual-03": "facility", "sourcing2026-manual-23": "badge"}
         for row in self.rows["documents"]:
             if row["origin"] == "manifest" and row["doc_type"] == "신청서 양식" and row["event_scope"] == "sourcing2026":
+                fields = None
+                if row["doc_id"].startswith("sourcing2026-att-hwp"):
+                    text = self.doc_text.get(row["doc_id"], "")
+                    labs = []
+                    for m in re.finditer(r"(?:^|\n|■\s*|\*\*\s*)([가-힣A-Za-z() ]{2,14}?)\s*[:：]", text):
+                        lab = m.group(1).strip()
+                        if lab and lab not in labs and not lab.startswith("전화"):
+                            labs.append(lab)
+                    fields = labs or None
                 self.add("forms", form_id=f"form-{row['doc_id']}", event_scope="sourcing2026", name=row["title"], submitter="참가기업",
-                         submit_to="소싱인마켓 EMS / 사무국", related_item=None, fields=None, file_name=None, file_sha256=None,
-                         source_url=row["source_url"], posted=None, note="정제본 문서로 적재됨(documents 참조)")
+                         submit_to="소싱인마켓 EMS / 사무국", related_item=related.get(row["doc_id"]), fields=jl(fields) if fields else None,
+                         file_name=None, file_sha256=None, source_url=row["source_url"], posted=None,
+                         note="정제본 문서로 적재됨(documents 참조)" + (" · 기재 항목은 원문 '라벨:' 줄에서 자동 추출(검토 전)" if fields else ""))
 
     # ------------------------------------------------------------ 11. eval
     def load_eval(self):
@@ -707,6 +727,27 @@ class Build:
         # 10 개인정보 패턴(담당자 휴대폰·이메일)
         pii = [x["chunk_id"] for x in chunks if re.search(r"01[016789]-?\d{3,4}-?\d{4}", x["content"]) and x["doc_id"].startswith("hp2026-board")]
         c.append((10, "게시글 휴대폰 번호 패턴", "통과" if not pii else "경고", f"{len(pii)}개 청크(공개 게시글 연락처로 보임 — 확인)"))
+        # 11 홈페이지 1차(sourcing2026-web-*) vs 2차(hp2026-*) 수집본 본문 비교 — 숫자·날짜가 다르면 공지 변경 가능성
+        import difflib
+        text_of = defaultdict(str)
+        for x in chunks:
+            text_of[x["doc_id"]] += " " + x["content"]
+        num_re = re.compile(r"\d{1,3}(?:,\d{3})+|\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}|\d{1,2}[./]\d{1,2}\s*\([월화수목금토일]\)|\d+(?:\.\d+)?\s*(?:원|%|m|kw|톤)|\b\d{1,3}\s*(?:개사|부스)")
+        self.hp_diff = []
+        for key in sorted(HP_OVERLAP):
+            a_id = "faq-sourcing2026" if key == "sub-12" else f"sourcing2026-web-{key}"
+            b_id = f"hp2026-{key}"
+            a, b = squash(text_of.get(a_id, "")), squash(text_of.get(b_id, ""))
+            if not a or not b:
+                self.hp_diff.append({"key": key, "a": a_id, "b": b_id, "ratio": None, "only_a": [], "only_b": [], "note": "한쪽 본문 없음"})
+                continue
+            ratio = difflib.SequenceMatcher(None, a[:20000], b[:20000]).ratio()
+            ra, rb = re.sub(r"\s+", " ", text_of.get(a_id, "")), re.sub(r"\s+", " ", text_of.get(b_id, ""))
+            na, nb = {x.replace(" ", "") for x in num_re.findall(ra)}, {x.replace(" ", "") for x in num_re.findall(rb)}
+            self.hp_diff.append({"key": key, "a": a_id, "b": b_id, "ratio": round(ratio, 3), "only_a": sorted(na - nb)[:12], "only_b": sorted(nb - na)[:12]})
+        flagged = [d for d in self.hp_diff if d["only_a"] or d["only_b"]]
+        c.append((11, "홈페이지 1차·2차 수집본 숫자·날짜 일치", "통과" if not flagged else "경고",
+                  f"{len(flagged)}/{len(self.hp_diff)}쪽에서 한쪽에만 있는 수치 발견 → build_report '홈페이지 수집본 비교' 참고"))
         self.checks = [x for x in self.checks if x[0] != 0] + c
         self.warn0 = [x for x in self.checks if x[0] == 0]
 
@@ -758,6 +799,13 @@ class Build:
             L.append(f"| {no} | {name} | {res} | {det} |")
         for x in self.warn0:
             L.append(f"| - | {x[1]} | {x[2]} | {x[3]} |")
+        if getattr(self, "hp_diff", None):
+            L += ["", "## 홈페이지 수집본 비교 (1차 2026-10 vs 2차 2026-11-03)", "",
+                  "한쪽에만 있는 수치는 공지 변경·표기 차이·수집 범위 차이 중 하나다. 값이 바뀐 것이면 규칙 파일(known_conflicts) 또는 정제본 갱신 대상.", "",
+                  "| 페이지 | 1차 문서 | 2차 문서 | 유사도 | 1차에만 있는 수치 | 2차에만 있는 수치 |", "|---|---|---|---|---|---|"]
+            for d in self.hp_diff:
+                L.append(f"| {d['key']} | {d['a']} | {d['b']} | {d['ratio'] if d['ratio'] is not None else d.get('note')} | "
+                         f"{', '.join(d['only_a']) or '-'} | {', '.join(d['only_b']) or '-'} |")
         L += ["", f"원본 파일 {len(self.sources)}개 sha256 기록(build_sources)."]
         return "\n".join(L)
 

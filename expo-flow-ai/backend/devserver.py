@@ -1,22 +1,70 @@
 """패키지 설치 없이 바로 돌려보는 개발용 서버 (파이썬 표준 라이브러리만 사용).
 
-실행: python -m backend.devserver   → http://127.0.0.1:8000
-FastAPI 서버(backend/app.py)와 같은 API·같은 로직(core/service.py)을 쓴다.
+실행: python -m backend.devserver   → http://127.0.0.1:8000   (PORT 환경변수로 포트 변경)
+FastAPI 서버(backend/app.py)와 같은 경로·같은 로직(core/service.py)·같은 오류 형식을 쓴다.
+tests/test_api.py 가 이 서버를 띄워 전 API를 검사한다.
 """
 import json
 import mimetypes
 import os
 import re
 import sys
+import traceback
 from email.parser import BytesParser
 from email.policy import default
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from .core.errors import ApiError, BadRequest, NotFound
 from .core.service import ROOT, Service
 
 FRONT = os.path.join(ROOT, "frontend")
-svc = Service()
+svc = None
+
+
+def get_service():
+    global svc
+    if svc is None:
+        svc = Service()
+    return svc
+
+
+def _int(v, name):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        raise BadRequest(f"{name}은(는) 정수여야 합니다.", {name: v})
+
+
+def _need(data, *keys):
+    missing = [k for k in keys if k not in data]
+    if missing:
+        raise BadRequest("필수 항목이 없습니다.", {"missing": missing})
+
+
+# (메서드, 경로 정규식) → 핸들러(svc, 경로그룹, 쿼리, 본문)
+ROUTES = [
+    ("GET", r"/api/health", lambda s, g, q, b: s.health()),
+    ("GET", r"/api/events", lambda s, g, q, b: s.events()),
+    ("GET", r"/api/event_info", lambda s, g, q, b: s.event_info(q.get("event_id"))),
+    ("GET", r"/api/documents", lambda s, g, q, b: s.documents(q.get("event_id"))),
+    ("GET", r"/api/chunk", lambda s, g, q, b: s.chunk(q.get("chunk_id", ""))),
+    ("GET", r"/api/page", lambda s, g, q, b: s.page(q.get("doc_id"), _int(q.get("page"), "page"))),
+    ("GET", r"/api/conflicts", lambda s, g, q, b: s.conflicts(q.get("event_id"))),
+    ("GET", r"/api/forms", lambda s, g, q, b: s.forms(q.get("event_id"), q.get("item_id"))),
+    ("GET", r"/api/stats", lambda s, g, q, b: s.stats()),
+    ("GET", r"/api/eval", lambda s, g, q, b: s.eval_summary()),
+    ("GET", r"/api/items", lambda s, g, q, b: s.items(q.get("event_id"))),
+    ("GET", r"/api/conditions", lambda s, g, q, b: s.conditions(q.get("event_id"))),
+    ("GET", r"/api/questions", lambda s, g, q, b: s.questions(q.get("status"))),
+    ("GET", r"/api/questions/(\d+)/draft", lambda s, g, q, b: s.draft_answer(int(g[0]))),
+    ("GET", r"/api/notices", lambda s, g, q, b: s.notices(q.get("event_id"))),
+    ("POST", r"/api/ask", lambda s, g, q, b: (_need(b, "question", "event_id"), s.ask(b["question"], b["event_id"], include_archive=bool(b.get("include_archive"))))[1]),
+    ("POST", r"/api/judge", lambda s, g, q, b: (_need(b, "event_id"), s.judge(b["event_id"], b.get("conditions"), b.get("plan_text"), b.get("today")))[1]),
+    ("POST", r"/api/checklist", lambda s, g, q, b: (_need(b, "event_id"), s.checklist(b["event_id"], b.get("profile", {}), b.get("today")))[1]),
+    ("POST", r"/api/notices", lambda s, g, q, b: (_need(b, "event_id", "title", "body"), s.add_notice(b["event_id"], b["title"], b["body"], b.get("author", "사무국")))[1]),
+    ("POST", r"/api/questions/(\d+)/approve", lambda s, g, q, b: (_need(b, "answer"), s.approve(int(g[0]), b["answer"], b.get("answered_by", "사무국")))[1]),
+]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -35,46 +83,43 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(n) if n else b""
 
-    def do_GET(self):
+    def _dispatch(self, method):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         p = u.path
-        if p == "/api/events":
-            return self._json(svc.events())
-        if p == "/api/documents":
-            return self._json(svc.documents())
-        if p == "/api/stats":
-            return self._json(svc.stats())
-        if p == "/api/conflicts":
-            return self._json(svc.conflicts(q.get("event_id", "")))
-        if p == "/api/page":
-            return self._json(svc.page(q.get("doc_id"), int(q.get("page", 0))))
-        if p == "/api/questions":
-            return self._json(svc.questions(q.get("status")))
-        if p == "/api/notices":
-            return self._json(svc.notices(q.get("event_id")))
-        if p == "/api/event_info":
-            return self._json(svc.event_info(q.get("event_id")))
-        m = re.match(r"^/api/questions/(\d+)/draft$", p)
-        if m:
-            return self._json(svc.draft_answer(int(m.group(1))))
-        return self._static(p)
+        try:
+            if method == "POST" and p == "/api/documents/upload":
+                return self._upload()
+            body = {}
+            if method == "POST":
+                try:
+                    body = json.loads(self._body() or b"{}")
+                except json.JSONDecodeError:
+                    raise BadRequest("본문이 JSON이 아닙니다.")
+                if not isinstance(body, dict):
+                    raise BadRequest("본문은 JSON 객체여야 합니다.")
+            for m, pat, fn in ROUTES:
+                if m != method:
+                    continue
+                mm = re.fullmatch(pat, p)
+                if mm:
+                    return self._json(fn(get_service(), mm.groups(), q, body))
+            if p.startswith("/api/"):
+                raise NotFound("없는 API 경로입니다.", {"path": p})
+            if method == "GET":
+                return self._static(p)
+            raise NotFound("없는 API 경로입니다.", {"path": p})
+        except ApiError as e:
+            return self._json(e.body(), e.status)
+        except Exception as e:  # 서버 오류: 형식만 맞춰 돌려주고 로그에 남긴다
+            traceback.print_exc()
+            return self._json({"error": "서버 오류가 발생했습니다. 로그를 확인하세요.", "detail": type(e).__name__}, 500)
+
+    def do_GET(self):
+        self._dispatch("GET")
 
     def do_POST(self):
-        p = urlparse(self.path).path
-        if p == "/api/documents/upload":
-            return self._upload()
-        data = json.loads(self._body() or b"{}")
-        if p == "/api/ask":
-            return self._json(svc.ask(data["question"], data["event_id"]))
-        if p == "/api/checklist":
-            return self._json(svc.checklist(data["event_id"], data.get("profile", {}), data.get("today")))
-        if p == "/api/notices":
-            return self._json(svc.add_notice(data["event_id"], data["title"], data["body"], data.get("author", "사무국")))
-        m = re.match(r"^/api/questions/(\d+)/approve$", p)
-        if m:
-            return self._json(svc.approve(int(m.group(1)), data["answer"], data.get("answered_by", "사무국")))
-        return self._json({"error": "not found"}, 404)
+        self._dispatch("POST")
 
     def _upload(self):
         ctype = self.headers.get("Content-Type", "")
@@ -88,10 +133,10 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 fields[name] = (part.get_payload(decode=True) or b"").decode("utf-8", "replace").strip()
         if not file_data:
-            return self._json({"error": "파일이 없습니다."}, 400)
-        return self._json(svc.upload_pdf(file_name, file_data, fields.get("title", file_name),
-                                         fields.get("event_id", "uploaded"), fields.get("event", ""),
-                                         fields.get("doc_type", "참가업체 매뉴얼")))
+            raise BadRequest("파일이 없습니다.")
+        return self._json(get_service().upload_pdf(file_name, file_data, fields.get("title", file_name),
+                                                   fields.get("event_id", ""), fields.get("event", ""),
+                                                   fields.get("doc_type", "참가업체 매뉴얼")))
 
     def _static(self, p):
         if p in ("", "/"):
@@ -108,10 +153,14 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+def serve(port, host="127.0.0.1"):
+    return ThreadingHTTPServer((host, port), Handler)
+
+
 def main():
     port = int(os.environ.get("PORT", "8000"))
-    print(f"EXPO FLOW AI devserver → http://127.0.0.1:{port}  (LLM: {svc.stats()['llm']})")
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    print(f"EXPO FLOW AI devserver → http://127.0.0.1:{port}  (LLM: {get_service().stats()['llm']})")
+    serve(port).serve_forever()
 
 
 if __name__ == "__main__":

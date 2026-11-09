@@ -10,7 +10,7 @@ from datetime import date
 from . import rules as R
 
 LEVEL_ORDER = {"필수": 0, "조건부 필수": 1, "선택": 2}
-JUDGE_ORDER = {"필수": 0, "조건부 필수(해당)": 1, "선택": 2, "추가 질문": 3, "해당 없음": 4}
+JUDGE_ORDER = {"필수": 0, "조건부 필수(해당)": 1, "필수 여부 확인 필요": 1, "선택": 2, "추가 질문": 3, "해당 없음": 4}
 
 
 def _src(e):
@@ -37,8 +37,14 @@ def judge(db, event_id, conditions, today=None):
             for k in used:
                 if conditions.get(k) is None:
                     questions[k] = labels.get(k, k)
+        elif it.get("level_conflict"):
+            judgement = "필수 여부 확인 필요"   # 문서마다 필수/선택 표기가 달라 임의로 정하지 않는다
         else:
             judgement = "필수" if it["level"] == "필수" else ("조건부 필수(해당)" if it["level"] == "조건부 필수" else "선택")
+        lc = None
+        if it.get("level_conflict"):
+            c = it["level_conflict"]
+            lc = {"status": c["status"], "candidates": c["values"], "sources": c["sources"], "conflict_id": c["conflict_id"]}
         dl, dday, days = None, None, None
         if it["deadline_conflict"]:
             c = it["deadline_conflict"]
@@ -58,13 +64,14 @@ def judge(db, event_id, conditions, today=None):
         items.append({
             "id": it["item_id"], "name": it["name"], "level": it["level"], "phase": it["phase"], "judgement": judgement,
             "condition": it["condition_expr"], "where": it["where_to_submit"], "role": it["submitter_role"],
-            "deadline": dl, "dday": dday, "days_left": days, "note": it["note"], "form_id": it["form_id"],
+            "deadline": dl, "dday": dday, "days_left": days, "level_conflict": lc, "note": it["note"], "form_id": it["form_id"],
             "evidence": [_src(e) for e in it["evidence"]], "status": "제출 여부 확인 필요",
         })
     items.sort(key=lambda x: (JUDGE_ORDER[x["judgement"]], LEVEL_ORDER[x["level"]], x["days_left"] if x["days_left"] is not None else 9999))
     return {"event_id": event_id, "today": today_d.isoformat(), "conditions": conditions,
             "items": items, "questions": [{"key": k, "label": v} for k, v in questions.items()],
             "summary": {"required": sum(1 for i in items if i["judgement"] in ("필수", "조건부 필수(해당)")),
+                        "level_conflicts": sum(1 for i in items if i["judgement"] == "필수 여부 확인 필요"),
                         "optional": sum(1 for i in items if i["judgement"] == "선택"),
                         "pending": sum(1 for i in items if i["judgement"] == "추가 질문"),
                         "not_applicable": sum(1 for i in items if i["judgement"] == "해당 없음"),
@@ -100,6 +107,7 @@ def build(db, event_id, conditions, today=None):
     form_by_id = {f["form_id"]: f for f in forms}
     for it in j["items"]:
         it["form"] = form_by_id.get(it["form_id"]) if it["form_id"] else None
+        it["forms"] = [f for f in forms if f.get("related_item") == it["id"]]   # 관련 서식(기재 항목은 자동 추출 초안)
     ev = db.event(event_id) or {}
     return {"event": ev.get("name"), "period": f"{ev.get('period_start')} ~ {ev.get('period_end')}" if ev.get("period_start") else None,
             "ems": {"url": ev.get("ems_url")}, "today": j["today"], "profile": conditions,

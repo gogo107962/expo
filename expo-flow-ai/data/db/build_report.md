@@ -1,4 +1,4 @@
-# expo.db 빌드 리포트 (2026-11-09 11:07:59)
+# expo.db 빌드 리포트 (2026-11-09 11:27:15)
 
 | 테이블 | 행 수 |
 |---|---|
@@ -7,10 +7,10 @@
 | chunks | 1948 |
 | conditions | 28 |
 | requirement_items | 38 |
-| evidence | 61 |
-| facts | 161 |
-| conflicts | 19 |
-| conflict_facts | 45 |
+| evidence | 69 |
+| facts | 165 |
+| conflicts | 21 |
+| conflict_facts | 49 |
 | forms | 36 |
 | partners | 705 |
 | halls | 5 |
@@ -32,10 +32,29 @@
 | 3 | 청크 없는 문서 | 경고 | 16개 ['sourcing2026-manual-09', 'sourcing2026-manual-10', 'sourcing2026-manual-11', 'sourcing2026-manual-14', 'sourcing2026-manual-15', 'sourcing2026-manual-16'] |
 | 4 | 코엑스 md → 청크 글자 보존율 ≥ 90% | 통과 | coex-eco-friendly-event-guide 102%; coex-exhibition-hall-users-guide 100%; coex-facility-operation-rules 106%; coex-hall-rental-rates-2026 103%; coex-media-gate-manual 100%; coex-service-partner-manual 100%; coex-water-supply-drainage-precautions 104%; seoul-mice-esg-guideline 105% |
 | 5 | 참조 무결성(superseded_by·event_scope·conflict_facts) | 통과 | superseded [], scope [], conflict_facts 0 |
-| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 26/26, facts 118/118 |
+| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 66/66, facts 122/122 |
 | 7 | OCR 청크 검색 제외 | 통과 | 0개 |
 | 8 | 조건식 키가 conditions에 있음 | 통과 | 없는 키 0개 [] |
 | 9 | 검색 대상 중복 청크 | 경고 | 1개를 검색 제외 처리 [('sourcing2026-manual-50#005', 'sourcing2026-manual-50#004')] |
 | 10 | 게시글 휴대폰 번호 패턴 | 통과 | 0개 청크(공개 게시글 연락처로 보임 — 확인) |
+| 11 | 홈페이지 1차·2차 수집본 숫자·날짜 일치 | 경고 | 2/11쪽에서 한쪽에만 있는 수치 발견 → build_report '홈페이지 수집본 비교' 참고 |
 
-원본 파일 67개 sha256 기록(build_sources).
+## 홈페이지 수집본 비교 (1차 2026-10 vs 2차 2026-11-03)
+
+한쪽에만 있는 수치는 공지 변경·표기 차이·수집 범위 차이 중 하나다. 값이 바뀐 것이면 규칙 파일(known_conflicts) 또는 정제본 갱신 대상.
+
+| 페이지 | 1차 문서 | 2차 문서 | 유사도 | 1차에만 있는 수치 | 2차에만 있는 수치 |
+|---|---|---|---|---|---|
+| booth | sourcing2026-web-booth | hp2026-booth | 한쪽 본문 없음 | - | - |
+| sub-01 | sourcing2026-web-sub-01 | hp2026-sub-01 | 0.973 | - | 300개사 |
+| sub-02 | sourcing2026-web-sub-02 | hp2026-sub-02 | 0.951 | - | 147개사, 166개사, 168개사, 188부스, 192부스, 202개사, 250부스, 258부스, 283개사, 309개사, 334부스, 371개사 |
+| sub-03 | sourcing2026-web-sub-03 | hp2026-sub-03 | 0.882 | - | - |
+| sub-07 | sourcing2026-web-sub-07 | hp2026-sub-07 | 0.795 | - | - |
+| sub-09 | sourcing2026-web-sub-09 | hp2026-sub-09 | 0.961 | - | - |
+| sub-10 | sourcing2026-web-sub-10 | hp2026-sub-10 | 0.882 | - | - |
+| sub-11 | sourcing2026-web-sub-11 | hp2026-sub-11 | 0.642 | - | - |
+| sub-12 | faq-sourcing2026 | hp2026-sub-12 | 0.733 | - | - |
+| sub-15 | sourcing2026-web-sub-15 | hp2026-sub-15 | 0.852 | - | - |
+| sub-16 | sourcing2026-web-sub-16 | hp2026-sub-16 | 0.839 | - | - |
+
+원본 파일 68개 sha256 기록(build_sources).

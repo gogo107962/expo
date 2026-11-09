@@ -81,6 +81,7 @@ class KnowledgeDB:
             r["evidence"] = self.q("SELECT doc_id, ref_title, loc, quote, quote_verified FROM evidence WHERE event_id=? AND item_id=?", event_id, r["item_id"])
             r["deadline"] = self.fact(r["deadline_fact_id"]) if r["deadline_fact_id"] else None
             r["deadline_conflict"] = self.conflict(r["deadline_conflict_id"]) if r["deadline_conflict_id"] else None
+            r["level_conflict"] = self.conflict(r["level_conflict_id"]) if r.get("level_conflict_id") else None
         return rows
 
     def fact(self, fact_id):

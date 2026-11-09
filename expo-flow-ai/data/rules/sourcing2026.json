@@ -117,6 +117,11 @@
    "file": "sourcing/attachments/img_manual_rest.json",
    "title": "참가기업 매뉴얼 이미지(전사) — EMS 화면 캡처·안내 이미지",
    "owner": "주최사"
+  },
+  "m_notice_required": {
+   "doc_id": "sourcing2026-manual-01",
+   "title": "참가기업 매뉴얼 · 필수 제출 서류 안내 공지(~10/23)",
+   "owner": "주최사"
   }
  },
  "conditions": {
@@ -425,14 +430,24 @@
    "id": "facility",
    "phase": "승인 후",
    "name": "부대시설 사용 신청(전기·인터넷·급배수·압축공기·RF)",
-   "level": "선택",
-   "level_if": {
-    "facility_needed": "조건부 필수"
-   },
-   "when": "always",
+   "level": "조건부 필수",
+   "when": "booth == '독립' or refrigeration or lan or water or air or rf or power_kw > 0",
    "where": "EMS 마이페이지 > (승인 후) 부대시설 신청서",
    "deadline": "2026-10-23",
    "sources": [
+    {
+     "ref": "m_notice_required",
+     "quote": "부대시설 사용 신청서 (독립부스 필수)"
+    },
+    {
+     "ref": "m_notice_required",
+     "quote": "독립부스는 기본 전력이 제공되지 않으므로 최소 1kW 이상 전기 신청 필요"
+    },
+    {
+     "ref": "ems",
+     "loc": 1,
+     "quote": "5. 부대시설 사용 신청서"
+    },
     {
      "ref": "m_schedule",
      "quote": "부대시설 신청 마감 | 2026. 10 .23. (금)"
@@ -446,7 +461,7 @@
      "quote": "기본부스의 경우 조명용 전기를 포함하여 약 1KW의 전기만 제공됩니다."
     }
    ],
-   "note": "독립부스이거나 기본 제공(약 1kW) 외 전기·인터넷 등이 필요하면 반드시 신청. FAQ 6은 '전시 개최 한 달 전까지 추가 구매 및 수정'으로 안내 → 수정 가능 기한은 사무국 확인 필요.",
+   "note": "독립부스는 기본 전력이 없어 반드시 신청(최소 1kW). 기본부스는 기본 제공(약 1kW) 외 전기·인터넷·급배수·압축공기·RF가 필요할 때 신청. 필수/선택 표기가 문서마다 달라(주요일정 '선택 제출' vs EMS 화면 '필수') 확인 필요. FAQ 6: 전시 개최 한 달 전까지 추가 구매·수정 가능 → 수정 기한은 사무국 확인 필요.",
    "flag": "문서 간 기한 표기 차이 · 사무국 확인 필요"
   },
   {
@@ -481,7 +496,21 @@
      "quote": "전체 참가비 납부 및 최종 참가 확정 (~26.10.30)"
     }
    ],
-   "sources": []
+   "sources": [
+    {
+     "ref": "faq",
+     "loc": 4,
+     "quote": "잔금 70%는 10월 23일(금)까지 납부해주시기 바랍니다."
+    },
+    {
+     "ref": "hp_booth",
+     "quote": "잔금 납부 부스비 70% 및 추가 신청 내역에 따른 비용 총액 납부"
+    },
+    {
+     "ref": "m_facility",
+     "quote": "전체 참가비 납부 및 최종 참가 확정 (~26.10.30)"
+    }
+   ]
   },
   {
    "id": "event",

@@ -40,9 +40,30 @@ python -m backend.devserver
 | 바로 실행 | `python -m backend.devserver` → http://127.0.0.1:8000 | 파이썬 3.10+ 표준 라이브러리만 사용 |
 | FastAPI | `pip install -r requirements.txt` 후 `uvicorn backend.app:app --reload` | 같은 로직·API |
 | 정적 데모 | `frontend/index.html`을 브라우저로 열기 | 서버 없이 미리 계산한 결과로 동작 |
-| 평가 | `python scripts/evaluate.py [questions.json\|holdout.json]` | |
+| 평가 | `python -m backend.eval.run --event sourcing2026 --set dev --verbose` | 결과는 expo.db `eval_runs`에 기록 |
+| 테스트 | `python tests/test_api.py` · `python tests/test_rules.py` · `python tests/test_search.py` | test_api는 개발 서버를 임시 포트에 띄워 전 API를 실제 HTTP로 검사 |
 
 LLM 답변: `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`를 설정하면 근거만으로 답을 생성(`LLM_MODEL`로 모델 지정). 키가 없으면 근거 문장을 골라 보여주는 **추출형**으로 동작하며, 지금까지의 검증은 모두 추출형 기준이다.
+
+### 2-1. API (v0.3)
+
+로직·검증은 `backend/core/service.py`에 있고 `app.py`(FastAPI)와 `devserver.py`(표준 라이브러리)는 경로만 연결한다. 오류는 모두 `{"error": 메시지, "detail": 부가정보}` + 상태코드(400 입력 오류 · 404 없음 · 500 서버 오류). FastAPI로 띄우면 `/docs`에서 스키마를 볼 수 있다.
+
+| 구분 | 메서드·경로 | 하는 일 |
+|---|---|---|
+| 공통 | `GET /api/health` | DB 빌드 시각·문서 수·LLM 사용 여부 |
+| | `GET /api/events` · `GET /api/event_info?event_id=` | 행사 목록 / 행사 개요·마감(단일 또는 후보+출처)·충돌 수 |
+| | `GET /api/stats` · `GET /api/eval` | 색인 통계 / 최근 평가 결과(행사·세트별) |
+| 지식 | `GET /api/documents?event_id=` · `GET /api/chunk?chunk_id=` · `GET /api/page?doc_id=&page=` | 문서 목록 / 청크 원문(출처 확인용) / 쪽 본문 |
+| | `GET /api/conflicts?event_id=` · `GET /api/forms?event_id=&item_id=` | 등록된 충돌(출처별 값) / 서식(기재 항목 초안 포함) |
+| 참가기업 | `POST /api/ask` `{question, event_id, include_archive?}` | ③ 근거 질의응답. `status`: 근거 있음 · 사무국 확인 필요(충돌) · 확인 필요(보류→질문함) |
+| | `GET /api/items?event_id=` · `GET /api/conditions?event_id=` | 제출 항목 전체(조건식·근거·마감) / 조건 정의(키·형식·선택지) |
+| | `POST /api/judge` `{event_id, conditions?, plan_text?, today?}` | ② 조건별 필수 판정. 모르는 조건은 `questions`로 되묻고 짐작하지 않음. 필수/선택 표기가 문서마다 다르면 "필수 여부 확인 필요" |
+| | `POST /api/checklist` `{event_id, profile, today?}` | ① 제출 전 점검 = 판정 + 마감(D-day 또는 충돌 후보) + 참고 견적 + 관련 서식. 제출 상태는 항상 "제출 여부 확인 필요" |
+| 사무국 | `GET /api/questions?status=` · `GET /api/questions/{id}/draft` · `POST /api/questions/{id}/approve` | 질문함 / 관련 근거 초안 / 승인 → 승인 FAQ로 즉시 색인 |
+| | `GET/POST /api/notices` · `POST /api/documents/upload` | 공지(즉시 색인) / PDF 업로드(텍스트 추출 가능한 것만, 20MB) |
+
+조건 값 형식: `bool`은 true/false(또는 "예"/"아니오"), `number`는 0 이상 숫자("3kW" 허용), `enum`은 선택지 중 하나. 틀리면 400과 함께 어떤 키가 왜 틀렸는지 돌려준다.
 
 ---
 
@@ -98,6 +119,8 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 **참가기업 매뉴얼(사이트 메뉴 구조) 산출물**: [`data/processed/manual/`](data/processed/manual/) — 원문 `소싱인마켓-2026-참가기업-매뉴얼_원문.xlsx`, 정제본 `sourcing-in-market-2026.md` (섹션 1~10 → 페이지 → 본문·첨부·사진 전사). 원본 파일·사진 67개(약 100MB)는 저장소에 넣지 않고 `data/sources/sourcing/oopy_originals_manifest.json`에 크기·sha256 기록. 빌드: `python scripts/export_manual.py <출력> <원본 zip manifest>`
 
 **공식 홈페이지(sourcinginmarket.co.kr, 메뉴 구조) 산출물**: [`data/processed/homepage/`](data/processed/homepage/) — 원문 `소싱인마켓-2026-공식홈페이지_원문.xlsx`(메뉴 페이지 34 · 게시판 글 597 · 첨부 원문 · 디렉토리 401 · 파일목록), 정제본 `sourcing-in-market-2026-homepage.md`(메뉴 → 페이지 → 탭 → 첨부 내용 → 사진 속 글자, 게시판 5개, 부록 디렉토리·체험이벤트·미수집). 원본 첨부·사진 399개(약 370MB)는 저장소에 넣지 않고 `data/sources/sourcing/homepage/_originals_manifest.json`에 sha256 기록. 사진 사람 전사: `homepage/_human_transcriptions.json`, 파일 텍스트 추출(HWP·PDF·XLSX·OCR): `homepage/_extract_text.json`. 빌드: `python tools/extract_files.py <원본 폴더> <추출 json> <tessdata>` → `python scripts/export_homepage.py <출력> <추출 json> data/sources/sourcing/homepage/_human_transcriptions.json`
+
+**백엔드 v0.3 (2026-11-09)**: 입력 검증·오류 형식 통일(`core/errors.py`), 새 API `/api/health` `/api/items` `/api/conditions` `/api/eval`, 필수/선택 표기 충돌(`level_conflict_id`) 판정 반영, 서식 기재 항목 초안(`forms.fields`, `scripts/extract_form_fields.py`), 빌드 점검 11(홈페이지 1차·2차 수집본 수치 비교), 전 API 통합 테스트 `tests/test_api.py`. 자세한 API 표는 2-1절.
 
 **백엔드 v0.2-db (2026-11-09)**: 서버가 `data/raw` 대신 `expo.db`를 읽는다(`core/db.py`). 새 모듈 `core/rules.py`(조건식 평가기·조건 추출), `core/checklist.py`(DB 기반 판정·점검). 새 API `POST /api/judge`, `GET /api/forms`, `GET /api/chunk`. 테스트 `python tests/test_rules.py`, 평가 `python -m backend.eval.run --event foodweek2026 --set dev [--baseline]` (수치는 5절). 사용자 데이터(질문함·공지·승인 FAQ)는 `expoflow.db`에 그대로.
 

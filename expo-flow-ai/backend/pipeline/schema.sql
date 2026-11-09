@@ -98,6 +98,7 @@ CREATE TABLE requirement_items (
   form_id              TEXT,
   deadline_fact_id     TEXT,                -- 단일 마감일이면
   deadline_conflict_id TEXT,                -- 마감일 후보가 여럿이면 충돌을 가리킴
+  level_conflict_id    TEXT,                -- 필수/선택 표기가 문서마다 다르면 충돌을 가리킴
   note                 TEXT,
   PRIMARY KEY (event_id, item_id)
 );

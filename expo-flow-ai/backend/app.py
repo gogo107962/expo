@@ -2,42 +2,78 @@
 
 실행:
     pip install -r requirements.txt
+    python -m backend.pipeline.build_db          # expo.db 가 없으면 먼저
     uvicorn backend.app:app --reload --port 8000
-    → http://127.0.0.1:8000
+    → http://127.0.0.1:8000  (API 문서: /docs)
 
 LLM 답변을 쓰려면 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY 환경변수를 설정한다.
 키가 없으면 근거 문장을 그대로 보여주는 추출형 답변으로 동작한다.
+
+오류 응답은 모두 {"error": 메시지, "detail": 부가정보} JSON + HTTP 상태코드(400 입력 오류, 404 없음, 500 서버 오류).
+로직·검증은 core/service.py 에 있고 이 파일은 경로 ↔ 메서드 연결만 한다.
 """
+import logging
 import os
+import time
 
-from fastapi import FastAPI, File, Form, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from .core.errors import ApiError
 from .core.service import ROOT, Service
 
-app = FastAPI(title="EXPO FLOW AI", version="0.2-db")
+log = logging.getLogger("expoflow")
+logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+
+app = FastAPI(title="EXPO FLOW AI", version="0.3",
+              description="전시 참가기업을 위한 공식 규정 기반 업무지원·사전점검 Assistant API. 모든 답변은 출처를 붙이고, 근거가 없으면 보류한다.")
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173").split(","),
+                   allow_methods=["*"], allow_headers=["*"])
 svc = Service()
 FRONT = os.path.join(ROOT, "frontend")
 
 
+# ---------- 오류 → JSON ----------
+@app.exception_handler(ApiError)
+async def _api_error(_: Request, e: ApiError):
+    return JSONResponse(status_code=e.status, content=e.body())
+
+
+@app.exception_handler(Exception)
+async def _unexpected(req: Request, e: Exception):
+    log.exception("unhandled error on %s %s", req.method, req.url.path)
+    return JSONResponse(status_code=500, content={"error": "서버 오류가 발생했습니다. 로그를 확인하세요.", "detail": type(e).__name__})
+
+
+@app.middleware("http")
+async def _access_log(req: Request, call_next):
+    t0 = time.time()
+    resp = await call_next(req)
+    if req.url.path.startswith("/api/"):
+        log.info("%s %s → %s (%.0f ms)", req.method, req.url.path, resp.status_code, (time.time() - t0) * 1000)
+    return resp
+
+
+# ---------- 요청 본문 ----------
 class AskIn(BaseModel):
-    question: str
+    question: str = Field(..., description="자연어 질문(500자 이하)")
     event_id: str
-    include_archive: bool = False
+    include_archive: bool = Field(False, description="지난 회차·검색 제외 문서까지 포함")
 
 
 class JudgeIn(BaseModel):
     event_id: str
-    conditions: dict | None = None
-    plan_text: str | None = None
-    today: str | None = None
+    conditions: dict | None = Field(None, description="{조건키: 값}. 값 형식은 GET /api/conditions 참고. 모르는 값은 null")
+    plan_text: str | None = Field(None, description="자연어 계획 문장. 키워드로 조건을 뽑아 conditions에 없는 키만 채운다")
+    today: str | None = Field(None, description="YYYY-MM-DD. 비우면 서버 날짜")
 
 
 class ChecklistIn(BaseModel):
     event_id: str
-    profile: dict
+    profile: dict = Field(default_factory=dict, description="judge의 conditions와 같은 형식")
     today: str | None = None
 
 
@@ -53,93 +89,117 @@ class ApproveIn(BaseModel):
     answered_by: str = "사무국"
 
 
-@app.get("/api/events")
+# ---------- 공통·지식 ----------
+@app.get("/api/health", tags=["공통"])
+def health():
+    return svc.health()
+
+
+@app.get("/api/events", tags=["공통"])
 def events():
     return svc.events()
 
 
-@app.get("/api/documents")
-def documents(event_id: str | None = None):
-    return svc.documents(event_id)
-
-
-@app.get("/api/chunk")
-def chunk(chunk_id: str):
-    return svc.chunk(chunk_id)
-
-
-@app.get("/api/forms")
-def forms(event_id: str | None = None, item_id: str | None = None):
-    return svc.forms(event_id, item_id)
-
-
-@app.post("/api/judge")
-def judge(body: JudgeIn):
-    return svc.judge(body.event_id, body.conditions, body.plan_text, body.today)
-
-
-@app.get("/api/stats")
-def stats():
-    return svc.stats()
-
-
-@app.get("/api/conflicts")
-def conflicts(event_id: str):
-    return svc.conflicts(event_id)
-
-
-@app.get("/api/page")
-def page(doc_id: str, page: int):
-    return svc.page(doc_id, page)
-
-
-@app.post("/api/ask")
-def ask(body: AskIn):
-    return svc.ask(body.question, body.event_id, include_archive=body.include_archive)
-
-
-@app.post("/api/checklist")
-def checklist(body: ChecklistIn):
-    return svc.checklist(body.event_id, body.profile, body.today)
-
-
-@app.get("/api/questions")
-def questions(status: str | None = None):
-    return svc.questions(status)
-
-
-@app.get("/api/questions/{qid}/draft")
-def draft(qid: int):
-    return svc.draft_answer(qid)
-
-
-@app.post("/api/questions/{qid}/approve")
-def approve(qid: int, body: ApproveIn):
-    return svc.approve(qid, body.answer, body.answered_by)
-
-
-@app.get("/api/event_info")
+@app.get("/api/event_info", tags=["공통"])
 def event_info(event_id: str):
     return svc.event_info(event_id)
 
 
-@app.get("/api/notices")
+@app.get("/api/documents", tags=["지식"])
+def documents(event_id: str | None = None):
+    return svc.documents(event_id)
+
+
+@app.get("/api/chunk", tags=["지식"])
+def chunk(chunk_id: str):
+    return svc.chunk(chunk_id)
+
+
+@app.get("/api/page", tags=["지식"])
+def page(doc_id: str, page: int):
+    return svc.page(doc_id, page)
+
+
+@app.get("/api/conflicts", tags=["지식"])
+def conflicts(event_id: str):
+    return svc.conflicts(event_id)
+
+
+@app.get("/api/forms", tags=["지식"])
+def forms(event_id: str | None = None, item_id: str | None = None):
+    return svc.forms(event_id, item_id)
+
+
+@app.get("/api/stats", tags=["공통"])
+def stats():
+    return svc.stats()
+
+
+@app.get("/api/eval", tags=["공통"])
+def eval_summary():
+    return svc.eval_summary()
+
+
+# ---------- 참가기업 ----------
+@app.post("/api/ask", tags=["참가기업"])
+def ask(body: AskIn):
+    return svc.ask(body.question, body.event_id, include_archive=body.include_archive)
+
+
+@app.get("/api/items", tags=["참가기업"])
+def items(event_id: str):
+    return svc.items(event_id)
+
+
+@app.get("/api/conditions", tags=["참가기업"])
+def conditions(event_id: str):
+    return svc.conditions(event_id)
+
+
+@app.post("/api/judge", tags=["참가기업"])
+def judge(body: JudgeIn):
+    return svc.judge(body.event_id, body.conditions, body.plan_text, body.today)
+
+
+@app.post("/api/checklist", tags=["참가기업"])
+def checklist(body: ChecklistIn):
+    return svc.checklist(body.event_id, body.profile, body.today)
+
+
+# ---------- 사무국 ----------
+@app.get("/api/questions", tags=["사무국"])
+def questions(status: str | None = None):
+    return svc.questions(status)
+
+
+@app.get("/api/questions/{qid}/draft", tags=["사무국"])
+def draft(qid: int):
+    return svc.draft_answer(qid)
+
+
+@app.post("/api/questions/{qid}/approve", tags=["사무국"])
+def approve(qid: int, body: ApproveIn):
+    return svc.approve(qid, body.answer, body.answered_by)
+
+
+@app.get("/api/notices", tags=["사무국"])
 def notices(event_id: str | None = None):
     return svc.notices(event_id)
 
 
-@app.post("/api/notices")
+@app.post("/api/notices", tags=["사무국"])
 def add_notice(body: NoticeIn):
     return svc.add_notice(body.event_id, body.title, body.body, body.author)
 
 
-@app.post("/api/documents/upload")
+@app.post("/api/documents/upload", tags=["사무국"])
 async def upload(file: UploadFile = File(...), title: str = Form(...), event_id: str = Form(...),
                  event: str = Form(""), doc_type: str = Form("참가업체 매뉴얼")):
     return svc.upload_pdf(file.filename, await file.read(), title, event_id, event or event_id, doc_type)
 
 
-@app.get("/")
+# ---------- 프런트 ----------
+@app.get("/", include_in_schema=False)
 def index():
     return FileResponse(os.path.join(FRONT, "index.html"))
 
