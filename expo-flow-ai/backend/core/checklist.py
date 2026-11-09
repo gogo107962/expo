@@ -1,78 +1,108 @@
-"""참가기업 조건 → 맞춤 준비 체크리스트.
+"""② 조건별 필수 판정 + ① 제출 전 점검 (expo.db 기반).
 
-규칙(data/rules/<행사>.json)은 매뉴얼을 구조화한 것이고, 모든 항목은 근거 쪽을 가진다.
-EMS 연동이 없으므로 '제출 완료' 여부는 알 수 없다 → 상태는 '제출 여부 확인 필요'.
+- 판정은 rules.evaluate(조건식, 조건값)로만 한다. 조건 값이 없으면 '미정' → 추가 질문. 필수로 짐작하지 않는다.
+- 마감일은 facts에서, 후보가 여럿(충돌)이면 D-day를 계산하지 않고 후보와 출처를 모두 보여준다.
+- EMS 연동이 없으므로 제출 상태는 항상 '제출 여부 확인 필요'.
+- 견적은 facts의 단가(규칙 파일 값)로 계산한 참고값. 실제 청구액은 사무국 인보이스 기준.
 """
 from datetime import date
 
+from . import rules as R
+
 LEVEL_ORDER = {"필수": 0, "조건부 필수": 1, "선택": 2}
+JUDGE_ORDER = {"필수": 0, "조건부 필수(해당)": 1, "선택": 2, "추가 질문": 3, "해당 없음": 4}
 
 
-def _applies(when: str, p: dict) -> bool:
-    booth = p.get("booth", "조립")
-    flags = {
-        "always": True,
-        "always_optional": True,
-        "booth == '독립'": booth == "독립",
-        "refrigeration": bool(p.get("refrigeration")),
-        "power_kw > 0": float(p.get("power_kw") or 0) > 0,
-        "water": bool(p.get("water")),
-        "lan": bool(p.get("lan")),
-        "hazardous": bool(p.get("hazardous")),
-        "heavy": bool(p.get("heavy")),
-        "bonded": bool(p.get("bonded")),
-        "business": bool(p.get("business")),
-        "sponsor": bool(p.get("sponsor")),
-        "showcase": bool(p.get("showcase")),
-        "event": bool(p.get("event")),
-    }
-    return flags.get(when, False)
+def _src(e):
+    return {"doc_id": e["doc_id"], "title": e["ref_title"], "loc": e["loc"], "quote": e["quote"], "verified": bool(e["quote_verified"])}
 
 
-def build(rules: dict, profile: dict, today: str = None) -> dict:
+def judge(db, event_id, conditions, today=None):
+    """조건값(dict) → 항목별 판정. conditions에 없는 키는 미정으로 본다."""
+    defs = db.conditions(event_id)
+    known = {d["cond_key"] for d in defs}
+    labels = {d["cond_key"]: d["label"] for d in defs}
     today_d = date.fromisoformat(today) if today else date.today()
-    booth = profile.get("booth", "조립")
-    items = []
-    for it in rules["items"]:
-        if not _applies(it["when"], profile):
-            continue
-        note = it.get("note")
-        flag = None
-        if "note_by_booth" in it:
-            note = it["note_by_booth"].get(booth, it["note_by_booth"]["default"])
-        if it.get("conflict_unless") and booth != it["conflict_unless"]:
-            flag = "문서 간 표기 차이 · 사무국 확인 필요"
-        if it["id"] in ("sponsor", "mdmeeting"):
-            flag = "문서 내 날짜 차이 · 사무국 확인 필요"
-        dl = it.get("deadline")
-        if dl:
-            d = (date.fromisoformat(dl) - today_d).days
-            dday = f"D-{d}" if d > 0 else ("D-day" if d == 0 else f"마감 {-d}일 지남")
+    items, questions = [], {}
+    for it in db.items(event_id):
+        try:
+            res, used = R.evaluate(it["condition_expr"], conditions, known)
+        except R.ExprError as e:
+            res, used = "미정", set()
+            it["note"] = (it.get("note") or "") + f" [조건식 오류: {e}]"
+        if res == "미적용":
+            judgement = "해당 없음"
+        elif res == "미정":
+            judgement = "추가 질문"
+            for k in used:
+                if conditions.get(k) is None:
+                    questions[k] = labels.get(k, k)
         else:
-            d, dday = None, "마감일 표기 없음 · 확인 필요"
+            judgement = "필수" if it["level"] == "필수" else ("조건부 필수(해당)" if it["level"] == "조건부 필수" else "선택")
+        dl, dday, days = None, None, None
+        if it["deadline_conflict"]:
+            c = it["deadline_conflict"]
+            dl = {"status": c["status"], "candidates": c["values"], "sources": c["sources"], "conflict_id": c["conflict_id"]}
+            dday = "마감일이 문서마다 달라 사무국 확인 필요"
+        elif it["deadline"] and it["deadline"]["value_norm"]:
+            d = it["deadline"]
+            try:
+                days = (date.fromisoformat(d["value_norm"]) - today_d).days
+                dday = f"D-{days}" if days > 0 else ("D-day" if days == 0 else f"마감 {-days}일 지남")
+            except ValueError:
+                dday = d["value_raw"]
+            dl = {"date": d["value_norm"], "raw": d["value_raw"], "source": {"doc_id": d["doc_id"], "title": d["ref_title"], "loc": d["loc"], "quote": d["quote"]},
+                  "validation": d["validation_status"]}
+        else:
+            dday = "마감일 표기 없음 · 확인 필요"
         items.append({
-            "id": it["id"], "name": it["name"], "level": it["level"], "where": it["where"],
-            "deadline": dl, "days_left": d, "dday": dday, "note": note, "flag": flag,
-            "sources": [{"doc_id": rules["source_doc"], "page": p} for p in it["pages"]]
-                       + ([it["platform_ref"]] if it.get("platform_ref") else []),
-            "status": "제출 여부 확인 필요",
+            "id": it["item_id"], "name": it["name"], "level": it["level"], "phase": it["phase"], "judgement": judgement,
+            "condition": it["condition_expr"], "where": it["where_to_submit"], "role": it["submitter_role"],
+            "deadline": dl, "dday": dday, "days_left": days, "note": it["note"], "form_id": it["form_id"],
+            "evidence": [_src(e) for e in it["evidence"]], "status": "제출 여부 확인 필요",
         })
-    items.sort(key=lambda x: (LEVEL_ORDER[x["level"]], x["days_left"] if x["days_left"] is not None else 9999))
+    items.sort(key=lambda x: (JUDGE_ORDER[x["judgement"]], LEVEL_ORDER[x["level"]], x["days_left"] if x["days_left"] is not None else 9999))
+    return {"event_id": event_id, "today": today_d.isoformat(), "conditions": conditions,
+            "items": items, "questions": [{"key": k, "label": v} for k, v in questions.items()],
+            "summary": {"required": sum(1 for i in items if i["judgement"] in ("필수", "조건부 필수(해당)")),
+                        "optional": sum(1 for i in items if i["judgement"] == "선택"),
+                        "pending": sum(1 for i in items if i["judgement"] == "추가 질문"),
+                        "not_applicable": sum(1 for i in items if i["judgement"] == "해당 없음"),
+                        "deadline_conflicts": sum(1 for i in items if i["deadline"] and "candidates" in i["deadline"])}}
 
-    pr = rules["prices"]
-    kw = float(profile.get("power_kw") or 0)
-    lines = []
+
+def estimate(db, event_id, conditions):
+    """facts의 단가(규칙 파일 값)로 참고 견적. 단가가 없는 항목은 '단가 미확인'."""
+    lines, missing = [], []
+    kw = float(conditions.get("power_kw") or 0)
     if kw:
-        unit = pr["power_24h_per_kw"] if profile.get("refrigeration") else pr["power_day_per_kw"]
-        lines.append({"name": f"전기 {kw:g}kW ({'24시간' if profile.get('refrigeration') else '주간'})", "amount": int(unit * kw)})
+        key = "power_24h_per_kw" if conditions.get("refrigeration") else "power_day_per_kw"
+        unit = db.price(event_id, key)
+        if unit:
+            lines.append({"name": f"전기 {kw:g}kW ({'24시간' if conditions.get('refrigeration') else '주간'})", "amount": int(unit * kw), "fact_id": f"{event_id}:price:{key}"})
+        else:
+            missing.append("전기 단가")
     for key, label in (("lan", "유선 LAN 1회선"), ("water", "급배수 1개소"), ("air", "압축공기 1개소")):
-        if profile.get(key):
-            lines.append({"name": label, "amount": pr[key]})
-    estimate = {"lines": lines, "total": sum(l["amount"] for l in lines), "vat": pr["vat"],
-                "pages": pr["source_pages"],
-                "note": "매뉴얼 단가로 계산한 참고값. 실제 청구액은 사무국 인보이스 기준."}
-    return {"event": rules["event"], "period": rules["period"], "today": today_d.isoformat(),
-            "profile": profile, "items": items, "estimate": estimate, "ems": rules["ems"],
-            "summary": {"required": sum(1 for i in items if i["level"] != "선택"),
-                        "optional": sum(1 for i in items if i["level"] == "선택"),
-                        "flags": sum(1 for i in items if i["flag"])}}
+        if conditions.get(key):
+            unit = db.price(event_id, key)
+            if unit:
+                lines.append({"name": label, "amount": unit, "fact_id": f"{event_id}:price:{key}"})
+            else:
+                missing.append(label + " 단가")
+    return {"lines": lines, "total": sum(l["amount"] for l in lines), "vat": "VAT 별도", "missing": missing,
+            "note": "규칙 파일에 적힌 공식 단가로 계산한 참고값. 실제 청구액은 사무국 인보이스 기준."}
+
+
+def build(db, event_id, conditions, today=None):
+    """① 제출 전 점검 = 판정 + 마감 + 견적 + 서식. 기존 응답 필드(items·estimate·summary)를 유지한다."""
+    j = judge(db, event_id, conditions, today)
+    forms = db.forms(event_id)
+    form_by_id = {f["form_id"]: f for f in forms}
+    for it in j["items"]:
+        it["form"] = form_by_id.get(it["form_id"]) if it["form_id"] else None
+    ev = db.event(event_id) or {}
+    return {"event": ev.get("name"), "period": f"{ev.get('period_start')} ~ {ev.get('period_end')}" if ev.get("period_start") else None,
+            "ems": {"url": ev.get("ems_url")}, "today": j["today"], "profile": conditions,
+            "items": [i for i in j["items"] if i["judgement"] != "해당 없음"], "questions": j["questions"],
+            "estimate": estimate(db, event_id, conditions), "forms": [f for f in forms if f["event_scope"] == event_id],
+            "summary": j["summary"]}

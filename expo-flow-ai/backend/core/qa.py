@@ -97,18 +97,23 @@ def _pick_sentences(question, chunks, limit=3):
 
 def _label(c):
     name = c.get("short") or c["title"]
-    # 공지·승인 FAQ는 쪽이 아니라 글 번호
-    return f"{name} #{c['page']}" if c["doc_id"].startswith(("notice-", "faq-")) else f"{name} {c['page']}쪽"
+    if c["doc_id"].startswith(("notice-", "approved-faq-")):   # 공지·승인 FAQ는 쪽이 아니라 글 번호
+        return f"{name} #{c['page']}"
+    if c.get("page") is None:
+        return f"{name}" + (f" · {c['heading_path']}" if c.get("heading_path") else "")
+    return f"{name} {c['page']}쪽"
 
 
 def _cite(c):
-    return {"doc_id": c["doc_id"], "title": c["title"], "page": c["page"], "event_id": c["event_id"],
-            "approved_by": c.get("approved_by"), "chunk_id": c["id"]}
+    return {"doc_id": c["doc_id"], "title": c["title"], "page": c.get("page"), "page_to": c.get("page_to"), "loc": c.get("loc"),
+            "heading_path": c.get("heading_path"), "event_id": c["event_id"], "approved_by": c.get("approved_by"), "chunk_id": c["id"],
+            "content_type": c.get("content_type"), "human_transcribed": c.get("human_transcribed", False),
+            "review_status": c.get("review_status"), "source_url": c.get("source_url")}
 
 
 def _llm_answer(question, chunks):
     """LLM 키가 있을 때만 사용. 근거 밖 내용 금지, [번호]로 출처 표시."""
-    ctx = "\n\n".join(f"[{i + 1}] ({c['title']} {c['page']}쪽)\n{c['text']}" for i, c in enumerate(chunks))
+    ctx = "\n\n".join(f"[{i + 1}] ({_label(c)})\n{c['text']}" for i, c in enumerate(chunks))
     system = ("너는 전시 참가기업과 사무국을 돕는 업무지식 Assistant다. 아래 근거에 있는 내용만으로 한국어로 답하라. "
               "문장마다 근거 번호를 [1]처럼 붙여라. 근거에 없는 내용은 추측하지 말고 '확인 필요'라고 써라. "
               "근거끼리 날짜나 금액이 다르면 둘 다 출처와 함께 적고 '사무국 확인 필요'라고 써라.")
@@ -132,6 +137,16 @@ def _llm_answer(question, chunks):
             data = json.load(r)
         return data["choices"][0]["message"]["content"]
     return None
+
+
+def _foreign_numbers(text, chunks):
+    """LLM 답변 속 숫자(3자리 이상) 중 근거 청크 원문에 없는 것. 하나라도 있으면 답변을 버린다."""
+    src = re.sub(r"[\s,]", "", " ".join(c["text"] for c in chunks))
+    out = []
+    for n in set(re.findall(r"\d[\d,]{2,}", text)):
+        if n.replace(",", "") not in src and n not in ("[1]", "[2]", "[3]"):
+            out.append(n)
+    return out
 
 
 def answer(index, question, event_id, conflicts=None, topics=None, k=5):
@@ -162,6 +177,9 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5):
         text = _llm_answer(question, used)
         if text:
             mode = "llm"
+            bad = _foreign_numbers(text, used)
+            if bad or "[" not in text:
+                text, mode = None, f"extractive (LLM 답변 폐기: {'근거에 없는 숫자 ' + ','.join(bad) if bad else '출처 번호 없음'})"
     except Exception as e:  # 네트워크·키 오류 시 추출형으로 대체
         text, mode = None, f"extractive (LLM 오류: {type(e).__name__})"
 

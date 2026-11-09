@@ -41,9 +41,16 @@ def chunk_document(doc: dict) -> list:
     return chunks
 
 
+def _strip_header(content: str) -> str:
+    """청크 첫 줄의 [문서·절 경로] 머리글은 제목·절 경로로 따로 색인하므로 본문에서는 뺀다."""
+    first, _, rest = content.partition("\n")
+    return rest if first.startswith("[") and first.endswith("]") and rest.strip() else content
+
+
 class Index:
     def __init__(self):
-        self.docs = {}
+        self.docs = {}          # 쪽 단위 문서(업로드·공지·승인 FAQ): chunk_document로 자른다
+        self.db_chunks = []     # expo.db에서 온 청크: 그대로 쓴다
         self.chunks = []
         self._tf = []
         self._df = Counter()
@@ -65,17 +72,32 @@ class Index:
         if rebuild:
             self.rebuild()
 
+    def add_db_chunks(self, rows: list):
+        """expo.db 청크(db.chunks_for_index 결과)를 색인 단위로 바꿔 넣는다. rebuild()는 따로 부른다."""
+        for r in rows:
+            self.db_chunks.append({
+                "id": r["chunk_id"], "doc_id": r["doc_id"], "title": r["title"], "short": r["title"],
+                "event_id": r["event_scope"], "doc_type": r["doc_type"] or "", "page": r["page_from"], "page_to": r["page_to"],
+                "loc": r["loc"], "heading_path": r["heading_path"], "text": normalize(_strip_header(r["content"])),
+                "content_type": r["content_type"], "human_transcribed": bool(r["human_transcribed"]),
+                "review_status": r["review_status"], "searchable": bool(r["searchable"]), "source_url": r["source_url"],
+                "approved_by": None,
+            })
+
     def remove_document(self, doc_id: str):
         self.docs.pop(doc_id, None)
         self.rebuild()
 
     def rebuild(self):
-        self.chunks = []
+        self.chunks = list(self.db_chunks)
         for doc in self.docs.values():
-            self.chunks.extend(chunk_document(doc))
+            for c in chunk_document(doc):
+                c.setdefault("searchable", True)
+                c.setdefault("content_type", "사무국 답변" if doc["doc_id"].startswith(("notice-", "faq-")) else "본문")
+                self.chunks.append(c)
         self._tf, self._len, self._df = [], [], Counter()
         for c in self.chunks:
-            toks = tokenize(c["title"] + " " + c["text"])
+            toks = tokenize(c["title"] + " " + (c.get("heading_path") or "") + " " + c["text"])
             tf = Counter(toks)
             self._tf.append(tf)
             self._len.append(len(toks))
@@ -89,7 +111,8 @@ class Index:
         return [{"event_id": k, "event": v} for k, v in seen.items()]
 
     # ---------- 검색 ----------
-    def search(self, query: str, event_id: str = None, k: int = 5, include_platform: bool = True) -> list:
+    def search(self, query: str, event_id: str = None, k: int = 5, include_platform: bool = True,
+               include_archive: bool = False, content_types: set = None) -> list:
         q = tokenize(query, expand=True)
         if not q or not self.chunks:
             return []
@@ -98,6 +121,10 @@ class Index:
         k1, b = 1.2, 0.75
         scored = []
         for i, c in enumerate(self.chunks):
+            if not include_archive and not c.get("searchable", True):
+                continue
+            if content_types and c.get("content_type") not in content_types:
+                continue
             if event_id:
                 allowed = {event_id} | ({PLATFORM_EVENT} if include_platform else set())
                 if c["event_id"] not in allowed:
@@ -114,7 +141,7 @@ class Index:
             if event_id and c["event_id"] == event_id:
                 s *= 1.08
             # 사무국이 직접 쓴 공지·승인 FAQ는 매뉴얼보다 최신 안내이므로 우선
-            if c.get("doc_type") in ("공지", "FAQ") and c["doc_id"].startswith(("notice-", "faq-")):
+            if c["doc_id"].startswith(("notice-", "approved-faq-")):
                 s *= 1.25
             if s > 0:
                 scored.append((s, i))
@@ -129,7 +156,9 @@ class Index:
     def page_text(self, doc_id: str, page: int) -> str:
         doc = self.docs.get(doc_id)
         if not doc:
-            return ""
+            parts = [c["text"] for c in self.db_chunks if c["doc_id"] == doc_id and c["page"] is not None
+                     and c["page"] <= page <= (c.get("page_to") or c["page"])]
+            return "\n\n".join(parts)
         for p in doc["pages"]:
             if p["page"] == page:
                 return p["text"]
@@ -139,4 +168,5 @@ class Index:
         per = defaultdict(int)
         for c in self.chunks:
             per[c["doc_id"]] += 1
-        return {"documents": len(self.docs), "chunks": len(self.chunks), "chunks_per_doc": dict(per)}
+        return {"documents": len(self.docs) + len({c["doc_id"] for c in self.db_chunks}), "chunks": len(self.chunks),
+                "chunks_searchable": sum(1 for c in self.chunks if c.get("searchable", True)), "chunks_per_doc": dict(per)}

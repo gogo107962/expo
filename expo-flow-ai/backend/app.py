@@ -17,7 +17,7 @@ from pydantic import BaseModel
 
 from .core.service import ROOT, Service
 
-app = FastAPI(title="EXPO FLOW AI", version="0.1-mvp")
+app = FastAPI(title="EXPO FLOW AI", version="0.2-db")
 svc = Service()
 FRONT = os.path.join(ROOT, "frontend")
 
@@ -25,6 +25,14 @@ FRONT = os.path.join(ROOT, "frontend")
 class AskIn(BaseModel):
     question: str
     event_id: str
+    include_archive: bool = False
+
+
+class JudgeIn(BaseModel):
+    event_id: str
+    conditions: dict | None = None
+    plan_text: str | None = None
+    today: str | None = None
 
 
 class ChecklistIn(BaseModel):
@@ -51,8 +59,23 @@ def events():
 
 
 @app.get("/api/documents")
-def documents():
-    return svc.documents()
+def documents(event_id: str | None = None):
+    return svc.documents(event_id)
+
+
+@app.get("/api/chunk")
+def chunk(chunk_id: str):
+    return svc.chunk(chunk_id)
+
+
+@app.get("/api/forms")
+def forms(event_id: str | None = None, item_id: str | None = None):
+    return svc.forms(event_id, item_id)
+
+
+@app.post("/api/judge")
+def judge(body: JudgeIn):
+    return svc.judge(body.event_id, body.conditions, body.plan_text, body.today)
 
 
 @app.get("/api/stats")
@@ -72,7 +95,7 @@ def page(doc_id: str, page: int):
 
 @app.post("/api/ask")
 def ask(body: AskIn):
-    return svc.ask(body.question, body.event_id)
+    return svc.ask(body.question, body.event_id, include_archive=body.include_archive)
 
 
 @app.post("/api/checklist")

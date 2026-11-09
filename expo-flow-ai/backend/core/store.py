@@ -66,7 +66,7 @@ class Store:
         docs = []
         for ev, rows in by_event.items():
             docs.append({
-                "doc_id": f"faq-{ev}", "title": "사무국 승인 FAQ", "event": ev, "event_id": ev, "year": 2026,
+                "doc_id": f"approved-faq-{ev}", "title": "사무국 승인 FAQ", "event": ev, "event_id": ev, "year": 2026,
                 "doc_type": "승인 FAQ", "approved_by": "사무국", "short": "사무국 승인 FAQ",
                 "pages": [{"page": r["id"], "text": f"[사무국 답변] {r['question'].rstrip('?？ ')} — {r['answer']}"} for r in rows],
             })

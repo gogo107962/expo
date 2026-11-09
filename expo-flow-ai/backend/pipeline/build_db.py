@@ -295,12 +295,14 @@ class Build:
             if p:
                 self.raw_to_doc[p.replace("data/sources/", "")] = did
             aud = CAT_AUD.get(d["category"], ["참가업체"])
+            # 같은 원본을 두 번 정제한 문서: 기준본을 가리키고 검색에서 뺀다
+            sup = {"coex-manual-hall-guide-2026": "coex-exhibition-hall-users-guide", "foodweek2026-manual-guide": "foodweek2026-guide"}.get(did)
             self.add_doc(doc_id=did, event_scope=scope, title=d["page_title"], source_owner=d["operator"], doc_type=d["category"],
                          audience=aud, stage=None, topics=[d["subcategory"]] if d.get("subcategory") else None,
                          halls=[d["facility"]] if d.get("facility") else None, source_file=None,
                          source_url=d.get("source_url") or "미확인", source_version=d["version"], collected_at=d["collected_at"],
-                         validation_status=d["validation_status"], cleaned_path=None, raw_sha256=None, meta_auto=1,
-                         origin="manifest", note="; ".join(d.get("notes") or []) or None)
+                         validation_status=d["validation_status"] if not sup else f"중복 정제본 — {sup}로 대체(검색 제외)", cleaned_path=None, raw_sha256=None, meta_auto=1,
+                         superseded_by=sup, origin="manifest", note="; ".join(d.get("notes") or []) or None)
             pieces = []
             for c in by_doc.get(did, []):
                 pf = pt = None
@@ -312,7 +314,7 @@ class Build:
                 pieces.append({"heading_path": c.get("section"), "page_from": pf, "page_to": pt,
                                "loc": None if lm else c.get("loc"), "content": c["content"], "content_type": ct, "human": human,
                                "review_status": c["validation_status"],
-                               "searchable": 0 if scope == "sourcing2025" else 1})
+                               "searchable": 0 if (scope == "sourcing2025" or sup) else 1})
             self.add_chunks(did, pieces, "원문 대조 완료")
         self.manifest_not_collected = man.get("not_collected", [])
 
@@ -425,10 +427,14 @@ class Build:
                 expr = {"always_optional": "always"}.get(expr, expr)
                 cands = it.get("deadline_candidates") or []
                 dfid = dcid = None
-                if it.get("deadline") and not cands:
+                known_cf = next((c for c in r.get("known_conflicts", []) if c["id"].startswith(it["id"]) and c.get("kind") == "날짜"), None)
+                if known_cf:
+                    dcid = f"{ev}:{known_cf['id']}"   # 같은 항목의 날짜 충돌이 정리돼 있으면 그것을 가리킨다
+                elif it.get("deadline") and not cands:
                     dfid = f"{ev}:{it['id']}:deadline"
+                    s0 = (it.get("sources") or [{}])[0]
                     self._fact(dfid, ev, f"{it['name']} 마감", "날짜",
-                               {"value": it["deadline"], "ref": "manual", "loc": (it.get("pages") or [None])[0], "quote": None},
+                               {"value": it["deadline"], "ref": s0.get("ref", "manual"), "loc": s0.get("loc", (it.get("pages") or [None])[0]), "quote": None},
                                refs, "rules", norm=it["deadline"], status="규칙 파일 값(원문 쪽 참조)")
                 elif cands:
                     # 후보가 여럿: 같은 주제의 known_conflict가 있으면 그것을, 없으면 새 충돌을 만든다
@@ -713,6 +719,11 @@ class Build:
             if not rows:
                 continue
             cols = list(rows[0].keys())
+            if t == "documents":   # 자기 참조(superseded_by)는 전부 넣은 뒤 채운다
+                con.executemany(f"INSERT INTO {t} ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
+                                [[None if c == "superseded_by" else r.get(c) for c in cols] for r in rows])
+                con.executemany("UPDATE documents SET superseded_by=? WHERE doc_id=?", [(r["superseded_by"], r["doc_id"]) for r in rows if r.get("superseded_by")])
+                continue
             con.executemany(f"INSERT INTO {t} ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", [[r.get(c) for c in cols] for r in rows])
         con.executemany("INSERT INTO build_sources VALUES (?,?,?)", [(self.built_at, p, s) for p, s in self.sources])
         con.executemany("INSERT INTO build_checks VALUES (?,?,?,?,?)", [(self.built_at, *x) for x in self.checks])

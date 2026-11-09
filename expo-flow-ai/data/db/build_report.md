@@ -1,4 +1,4 @@
-# expo.db 빌드 리포트 (2026-11-05 19:08:55)
+# expo.db 빌드 리포트 (2026-11-09 10:55:12)
 
 | 테이블 | 행 수 |
 |---|---|
@@ -8,7 +8,7 @@
 | conditions | 28 |
 | requirement_items | 38 |
 | evidence | 61 |
-| facts | 159 |
+| facts | 158 |
 | conflicts | 18 |
 | conflict_facts | 42 |
 | forms | 36 |
@@ -17,7 +17,7 @@
 | directory | 401 |
 | eval_questions | 44 |
 
-검색 대상 청크: 1154 / 1948
+검색 대상 청크: 1094 / 1948
 내용 종류: {'본문': 1605, '표': 280, '사람 전사': 63}
 사람 전사 청크: 100
 문서 출처별: {'coex_md': 8, 'manifest': 130, 'raw_json': 2, 'homepage_page': 34, 'homepage_post': 5}
