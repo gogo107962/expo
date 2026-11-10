@@ -1,6 +1,6 @@
 # EXPO DESK 서비스 데모 v3 (2026-11-05)
 
-> **경량판(Lite v2)**: 필수 기능만 켠 버전은 [`lite/`](lite/) 폴더에 있어요. 주소 https://leomessiisgod.github.io/AISAP/lite/ · v1 보존본은 [`lite-v1/`](lite-v1/)
+> **경량판(Lite v2)**: 필수 기능만 켠 버전은 [`lite/`](lite/) 폴더에 있어요. 주소 https://aisap-expo-desk.vercel.app/lite/ · v1 보존본은 [`lite-v1/`](lite-v1/)
 
 전시 참가기업의 준비 업무(서류·일정·규정 확인)를 돕는 AX Assistant의 UI 데모입니다.
 
