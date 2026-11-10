@@ -255,6 +255,15 @@ def test_misc():
         assert call("GET", "/api/notices?event_id=sourcing2026")[0] == 200 and call("GET", "/api/health")[0] == 200
     finally:
         del os.environ["ADMIN_PASSWORD"]
+    os.environ["RENDER"] = "true"   # 공개 배포인데 비밀번호가 없으면 관리자 기능은 꺼진다(403), 참가사 API는 그대로
+    try:
+        try:
+            urllib.request.urlopen(BASE + "/admin/", timeout=10); raise AssertionError("403이어야 함")
+        except urllib.error.HTTPError as e:
+            assert e.code == 403
+        assert call("GET", "/api/health")[0] == 200 and call("GET", "/api/notices?event_id=sourcing2026")[0] == 200
+    finally:
+        del os.environ["RENDER"]
     with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 첫 화면은 /desk/ 로 이동(EXPO DESK 연결판)
         assert r.status == 200 and r.url.endswith("/desk/") and b"api.js" in r.read()
     with urllib.request.urlopen(BASE + "/legacy/", timeout=10) as r:  # 초기 프로토타입 보존

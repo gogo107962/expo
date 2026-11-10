@@ -1,5 +1,7 @@
 # 배포 (무료 · GitHub 연동 자동 배포)
 
+**현재 배포 주소: https://expo-flow-ai.onrender.com** (2026-11-10 연결, Free 인스턴스, Blueprint 관리)
+
 팀원이 링크 하나로 같이 볼 수 있게 **Render 무료 웹 서비스**에 올린다. 결제 수단 등록 없이 쓰는 무료 플랜이고,
 GitHub `main`에 push하면 Render가 알아서 다시 빌드·배포한다. 설정은 저장소 루트의 [`render.yaml`](../../render.yaml)에 있다.
 
@@ -27,7 +29,7 @@ Blueprint 메뉴가 안 보이거나 결제 수단을 요구하면 **수동 설�
 | Build Command | `pip install -r requirements.txt && python -m backend.pipeline.build_db` |
 | Start Command | `python -m backend.devserver` |
 | Instance Type | **Free** |
-| Environment Variables | `HOST` = `0.0.0.0` · `PYTHON_VERSION` = `3.12.7` · `ADMIN_PASSWORD` = (직접 정한 비밀번호) |
+| Environment Variables | 없음(비워 둠). 관리자 화면을 쓰려면 나중에 `ADMIN_PASSWORD` 추가 |
 | Health Check Path (Advanced) | `/api/health` |
 | Auto-Deploy (Advanced) | On Commit |
 
@@ -39,8 +41,9 @@ Blueprint 메뉴가 안 보이거나 결제 수단을 요구하면 **수동 설�
 | 관리자 | `https://<서비스 주소>/admin/` — 브라우저가 아이디·비밀번호를 묻는다. 아이디는 아무거나, 비밀번호는 `ADMIN_PASSWORD` |
 | API 상태 | `https://<서비스 주소>/api/health` |
 
-`ADMIN_PASSWORD`는 Blueprint로 만들면 자동 생성된다 → Render 대시보드 → 서비스 → **Environment**에서 확인·변경.
-이 변수가 있으면 관리자 화면과 관리 API(업로드·공지 등록·질문함·질문 기록)만 잠기고, 참가사 화면은 누구나 볼 수 있다.
+관리자 화면과 관리 API(업로드·공지 등록·질문함·질문 기록)는 `ADMIN_PASSWORD`로 잠겨 있다. Blueprint로 만들면 값이 자동 생성되고,
+Render 대시보드 → 서비스 → **Environment**에서 확인·변경한다. `/admin/`에서 브라우저가 묻는 비밀번호가 이 값이다(아이디는 아무거나).
+이 변수가 없으면(수동 설정 등) 배포본의 관리자 기능은 꺼진다(403). 참가사 화면은 항상 열려 있다.
 
 ## 그다음부터
 
@@ -54,6 +57,18 @@ Blueprint 메뉴가 안 보이거나 결제 수단을 요구하면 **수동 설�
 - **원문 PDF 없음**: `data/originals/`는 저장소에 없어서 배포본 Library에는 '원문 파일' 버튼이 없다(출처 링크만). 로컬 실행판에서만 원문이 열린다.
 - **성능**: 0.1 CPU · 512MB. 답변 1건은 문제없지만 여러 명이 동시에 연타하면 느려진다.
 - **공개 범위**: 주소를 아는 사람은 누구나 참가사 화면을 볼 수 있다. 자료는 공개 문서이고 담당자 연락처는 DB에 넣지 않았지만, 주소는 팀·코치 외에 돌리지 않는다.
+
+## 돈이 나가지 않게 하는 법
+
+Render는 **결제 수단이 등록돼 있지 않으면 청구할 수 없다.** 무료 한도를 넘으면 청구 대신 서비스가 멈춘다(Render 문서 기준):
+무료 인스턴스 시간(작업공간당 월 750시간) 초과 → 다음 달 초까지 정지 / 대역폭 초과 → 결제 수단이 없으면 그달 남은 기간 정지 / 빌드 시간 초과 → 그달 새 빌드 중단.
+
+1. **카드를 등록하지 않는다.** 대시보드 왼쪽 위 작업공간 → **Billing**에서 Payment method가 비어 있는지 확인. 이미 넣었다면 거기서 삭제.
+2. **Upgrade / Upgrade your instance / Compute의 Edit 버튼을 누르지 않는다.** 인스턴스가 `Free · $0/month`로 남아 있어야 한다.
+3. **`render.yaml`의 `plan: free` 줄을 지우지 않는다.** 이 서비스는 Blueprint 관리라 저 파일이 인스턴스 종류를 정한다. `plan`을 빼면 Render 기본값이 유료다.
+4. **무료 웹 서비스는 이것 하나만 둔다.** 750시간은 서비스 1개를 한 달 내내 켜 둘 수 있는 양이다. 서비스를 더 만들면 시간이 나뉘어 월말에 멈춘다.
+5. 디스크(Disks)·데이터베이스·Cron·유료 작업공간 플랜(Professional 등)을 추가하지 않는다.
+6. 프로젝트가 끝나면(12/6 이후) 서비스를 지운다(아래 '내리기').
 
 ## 내리기
 

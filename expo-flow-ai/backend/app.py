@@ -40,8 +40,10 @@ FRONT = os.path.join(ROOT, "frontend")
 @app.middleware("http")
 async def admin_guard(request: Request, call_next):
     """ADMIN_PASSWORD 가 있으면 관리자 화면·관리 API는 HTTP Basic 인증(비밀번호만 확인). devserver와 같은 규칙을 쓴다."""
-    from .devserver import admin_ok, is_admin_path
+    from .devserver import admin_disabled, admin_ok, is_admin_path
     if is_admin_path(request.method, request.url.path) and not admin_ok(request.headers.get("authorization")):
+        if admin_disabled():
+            return JSONResponse({"error": "이 배포본에서는 관리자 기능이 꺼져 있습니다. 켜려면 환경변수 ADMIN_PASSWORD 를 설정하세요.", "detail": None}, status_code=403)
         return JSONResponse({"error": "관리자 비밀번호가 필요합니다.", "detail": None}, status_code=401,
                             headers={"WWW-Authenticate": 'Basic realm="EXPO FLOW AI admin", charset="UTF-8"'})
     return await call_next(request)

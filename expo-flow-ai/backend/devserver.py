@@ -93,11 +93,21 @@ def is_admin_path(method, path):
     return any(m == method and re.fullmatch(pat, path) for m, pat in _ADMIN_API)
 
 
+def is_hosted():
+    """공개 배포 환경인가(Render 또는 HOST 를 바깥으로 연 경우)."""
+    return bool(os.environ.get("RENDER")) or os.environ.get("HOST", "127.0.0.1") not in ("127.0.0.1", "localhost")
+
+
+def admin_disabled():
+    """공개 배포인데 ADMIN_PASSWORD 가 없으면 관리자 기능을 아예 끈다(열어 두지 않는다)."""
+    return is_hosted() and not os.environ.get("ADMIN_PASSWORD")
+
+
 def admin_ok(auth_header):
-    """ADMIN_PASSWORD 가 없으면 항상 통과. 있으면 Authorization: Basic 의 비밀번호가 같아야 한다."""
+    """로컬에서 ADMIN_PASSWORD 없이 띄우면 통과. 비밀번호가 있으면 Authorization: Basic 의 비밀번호가 같아야 한다."""
     pw = os.environ.get("ADMIN_PASSWORD")
     if not pw:
-        return True
+        return not is_hosted()
     if not auth_header or not auth_header.lower().startswith("basic "):
         return False
     try:
@@ -130,9 +140,11 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         p = unquote(u.path)
         if is_admin_path(method, p) and not admin_ok(self.headers.get("Authorization")):
-            body = json.dumps({"error": "관리자 비밀번호가 필요합니다.", "detail": None}, ensure_ascii=False).encode("utf-8")
-            self.send_response(401)
-            self.send_header("WWW-Authenticate", 'Basic realm="EXPO FLOW AI admin", charset="UTF-8"')
+            off = admin_disabled()
+            body = json.dumps({"error": "이 배포본에서는 관리자 기능이 꺼져 있습니다. 켜려면 환경변수 ADMIN_PASSWORD 를 설정하세요." if off else "관리자 비밀번호가 필요합니다.", "detail": None}, ensure_ascii=False).encode("utf-8")
+            self.send_response(403 if off else 401)
+            if not off:
+                self.send_header("WWW-Authenticate", 'Basic realm="EXPO FLOW AI admin", charset="UTF-8"')
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -245,14 +257,14 @@ def serve(port, host="127.0.0.1"):
 
 def main():
     port = int(os.environ.get("PORT", "8000"))
-    host = os.environ.get("HOST", "127.0.0.1")       # 배포 환경(Render 등)에서는 HOST=0.0.0.0
-    hosted = host != "127.0.0.1" or bool(os.environ.get("RENDER"))
+    host = os.environ.get("HOST") or ("0.0.0.0" if os.environ.get("RENDER") else "127.0.0.1")   # Render 에서는 자동으로 바깥에 연다
+    hosted = is_hosted()
     st = get_service().health()
     kd = st.get("knowledge_db", {})
     base = os.environ.get("RENDER_EXTERNAL_URL") or f"http://127.0.0.1:{port}"
     print(f"EXPO FLOW AI devserver v{st.get('version')}  ·  지식 DB 문서 {kd.get('documents')} · 청크 {kd.get('chunks')}  ·  LLM: {get_service().stats()['llm']}", flush=True)
     print(f"  참가사 화면(EXPO DESK)  {base}/desk/     ← 첫 화면(/ 로 열어도 여기로 이동)")
-    print(f"  관리자                  {base}/admin/" + ("   (ADMIN_PASSWORD 필요)" if os.environ.get("ADMIN_PASSWORD") else ("   [경고] 공개 배포인데 ADMIN_PASSWORD 가 없어 관리자 화면이 열려 있습니다" if hosted else "")))
+    print(f"  관리자                  {base}/admin/" + ("   (ADMIN_PASSWORD 필요)" if os.environ.get("ADMIN_PASSWORD") else ("   (꺼짐 — 켜려면 환경변수 ADMIN_PASSWORD 설정)" if hosted else "")))
     print(f"  초기 프로토타입(v0.x)   {base}/legacy/")
     n_orig = len(get_service().originals())
     print(f"  원문 파일(PDF 등) 연결 {n_orig}건" + ("" if n_orig >= 20 or hosted else "  ← Library '원문 열기'를 쓰려면: python scripts\\link_originals.py  (Downloads의 OneDrive zip을 풀지 않고 찾아 연결)"))
