@@ -27,6 +27,8 @@ python -m backend.devserver          # 또는 uvicorn backend.app:app
 - 서류 내용 검증(D)은 없다. ① 제출 전 점검은 마감·견적·서식까지.
 
 ## 원본과 맞추는 법
+> **2026-11-11부터 방향이 바뀌었어요.** 이 서버 연결판이 기준이고, AISAP `lite/`(= 이 저장소 `ui-demo/lite/`)는 이 폴더와 **같은 파일**을 씁니다(서버가 없으면 데모 답변으로 동작). 화면을 고치면 두 곳에 똑같이 반영하고, AISAP 비공개 저장소에는 이 저장소 전체가 `team-expo/`로 미러됩니다. 아래 문단은 이전 방식 기록이에요.
+
 유승현이 AISAP `lite/`를 고치면 `app.css`·`data/knowledge.js`·`img/`는 그대로 덮어쓰고, `app.js`는 `[SERVER]` 블록을 다시 붙인다(`git diff 6cdb036 -- lite/app.js` 참고).
 
 

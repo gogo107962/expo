@@ -1,4 +1,5 @@
 /* EXPO DESK Lite v2 (2026-11-10: UI 수정 9건 + 개발자 모드 RAW 삽입)
+   + EXPO FLOW AI 서버 연결판: [SERVER] 표시한 곳만 원본(leomessiisgod/AISAP lite v2, 6cdb036)과 다르다. 서버(window.EXPO_API.on)가 없으면 원본 그대로 동작한다.
    EXPO DESK Lite — 필수 기능(챗봇·업무현황 대시보드·업무지식 라이브러리 + 조건 선택)만 켠 경량 데모.
    켜는 화면은 LITE_ON 한 곳에서 관리해요. 다른 화면 코드는 남겨 두고 비활성 안내만 보여줘요.
    원본: EXPO DESK 서비스 데모 v3 — 서버 없이 동작하는 단일 페이지 앱.
@@ -14,7 +15,7 @@
     var done = {}; D.tasks.forEach(function (t) { if (t.done) done[t.id] = true; });
     var sub = {}; D.submissions.forEach(function (s) { sub[s.id] = s.status; });
     var cond = {}; D.conditions.forEach(function (c) { cond[c.id] = c.def; });
-    return { sideMini: false, role: null, theme: 'light', mode: 'approved', done: done, sub: sub, cond: cond, pre: { 'pre-biz': true, 'pre-profile': true, 'pre-privacy': true }, chats: [], active: null, nudge: true, req: {}, extraReq: [], inq: {}, iss: {}, log: [], assign: {}, sent: [], notiRead: {}, nudgeOff: {}, mails: [], mailDel: {}, cst: {} };
+    return { sideMini: false, role: null, theme: 'light', mode: 'approved', done: done, sub: sub, cond: cond, pre: { 'pre-biz': true, 'pre-profile': true, 'pre-privacy': true }, chats: [], active: null, nudge: true, srvCond: {}, req: {}, extraReq: [], inq: {}, iss: {}, log: [], assign: {}, sent: [], notiRead: {}, nudgeOff: {}, mails: [], mailDel: {}, cst: {} };
   }
   /* ---------- 개발자 모드: RAW 데이터 → DB 저장 ----------
      RawStore 한 곳에서만 저장해요. 지금은 브라우저 내장 DB(IndexedDB, 안 되면 localStorage),
@@ -134,6 +135,7 @@
 
   var S = fresh();
   try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
+  S.srvCond = S.srvCond || {}; /* [SERVER] */
   S.mode = 'approved';
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -153,6 +155,7 @@
     bell: '<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
     chev: '<path d="m9 6 6 6-6 6"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
@@ -174,10 +177,11 @@
   /* ---------- 유틸 ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
-  function days(d) { return Math.round((new Date(d + 'T00:00:00') - TODAY) / 864e5); }
-  function md(d) { var p = d.split('-'); return p[1] + '.' + p[2]; }
+  function days(d) { if (!d) return 9999; /* [SERVER] 마감 미정·충돌 */ return Math.round((new Date(d + 'T00:00:00') - TODAY) / 864e5); }
+  function md(d) { if (!d) return '—'; var p = d.split('-'); return p[1] + '.' + p[2]; }
   function ddayHtml(d, done) {
     if (done) return '<span class="dday past">완료</span>';
+    if (!d) return '<span class="dday soon" title="마감일이 문서마다 다르거나 표기가 없어 날짜를 고르지 않았어요">마감 확인 필요</span>'; /* [SERVER] */
     var n = days(d), cls = n < 0 ? 'urgent' : n <= 1 ? 'urgent' : n <= 7 ? 'soon' : '';
     return '<span class="dday ' + cls + '">' + (n < 0 ? '지남 ' + (-n) + '일' : n === 0 ? 'D-DAY' : 'D-' + n) + '</span>';
   }
@@ -194,6 +198,7 @@
     return '<button class="cite' + (kb ? ' kb' : '') + '" data-src="' + esc(JSON.stringify(src)) + '"><b>' + (prefix || '근거') + '</b>' + esc(shortLabel(src)) + '</button>';
   }
   function shortLabel(src) {
+    if (src.srv) { var own = /^(coex|aisap)-/.test(src.srv.doc_id || '') ? '코엑스 · ' : ''; return own + (src.srv.title || src.srv.doc_id || '').replace(/\s*\(.*\)$/, '').replace(/^코엑스 /, '').slice(0, 26) + (src.srv.page ? ' p.' + src.srv.page : ''); } /* [SERVER] */
     if (!src.chunk) return src.label;
     var c = chunk(src.chunk); if (!c) return src.chunk;
     var d = docOf(c.doc);
@@ -363,13 +368,11 @@
     var h;
     if (role === 'exhibitor') {
       var e = ex();
-      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0"><div class="ws-name">' + esc(e.name) + '</div><div class="ws-sub">' + esc(e.hall) + ' · 부스 ' + esc(e.booth) + '</div></div></div>'
-        + '<div class="row"><span class="role-pill ex">참가사</span><span class="pill ' + (isPre() ? 'warn' : 'ok') + '">' + esc(e.status) + '</span><span class="pill demo">데모</span></div></div>';
+      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0"><div class="ws-name">' + esc(e.name) + '</div></div></div></div>';   /* 2026-11-10 팀 피드백: 홀·부스·역할·데모 표시 삭제 */
     } else {
-      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0;flex:1"><div class="ws-name">' + esc(role === 'organizer' ? D.exhibitions.approved.name : '전시장 통합 관제') + '</div><div class="ws-sub">' + esc(role === 'organizer' ? 'Hall C · 참가사 ' + D.exhibitorsList.length + '곳' : 'Hall A·B·C·D · THE PLATZ') + '</div></div></div>'
-        + '<div class="row"><span class="role-pill ' + (role === 'organizer' ? 'org' : 'op') + '">' + rr.label + '</span><span class="pill demo">' + esc(rr.scen) + ' · 데모</span></div></div>';
+      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0;flex:1"><div class="ws-name">' + esc(role === 'organizer' ? D.exhibitions.approved.name : '전시장 통합 관제') + '</div></div></div></div>';
     }
-    h += '<label class="search">' + ic('search', ' width="16" height="16"') + '<span class="sr">검색</span><input id="side-search" placeholder="규정, 서류, 연락처 검색"></label><nav class="nav" aria-label="주 메뉴">';
+    h += '<nav class="nav" aria-label="주 메뉴">';   /* 2026-11-10 팀 피드백: 사이드바 검색란 삭제(질문은 AI 어시스턴트로) */
     Object.keys(groups).forEach(function (g) {
       h += '<div class="nav-h">' + g + '</div>';
       groups[g].forEach(function (k) {
@@ -384,7 +387,7 @@
       + '<button data-mode="pre" class="' + (isPre() ? 'on' : '') + '">참가 신청 전</button><button data-mode="approved" class="' + (!isPre() ? 'on' : '') + '">신청 승인 완료</button></div></div>'
       + (isPre() ? '' : '<a class="side-link" href="#booth" title="부스 App 열기">' + ic('phone', ' width="16" height="16"') + '<span>부스 App 열기</span> <span class="tag n" style="margin-left:auto">전시 기간</span></a>');
     h += '<button class="side-link" id="reset" title="데모 데이터 초기화">' + ic('reset', ' width="16" height="16"') + '<span>데모 데이터 초기화</span></button>'
-      + '<button class="side-link" data-act="logout" title="다른 역할로 로그인">' + ic('users', ' width="16" height="16"') + '<span>다른 역할로 로그인</span></button>'
+      + '<button class="side-link" data-act="logout" title="로그아웃">' + ic('users', ' width="16" height="16"') + '<span>로그아웃</span></button>'
       + '<div class="me"><div class="avatar">' + esc(rr.name.charAt(0)) + '</div><div><div style="font-weight:600;font-size:13px">' + esc(rr.name) + ' 매니저</div><div class="muted" style="font-size:11.5px">' + esc(rr.org) + ' · ' + rr.label + '</div></div></div></div>';
     return h;
   }
@@ -402,7 +405,7 @@
     $('.app').classList.toggle('side-mini', !!S.sideMini); var stg = $('[data-act=sidetg]'); if (stg) { stg.setAttribute('aria-label', S.sideMini ? '사이드바 펴기' : '사이드바 접기'); stg.title = stg.getAttribute('aria-label'); stg.setAttribute('aria-expanded', String(!S.sideMini)); }
     $('#side').classList.remove('open');
     var title = S.role === 'exhibitor' ? ex().name : S.role === 'organizer' ? D.exhibitions.approved.name : '전시장 운영본부';
-    $('#crumb').innerHTML = '<span class="role-pill ' + { exhibitor: 'ex', organizer: 'org', operator: 'op' }[S.role] + '">' + D.roles[S.role].label + '</span><span>' + esc(title) + '</span><span>/</span><b>' + R[cur].t + '</b>';
+    $('#crumb').innerHTML = '<span class="role-pill ' + { exhibitor: 'ex', organizer: 'org', operator: 'op' }[S.role] + '">' + D.roles[S.role].label + '</span><b>' + R[cur].t + '</b>';   /* 2026-11-10 팀 피드백: 제목은 한 번만(행사명은 본문에) */
     var c = $('#content');
     c.className = 'content';
     $('#main').dataset.route = cur;
@@ -411,7 +414,7 @@
     if (!off) { injectHelp(cur, c); markOff(c); }
     if (changed) c.classList.add('enter');
     paintBell();
-    if (cur === 'assistant') { c.style.padding = '0'; c.style.maxWidth = 'none'; } else { c.style.padding = ''; c.style.maxWidth = ''; }
+    if (cur === 'assistant') { c.style.padding = '0'; c.style.maxWidth = 'none'; fitAsst(); } else { c.style.padding = ''; c.style.maxWidth = ''; }
     mapRedraw = null;
     if (!off && AFTER[cur]) AFTER[cur]();
     renderFab(cur);
@@ -420,6 +423,28 @@
   }
 
   /* ---------- 화면: 홈 ---------- */
+  var FLOWS_SRV = [ /* [SERVER] 소싱인마켓 2026 실제 질문 */
+    { t: '서류 점검', i: 'check', cards: [
+      { i: 'doc', t: '우리 부스에 필요한 서류만 판정', d: '부스 유형·전기·급배수·반입품 조건으로 필수 서류를 가립니다', go: 'check' },
+      { i: 'cal', t: '참가신청·잔금 마감 확인', d: '문서마다 다른 마감일은 고르지 않고 출처별로 보여줍니다', q: '일반 참가신청 마감일은 언제인가요?' },
+      { i: 'check', t: '독립부스 필수 서류', d: '부대시설 신청서·장치공사 신고서·자체시공 서류', q: '독립부스는 어떤 서류를 꼭 내야 하나요?' },
+      { i: 'doc', t: '출입증 수령', d: '언제 어디서 받는지', q: '출입증은 언제 어디서 받나요?' } ] },
+    { t: '규정 확인', i: 'book', cards: [
+      { i: 'plug', t: '전기·인터넷 비용', d: '부대시설 공식 단가(VAT 별도)', q: '24시간 전기는 kW당 얼마인가요?' },
+      { i: 'plug', t: '급배수 시공 규정', d: '코엑스 등록 협력업체만 시공', q: '급배수 공사는 아무 업체나 해도 되나요?' },
+      { i: 'ruler', t: '조립부스 높이', d: '홈페이지와 매뉴얼이 달라 확정하지 않습니다', q: '조립부스 높이는 얼마인가요?' },
+      { i: 'alert', t: '화재·정전 시 행동요령', d: '코엑스 비상 시 운영 매뉴얼', q: '전시장에서 화재가 나면 어디로 신고하나요?' } ] },
+    { t: '반입·주차', i: 'truck', cards: [
+      { i: 'truck', t: '화물차 무료주차 조건', d: '준비·철거 기간 1톤 이상 화물차 3시간', q: '화물차량 주차 할인은 어떻게 받나요?' },
+      { i: 'map', t: '화물출입구 규격', d: '전시장 반입 차량 높이 기준', q: '전시장 화물출입구 규격은 얼마인가요?' },
+      { i: 'truck', t: '철거 시간', d: '주요일정과 준비사항 표기가 다릅니다', q: '철거는 몇 시부터 할 수 있나요?' },
+      { i: 'book', t: '보세 전시품 처리', d: '해외 반입 전시품의 전시 후 처리', q: '보세통관으로 전시품을 들여오면 전시가 끝난 뒤 어떻게 처리하나요?' } ] },
+    { t: '현장 운영', i: 'phone', cards: [
+      { i: 'phone', t: '20시 이후 야간작업', d: '준비 기간 연장 작업 신청', q: '준비 기간에 20시 이후 야간작업을 하려면 어떻게 하나요?' },
+      { i: 'doc', t: '공유기 사용 가능 여부', d: '부스 내 무선 공유기 규정', q: '부스에서 공유기를 써도 되나요?' },
+      { i: 'building', t: '비상 연락처', d: '안전상황실·홀매니저실', q: '비상 시 코엑스 안전상황실 전화번호는?' },
+      { i: 'check', t: '참관객 명단 제공', d: 'RF 시스템 신청 업체만', q: '참관객 명단(DB)을 받을 수 있나요?' } ] }
+  ];
   var FLOWS = [
     { t: '서류 점검', i: 'check', cards: [
       { i: 'check', t: '반려된 도면, 다시 내기 전에 점검', d: '반려 사유와 이용안내서 기준으로 수정본을 확인합니다', q: '도면 반려 사유 고치려면?' },
@@ -442,8 +467,14 @@
       { i: 'phone', t: '부스 App 미리보기', d: '리드 수집·현장 요청·현장 AI', go: 'booth' },
       { i: 'building', t: '편의시설 위치', d: '의무실·물품보관소·휠체어 대여', q: '의무실이랑 물품보관소 어디야?' } ] }
   ];
+  function condChips() { /* [SERVER] 현재 조건(점검 화면에서 답한 값) */
+    if (!(window.EXPO_API && EXPO_API.on) || S.role !== 'exhibitor') return '';
+    var defs = EXPO_API.conditions || [], out = [];
+    defs.forEach(function (c) { var v = S.srvCond[c.cond_key]; if (v == null || v === '' || v === false) return; out.push('<span class="chip on" title="AI 사전 점검에서 답한 조건">' + esc(EXPO_API.condLabel({ key: c.cond_key, label: c.label, value: v })) + '</span>'); });
+    return out.length ? out.join('') : '<a class="chip" href="#check" title="조건을 답하면 우리 부스 기준으로 답해요">조건 없음 · 점검에서 입력</a>';
+  }
   function composerHtml(id, ph) {
-    return '<div class="composer"><div class="chips"><span class="chip on"># 이 전시회 매뉴얼</span><span class="chip on"># COEX 규정·시설</span><span class="chip">@ ' + esc(S.role === 'exhibitor' ? ex().hall : S.role === 'organizer' ? 'Hall C' : '전 홀') + '</span></div>'
+    return '<div class="composer"><div class="chips"><span class="chip on"># 이 전시회 매뉴얼</span><span class="chip on"># COEX 규정·시설</span><span class="chip">@ ' + esc(S.role === 'exhibitor' ? ex().hall : S.role === 'organizer' ? 'Hall C' : '전 홀') + '</span>' + condChips() + '</div>'
       + '<label class="sr" for="' + id + '">질문</label><textarea id="' + id + '" rows="2" placeholder="' + esc(ph) + '"></textarea>'
       + '<div class="bar"><button class="icon-btn" style="width:30px;height:30px" data-act="attach" aria-label="파일 첨부">' + ic('clip') + '</button><span>문서 근거 · 쪽수 표시</span><span class="muted">· 확인 안 되면 확정하지 않음</span><button class="send" data-send="' + id + '" aria-label="보내기">' + ic('send', ' width="18" height="18"') + '</button></div></div>';
   }
@@ -455,36 +486,73 @@
     var total = D.tasks.length, doneN = total - tasks.length;
     var week = tasks.filter(function (t) { return days(t.due) <= 7; }).length;
     var f = FLOWS[homeFlow];
-    // 2. 전시 개막 D-day를 맨 위로
-    var h = '<section class="card"><div class="event"><div><div class="muted" style="font-size:12px">전시 개막까지</div><div class="dbig">D-' + dd + '</div><div class="muted tnum" style="font-size:12px">' + e.open.replace(/-/g, '.') + ' (수)</div></div>'
-      + '<div style="min-width:0"><div class="row"><h2 style="font-size:18px">' + esc(e.name) + '</h2><span class="pill demo">데모</span><span class="pill ok">' + esc(e.status) + '</span></div>'
-      + '<div class="ev-meta"><span>장소<b>코엑스 ' + esc(e.hall) + '</b></span><span>부스<b>' + esc(e.booth) + ' · ' + esc(e.boothSize) + '</b></span><span>설치<b class="tnum">' + e.install + '</b></span><span>전시<b class="tnum">' + e.show + '</b></span><span>철거<b class="tnum">' + e.teardown + '</b></span></div></div></div>'
+    /* 2026-11-10 팀 피드백 반영 홈: ① D-day(날짜 크게, 장소·부스만) ② 왼쪽 달력 | 오른쪽 KPI 2개(남은 할 일·필수 서류) + AI가 먼저 찾은 것
+       '미완료 할 일 · 마감순' 표는 빼고, '남은 할 일' 카드를 누르면 요약 창이 열린다(상세는 세부 일정표). 스크롤 없이 한눈에. */
+    var h = '<section class="card ev-card"><div class="event"><div class="ev-dday"><div class="muted" style="font-size:12px">전시 개막까지</div><div class="dbig">D-' + dd + '</div><div class="ev-date tnum">' + e.open.replace(/-/g, '.') + ' (' + '일월화수목금토'.charAt(new Date(e.open + 'T00:00:00').getDay()) + ') 개막</div></div>'
+      + '<div style="min-width:0"><div class="row"><h2 style="font-size:18px">' + esc(e.name) + '</h2><span class="pill ok">' + esc(e.status) + '</span></div>'
+      + '<div class="ev-meta"><span>장소<b>코엑스 ' + esc(e.hall) + '</b></span><span>부스<b>' + esc(String(e.booth).replace(/\s*\(데모\)/, '')) + ' · ' + esc(String(e.boothSize).replace(/\s*\(데모\)/, '')) + '</b></span></div></div></div>'
       + '<div class="phases">' + e.phases.map(function (p) { return '<div class="phase ' + p.state + '"><i></i><b>' + p.name + '</b><span class="tnum">' + p.date + '</span></div>'; }).join('') + '</div></section>';
 
-    // 2026-11-10: 인사·AI 입력창·시나리오 카드 구역은 사용자 요청으로 삭제 (질문은 오른쪽 아래 AI 어시스턴트로)
+    var srv = !!(window.EXPO_API && EXPO_API.on && SRV.check);
     var rej = D.submissions.filter(function (s) { return S.sub[s.id] === 'rejected'; }).length;
-    h += '<section class="grid g-4">'
-      + kpi('#submissions', '필수 제출 서류', reqDone, '/ ' + reqs.length + ' 완료', (rej ? '<span style="color:var(--bad)">반려 ' + rej + '건</span>' : '마감 임박 1건'), reqDone / reqs.length)
-      + kpi('#check', 'AI 사전 점검', '2', '건 대기', '눌러서 점검', null, true)
-      + kpi('#submissions', '기술지원 신청', '0', '/ 3 접수', '마감 11.16')
-      + kpi('#schedule', '남은 할 일', tasks.length, '/ ' + total + '건', '7일 내 마감 ' + week, doneN / total) + '</section>';
-
-    // 7. 긴 설명은 접고, 눌렀을 때만 펼치기
-    h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>미완료 할 일 · 마감순</h2><a class="link-row" href="#schedule">전체 체크리스트 →</a></div><div class="card-b table-wrap"><table class="stack"><thead><tr><th>할 일</th><th>담당</th><th>마감</th></tr></thead><tbody>'
-      + tasks.slice(0, 6).map(function (t) {
-        return '<tr class="xpbox"><td>' + xpBtn(esc(t.title) + (t.badge === 'rejected' ? ' <span class="pill bad">반려</span>' : t.badge === 'draft' ? ' <span class="pill warn">작성 중</span>' : '')) + '<div class="xp-more"><div class="t-desc">' + esc(t.desc) + '</div>' + (t.src ? '<div style="margin-top:6px">' + cite(t.src) + '</div>' : '') + '</div></td>'
-          + '<td data-l="담당">' + esc(t.owner) + '</td><td data-l="마감" class="tnum">' + md(t.due) + ' ' + ddayHtml(t.due) + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>'
-      + '<div class="card"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
-      + '<div class="verdict need xpbox">' + ic('alert', ' width="18" height="18" style="color:var(--bad);flex:none;margin-top:2px"') + '<div style="min-width:0">' + xpBtn('도면 수정본에 반려 사유 3개가 남아 있어요') + '<div class="xp-more"><div class="t-desc">통로 너비·벽면 이격거리·독립부스 색상 구분</div><button class="link-row" data-go="check" style="margin-top:4px">점검 결과 보기 →</button></div></div></div>'
-      + '<div class="verdict xpbox">' + ic('truck', ' width="18" height="18" style="color:var(--accent);flex:none;margin-top:2px"') + '<div style="min-width:0">' + xpBtn('HB-7 시연 장비 높이를 확인하세요') + '<div class="xp-more"><div class="t-desc">Hall C 북측 화물출입구 4개소는 모두 W 5.4m × H 5.0m입니다.</div><div style="margin-top:6px">' + cite({ chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }) + '</div></div></div></div>'
-      + '</div></div></section>';
-
-    // 8. 달력은 대시보드로
-    h += '<section class="card"><div class="card-h"><h2>2026년 11월 일정</h2><span class="pill acc">오늘 11.05</span></div><div class="card-b">' + calendar(2026, 10) + calLegend() + '</div></section>';
+    var kTodo = '<button type="button" class="card kpi kpi-btn" data-act="todopop" aria-haspopup="dialog" aria-expanded="false"><span class="k-l">남은 할 일</span><span class="k-v">' + tasks.length + ' <small>/ ' + total + '건</small></span>'
+      + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(doneN / Math.max(1, total) * 100) + '%"></div></div><span class="k-s">완료 ' + doneN + ' · 7일 내 마감 ' + week + ' · <span class="k-more">눌러서 요약 보기</span></span></button>';
+    var kReq = srv ? kpi('#check', '필수 서류(규칙 판정)', SRV.check.summary.required, '건', '필수 여부 확인 ' + (SRV.check.summary.level_conflicts || 0) + ' · 조건 미입력 ' + SRV.check.summary.pending, null, true) /* [SERVER] */
+      : kpi('#check', '필수 제출 서류', reqDone, '/ ' + reqs.length + ' 완료', (rej ? '<span style="color:var(--bad)">반려 ' + rej + '건</span>' : '마감 임박 1건'), reqDone / reqs.length);
+    var found = (window.EXPO_API && EXPO_API.on) ? ( /* [SERVER] 점검 결과에서 사람이 꼭 봐야 할 것 */
+        (SRV.check ? SRV.check.items.filter(function (i) { return (i.deadline && i.deadline.candidates) || i.judgement === '필수 여부 확인 필요'; }).slice(0, 2).map(function (i) {
+          return '<div class="verdict need xpbox">' + ic('alert', ' width="18" height="18" style="color:var(--warn,#c98a00);flex:none;margin-top:2px"') + '<div style="min-width:0;flex:1">' + xpBtn(esc(i.name)) + '<div class="xp-more"><div class="t-desc">' + (i.deadline && i.deadline.candidates ? '마감이 문서마다 달라요: ' + esc(i.deadline.candidates.join(' / ')) : '') + (i.judgement === '필수 여부 확인 필요' ? ' 필수/선택 표기가 문서마다 달라요: ' + esc(i.level_conflict.candidates.join(' / ')) : '') + ' → 사무국 확인 전에는 확정하지 않아요.</div><button class="link-row" data-go="check" style="margin-top:4px">점검 결과 보기 →</button></div></div></div>';
+        }).join('') : '<div class="muted" style="font-size:12.5px">점검 결과를 불러오는 중…</div>')
+        + '<button class="link-row" data-go="check">조건을 답하면 필수 서류가 정해져요 · AI 사전 점검 →</button>'
+      ) : (
+      '<div class="verdict need xpbox">' + ic('alert', ' width="18" height="18" style="color:var(--bad);flex:none;margin-top:2px"') + '<div style="min-width:0">' + xpBtn('도면 수정본에 반려 사유 3개가 남아 있어요') + '<div class="xp-more"><div class="t-desc">통로 너비·벽면 이격거리·독립부스 색상 구분</div><button class="link-row" data-go="check" style="margin-top:4px">점검 결과 보기 →</button></div></div></div>'
+      + '<div class="verdict xpbox">' + ic('truck', ' width="18" height="18" style="color:var(--accent);flex:none;margin-top:2px"') + '<div style="min-width:0">' + xpBtn('HB-7 시연 장비 높이를 확인하세요') + '<div class="xp-more"><div class="t-desc">Hall C 북측 화물출입구 4개소는 모두 W 5.4m × H 5.0m입니다.</div><div style="margin-top:6px">' + cite({ chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }) + '</div></div></div></div>');
+    var cm = calMonth();
+    h += '<section class="grid g-main home-main"><div class="card"><div class="card-h"><h2>' + cm[0] + '년 ' + (cm[1] + 1) + '월 일정</h2><div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><button class="btn sm" data-act="mytaskadd">' + ic('plus', ' width="14" height="14"') + '내 일정 추가</button></div></div><div class="card-b">' + calendar(cm[0], cm[1]) + calLegend() + '</div></div>'
+      + '<div class="home-side"><div class="grid g-2 kpi-pair">' + kTodo + kReq + '</div>'
+      + '<div class="card"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">' + found + '</div></div></div></section>';
     return h;
   };
-  function calLegend() { return '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div>'; }
+  /* 내 일정: 서버가 있으면 /api/my_tasks(세션별 저장), 없으면 이 브라우저에만 */
+  function myTasks() { return (window.EXPO_API && EXPO_API.on) ? (SRV.my || []) : (S.myTasks || []); }
+  function dayItems(key) {
+    var L = [];
+    myTasks().forEach(function (x) { if (x.date === key) L.push({ t: x.title, c: 'mine', id: x.id }); });
+    D.tasks.forEach(function (t) { if (t.due === key) L.push({ t: t.title, c: S.done[t.id] ? 'done' : 'task' }); });
+    D.calendarEvents.forEach(function (c) { if (c.date === key) L.push({ t: c.title, c: c.who }); });
+    return L;
+  }
+  function dayPopHtml(key) {
+    var p = key.split('-'), dw = '일월화수목금토'.charAt(new Date(key + 'T00:00:00').getDay()), L = dayItems(key);
+    var lbl = { mine: '내 일정', task: '우리 할 일', done: '완료', host: '주최사', coex: '코엑스', site: '현장', bad: '마감 임박' };
+    return '<div class="pop-h"><b>' + (+p[1]) + '월 ' + (+p[2]) + '일 (' + dw + ')</b><button class="icon-btn" data-act="popclose" aria-label="닫기">' + ic('x') + '</button></div>'
+      + '<div class="pop-list">' + (L.length ? L.map(function (e) { return '<div class="sum-row"><i class="sdot ev-dot ' + e.c + '"></i><span class="sum-t">' + esc(e.t) + '</span><span class="muted" style="font-size:11.5px">' + (lbl[e.c] || '') + '</span>' + (e.c === 'mine' ? '<button class="icon-btn sm" data-mydel="' + esc(String(e.id)) + '" data-day="' + key + '" aria-label="' + esc(e.t) + ' 삭제" title="삭제">' + ic('x', ' width="14" height="14"') + '</button>' : '') + '</div>'; }).join('') : '<p class="muted" style="font-size:13px;margin:4px 0">이 날은 일정이 없어요.</p>') + '</div>'
+      + myTaskForm(key);
+  }
+  function myTaskForm(key) {
+    return '<form class="my-form" id="my-form"><label class="sr" for="my-title">내 일정</label><input id="my-date" type="date" value="' + esc(key || D.today) + '" aria-label="날짜"><input id="my-title" maxlength="80" placeholder="예: 부스 그래픽 시안 확인" autocomplete="off"><button class="btn primary sm" type="submit">추가</button></form>'
+      + '<p class="muted" style="font-size:11.5px;margin:6px 0 0">' + ((window.EXPO_API && EXPO_API.on) ? '서버에 저장돼 다른 기기에서도 보여요.' : '서버가 없어 이 브라우저에만 저장돼요.') + ' 공식 마감·제출 상태와는 따로 관리돼요.</p>';
+  }
+  function addMyTask(date, title) {
+    if (window.EXPO_API && EXPO_API.on) return EXPO_API.addMyTask(date, title).then(function (r) { SRV.my = r.items; });
+    S.myTasks = (S.myTasks || []).concat([{ id: 'l' + Date.now(), date: date, title: title }]); save(); return Promise.resolve();
+  }
+  function delMyTask(id) {
+    if (window.EXPO_API && EXPO_API.on) return EXPO_API.delMyTask(id).then(function (r) { SRV.my = r.items; });
+    S.myTasks = (S.myTasks || []).filter(function (x) { return String(x.id) !== String(id); }); save(); return Promise.resolve();
+  }
+  function calMonth() { var p = (D.today || '2026-11-05').split('-'); return [+p[0], +p[1] - 1]; }
+  /* 남은 할 일 요약 창: 마감 빠른 순 5건, 상세는 세부 일정표 */
+  function todoPopHtml() {
+    var open = D.tasks.filter(function (t) { return !S.done[t.id]; }).sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : 1; });
+    var nConf = open.filter(function (t) { return !t.due; }).length;
+    return '<div class="pop-h"><b>미완료 할 일 ' + open.length + '건</b><button class="icon-btn" data-act="popclose" aria-label="닫기">' + ic('x') + '</button></div>'
+      + '<div class="todo-sum">' + STAGES.map(function (sg) { var n = open.filter(function (t) { return stageOf(t) === sg.k; }).length; return '<span class="stg-chip ' + sg.k + '">' + ic(sg.icon, ' width="13" height="13"') + sg.t + ' <b class="tnum">' + n + '</b></span>'; }).join('') + '</div>'
+      + '<div class="pop-list">' + (open.length ? open.slice(0, 6).map(function (t) { return '<div class="sum-row"><span class="sum-t">' + esc(t.title) + '</span>' + (t.due ? '<span class="tnum muted" style="font-size:12px">' + md(t.due) + '</span>' : '') + ddayHtml(t.due) + '</div>'; }).join('') : '<p class="muted" style="font-size:13px;margin:6px 0">남은 할 일이 없어요.</p>') + '</div>'
+      + (nConf ? '<p class="muted" style="font-size:12px;margin:6px 0 0">\'마감 확인 필요\' ' + nConf + '건은 문서마다 날짜가 달라 사무국 확인 전까지 날짜를 고르지 않았어요.</p>' : '')
+      + '<button class="btn primary sm" data-go="schedule" style="margin-top:10px;width:100%;justify-content:center">상세 내용 보기 · 세부 일정표 →</button>';
+  }
+  function calLegend() { return '<div class="legend" style="margin-top:10px"><span><i class="lg-mine"></i>내 일정</span><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div>'; }
   function xpBtn(label) { return '<button type="button" class="xp" data-xp="1" aria-expanded="false"><span class="t-title">' + label + '</span>' + ic('chev', ' width="14" height="14"') + '</button>'; }
   function kpi(href, l, v, small, sub, ratio, ai) {
     return '<a class="card kpi" href="' + href + '"><span class="k-l">' + l + (ai ? ' <span class="tag">AI</span>' : '') + '</span><span class="k-v">' + v + ' <small>' + small + '</small></span>'
@@ -521,25 +589,65 @@
     var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>체크하면 대시보드에 바로 반영돼요. 항목을 누르면 세부 내용이 열려요.</p></div><a class="btn sm" href="#home">' + ic('cal', ' width="15" height="15"') + '달력은 대시보드에서</a></div>'
       + utabs([['all', '전체', openAll.length], ['mine', '내 할 일', openAll.filter(function (t) { return t.owner === D.user.name; }).length], ['week', '7일 내 마감', openAll.filter(function (t) { return days(t.due) <= 7; }).length]], schedFilter, 'sf');
     h += '<section><div class="card"><div class="card-h"><h2>체크리스트</h2><span class="muted tnum">' + done.length + ' / ' + list.length + ' 완료</span></div><div class="card-b">'
-      + open.map(todoRow).join('') + (open.length ? '' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
+      + stageCards(open, done)
       + '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') + '</div></div></section>';
     return h;
   }
+  /* 2026-11-10 팀 결정(Q8-a): 할 일을 준비 단계 3개로 묶어 색 박스로 보여준다. 단계는 제출 항목 id로 정한다(서버 rules의 item id). */
+  var STAGES = [
+    { k: 'apply', t: '참가신청 마감', icon: 'send', phase: '참가신청 마감', ids: ['apply', 'deposit'], re: /참가신청|신청서 제출|계약금/ },
+    { k: 'fac', t: '부대시설·잔금', icon: 'plug', phase: '부대시설·잔금', ids: ['balance', 'facility', 'overtime'], re: /잔금|부대시설|전기|급배수|인터넷|시간 외/ },
+    { k: 'docs', t: '서류·점검', icon: 'doc', phase: '서류·점검', ids: null, re: null }
+  ];
+  function stageOf(t) {
+    var id = String(t.id || '').replace(/^srv-/, '');
+    for (var i = 0; i < 2; i++) { var s = STAGES[i]; if (s.ids.indexOf(id) >= 0 || (!t.srv && s.re.test(t.title || ''))) return s.k; }
+    return 'docs';
+  }
+  /* 2026-11-10 사용자 요청: 단계 박스를 Library 출처 탭처럼 카드 3개로. 카드를 누르면 그 단계 체크리스트가 아래로 펼쳐지고,
+     「접기」나 같은 카드를 다시 누르면 카드만 남는다. 넓은 화면은 카드 줄 아래, 좁은 화면(한 줄씩)은 누른 카드 바로 아래에 펼친다 */
+  var schStage = null;
+  function stageCards(open, done) {
+    var sel = STAGES.filter(function (sg) { return sg.k === schStage; })[0];
+    var h = '<div class="stg-cards">' + STAGES.map(function (sg, i) {
+      var n = open.filter(function (t) { return stageOf(t) === sg.k; }).length, d = done.filter(function (t) { return stageOf(t) === sg.k; }).length;
+      var ph = (ex().phases || []).filter(function (p) { return p.name === sg.phase; })[0], on = sg.k === schStage;
+      return '<button class="stg-card ' + sg.k + (on ? ' on' : '') + '" data-stg="' + sg.k + '" aria-expanded="' + on + '" aria-controls="stg-panel" style="order:' + (i * 2 + 1) + '">'
+        + '<span class="stg-ic">' + ic(sg.icon, ' width="16" height="16"') + '</span>'
+        + '<span class="stg-tx"><b>' + sg.t + '</b><small>' + (ph ? esc(ph.date) + (ph.state === 'now' ? ' · 지금 단계' : ph.state === 'done' ? ' · 지난 단계' : '') : '준비 단계') + '</small></span>'
+        + '<span class="stg-cnt"><b class="tnum">' + n + '</b><small>남음' + (d ? ' · 완료 ' + d : '') + '</small></span>'
+        + '<span class="stg-chev">' + ic('chev', ' width="16" height="16"') + '</span></button>';
+    }).join('');
+    if (sel) {
+      var i = STAGES.indexOf(sel), items = open.filter(function (t) { return stageOf(t) === sel.k; });
+      h += '<section id="stg-panel" class="stg-panel ' + sel.k + '" style="--mo:' + (i * 2 + 2) + '" aria-label="' + sel.t + ' 체크리스트">'
+        + '<div class="stg-ph"><b>' + sel.t + '</b><span class="stg-n tnum">' + items.length + '건</span><button class="btn sm ghost" data-stg="" aria-label="' + sel.t + ' 체크리스트 접기">접기<span class="stg-up">' + ic('chev', ' width="14" height="14"') + '</span></button></div>'
+        + (items.length ? items.map(todoRow).join('') : '<p class="muted" style="font-size:12.5px;margin:10px 4px">' + (open.length ? '이 단계의 남은 할 일이 없어요.' : '조건에 맞는 할 일이 없어요. 모두 끝냈거나 다른 담당자의 일이에요.') + '</p>') + '</section>';
+    }
+    return h + '</div>' + (sel ? '' : '<p class="muted stg-hint">카드를 누르면 그 단계의 체크리스트가 펼쳐져요.</p>');
+  }
+  function stageBox(sg, open) {
+    var ph = (ex().phases || []).filter(function (p) { return p.name === sg.phase; })[0];
+    return '<section class="stg-box ' + sg.k + '"><div class="stg-h"><span class="stg-ic">' + ic(sg.icon, ' width="16" height="16"') + '</span><b>' + sg.t + '</b>' + (ph ? '<span class="tnum muted" style="font-size:12px">' + esc(ph.date) + (ph.state === 'now' ? ' · 지금 단계' : ph.state === 'done' ? ' · 지난 단계' : '') + '</span>' : '') + '<span class="stg-n tnum">' + open.length + '건</span></div>'
+      + (open.length ? open.map(todoRow).join('') : '<p class="muted" style="font-size:12.5px;margin:8px 4px">이 단계의 남은 할 일이 없어요.</p>') + '</section>';
+  }
   function todoRow(t) {
     var d = !!S.done[t.id];
-    return '<div class="todo xpbox' + (d ? ' done' : '') + '"><input type="checkbox" id="task-' + t.id + '" data-task="' + t.id + '"' + (d ? ' checked' : '') + ' aria-label="' + esc(t.title) + ' 완료"><div class="tx">' + xpBtn(esc(t.title) + (t.badge === 'rejected' && !d ? ' <span class="pill bad">반려</span>' : '')) + '<div class="xp-more"><div class="t-desc">' + esc(t.desc) + '</div>' + (t.src ? '<div style="margin-top:6px">' + cite(t.src) + '</div>' : '') + '</div></div>'
+    return '<div class="todo xpbox' + (d ? ' done' : '') + '"><input type="checkbox" id="task-' + t.id + '" data-task="' + t.id + '"' + (d ? ' checked' : '') + ' aria-label="' + esc(t.title) + ' 완료"><div class="tx">' + xpBtn(esc(t.title) + (t.badge === 'rejected' && !d ? ' <span class="pill bad">반려</span>' : t.badge === 'conflict' ? ' <span class="pill warn">마감 문서마다 다름</span>' : t.badge === 'ask' ? ' <span class="pill">조건 확인</span>' : t.badge === 'level' ? ' <span class="pill warn">필수 여부 확인</span>' : '') /* [SERVER] */) + '<div class="xp-more"><div class="t-desc">' + esc(t.desc) + '</div>' + (t.src ? '<div style="margin-top:6px">' + cite(t.src) + '</div>' : '') + '</div></div>'
       + '<div class="side-meta"><span class="tnum">' + md(t.due) + ' · ' + esc(t.owner) + '</span>' + ddayHtml(t.due, d) + '</div></div>';
   }
   function calendar(y, m) {
     var first = new Date(y, m, 1), start = first.getDay(), dim = new Date(y, m + 1, 0).getDate();
     var ev = {};
-    D.tasks.forEach(function (t) { (ev[t.due] = ev[t.due] || []).push({ t: t.title, c: S.done[t.id] ? 'done' : days(t.due) <= 1 ? 'bad' : '' }); });
+    D.tasks.forEach(function (t) { if (!t.due) return; /* [SERVER] 마감 충돌은 달력에 찍지 않는다 */ (ev[t.due] = ev[t.due] || []).push({ t: t.title, c: S.done[t.id] ? 'done' : days(t.due) <= 1 ? 'bad' : '' }); });
     D.calendarEvents.forEach(function (c) { (ev[c.date] = ev[c.date] || []).push({ t: c.title, c: c.who }); });
+    myTasks().forEach(function (x) { (ev[x.date] = ev[x.date] || []).unshift({ t: x.title, c: 'mine' }); });   /* 2026-11-10: 사용자가 넣은 내 일정 */
     var h = '<div class="cal">' + '일월화수목금토'.split('').map(function (d) { return '<div class="dow">' + d + '</div>'; }).join('');
     for (var i = 0; i < start; i++) h += '<div class="out"></div>';
     for (var d = 1; d <= dim; d++) {
       var key = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      h += '<div class="' + (key === D.today ? 'today' : '') + '"><span class="d">' + d + '</span>' + (ev[key] || []).map(function (e) { return '<span class="ev ' + (e.c === 'done' ? '' : e.c) + '" title="' + esc(e.t) + '"' + (e.c === 'done' ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + esc(e.t) + '</span>'; }).join('') + '</div>';
+      var L = ev[key] || [];
+      h += '<div class="cday' + (key === D.today ? ' today' : '') + '" data-day="' + key + '" role="button" tabindex="0" aria-label="' + (m + 1) + '월 ' + d + '일 일정 ' + L.length + '건 · 눌러서 보기·추가"><span class="d">' + d + '</span>' + L.slice(0, 3).map(function (e) { return '<span class="ev ' + (e.c === 'done' ? '' : e.c) + '" title="' + esc(e.t) + '"' + (e.c === 'done' ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + esc(e.t) + '</span>'; }).join('') + (L.length > 3 ? '<span class="ev-more">+' + (L.length - 3) + '건</span>' : '') + '</div>';
     }
     var rest = (7 - (start + dim) % 7) % 7; for (i = 0; i < rest; i++) h += '<div class="out"></div>';
     return h + '</div>';
@@ -577,7 +685,92 @@
   }
 
   /* ---------- 화면: AI 사전 점검 (제출 전 점검 + 조건별 필수 판정) ---------- */
+  /* [SERVER] Library: 분류·검색 상태 */
+  var LIB = { summary: null, category: '', q: '', docs: null, busy: false, contacts: null };
+  function loadLib() {
+    if (!(window.EXPO_API && EXPO_API.on)) return;
+    LIB.busy = true;
+    var o = { category: LIB.category || null, q: LIB.q || null };
+    Promise.all([LIB.summary ? Promise.resolve(LIB.summary) : EXPO_API.library(), EXPO_API.docs(o), EXPO_API.docsCoex(o)]).then(function (r) {
+      LIB.summary = r[0]; var ids = {}; LIB.docs = r[1].concat(r[2]).filter(function (d) { if (ids[d.doc_id]) return false; ids[d.doc_id] = 1; return true; }); LIB.busy = false;
+      if (LIB.q) { LIB.docs = LIB.docs.map(function (d, i) { return [d.match ? 1 : 0, i, d]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }); } /* 제목·주제가 맞는 문서(행사·코엑스 모두)를 본문 검색 결과보다 앞에 */
+      if (route() === 'library') { var had = document.activeElement && document.activeElement.id === 'lib-q'; render(); if (had) { var el = $('#lib-q'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } } }
+    }).catch(function () { LIB.busy = false; LIB.docs = []; if (route() === 'library') render(); });
+  }
+  /* [SERVER] ② 조건별 필수 판정 + ① 제출 전 점검 — 서버 /api/judge, /api/checklist */
+  var SRV = { judge: null, check: null, busy: false, err: null, notices: null, my: [] };
+  function srvCondInput(c) {
+    var v = S.srvCond[c.cond_key];
+    if (c.type === 'enum') return '<select data-scond="' + c.cond_key + '"><option value="">모름</option>' + (c.options || []).map(function (o) { return '<option' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+    if (c.type === 'number') return '<input type="number" min="0" step="0.5" style="width:84px" data-scond="' + c.cond_key + '" value="' + (v == null ? '' : v) + '" placeholder="kW">';
+    return '<span class="yn" role="group"><button data-scond="' + c.cond_key + '" data-v="1" class="' + (v === true ? 'on' : '') + '">예</button><button data-scond="' + c.cond_key + '" data-v="0" class="' + (v === false ? 'on' : '') + '">아니오</button><button data-scond="' + c.cond_key + '" data-v="" class="' + (v == null ? 'on' : '') + '">모름</button></span>';
+  }
+  function runJudge() {
+    SRV.busy = true; SRV.err = null; render();
+    var cond = {}; Object.keys(S.srvCond).forEach(function (k) { if (S.srvCond[k] != null && S.srvCond[k] !== '') cond[k] = S.srvCond[k]; });
+    EXPO_API.setProfile(cond).catch(function () {});  // 조건을 서버에도 저장(세션별)
+    Promise.all([EXPO_API.judge(cond, D.today), EXPO_API.checklist(cond, D.today)]).then(function (r) {
+      SRV.judge = r[0]; SRV.check = r[1]; SRV.busy = false;
+      D.tasks = EXPO_API.mapTasks(r[1].items); checkStep = 'result'; save(); render(); window.scrollTo(0, 0); toast('팀 DB 규칙으로 판정했어요 · 필수 ' + r[0].summary.required + '건, 추가 질문 ' + r[0].summary.pending + '건');
+    }).catch(function (e) { SRV.busy = false; SRV.err = e.message + (e.detail && e.detail.errors ? ' — ' + e.detail.errors.map(function (x) { return x.key + ': ' + x.reason; }).join(', ') : ''); render(); });
+  }
+  /* 2026-11-10 팀 결정(Q9·Q10): AI 사전 점검을 2단계로.
+     1단계 조건별 필수 판정 = "우리 부스에 이 서류가 필요한가?" (조건 답하기 → 필수/조건부/확인 필요/추가 질문)
+     2단계 제출 전 점검 = "필요한 서류를 언제까지·어디에·얼마에?" + 규칙 리스크(마감 임박·지남, 문서마다 다른 마감, 필수 여부 확인, 조건 미입력, 독립부스 전기)
+     서류 파일 내용 검증은 하지 않는다(팀 결정안 7: MVP 범위 밖). */
+  var checkStep = null;
+  function checkRisks(ck) {
+    var R = [], it = ck.items || [], cond = S.srvCond || {};
+    var past = it.filter(function (i) { return i.days_left != null && i.days_left < 0 && !S.done['srv-' + i.id]; });
+    var soon = it.filter(function (i) { return i.days_left != null && i.days_left >= 0 && i.days_left <= 7 && !S.done['srv-' + i.id]; });
+    var conf = it.filter(function (i) { return i.deadline && i.deadline.candidates; });
+    var lvl = it.filter(function (i) { return i.judgement === '필수 여부 확인 필요'; });
+    var ask = it.filter(function (i) { return i.judgement === '추가 질문'; });
+    if (cond.booth === '독립' && !(+cond.power_kw >= 1)) R.push({ lv: 'high', t: '독립부스는 기본 전력이 없어요', d: '최소 1kW 이상 전기 신청이 필요해요. 1단계에서 추가 전기(kW)를 넣어 주세요.', go: 'cond' });
+    if (past.length) R.push({ lv: 'high', t: '마감이 지난 항목 ' + past.length + '건', d: past.map(function (i) { return i.name; }).join(', ') + ' · 늦은 제출이 되는지 사무국에 확인하세요.' });
+    if (soon.length) R.push({ lv: 'high', t: '7일 안에 마감 ' + soon.length + '건', d: soon.map(function (i) { return i.name + ' (' + (i.dday || '') + ')'; }).join(', ') });
+    if (conf.length) R.push({ lv: 'mid', t: '마감이 문서마다 다른 항목 ' + conf.length + '건', d: conf.map(function (i) { return i.name; }).join(', ') + ' · 날짜를 고르지 않았어요. 사무국 확인 전에는 가장 이른 날짜에 맞춰 준비하세요.' });
+    if (lvl.length) R.push({ lv: 'mid', t: '필수 여부가 문서마다 다른 항목 ' + lvl.length + '건', d: lvl.map(function (i) { return i.name; }).join(', ') });
+    if (ask.length) R.push({ lv: 'info', t: '조건을 답하지 않아 정해지지 않은 항목 ' + ask.length + '건', d: '1단계에서 답하면 필요한지 바로 정해져요.', go: 'cond' });
+    return R;
+  }
+  function viewCheckServer() {
+    var conds = EXPO_API.conditions || [], j = SRV.judge, ck = SRV.check;
+    var step = checkStep || (j ? 'result' : 'cond');
+    var answered = conds.filter(function (c) { var v = S.srvCond[c.cond_key]; return v != null && v !== ''; }).length;
+    var h = '<div class="page-h"><div><h1>AI 사전 점검 <span class="pill acc">팀 DB</span></h1><p>조건을 답하면 우리 부스에 필요한 서류를 규칙으로 정하고, 그 서류의 마감·제출처·참고 견적과 놓치기 쉬운 위험을 보여줘요. 모르는 조건은 짐작하지 않아요.</p></div></div>';
+    h += '<div class="steps2" role="tablist" aria-label="점검 단계"><button role="tab" data-cstep="cond" aria-selected="' + (step === 'cond') + '" class="' + (step === 'cond' ? 'on' : '') + '"><span class="sn">1</span><span><b>조건별 필수 판정</b><small>우리 부스에 이 서류가 필요한가? · 답한 조건 ' + answered + '/' + conds.length + '</small></span></button>'
+      + '<span class="steps2-arrow" aria-hidden="true">→</span><button role="tab" data-cstep="result" aria-selected="' + (step === 'result') + '" class="' + (step === 'result' ? 'on' : '') + '"' + (ck ? '' : ' disabled') + '><span class="sn">2</span><span><b>제출 전 점검</b><small>언제까지·어디에·얼마에? + 위험 표시</small></span></button></div>';
+    if (step === 'cond') {
+      h += '<section class="card"><div class="card-h"><h2>1. 우리 부스 조건 답하기</h2><span class="tag">규칙 · ' + esc(ex().short) + '</span></div><div class="card-b">'
+        + '<p class="muted" style="margin:0 0 6px;font-size:12.5px">아는 것만 답하세요. \'모름\'으로 두면 그 서류는 \'추가 질문\'으로 남고, 짐작해서 필수로 정하지 않아요.</p><div class="q-grid">'
+        + conds.map(function (c) { return '<div class="q-row"><span style="font-size:13.5px">' + esc(c.label) + (c.help ? ' <span class="muted" style="font-size:12px">' + esc(c.help) + '</span>' : '') + '</span>' + srvCondInput(c) + '</div>'; }).join('') + '</div>'
+        + '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="judge"' + (SRV.busy ? ' disabled' : '') + '>' + ic('check') + (SRV.busy ? '판정 중…' : '판정하고 결과 보기 →') + '</button>' + (SRV.err ? '<span class="pill bad">' + esc(SRV.err) + '</span>' : '') + '</div></div></section>';
+      return h;
+    }
+    if (!ck) return h + '<div class="card">' + emptyState('check', '아직 결과가 없어요', '1단계에서 조건을 답하고 판정해 주세요.', ['<button class="btn sm primary" data-cstep="cond">조건 답하기</button>']) + '</div>';
+    var risks = checkRisks(ck);
+    h += '<section class="card"><div class="card-h"><h2>놓치기 쉬운 위험 ' + risks.length + '건</h2><span class="tag">규칙</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:8px">'
+      + (risks.length ? risks.map(function (r) { return '<div class="risk ' + r.lv + '">' + ic(r.lv === 'info' ? 'check' : 'alert', ' width="18" height="18"') + '<div style="flex:1;min-width:0"><b>' + esc(r.t) + '</b><div class="t-desc">' + esc(r.d) + '</div></div>' + (r.go ? '<button class="btn sm" data-cstep="' + r.go + '">조건 답하기</button>' : '') + '</div>'; }).join('') : '<p class="muted" style="font-size:13px;margin:0">지금 조건으로는 눈에 띄는 위험이 없어요.</p>')
+      + '<p class="muted" style="font-size:12px;margin:2px 0 0">EMS 제출 상태는 연동되지 않아 모든 항목이 \'제출 여부 확인 필요\'예요. 서류 파일의 내용 검사는 하지 않아요.</p></div></section>';
+    var order = { '필수': 0, '조건부 필수(해당)': 1, '필수 여부 확인 필요': 2, '추가 질문': 3, '선택': 4 };
+    var items = ck.items.filter(function (i) { return i.judgement !== '해당 없음'; }).slice().sort(function (a, b) { return (order[a.judgement] == null ? 9 : order[a.judgement]) - (order[b.judgement] == null ? 9 : order[b.judgement]); });
+    var jcls = function (jv) { return jv === '필수' || jv === '조건부 필수(해당)' ? 'acc' : jv === '필수 여부 확인 필요' ? 'warn' : ''; };
+    h += '<section class="card"><div class="card-h"><h2>필요한 서류 ' + items.length + '건</h2><span class="muted" style="font-size:12.5px">필수 ' + ck.summary.required + ' · 확인 필요 ' + (ck.summary.level_conflicts || 0) + ' · 추가 질문 ' + ck.summary.pending + (ck.summary.not_applicable ? ' · 해당 없음 ' + ck.summary.not_applicable : '') + '</span></div><div class="table-wrap"><table class="stack chk-t"><thead><tr><th>서류</th><th>판정</th><th>마감</th><th>제출처</th><th>서식·근거</th></tr></thead><tbody>'
+      + items.map(function (i) { var dl = i.deadline || {};
+        return '<tr><td><b>' + esc(i.name) + '</b><div class="muted" style="font-size:12px">' + esc(i.role || '') + '</div></td><td data-l="판정"><span class="pill ' + jcls(i.judgement) + '">' + esc(i.judgement) + '</span></td>'
+          + '<td data-l="마감" class="tnum" style="font-size:12.5px">' + (dl.candidates ? '<span class="dday soon">문서마다 다름</span><div class="muted">' + esc(dl.candidates.join(' / ')) + '</div>' : dl.date ? esc(dl.raw || dl.date) + '<div>' + ddayHtml(dl.date, S.done['srv-' + i.id]) + '</div>' : '<span class="muted">표기 없음</span>') + '</td>'
+          + '<td data-l="제출처" style="font-size:12.5px">' + esc(i.where || '—') + '</td>'
+          + '<td data-l="서식·근거"><div class="row" style="gap:4px">' + (i.forms && i.forms.length ? '<span class="pill">서식 ' + i.forms.length + '</span>' : '') + (i.evidence || []).slice(0, 2).map(function (ev2, k) { return cite({ srv: { doc_id: ev2.doc_id, title: ev2.title, page: ev2.loc, quote: ev2.quote } }, String(k + 1)); }).join('') + '</div></td></tr>';
+      }).join('') + '</tbody></table></div></section>';
+    var est = ck.estimate || { lines: [], total: 0, missing: [] };
+    h += '<section class="grid g-2"><div class="card"><div class="card-h"><h2>참고 견적</h2><span class="muted" style="font-size:12px">공식 단가 · VAT 별도</span></div><div class="card-b">' + (est.lines.length ? '<table class="conf-t"><tbody>' + est.lines.map(function (l) { return '<tr><td>' + esc(l.name) + '</td><td class="tnum" style="text-align:right">' + l.amount.toLocaleString() + '원</td></tr>'; }).join('') + '<tr><td><b>합계</b></td><td class="tnum" style="text-align:right"><b>' + est.total.toLocaleString() + '원</b></td></tr></tbody></table>' : '<p class="muted" style="font-size:12.5px;margin:0">전기·인터넷·급배수 조건을 넣으면 참고 견적이 나와요.</p>') + (est.missing && est.missing.length ? '<p class="muted" style="font-size:12px">단가 미확인: ' + esc(est.missing.join(', ')) + '</p>' : '') + '<p class="muted" style="font-size:12px;margin:8px 0 0">실제 청구는 사무국 인보이스 기준이에요.</p></div></div>'
+      + '<div class="card"><div class="card-h"><h2>관련 서식</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:6px">' + (ck.items.filter(function (i) { return i.forms && i.forms.length && i.judgement !== '해당 없음'; }).map(function (i) { return '<div class="t-desc"><b>' + esc(i.name) + '</b> · ' + i.forms.map(function (f) { return esc(f.name) + (f.fields ? ' (기재 항목 ' + f.fields.length + '개)' : ''); }).join(', ') + '</div>'; }).join('') || '<p class="muted" style="font-size:12.5px;margin:0">연결된 서식이 없어요.</p>') + '</div></div></section>';
+    h += '<div class="row"><button class="btn" data-cstep="cond">← 조건 다시 답하기</button><a class="btn" href="#schedule">세부 일정표에서 챙기기 →</a></div>';
+    return h;
+  }
   function viewCheck() {
+    if (window.EXPO_API && EXPO_API.on) return viewCheckServer(); /* [SERVER] */
     var pc = D.precheck[checkSel], sub = D.submissions.filter(function (s) { return s.id === checkSel; })[0];
     var pct = Math.round(pc.score / pc.total * 100);
     var needed = D.conditions.filter(function (c) { return S.cond[c.id]; });
@@ -596,17 +789,67 @@
   }
 
   /* ---------- 화면: Library ---------- */
+  /* 2026-11-10 팀 결정(Q12-a·Q14-a): Library는 출처로 먼저 나눈다(소싱인마켓 2026 공식 자료 / 코엑스 규정·안내).
+     원문·문서·도면·연락처는 그 안의 종류 필터. 자료는 역할과 상관없이 같고, 처음 열리는 출처 탭과 추천 자료만 역할마다 다르다. */
+  var libSrc = null;
+  var LIB_REC = { exhibitor: [/참가기업 매뉴얼/, /EMS 매뉴얼/, /공식 FAQ/], organizer: [/주요일정|주요 일정/, /참가기업 매뉴얼/, /공지/], operator: [/이용 ?안내서/, /시설운영규정/, /비상|안전/] };
+  function libRecs() {
+    var L = (EXPO_API.documents || []).filter(function (d) { return d.event_id === EXPO_API.event || d.event_id === 'coex'; }), out = [];
+    (LIB_REC[S.role] || []).forEach(function (re) { var d = L.filter(function (x) { return re.test(x.title) && out.indexOf(x) < 0; })[0]; if (d) out.push(d); });
+    return out;
+  }
   function viewLibrary() {
-    var kb = DOCS.filter(function (d) { return d.ds === 'web'; }), dw = DOCS.filter(function (d) { return d.ds === 'dwg'; }), rw = DOCS.filter(function (d) { return d.ds === 'raw'; });
-    var tabs = [['all', '전체', D.guides.length + kb.length + dw.length + D.contacts.length + rw.length], ['guide', '안내서·규정', D.guides.length], ['web', 'COEX 웹 지식', kb.length], ['dwg', '도면', dw.length], ['tel', '연락처', D.contacts.length]].concat(rw.length ? [['raw', 'RAW 삽입', rw.length]] : []);
-    var h = '<div class="page-h"><div><h1>Library</h1><p>AI 답변의 근거가 되는 문서예요. 상태 배지로 검증 단계를 함께 보여줘요.</p></div><span class="muted" style="font-size:12.5px">AISAP 정제 데이터셋 · 청크 ' + CH.length + '개</span></div>';
+    var srvOn = !!(window.EXPO_API && EXPO_API.on);
+    if (!libSrc) libSrc = S.role === 'operator' ? 'coex' : 'event';
+    var inSrc = function (evId) { return libSrc === 'all' || (libSrc === 'coex' ? evId === 'coex' : evId !== 'coex'); };
+    var coexOn = libSrc !== 'event';
+    var kb = coexOn ? DOCS.filter(function (d) { return d.ds === 'web'; }) : [], dw = coexOn ? DOCS.filter(function (d) { return d.ds === 'dwg'; }) : [], rw = libSrc === 'all' ? DOCS.filter(function (d) { return d.ds === 'raw'; }) : [];
+    var dbN = srvOn ? (EXPO_API.documents || []).filter(function (d) { return (d.event_id === EXPO_API.event || d.event_id === 'coex') && inSrc(d.event_id); }).length : 0; /* [SERVER] */
+    var contacts = coexOn ? D.contacts : [];
+    /* [SERVER] 원문 파일(PDF·HWP·DOCX…)이 연결된 문서 — 데모 '안내서·규정' 카드 대신 맨 위에 보여준다. 카드의 「원문 열기 ↗」가 바로 파일을 연다 */
+    var og = srvOn ? (EXPO_API.documents || []).filter(function (d) { return d.original && (d.event_id === EXPO_API.event || d.event_id === 'coex') && inSrc(d.event_id); }) : [];
+    og.sort(function (a, b) { return (a.event_id === 'coex') - (b.event_id === 'coex') || /도면/.test(a.category || '') - /도면/.test(b.category || '') || (a.original_ext !== 'pdf') - (b.original_ext !== 'pdf') || String(a.title).localeCompare(String(b.title), 'ko'); });
+    if (srvOn && libFilter === 'guide') libFilter = 'orig';
+    var nGuide = srvOn ? 0 : D.guides.length;
+    var srvC = srvOn && LIB.contacts && LIB.contacts.length ? LIB.contacts.filter(function (c) { return inSrc(c.event_scope); }) : null, nTel = srvC ? srvC.length : contacts.length;
+    var tabs = [['all', '전체', nGuide + kb.length + dw.length + nTel + rw.length + dbN]].concat(og.length ? [['orig', '원문 파일', og.length]] : []).concat(dbN ? [['db', '공식 문서', dbN]] : []).concat(srvOn ? [] : [['guide', '안내서·규정', D.guides.length]]).concat(kb.length ? [['web', 'COEX 웹 지식', kb.length]] : []).concat(dw.length ? [['dwg', '도면', dw.length]] : []).concat(nTel ? [['tel', '연락처', nTel]] : []).concat(rw.length ? [['raw', 'RAW 삽입', rw.length]] : []);
+    if (!tabs.some(function (t) { return t[0] === libFilter; })) libFilter = 'all';
+    var h = '<div class="page-h"><div><h1>Library</h1><p>AI 답변의 근거가 되는 공식 자료예요. 카드를 누르면 요약·본문·원문을 한 번에 볼 수 있어요.</p></div><span class="muted" style="font-size:12.5px">AISAP 정제 데이터셋 · 청크 ' + CH.length + '개</span></div>';
+    h += '<div class="src-tabs" role="tablist" aria-label="출처">' + [['event', ex().short + ' 공식 자료', '주최사 매뉴얼·공지·FAQ'], ['coex', '코엑스 규정·안내', '이용안내서·시설 규정·도면·연락처'], ['all', '전체', '두 출처 모두']].map(function (s) { return '<button role="tab" data-lsrc="' + s[0] + '" aria-selected="' + (libSrc === s[0]) + '" class="' + (libSrc === s[0] ? 'on' : '') + '"><b>' + esc(s[1]) + '</b><small>' + s[2] + '</small></button>'; }).join('') + '</div>';
+    var recs = srvOn ? libRecs() : [];
+    if (recs.length) h += '<div class="lib-rec"><span class="muted" style="font-size:12.5px">' + esc((D.roles[S.role] || {}).label || '') + '에게 자주 쓰는 자료</span>' + recs.map(function (d) { return '<button class="chip" data-srvdoc="' + esc(d.doc_id) + '">' + ic('book', ' width="13" height="13"') + esc(d.title.replace(/\s*\(Sourcing in Market 2026\)/, '')) + '</button>'; }).join('') + '</div>';
     h += '<div class="filters">' + tabs.map(function (t) { return '<button data-lf="' + t[0] + '" class="' + (libFilter === t[0] ? 'on' : '') + '">' + t[1] + '<em class="tnum">' + t[2] + '</em></button>'; }).join('') + '</div>';
     function grid(title, items) { return '<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:15px">' + title + '</h2><div class="grid g-3">' + items + '</div></section>'; }
-    if (libFilter === 'all' || libFilter === 'guide') h += grid('안내서·규정', D.guides.map(function (g) { return '<button class="doc" data-act="pdf"><span class="kind">' + g.kind + (g.pages ? ' · ' + g.pages + '쪽' : '') + '</span><b>' + esc(g.title) + '</b><p>' + esc(g.desc) + '</p><span class="row">' + (g.demo ? '<span class="pill demo">데모</span>' : '<span class="pill">원문 PDF 연동 예정</span>') + '</span></button>'; }).join(''));
+    if (og.length && (libFilter === 'all' || libFilter === 'orig')) h += grid('원문 파일 <span class="muted" style="font-weight:500;font-size:12.5px">공식 자료 원본 ' + og.length + '건 · 「원문 열기 ↗」를 누르면 새 탭에서 열려요</span>', og.map(function (d) {
+      var u = EXPO_API.base + '/api/documents/' + encodeURIComponent(d.doc_id) + '/file', ext = (d.original_ext || '').toUpperCase() || '파일';
+      return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc(ext) + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.original_name && d.original_name !== d.title ? d.original_name : (d.category || '')) + '</p><span class="row"><span class="pill acc" data-orig="' + esc(u) + '" title="원문 파일을 새 탭에서 열기">원문 ' + esc(ext) + ' 열기 ↗</span><span class="pill">목차·근거 보기</span></span></button>';
+    }).join(''));
+    if (!srvOn && (libFilter === 'all' || libFilter === 'guide')) h += grid('안내서·규정', D.guides.map(function (g) { return '<button class="doc" data-act="pdf"><span class="kind">' + g.kind + (g.pages ? ' · ' + g.pages + '쪽' : '') + '</span><b>' + esc(g.title) + '</b><p>' + esc(g.desc) + '</p><span class="row">' + (g.demo ? '<span class="pill demo">데모</span>' : '<span class="pill">원문 PDF 연동 예정</span>') + '</span></button>'; }).join(''));
     if (rw.length && (libFilter === 'all' || libFilter === 'raw')) h += grid('RAW 삽입 데이터 <span class="muted" style="font-weight:500;font-size:12.5px">개발자 모드 · 이 브라우저에만 저장</span>', rw.map(function (d) { return '<button class="doc" data-doc="' + esc(d.id) + '"><span class="kind">RAW · ' + esc(String(d.cat).split('.')[0]) + ' · 청크 ' + d.chunks + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.type) + (d.operator ? ' · ' + esc(d.operator) : '') + '</p><span class="row">' + valPill(d.status) + (d.date ? '<span class="muted tnum" style="font-size:12px">' + esc(d.date) + '</span>' : '') + '</span></button>'; }).join(''));
-    if (libFilter === 'all' || libFilter === 'web') h += grid('COEX 웹 지식 <span class="muted" style="font-weight:500;font-size:12.5px">business.coex.co.kr · 2026-11-02 수집</span>', kb.map(function (d) { return '<button class="doc" data-doc="' + d.id + '"><span class="kind">WEB · ' + esc(d.cat.split('.')[0]) + ' · 청크 ' + d.chunks + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.type) + '</p><span class="row">' + valPill(d.status) + '</span></button>'; }).join(''));
-    if (libFilter === 'all' || libFilter === 'dwg') h += grid('도면 <span class="muted" style="font-weight:500;font-size:12.5px">CAD PDF·이미지 판독 · 2026-11-05 정제</span>', dw.map(function (d) { return '<button class="doc" data-doc="' + d.id + '"><span class="kind">DWG · ' + esc(d.facility) + ' · ' + d.year + '</span><b>' + esc(d.title) + '</b><p class="mono" style="font-size:11px">' + esc(d.url) + '</p><span class="row">' + valPill('vision_extracted_needs_review') + (d.year < '2024' ? '<span class="pill">구버전 참고</span>' : '') + '</span></button>'; }).join(''));
-    if (libFilter === 'all' || libFilter === 'tel') h += grid('연락처', D.contacts.map(function (c) { return '<div class="doc"><span class="kind">TEL</span><b>' + esc(c.name) + '</b><p>' + esc(c.what) + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.tel) + '</span><button class="btn sm" data-copy="' + esc(c.tel) + '">복사</button></div></div>'; }).join(''));
+    if (kb.length && (libFilter === 'all' || libFilter === 'web')) h += grid('COEX 웹 지식 <span class="muted" style="font-weight:500;font-size:12.5px">business.coex.co.kr · 2026-11-02 수집</span>', kb.map(function (d) { return '<button class="doc" data-doc="' + d.id + '"><span class="kind">WEB · ' + esc(d.cat.split('.')[0]) + ' · 청크 ' + d.chunks + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.type) + '</p><span class="row">' + valPill(d.status) + '</span></button>'; }).join(''));
+    if (dw.length && (libFilter === 'all' || libFilter === 'dwg')) h += grid('도면 <span class="muted" style="font-weight:500;font-size:12.5px">CAD PDF·이미지 판독 · 2026-11-05 정제</span>', dw.map(function (d) { return '<button class="doc" data-doc="' + d.id + '"><span class="kind">DWG · ' + esc(d.facility) + ' · ' + d.year + '</span><b>' + esc(d.title) + '</b><p class="mono" style="font-size:11px">' + esc(d.url) + '</p><span class="row">' + valPill('vision_extracted_needs_review') + (d.year < '2024' ? '<span class="pill">구버전 참고</span>' : '') + (srvOrigUrl('aisap-' + d.id) ? '<span class="pill acc" data-orig="' + esc(srvOrigUrl('aisap-' + d.id)) + '" title="원본 도면 파일 열기">원문 열기 ↗</span>' : '') + '</span></button>'; }).join(''));
+    if ((libFilter === 'all' || libFilter === 'db') && window.EXPO_API && EXPO_API.on) { /* [SERVER] 팀 DB 공식 자료: 분류 탭 + 검색 */
+      if (LIB.docs === null && !LIB.busy) loadLib();
+      var cats = (LIB.summary && LIB.summary.categories) || {};
+      var catBtns = [['', '전체', LIB.summary ? LIB.summary.total : '']].concat(Object.keys(cats).filter(function (c) { return cats[c]; }).map(function (c) { return [c, c, cats[c]]; }));
+      h += '<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:15px">공식 문서 <span class="muted" style="font-weight:500;font-size:12.5px">분류·검색 · ' + (libSrc === 'event' ? esc(ex().short) : libSrc === 'coex' ? '코엑스 공통' : esc(ex().short) + ' + 코엑스 공통') + '</span></h2>'
+        + '<div class="row" style="gap:8px;flex-wrap:wrap"><div class="filters">' + catBtns.map(function (c) { return '<button data-lcat="' + esc(c[0]) + '" class="' + (LIB.category === c[0] ? 'on' : '') + '">' + esc(c[1]) + '<em class="tnum">' + c[2] + '</em></button>'; }).join('') + '</div>'
+        + '<div class="composer" style="flex:1;min-width:220px"><input id="lib-q" type="search" placeholder="제목·본문 검색 (예: 급배수, 출입증, 철거)" value="' + esc(LIB.q) + '" style="font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--card,transparent);color:inherit"></div></div>'
+        + (LIB.busy ? '<p class="muted" style="font-size:12.5px">불러오는 중…</p>' : '')
+        + '<div class="grid g-3">' + (LIB.docs || []).filter(function (d) { return inSrc(d.event_id); }).map(function (d) {
+          var ext = d.source_url && /^http/.test(d.source_url);
+          var vs = d.validation_status || '', vcls = /대조 완료|검수 완료/.test(vs) ? 'ok' : /2025|지난/.test(vs) ? 'n' : 'warn';
+          return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc(d.category || '') + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.match || '') + '</p><span class="row"><span class="pill ' + vcls + '">' + esc(vs.slice(0, 22) || '상태 미확인') + '</span>' + (d.original ? '<span class="pill acc">원문 파일</span>' : ext ? '<span class="pill acc">출처 ↗</span>' : '') + '</span></button>';
+        }).join('') + ((LIB.docs || []).filter(function (d) { return inSrc(d.event_id); }).length ? '' : '<p class="muted" style="font-size:12.5px">맞는 문서가 없어요.</p>') + '</div></section>';
+    }
+    if (srvOn && LIB.contacts === null) { LIB.contacts = []; EXPO_API.contacts().then(function (rows) { LIB.contacts = rows; if (route() === 'library') render(); }).catch(function () {}); }
+    if (srvC) { /* [SERVER] 연락처: 팀 DB 사실값(공식 문서의 부서·업체 대표번호, 근거 문서로 이동). 문서마다 번호가 다른 항목은 값마다 따로 보여준다 */
+      if (srvC.length && (libFilter === 'all' || libFilter === 'tel')) h += grid('연락처 <span class="muted" style="font-weight:500;font-size:12.5px">공식 문서에 적힌 부서·업체 대표번호 ' + srvC.length + '건 · 담당자 개인 연락처는 넣지 않아요</span>', srvC.slice().sort(function (a, b) { return (a.event_scope === 'coex') - (b.event_scope === 'coex'); }).map(function (c) {
+        var tp = String(c.topic || '').split(' — '), src = { srv: { doc_id: c.doc_id, title: c.ref_title, page: c.loc, quote: c.quote } };
+        return '<div class="doc"><span class="kind">TEL · ' + esc(c.event_scope === 'coex' ? '코엑스 공통' : ex().short) + '</span><b>' + esc(tp[1] || tp[0]) + '</b><p>' + esc(tp[1] ? tp[0] : '') + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.value_raw) + '</span><button class="btn sm" data-copy="' + esc(c.value_raw) + '">복사</button>' + (c.conflict_ids ? '<span class="pill warn">문서마다 다름</span>' : '') + (c.doc_id ? '<button class="btn sm ghost" data-src="' + esc(JSON.stringify(src)) + '">근거</button>' : '') + '</div></div>';
+      }).join(''));
+    } else
+    if (contacts.length && (libFilter === 'all' || libFilter === 'tel')) h += grid('연락처', contacts.map(function (c) { return '<div class="doc"><span class="kind">TEL</span><b>' + esc(c.name) + '</b><p>' + esc(c.what) + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.tel) + '</span><button class="btn sm" data-copy="' + esc(c.tel) + '">복사</button></div></div>'; }).join(''));
     return h;
   }
 
@@ -695,6 +938,9 @@
     cv.addEventListener('pointerup', function () { drag = null; });
   }
   window.addEventListener('resize', function () { if (mapRedraw && $('#hm3d')) mapRedraw(); });
+  /* AI 어시스턴트 높이 = 창 높이 − 위쪽 머리 영역(배너·헤더가 줄바꿈돼도 맞게 실제 위치로 계산). 대화는 .thread 안에서만 스크롤 */
+  function fitAsst() { var a = document.querySelector('.asst'); if (!a) return; window.scrollTo(0, 0); a.style.height = Math.max(360, window.innerHeight - a.getBoundingClientRect().top) + 'px'; a.style.minHeight = '0'; }
+  window.addEventListener('resize', fitAsst);
 
   function viewHalls() {
     if (!hallSel) hallSel = ex().hallKey;
@@ -880,7 +1126,10 @@
     if (res.steps) h += '<button class="steps" aria-expanded="false" data-steps="' + mi + '">' + ic('chev') + res.steps.length + '가지 업무를 진행했어요</button><div class="step-list" id="st-' + mi + '" hidden>' + res.steps.map(function (s) { return '<div>✓ ' + esc(s[0]) + ' <em>· ' + esc(s[1]) + '</em></div>'; }).join('') + '</div>';
     if (res.ask) return h + '<div class="ask"><b>' + esc(res.ask) + '</b><span class="muted" style="font-size:12px">하나 선택</span><div class="opts">' + res.opts.map(function (o, i) { return '<button data-q="' + esc(o) + '"><i>' + (i + 1) + '</i>' + esc(o) + '</button>'; }).join('') + '</div></div></div>';
     var body = (res.html || '').replace(/\[(\d)\]/g, function (m, n) { return '<sup class="n" data-ci="' + mi + ':' + (n - 1) + '" title="근거 ' + n + '">' + n + '</sup>'; });
-    h += '<div class="ans">' + (res.hold ? '<div class="hold">' + ic('alert', ' width="16" height="16" style="flex:none;margin-top:2px"') + '<span><b>확정 보류</b> · ' + esc(res.hold) + '</span></div>' : '') + body;
+    var holdBox = res.hold ? '<div class="hold' + (res.holdKind === 'conflict' ? ' hold-conflict' : '') + (res.holdAfter ? ' hold-after' : '') + '">' + ic('alert', ' width="16" height="16" style="flex:none;margin-top:2px"') + '<span><b>' + (res.holdAfter ? '함께 확인' : res.holdKind === 'conflict' ? '사무국 확인 필요' : '확정 보류') + '</b> · ' + esc(res.hold) + '</span></div>' : '';
+    if (res.holdAfter) { var ci = body.indexOf('<div class="conf">'); body = ci >= 0 ? body.slice(0, ci) + holdBox + body.slice(ci) : body + holdBox; holdBox = ''; } /* [SERVER] 답이 나온 경우 안내는 답 아래(출처별 값 표 바로 위)에 */
+    h += '<div class="ans">' + holdBox + body;
+    if (res.srv) h += '<div class="row" style="margin-top:8px;gap:6px"><span class="pill acc" title="' + esc(res.mode || '') + '">' + (res.mode === 'llm' ? 'AI 정리 · 근거 검사 통과' : /LLM 답변 폐기/.test(res.mode || '') ? '원문 발췌 · AI 답 검사 탈락' : '원문 발췌') + '</span>' + (res.applied && res.applied.length ? '<span class="muted" style="font-size:12px">적용 조건: ' + esc(res.applied.join(' · ')) + '</span>' : '<span class="muted" style="font-size:12px">조건 없이 답함</span>') + (res.log_id ? (res.fb ? '<span class="muted" style="font-size:12px">평가 기록됨</span>' : '<button class="btn sm ghost" data-fb="ok" data-log="' + res.log_id + '" data-mi="' + mi + '">맞아요</button><button class="btn sm ghost" data-fb="wrong" data-log="' + res.log_id + '" data-mi="' + mi + '">틀렸어요</button>') : '') + '</div>'; /* [SERVER] */
     if (res.cites && res.cites.length) h += '<div class="row" style="margin-top:10px">' + res.cites.map(function (c, i) { return cite(c, String(i + 1)); }).join('') + '</div>';
     h += '</div>';
     if ((res.follow && res.follow.length) || (res.hold && S.role === 'exhibitor')) h += '<div class="follow">' + (res.hold && S.role === 'exhibitor' ? '<button data-act="inquiry">주최사에 문의 보내기</button>' : '') + (res.follow || []).filter(function (f) { var n = NAV_FOLLOW[f]; return !n || n === 'toast' || !liteOff(n === 'mail' ? 'org-mail' : n); }).map(function (f) { return '<button data-q="' + esc(f) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
@@ -918,6 +1167,11 @@
     if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName() }; S.chats.unshift(chat); S.active = chat.id; }
     chat.msgs.push({ r: 'u', t: q }); chat.pending = true; save();
     paintThreads();
+    if (window.EXPO_API && EXPO_API.on) { /* [SERVER] 실제 서버에 묻는다. 실패하면 데모 답변으로 */
+      EXPO_API.ask(q, S.srvCond).then(function (r) { chat.pending = false; chat.msgs.push({ r: 'a', res: withNav(q, EXPO_API.mapAnswer(r)) }); save(); paintThreads(); })
+        .catch(function (e) { chat.pending = false; var res = withNav(q, answer(q)); res.steps = [['서버 응답 실패 · 데모 답변으로 대체', e.message]].concat(res.steps || []); chat.msgs.push({ r: 'a', res: res }); save(); paintThreads(); });
+      return;
+    }
     setTimeout(function () { chat.pending = false; chat.msgs.push({ r: 'a', res: withNav(q, answer(q)) }); save(); paintThreads(); }, 650);
   }
   function threadHtml() {
@@ -931,16 +1185,27 @@
   function ctxHtml() {
     var chat = activeChat(), cites = [], steps = [];
     if (chat) chat.msgs.forEach(function (m) { if (m.r === 'u') steps.push({ q: m.t, s: [] }); else if (m.res) { if (steps.length) steps[steps.length - 1].s = m.res.steps || []; (m.res.cites || []).forEach(function (c) { var k = JSON.stringify(c); if (!cites.some(function (x) { return JSON.stringify(x) === k; })) cites.push(c); }); } });
-    var h = '<h3>대화 맥락 <span class="muted" style="font-weight:500">' + esc(ex().short) + '</span></h3><div class="row"><span class="chip on"># 이 전시회 매뉴얼</span><span class="chip on"># COEX 규정·시설</span><span class="chip on">@ ' + esc(ex().hall) + '</span></div>';
+    var h = '<h3>대화 맥락 <span class="muted" style="font-weight:500">' + esc(ex().short) + '</span></h3><div class="row"><span class="chip on"># 이 전시회 매뉴얼</span><span class="chip on"># COEX 규정·시설</span><span class="chip on">@ ' + esc(ex().hall) + '</span></div>'
+      + ((window.EXPO_API && EXPO_API.on && S.role === 'exhibitor') ? '<h3>현재 조건 <span class="muted" style="font-weight:500">점검에서 답한 값</span></h3><div class="row">' + condChips() + '</div>' : ''); /* [SERVER] */
     h += '<h3>진행 상황</h3><div class="tl">' + (steps.length ? steps.map(function (st) { return '<div><i>✓</i><div><b style="font-size:12.5px">' + esc(st.q) + '</b>' + st.s.map(function (s) { return '<div class="muted" style="font-size:12px">' + esc(s[0]) + '</div>'; }).join('') + '</div></div>'; }).join('') : '<span class="muted">질문하면 AI가 한 일이 여기에 쌓여요.</span>') + '</div>';
     h += '<h3>근거 문서 <span class="muted tnum">' + cites.length + '건</span></h3>' + (cites.length ? cites.map(function (c, i) {
       var ch = c.chunk && chunk(c.chunk);
+      if (c.srv) return '<div class="src-card" data-src="' + esc(JSON.stringify(c)) + '"><div class="h"><sup class="n">' + (i + 1) + '</sup>' + esc(shortLabel(c)) + '</div><div class="q">' + esc(c.srv.quote || '') + '</div><span class="pill acc">팀 DB</span></div>'; /* [SERVER] */
       return '<div class="src-card" data-src="' + esc(JSON.stringify(c)) + '"><div class="h"><sup class="n">' + (i + 1) + '</sup>' + esc(shortLabel(c)) + '</div><div class="q">' + esc(ch ? ch.text : '원문 PDF 연동 예정 (데모)') + '</div>' + (ch ? valPill(ch.status) : '<span class="pill">외부 문서</span>') + '</div>';
     }).join('') : '<div class="muted" style="font-size:12.5px">아직 근거가 없어요.</div>');
     return h;
   }
   function paintThreads() {
-    ['#thread', '#mini-thread'].forEach(function (s) { var el = $(s); if (el) { el.innerHTML = threadHtml(); el.scrollTop = el.scrollHeight; } });
+    ['#thread', '#mini-thread'].forEach(function (s) {
+      var el = $(s); if (!el) return;
+      el.innerHTML = threadHtml();
+      /* 새 답이 길면 맨 아래가 아니라 방금 한 질문이 위에 오도록(답의 첫 줄부터 읽게) */
+      var us = el.querySelectorAll('.msg-u'), lu = us[us.length - 1];
+      var top = lu ? lu.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12 : 0;
+      el.style.scrollBehavior = 'auto';
+      el.scrollTop = (lu && el.scrollHeight - top > el.clientHeight) ? top : el.scrollHeight;
+      el.style.scrollBehavior = '';
+    });
     var ctx = $('#ctx'); if (ctx) ctx.innerHTML = ctxHtml();
     var list = $('#conv-list'); if (list) list.innerHTML = convList();
   }
@@ -978,9 +1243,9 @@
   var miniOpen = false;
   function renderFab(cur) {
     var f = $('#fab');
-    if (cur === 'assistant') { f.innerHTML = ''; return; }
-    f.innerHTML = ''
-      + '<button class="fab-btn" data-act="mini">' + ic(miniOpen ? 'x' : 'spark') + '<span>' + (miniOpen ? '닫기' : 'AI 어시스턴트') + '</span></button>';
+    if (cur === 'assistant') { f.innerHTML = ''; miniOpen = false; $('#mini').hidden = true; return; }  /* 2026-11-10 팀 피드백: '크게 보기'로 들어가면 미니창을 닫는다 */
+    f.innerHTML = ''   /* 2026-11-10 팀 피드백: 별 아이콘만, 이름은 마우스를 올리면 */
+      + '<button class="fab-btn icon-only" data-act="mini" title="' + (miniOpen ? 'AI 어시스턴트 닫기' : 'AI 어시스턴트') + '" aria-label="' + (miniOpen ? 'AI 어시스턴트 닫기' : 'AI 어시스턴트 열기') + '" aria-expanded="' + miniOpen + '">' + ic(miniOpen ? 'x' : 'spark') + '</button>';
     var m = $('#mini');
     m.hidden = !miniOpen;
     if (miniOpen) { m.innerHTML = '<div class="mini-h"><b>AI 어시스턴트 <span class="tag">BETA</span></b><a class="link-row" href="#assistant">크게 보기 →</a></div><div class="thread" id="mini-thread"></div><div class="asst-input">' + composerHtml('mini-q', '무엇이든 물어보세요') + '</div>'; paintThreads(); }
@@ -988,11 +1253,12 @@
 
   /* ---------- 근거 드로어 ---------- */
   function openSrc(src) {
+    if (src.srv) { openSrvSrc(src.srv); return; } /* [SERVER] */
     var h, c = src.chunk && chunk(src.chunk);
     if (c) {
       var d = docOf(c.doc);
       h = '<div class="drawer-h"><div><div class="row">' + (c.ds === 'dwg' ? '<span class="pill info">도면</span>' : c.ds === 'raw' ? '<span class="pill warn">RAW 삽입</span>' : '<span class="pill acc">COEX 웹</span>') + valPill(c.status) + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d ? d.title : c.doc) + '</h2><div class="muted" style="font-size:13px">' + esc(c.sec) + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'
-        + '<div class="drawer-b"><div class="quote">' + hl(c.text) + '</div>' + (c.img ? '<div class="drawing" style="max-height:300px"><img src="' + c.img + '" alt="도면 원본"></div>' : '')
+        + '<div class="drawer-b"><div class="quote">' + hl(c.text) + '</div>' + (c.img ? '<button type="button" class="img-thumb" data-imgv="' + esc(c.img) + '" data-alt="도면 원본"><img src="' + c.img + '" alt="도면 원본"></button>' : '')
         + '<dl class="meta-grid"><dt>청크 ID</dt><dd class="mono">' + esc(c.id) + '</dd><dt>시설</dt><dd>' + esc(c.facility || '—') + '</dd><dt>출처</dt><dd>' + (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.url) + '</a>' : esc(c.file) + (c.page ? ' p.' + c.page : '')) + '</dd>' + (c.year ? '<dt>도면 연도</dt><dd>' + c.year + '</dd>' : '') + '<dt>검증 단계</dt><dd>' + esc(c.status) + '</dd></dl>'
         + (false ? '<a class="btn" href="#halls" data-hallgo="' + (c.facility || '').replace('Hall ', '').toLowerCase().replace('the platz', 'p') + '">홀·도면에서 보기 →</a>' : '') + '</div>';
     } else {
@@ -1000,13 +1266,154 @@
     }
     $('#drawer').innerHTML = h; $('#drawer').hidden = false; $('#scrim').hidden = false;
   }
+  /* [SERVER] 서버 근거 열기: /api/chunk 로 원문 청크를 가져와 보여준다 */
+  /* [SERVER] 근거 원문을 읽기 좋게: 표는 표로, 글머리표는 목록으로, 답에 쓴 문장은 형광 표시. marks = 답에 쓴 원문 문장들 */
+  function fmtChunk(text, marks) {
+    var lines = String(text || '').replace(/^\s*\[[^\]\n]{3,240}\]\s*/, '').split('\n');   /* 맨 앞 '[문서 · 절]' 맥락은 머리말과 겹친다 */
+    if (lines.length === 1 && lines[0].length > 200) lines = lines[0].replace(/\s([•◦■▶●])\s/g, '\n$1 ').replace(/(\|)\s+(?=\|)/g, '$1\n').split('\n'); /* 한 줄로 눌린 본문 */
+    marks = (marks || []).map(function (m) { return String(m || '').replace(/^…\s*|\s*…$/g, ''); }).filter(function (m) { return m.length > 3; });
+    var nz = function (t) { return String(t).replace(/\s+/g, ''); };
+    function mk(t) {
+      var h = esc(t), n = nz(t);
+      for (var i = 0; i < marks.length; i++) { var m = marks[i]; if (m.indexOf(' | ') >= 0) continue; if (n.indexOf(nz(m)) >= 0 || (n.length > 12 && nz(m).indexOf(n) >= 0)) return '<mark>' + h + '</mark>'; }
+      return h;
+    }
+    function rowHit(cells) {
+      var cs = cells.filter(function (c) { return c; }).map(nz); if (!cs.length) return false;
+      return marks.some(function (m) { if (m.indexOf(' | ') < 0) return false; var ps = m.split(' | ').map(nz); return cs.every(function (c) { return ps.indexOf(c) >= 0; }); });
+    }
+    var out = '', i = 0, li = [];
+    function flush() { if (li.length) { out += '<ul>' + li.join('') + '</ul>'; li = []; } }
+    while (i < lines.length) {
+      var ln = lines[i].trim();
+      if (!ln) { i++; continue; }
+      if (ln.charAt(0) === '|') {                                   /* 표 */
+        flush(); var rows = [], head = null;
+        while (i < lines.length && lines[i].trim().charAt(0) === '|') {
+          var r = lines[i].trim();
+          if (/^\|[\s\-:|]+\|?$/.test(r)) { if (rows.length && !head) head = rows.pop(); }
+          else rows.push(r.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }));
+          i++;
+        }
+        out += '<div class="dv-tw"><table class="dv-t">' + (head ? '<thead><tr>' + head.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead>' : '') + '<tbody>'
+          + rows.map(function (cs) { return '<tr' + (rowHit(cs) ? ' class="hit"' : '') + '>' + cs.map(function (c) { return '<td>' + esc(c).replace(/\s([•◦])\s/g, '<br>$1 ') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+        continue;
+      }
+      if (/^```/.test(ln)) { i++; continue; }
+      if (/^[•●▶\-\*]\s/.test(ln)) li.push('<li>' + mk(ln.replace(/^[•●▶\-\*]\s+/, '')) + '</li>');
+      else if (/^◦\s/.test(ln)) li.push('<li class="sub">' + mk(ln.replace(/^◦\s+/, '')) + '</li>');
+      else if (/^(#{1,4}\s|■|\*\*)/.test(ln) || (ln.length <= 22 && !/[.다요]$/.test(ln))) { flush(); out += '<h4>' + esc(ln.replace(/^#{1,4}\s+|^■\s*|\*\*/g, '')) + '</h4>'; }
+      else { flush(); out += '<p>' + mk(ln) + '</p>'; }
+      i++;
+    }
+    flush(); return out;
+  }
+  function reviewPills(rv) {
+    var ps = String(rv || '').split(' / ').map(function (x) { return x.trim(); }).filter(Boolean), diff = ps.filter(function (x) { return /문서 간 차이/.test(x); }), rest = ps.filter(function (x) { return !/문서 간 차이/.test(x); });
+    return { pills: rest.slice(0, 2).map(function (x) { return '<span class="pill ' + (/대조 완료|대조 일치|확인 완료/.test(x) ? 'ok' : '') + '">' + esc(x.length > 26 ? x.slice(0, 26) + '…' : x) + '</span>'; }).join('') + (diff.length ? '<span class="pill warn">문서 간 차이 ' + diff.length + '건</span>' : ''),
+             diff: diff.map(function (x) { return x.replace(/^문서 간 차이\(/, '').replace(/\)\s*·.*$/, ''); }) };
+  }
+  function openSrvSrc(sv) {
+    var used = (sv.used || []).filter(function (u) { return u && u.t; });
+    var rp = reviewPills(sv.review);
+    var sub = [sv.heading && sv.heading !== sv.title ? sv.heading : '', sv.page ? sv.page + '쪽' : ''].filter(Boolean).join(' · ');
+    var head = function (extra, rp2) {
+      return '<div class="drawer-h"><div style="min-width:0"><div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill acc">팀 DB</span>' + (sv.human ? '<span class="pill warn">사람 전사</span>' : '') + (rp2 || rp).pills + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(sv.title || sv.doc_id) + '</h2>' + (sub ? '<div class="muted" style="font-size:13px">' + esc(sub) + '</div>' : '') + '</div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b">' + extra + '</div>';
+    };
+    var usedBox = used.length ? '<section class="dv-used"><div class="dv-h">답에 쓰인 부분</div>' + used.map(function (u) { return '<blockquote>' + esc(String(u.t).replace(/ \| /g, ' · ')) + '</blockquote>'; }).join('') + '</section>'
+      : (sv.quote && !sv.chunk_id ? '<section class="dv-used"><div class="dv-h">근거 문장</div><blockquote>' + esc(sv.quote) + '</blockquote></section>' : '');
+    var links = function (c) {
+      var o = srvOrigUrl(sv.doc_id, sv.page), u = c && c.source_url && /^http/.test(c.source_url) ? String(c.source_url).split(/\s/)[0] : (sv.url && /^http/.test(sv.url) ? String(sv.url).split(/\s/)[0] : null);
+      return '<div class="row" style="gap:8px;flex-wrap:wrap">' + (o ? '<a class="btn sm" href="' + esc(o) + '" target="_blank" rel="noopener">원문 PDF' + (sv.page ? ' ' + sv.page + '쪽' : '') + ' 열기 ↗</a>' : '') + (u ? '<a class="btn sm ghost" href="' + esc(u) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '') + (sv.doc_id ? '<button class="btn sm ghost" data-srvdoc="' + esc(sv.doc_id) + '">이 문서 목차</button>' : '') + '</div>';
+    };
+    $('#drawer').innerHTML = head(usedBox + links(null) + (sv.chunk_id ? '<p class="muted" style="font-size:12.5px">원문을 불러오는 중…</p>' : '')); $('#drawer').hidden = false; $('#scrim').hidden = false;
+    if (!sv.chunk_id) return;
+    EXPO_API.chunk(sv.chunk_id).then(function (c) {
+      var rp2 = reviewPills(c.review_status || sv.review || c.doc_validation);
+      var body = fmtChunk(c.content || '', used.map(function (u) { return u.s || u.t; }));
+      var long = (c.content || '').length > 350;
+      var full = used.length && long
+        ? '<details class="dv-full"><summary>이 절 원문 전체 보기 <span class="muted">' + (c.char_count || (c.content || '').length) + '자 · 답에 쓰인 곳은 노란색</span></summary><div class="dv">' + body + '</div></details>'
+        : '<section><div class="dv-h">' + (used.length ? '이 절 원문' : '원문') + '</div><div class="dv">' + body + '</div></section>';
+      var meta = '<dl class="meta-grid dv-meta">' + (rp2.diff.length ? '<dt>문서 간 차이</dt><dd>' + rp2.diff.map(esc).join('<br>') + '<div class="muted" style="font-size:12px">이 절의 값이 다른 공식 문서와 달라요 — 사무국 확인 필요</div></dd>' : '')
+        + (c.content_type && c.content_type !== '본문' ? '<dt>내용 종류</dt><dd>' + esc(c.content_type) + '</dd>' : '')
+        + '<dt>청크 ID</dt><dd class="mono muted">' + esc(c.chunk_id) + '</dd></dl>';
+      $('#drawer').innerHTML = head(usedBox + links(c) + full + meta, rp2);
+    }).catch(function (e) { $('#drawer').innerHTML = head(usedBox + links(null) + '<p class="muted">원문을 불러오지 못했어요: ' + esc(e.message) + '</p>'); });
+  }
+  /* [SERVER] 원문 파일 링크(data/originals, 서버가 /api/documents/<id>/file 로 보냄). PDF는 #page=N 으로 쪽 이동 */
+  function srvOrigUrl(docId, page) {
+    if (!(window.EXPO_API && EXPO_API.on && docId)) return null;
+    var d = (EXPO_API.documents || []).filter(function (x) { return x.doc_id === docId; })[0];
+    if (!d || !d.original) return null;
+    return EXPO_API.base + '/api/documents/' + encodeURIComponent(docId) + '/file' + (page ? '#page=' + page : '');
+  }
+  function srvOrigLink(docId, page, label) { var u = srvOrigUrl(docId, page); return u ? '<a class="btn sm ghost" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(label || ('원문' + (page ? ' p.' + page : '') + ' ↗')) + '</a>' : ''; }
+  /* [SERVER] Library 문서 열람: 머리말 + 절 목차, 절을 누르면 원문 청크 */
+  function openSrvDoc(id) {
+    $('#drawer').innerHTML = '<div class="drawer-h"><div><span class="pill acc">공식 자료</span><h2 style="font-size:17px;margin-top:8px">불러오는 중…</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'; $('#drawer').hidden = false; $('#scrim').hidden = false;
+    EXPO_API.document(id).then(function (r) {
+      /* 2026-11-10 팀 결정(Q13-a): 한 줄 요약 → 본문(FAQ는 질문을 누르면 답이 펼쳐짐) → 그림 → 원문 열기 → 출처 정보 */
+      var d = r.doc, ext = d.source_url && /^http/.test(d.source_url), isFaq = d.doc_type === 'FAQ' || /FAQ/.test(d.title || '');
+      var clean = function (p) { return String(p || '').replace(/^\[.*?\]\n?/, ''); };
+      var aud = (d.audience || []).join('·'), tp = (d.topics || []).filter(function (x) { return x && x !== d.doc_type; }).slice(0, 3).join(', ');
+      var summary = [d.doc_type || d.category, aud ? aud + ' 대상' : '', isFaq ? r.n_chunks + '개 문항' : r.n_chunks + '개 절', tp ? '주제 ' + tp : ''].filter(Boolean).join(' · ');
+      var vOk = /대조 완료|대조 일치|검수 완료/.test(d.validation_status || '');
+      var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(d.event_scope === 'coex' ? '코엑스 규정·안내' : ex().short + ' 공식 자료') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
+        + '<section class="dv-sum"><div class="dv-h">한 줄 요약</div><p>' + esc(summary) + '</p><span class="pill ' + (vOk ? 'ok' : 'warn') + '">' + esc(d.validation_status || '검증 상태 미확인') + '</span></section>';
+      if (isFaq) {
+        h += '<section><div class="dv-h">질문 ' + r.n_chunks + '개 <span class="muted" style="font-weight:500">· 질문을 누르면 답이 펼쳐져요</span></div><div class="faq">' + r.chunks.map(function (c) {
+          var body = clean(c.preview), q = (body.match(/^Q\.\s*(.+)$/m) || [])[1] || (c.heading_path || '').replace(/^\[.*?\]\s*/, ''), ans = body.replace(/^Q\..*$/m, '').replace(/^\s*A\.\s*/m, '').trim();
+          return '<details class="faq-i" data-faq="' + esc(c.chunk_id) + '"><summary><span class="faq-q">Q</span><span>' + esc(q) + '</span>' + ic('chev', ' width="14" height="14"') + '</summary><div class="faq-a" id="fa-' + esc(c.chunk_id.replace(/[^\w-]/g, '_')) + '">' + esc(ans).replace(/\n/g, '<br>') + '</div>' + (c.review_status && /사무국 확인/.test(c.review_status) ? '<div class="faq-warn">' + ic('alert', ' width="13" height="13"') + '문서마다 값이 달라요 · 사무국 확인 필요</div>' : '') + '</details>';
+        }).join('') + '</div></section>';
+      } else {
+        h += '<section><div class="dv-h">본문 목차 <span class="muted" style="font-weight:500">' + r.n_chunks + '절 · 누르면 그 절의 원문이 열려요</span></div><div style="display:flex;flex-direction:column;gap:6px">'
+          + r.chunks.map(function (c) { return '<button class="src-card" style="text-align:left" data-src="' + esc(JSON.stringify({ srv: { chunk_id: c.chunk_id, doc_id: d.doc_id, title: d.title, page: c.page_from, heading: c.heading_path, quote: c.preview } })) + '"><div class="h">' + esc((c.heading_path || ('절 ' + c.seq)).replace(/^\[.*?\]\s*/, '')) + (c.page_from ? ' <span class="muted">p.' + c.page_from + (c.page_to && c.page_to !== c.page_from ? '–' + c.page_to : '') + '</span>' : '') + (c.page_from && d.original_inline ? ' <span class="pill acc" data-orig="' + esc(EXPO_API.base + d.original_url + '#page=' + c.page_from) + '" title="원문 PDF ' + c.page_from + '쪽 열기">원문 ↗</span>' : '') + (c.content_type !== '본문' ? ' <span class="pill n">' + esc(c.content_type) + '</span>' : '') + (!c.searchable ? ' <span class="pill n">검색 제외</span>' : '') + '</div><div class="q">' + esc(clean(c.preview).slice(0, 120)) + '</div></button>'; }).join('')
+          + '</div></section>';
+      }
+      var seen = {}, imgs = r.chunks.map(function (c) { return c.loc; }).filter(function (l) { return l && /^img\/[\w.-]+\.(png|jpg)$/.test(l) && !seen[l] && (seen[l] = 1); });
+      if (imgs.length) h += '<section><div class="dv-h">그림 ' + imgs.length + '장</div>' + imgs.map(function (l) { return '<button type="button" class="img-thumb" data-imgv="' + esc(l) + '" data-alt="' + esc(d.title) + ' 도면"><img src="' + esc(l) + '" alt="' + esc(d.title) + ' 도면" loading="lazy"></button>'; }).join('') + '<div class="muted" style="font-size:12px;margin-top:4px">누르면 창 크기에 맞춰 열리고 + / − 로 확대·축소할 수 있어요. 본문 글은 이 도면을 읽어 적은 판독문이에요.</div></section>';
+      h += '<section><div class="dv-h">원문</div><div class="row" style="gap:8px">'
+        + (d.original_url ? '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc((d.original_name || '').replace(/^.*\./, '').toUpperCase() || '파일') + ' 열기 ↗</a>' : '')
+        + (ext ? '<a class="btn sm' + (d.original_url ? ' ghost' : '') + '" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '')
+        + (!d.original_url && !ext ? '<span class="muted" style="font-size:12.5px">원문 링크 없음' + (d.source_file ? ' · 파일: ' + esc(d.source_file) : '') + '</span>' : '') + '</div></section>'
+        + '<section><div class="dv-h">출처 정보</div><dl class="meta-grid">' + (d.source_owner ? '<dt>발행</dt><dd>' + esc(d.source_owner) + '</dd>' : '') + (d.source_version && d.source_version !== '미확인' ? '<dt>버전</dt><dd>' + esc(d.source_version) + '</dd>' : '') + (d.collected_at ? '<dt>수집일</dt><dd class="tnum">' + esc(d.collected_at) + '</dd>' : '') + '<dt>검증</dt><dd>' + esc(d.validation_status || '—') + '</dd>' + (d.note ? '<dt>메모</dt><dd>' + esc(d.note) + '</dd>' : '') + '</dl></section></div>';
+      $('#drawer').innerHTML = h;
+      /* FAQ: 펼칠 때 답 전체를 불러온다(목록에는 앞부분만 있음) */
+      $('#drawer').querySelectorAll('details.faq-i').forEach(function (el) {
+        el.addEventListener('toggle', function () {
+          if (!el.open || el.dataset.full) return; el.dataset.full = '1';
+          EXPO_API.chunk(el.dataset.faq).then(function (cr) { var tx = clean(cr.content || (cr.chunk || {}).content || ''); if (!tx) return; var ans = tx.replace(/^Q\..*$/m, '').replace(/^\s*A\.\s*/m, '').trim(); var box = el.querySelector('.faq-a'); if (box && ans) box.innerHTML = esc(ans).replace(/\n/g, '<br>'); }).catch(function () {});
+        });
+      });
+    }).catch(function (e) { $('#drawer').querySelector('h2').textContent = '불러오지 못했어요: ' + e.message; });
+  }
   function openDoc(id) {
     var d = docOf(id), cs = CH.filter(function (c) { return c.doc === id; });
     $('#drawer').innerHTML = '<div class="drawer-h"><div><div class="row">' + (d.ds === 'dwg' ? '<span class="pill info">도면</span>' : d.ds === 'raw' ? '<span class="pill warn">RAW 삽입</span>' : '<span class="pill acc">COEX 웹</span>') + valPill(d.ds === 'dwg' ? 'vision_extracted_needs_review' : d.status) + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2><div class="muted" style="font-size:12.5px">' + esc(d.type) + ' · 수집 ' + d.date + ' · 청크 ' + cs.length + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'
-      + '<div class="drawer-b">' + (d.img ? '<div class="drawing" style="max-height:280px"><img src="' + d.img + '" alt=""></div>' : '') + cs.map(function (c) { return '<div class="chunk"><div class="row"><b style="font-size:13px">' + esc(c.sec) + '</b><span class="mono muted" style="font-size:10.5px">' + esc(c.id.split('#')[1]) + '</span></div><p>' + hl(c.text) + '</p></div>'; }).join('')
+      + '<div class="drawer-b">' + (srvOrigUrl('aisap-' + id) ? '<div>' + srvOrigLink('aisap-' + id, null, '원본 도면 파일 열기 ↗') + '</div>' : '') + (d.img ? '<button type="button" class="img-thumb" data-imgv="' + esc(d.img) + '" data-alt="' + esc(d.title) + '"><img src="' + d.img + '" alt="' + esc(d.title) + '"></button><div class="muted" style="font-size:12px;margin-top:4px">누르면 창 크기에 맞춰 열리고 + / − 로 확대·축소할 수 있어요.</div>' : '') + cs.map(function (c) { return '<div class="chunk"><div class="row"><b style="font-size:13px">' + esc(c.sec) + '</b><span class="mono muted" style="font-size:10.5px">' + esc(c.id.split('#')[1]) + '</span></div><p>' + hl(c.text) + '</p></div>'; }).join('')
       + (d.url ? '<p class="muted" style="font-size:12px;margin:0;word-break:break-all">출처 · ' + (d.url.indexOf('http') === 0 ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a>' : esc(d.url)) + '</p>' : '') + '</div>';
     $('#drawer').hidden = false; $('#scrim').hidden = false;
   }
+  /* 2026-11-10 팀 피드백: 도면 그림 보기 — 처음엔 창 크기에 맞추고, + / − 로 확대·축소(마우스 휠·드래그로 이동) */
+  var IV = { z: 1 };
+  function openImg(src, alt) {
+    var v = $('#imgview');
+    if (!v) { v = document.createElement('div'); v.id = 'imgview'; v.className = 'imgview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); document.body.appendChild(v); }
+    IV.z = 1;
+    v.innerHTML = '<div class="iv-bar"><b class="iv-t">' + esc(alt || '그림') + '</b><div class="iv-tools"><button class="icon-btn" data-iz="out" aria-label="축소" title="축소">−</button><span class="iv-pct tnum" id="iv-pct">맞춤</span><button class="icon-btn" data-iz="in" aria-label="확대" title="확대">+</button><button class="btn sm ghost" data-iz="fit">창에 맞춤</button><a class="btn sm ghost" href="' + esc(src) + '" target="_blank" rel="noopener">새 탭 ↗</a><button class="icon-btn" data-iz="close" aria-label="닫기" title="닫기">' + ic('x') + '</button></div></div>'
+      + '<div class="iv-body" id="iv-body"><img id="iv-img" src="' + esc(src) + '" alt="' + esc(alt || '') + '"></div>';
+    v.hidden = false; ivApply();
+    var b = $('#iv-body'), drag = null;
+    b.addEventListener('wheel', function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); ivZoom(e.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
+    b.addEventListener('pointerdown', function (e) { if (IV.z <= 1) return; drag = { x: e.clientX, y: e.clientY, l: b.scrollLeft, t: b.scrollTop }; b.setPointerCapture(e.pointerId); b.classList.add('drag'); });
+    b.addEventListener('pointermove', function (e) { if (!drag) return; b.scrollLeft = drag.l - (e.clientX - drag.x); b.scrollTop = drag.t - (e.clientY - drag.y); });
+    b.addEventListener('pointerup', function () { drag = null; b.classList.remove('drag'); });
+  }
+  function ivZoom(f) { IV.z = f === 0 ? 1 : Math.max(1, Math.min(6, IV.z * f)); ivApply(); }
+  function ivApply() { var i = $('#iv-img'), p = $('#iv-pct'), b = $('#iv-body'); if (!i) return; i.style.width = IV.z === 1 ? '' : (IV.z * 100) + '%'; i.classList.toggle('fit', IV.z === 1); b.classList.toggle('zoomed', IV.z > 1); if (p) p.textContent = IV.z === 1 ? '맞춤' : Math.round(IV.z * 100) + '%'; }
+  function closeImg() { var v = $('#imgview'); if (v) { v.hidden = true; v.innerHTML = ''; } }
+  document.addEventListener('keydown', function (e) { var v = $('#imgview'); if (!v || v.hidden) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); closeImg(); } else if (e.key === '+' || e.key === '=') ivZoom(1.25); else if (e.key === '-') ivZoom(0.8); }, true);
   function closeDrawer() { $('#drawer').hidden = true; $('#scrim').hidden = true; var m = $('#modal'); if (m) m.hidden = true; }
 
   /* ================= 주최사 · 운영사 콘솔 ================= */
@@ -1297,6 +1704,8 @@
   };
   var notiTab = 'all';
   function notis() {
+    if (window.EXPO_API && EXPO_API.on && SRV.notices) /* [SERVER] 사무국 공지(서버)만 — 데모 공지는 섞지 않는다 */
+      return SRV.notices.map(function (n) { return { id: 'srv' + n.id, from: n.author || '사무국', at: (n.created_at || '').slice(5, 10).replace('-', '.'), t: n.title, d: (n.body || '').slice(0, 120), src: null, isNew: true }; });
     return D.notices.map(function (n, i) { return { id: 'nt' + i + '-' + n.date, from: n.from, at: n.date, t: n.title, src: n.src, isNew: n.isNew }; });
   }
   function notisOld() {
@@ -1562,7 +1971,7 @@
 
   /* ---------- 이벤트 ---------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('button,a,[data-src],sup.n,[data-booth],[data-poi],[data-mopen]'); if (!t) return;
+    var t = ev.target.closest('[data-orig],button,a,[data-src],sup.n,[data-booth],[data-poi],[data-mopen],.cday'); if (!t) return;
     var ds = t.dataset;
     if (t.closest('#pop .menu')) setTimeout(closePop, 0);
     if (ds.help) { ev.preventDefault(); openPop(t, helpPop(ds.help), 'help-pop'); return; }
@@ -1600,11 +2009,18 @@
     if (ds.ownsave) { var sel = document.querySelector('input[name=own]:checked'), oc = chatById(ds.ownsave); if (sel && oc) { oc.owner = sel.value; save(); } closeDrawer(); paintThreads(); toast('담당자를 ' + (sel ? sel.value : '') + '님으로 바꿨어요.'); return; }
     if (ds.xp) { var bx = t.closest('.xpbox'); if (bx) { var op = !bx.classList.contains('open'); bx.classList.toggle('open', op); t.setAttribute('aria-expanded', String(op)); } return; }
     if (ds.sf) { schedFilter = ds.sf; render(); return; }
+    if (ds.stg != null) { schStage = ds.stg && ds.stg !== schStage ? ds.stg : null; render(); var pn = ds.stg && document.getElementById('stg-panel'); if (pn && pn.getBoundingClientRect().top > innerHeight - 120) pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (!schStage) { var c = document.querySelector('[data-stg="' + ds.stg + '"]') || document.querySelector('.stg-cards'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); } return; }
     if (ds.subf) { subFilter = ds.subf; render(); return; }
     if (ds.lf) { libFilter = ds.lf; render(); return; }
+    if (ds.lsrc) { libSrc = ds.lsrc; libFilter = 'all'; render(); return; }
     if (ds.chk) { checkSel = ds.chk; render(); return; }
     if (ds.precheck) { checkSel = ds.precheck; go('check'); return; }
     if (ds.cond) { S.cond[ds.cond] = ds.v === '1'; save(); render(); return; }
+    if (ds.scond != null && ev.target.tagName === 'BUTTON') { S.srvCond[ds.scond] = ds.v === '' ? null : ds.v === '1'; save(); render(); return; } /* [SERVER] */
+    if (ds.lcat != null) { LIB.category = ds.lcat; loadLib(); render(); return; } /* [SERVER] */
+    if (ds.orig) { ev.stopPropagation(); window.open(ds.orig, '_blank', 'noopener'); return; } /* [SERVER] 원문 PDF 쪽 열기 */
+    if (ds.srvdoc) { openSrvDoc(ds.srvdoc); return; } /* [SERVER] */
+    if (ds.fb) { var fbm = activeChat(); EXPO_API.feedback(ds.log, ds.fb).then(function () { if (fbm && fbm.msgs[ds.mi]) { fbm.msgs[ds.mi].res.fb = ds.fb; save(); paintThreads(); } toast('평가를 기록했어요. 고마워요.'); }).catch(function () { toast('평가 기록에 실패했어요.'); }); return; } /* [SERVER] */
     if (ds.hall) { hallSel = ds.hall; MS.sel = MS.dest = null; MS.q = ''; soft(); return; }
     if (ds.lrole) { loginRole = ds.lrole; render(); return; }
     if (ds.lmode) { S.mode = ds.lmode; save(); render(); return; }
@@ -1639,11 +2055,19 @@
       if (!has && sb) S.extraReq.push({ id: sid, from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: sb.title.split(/[ (]/)[0], title: sb.title, file: sb.file || (sb.title + '.pdf'), at: '11.05', due: sb.due, stage: 'org', src: sb.src });
       S.req[sid] = { stage: 'org' }; S.sub[sid] = 'submitted'; save(); soft(); toast('제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.'); return;
     }
+    if (ds.mydel) { ev.stopPropagation(); var dk = ds.day; delMyTask(ds.mydel).then(function () { if (route() === 'home') { var keepA = popAnchor; render(); var cell = document.querySelector('.cday[data-day="' + dk + '"]'); if (cell) openPop(cell, dayPopHtml(dk), 'day-pop'); } toast('내 일정을 지웠어요.'); }, function (e) { toast('지우지 못했어요: ' + e.message); }); return; }
+    if (ds.day && t.classList.contains('cday')) { openPop(t, dayPopHtml(ds.day), 'day-pop'); var mt = $('#my-title'); if (mt) mt.focus(); return; }
+    if (ds.cstep) { checkStep = ds.cstep; render(); window.scrollTo(0, 0); return; }
+    if (ds.imgv) { openImg(ds.imgv, ds.alt); return; }
+    if (ds.iz) { if (ds.iz === 'close') closeImg(); else ivZoom(ds.iz === 'in' ? 1.25 : ds.iz === 'out' ? 0.8 : 0); return; }
     if (ds.copy) { var txt = ds.copy; try { navigator.clipboard.writeText(txt).then(function () { toast('복사했어요: ' + txt); }, function () { toast('번호를 길게 눌러 복사하세요: ' + txt); }); } catch (e) { toast('번호를 길게 눌러 복사하세요: ' + txt); } return; }
     var a = ds.act;
     if (!a) return;
     if (a === 'close') closeDrawer();
     else if (a === 'mini') { miniOpen = !miniOpen; renderFab(route()); }
+    else if (a === 'judge') { runJudge(); } /* [SERVER] */
+    else if (a === 'todopop') openPop(t, todoPopHtml(), 'todo-pop');
+    else if (a === 'mytaskadd') { openPop(t, '<div class="pop-h"><b>내 일정 추가</b><button class="icon-btn" data-act="popclose" aria-label="닫기">' + ic('x') + '</button></div>' + myTaskForm(D.today), 'day-pop'); var mt2 = $('#my-title'); if (mt2) mt2.focus(); }
     else if (a === 'nudge-x') { S.nudgeOff[route()] = true; save(); renderFab(route()); }
     else if (a === 'noti') openPop(t, notiHtml(), 'noti-pop');
     else if (a === 'notiall') { notis().forEach(function (n) { S.notiRead[n.id] = true; }); save(); refreshPop(notiHtml()); paintBell(); }
@@ -1665,7 +2089,7 @@
     else if (a === 'menu') { $('#side').classList.toggle('open'); }
     else if (a === 'sidetg') { S.sideMini = !S.sideMini; save(); $('.app').classList.toggle('side-mini', S.sideMini); t.setAttribute('aria-label', S.sideMini ? '사이드바 펴기' : '사이드바 접기'); t.title = t.getAttribute('aria-label'); t.setAttribute('aria-expanded', String(!S.sideMini)); }
     else if (a === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); if (mapRedraw) mapRedraw(); }
-    else if (a === 'logout') { S.role = null; save(); history.replaceState(null, '', location.pathname); render(); }
+    else if (a === 'logout') { libSrc = null; schStage = null; S.role = null; save(); history.replaceState(null, '', location.pathname); render(); }
     else if (a === 'mclose') closeDrawer();
     else if (a === 'inquiry') inquiryModal();
     else if (a === 'iqsend') { var v = $('#iq-text').value.trim(); if (!v) { $('#iq-text').focus(); return; } S.sent.push({ id: 's' + Date.now(), co: '㈜한빛로보틱스', who: '김서윤', at: nowStr(), q: v, ask: v, st: 'new' }); logPush('문의 등록 · ㈜한빛로보틱스'); save(); closeDrawer(); toast('주최사 문의함에 보냈어요. 주최사로 로그인하면 확인할 수 있어요.'); }
@@ -1683,12 +2107,27 @@
     if (ev.target.id === 'scrim') closeDrawer();
     var pp = $('#pop'); if (pp && !pp.hidden) { if (popJust) popJust = false; else if (document.contains(ev.target) && !ev.target.closest('#pop')) closePop(); }
   });
+  document.addEventListener('submit', function (ev) {
+    if (ev.target.id !== 'my-form') return;
+    ev.preventDefault();
+    var dt = $('#my-date').value, ti = $('#my-title').value.trim();
+    if (!ti) { $('#my-title').focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) { $('#my-date').focus(); return; }
+    var btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true;
+    addMyTask(dt, ti).then(function () { closePop(); if (route() === 'home') render(); toast(md(dt) + '에 내 일정을 넣었어요.'); }, function (e) { btn.disabled = false; toast('저장하지 못했어요: ' + e.message); });
+  });
+  document.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('cday')) { ev.preventDefault(); ev.target.click(); } });
   document.addEventListener('focusout', function (ev) { if (ev.target.id === 'ren-in') renSave(true); });
   document.addEventListener('change', function (ev) {
     var t = ev.target;
     if (t.name === 'own') { document.querySelectorAll('.own').forEach(function (l) { l.classList.toggle('on', l.contains(t)); }); }
     if (t.id === 'raw-file' && t.files && t.files[0]) { var fr = new FileReader(); fr.onload = function () { $('#raw-text').value = String(fr.result || ''); rawLast = rawParse(fr.result, rawKind); $('#raw-res').innerHTML = rawResHtml(rawLast); }; fr.readAsText(t.files[0]); }
-    if (t.dataset.task) { S.done[t.dataset.task] = t.checked; save(); render(); }
+    if (t.dataset.task) {
+      S.done[t.dataset.task] = t.checked; save(); render();
+      if (window.EXPO_API && EXPO_API.on && t.dataset.task.indexOf('srv-') === 0) { /* [SERVER] 완료 표시를 서버에 저장(세션별). EMS 상태 아님 */
+        EXPO_API.setTodo(t.dataset.task.slice(4), t.checked).catch(function () { toast('완료 표시를 서버에 저장하지 못했어요(브라우저에는 남아요).'); });
+      }
+    }
     if (t.dataset.pre) { S.pre[t.dataset.pre] = t.checked; save(); render(); }
     if (t.dataset.rqsel) { opSel[t.dataset.rqsel] = t.checked; soft(); }
     if (t.dataset.selall) { document.querySelectorAll('[data-rqsel]').forEach(function (c) { opSel[c.dataset.rqsel] = t.checked; }); soft(); }
@@ -1717,6 +2156,14 @@
     if (ev.key === 'Escape') { if ($('#pop') && !$('#pop').hidden) closePop(); else closeDrawer(); }
     if (ev.key === 'Enter' && !ev.shiftKey && ev.target.tagName === 'TEXTAREA') { ev.preventDefault(); var b = ev.target.closest('.composer').querySelector('[data-send]'); if (b) b.click(); }
   });
+  var libT;
+  document.addEventListener('input', function (ev) { /* [SERVER] Library 검색 */
+    if (ev.target.id === 'lib-q') { var v = ev.target.value; clearTimeout(libT); libT = setTimeout(function () { LIB.q = v.trim(); loadLib(); }, 350); }
+  });
+  document.addEventListener('change', function (ev) { /* [SERVER] 조건 select·숫자 */
+    var k = ev.target.dataset && ev.target.dataset.scond; if (k == null || ev.target.tagName === 'BUTTON') return;
+    var v = ev.target.value; S.srvCond[k] = v === '' ? null : (ev.target.type === 'number' ? Number(v) : v); save();
+  });
   document.addEventListener('input', function (ev) {
     var id = ev.target.id;
     if (id === 'ex-q' || id === 'mr-q') { var v = ev.target.value; clearTimeout(qT); qT = setTimeout(function () { if (id === 'ex-q') exQ = v.trim(); else if (mailEd) mailEd.q = v.trim(); soft(); refocus(id); }, 250); }
@@ -1738,6 +2185,27 @@
     placePop();
   }, { passive: true });
   window.addEventListener('resize', placePop);
-  render();
+  /* [SERVER] 서버가 있으면 할 일을 팀 DB 점검 결과로 바꾸고 배너를 갱신한 뒤 그린다 */
+  function bootstrap() {
+    var b = document.querySelector('.banner span');
+    if (window.EXPO_API && EXPO_API.on) {
+      if (b) b.innerHTML = '<b>EXPO DESK</b> · <b style="color:var(--accent)">서버 연결됨</b> · ' + esc(ex().name) + ' · 근거 expo.db(문서 ' + ((EXPO_API.health.knowledge_db || {}).documents || '?') + ') · LLM ' + esc(EXPO_API.health.llm || '') + ' · 회사·담당자는 가상 · 기준일 ' + D.today.replace(/-/g, '.');
+      var hasLocal = Object.keys(S.srvCond).some(function (k) { return S.srvCond[k] != null && S.srvCond[k] !== ''; });
+      (hasLocal ? Promise.resolve(null) : EXPO_API.profile().catch(function () { return null; })).then(function (p) {
+        if (p && p.conditions && Object.keys(p.conditions).length) { S.srvCond = p.conditions; save(); }   // 서버에 저장된 조건 복원
+        EXPO_API.notices().then(function (n) { SRV.notices = n; paintBell(); if (route() === 'home') render(); }).catch(function () {});
+        EXPO_API.myTasks().then(function (m) { SRV.my = m.items || []; if (route() === 'home') render(); }).catch(function () {});   /* 2026-11-10: 달력의 내 일정 */
+        return Promise.all([EXPO_API.checklist(S.srvCond, D.today), EXPO_API.todos().catch(function () { return { items: {} }; })]);
+      }).then(function (r) {
+        SRV.check = r[0]; D.tasks = EXPO_API.mapTasks(r[0].items);
+        Object.keys(r[1].items || {}).forEach(function (k) { S.done['srv-' + k] = !!r[1].items[k].done; });  // 서버에 저장된 완료 상태 복원
+        save(); render();
+      }).catch(function () { render(); });
+    } else {
+      if (b) b.innerHTML = '<b>EXPO DESK Lite</b> · 서버 없음 → 준비된 데모 답변 · 회사·전시회·계정은 가상 · 기준일 ' + D.today.replace(/-/g, '.');
+      render();
+    }
+  }
+  if (window.EXPO_API) EXPO_API.init().then(bootstrap, bootstrap); else render();
   RawStore.all().then(function (L) { rawRecs = L || []; if (rawRecs.length) { rawApply(rawRecs); render(); } else if (!S.role) render(); }, function () {});
 })();
