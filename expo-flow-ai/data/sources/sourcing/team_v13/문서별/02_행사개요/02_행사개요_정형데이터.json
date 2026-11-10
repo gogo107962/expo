@@ -1,0 +1,181 @@
+{
+ "document_id": "sim2026-event-overview",
+ "category": "행사정보",
+ "subcategory": "행사 개요",
+ "document_type": "안내 페이지",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": "코엑스 C홀",
+ "page_title": "1. 전시회 개요",
+ "source_url": "https://sourcinginmarket.oopy.io/08029d78-ee68-83bd-9eeb-81d67cd92720",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문 수집 완료 / 본문 이미지 1개 파일 저장(2026-11-04)",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 2건 포함",
+ "related_documents": [
+  "sim2026-schedule",
+  "sim2026-business-matching",
+  "sim2026-high-pitching",
+  "sim2026-faq"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "준비 기간",
+   "source_value": "2026. 11. 23.(월) ~ 11. 24.(화), 08:00 ~ 20:00",
+   "normalized_value": {
+    "start": "2026-11-23",
+    "end": "2026-11-24",
+    "hours": "08:00-20:00"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전시 기간(1~2일차)",
+   "source_value": "2026. 11. 25.(수) ~ 11. 26.(목), 10:00 ~ 18:00",
+   "normalized_value": {
+    "start": "2026-11-25",
+    "end": "2026-11-26",
+    "hours": "10:00-18:00"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전시 기간(3일차)",
+   "source_value": "2026.11.27(금), 10:00 ~ 17:00",
+   "normalized_value": {
+    "date": "2026-11-27",
+    "hours": "10:00-17:00"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "장소",
+   "source_value": "코엑스(Coex) 3층 C홀",
+   "normalized_value": "코엑스 3층 C홀",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "주최",
+   "source_value": "코엑스, (사)한국MD협회",
+   "normalized_value": "코엑스, (사)한국MD협회",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "입장료",
+   "source_value": "10,000원 (사전등록 무료)",
+   "normalized_value": {
+    "onsite_krw": 10000,
+    "preregistration_krw": 0
+   },
+   "unit": "KRW",
+   "validation_status": "출처 간 불일치(C7)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C7",
+   "found_in_source": true
+  },
+  {
+   "field": "개최규모",
+   "source_value": "약 300개사, 400부스(부대공간 100부스 포함시 500부스)",
+   "normalized_value": {
+    "exhibitors_approx": 300,
+    "booths": 400,
+    "booths_incl_ancillary": 500
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "입장 마감(1~2일차)",
+   "source_value": "17:30",
+   "normalized_value": "17:30",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "입장 마감(3일차)",
+   "source_value": "16:30",
+   "normalized_value": "16:30",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-oopy01-01",
+   "document_id": "sim2026-event-overview",
+   "image_description": "본문 이미지 1개. 원본을 불러오지 못해 미분석",
+   "image_type": "본문 이미지",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A7a26d0e6-9857-4e45-8a96-d60009e20639…&blockId=3f429d78-ee68-805f-85b3-e936881aaea0",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/02_행사개요/전시회개요_본문이미지.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/02_행사개요/전시회개요_본문이미지.png",
+   "original_format": "PNG",
+   "width": 1549,
+   "height": 439,
+   "vision_note": "픽셀마켓형 부스 렌더링 2컷(목재 프레임·타공판·회색 패브릭 벽체 부스와 관람객)",
+   "analysis_status": "Vision 확인",
+   "file_name_ko": "전시회개요_본문이미지"
+  }
+ ],
+ "attachments": [],
+ "links": [
+  "https://sourcinginmarket.oopy.io/3f429d78-ee68-80eb-b118-f9766b06b423"
+ ],
+ "source_issues": [],
+ "conflict_ids": [
+  "C5",
+  "C7"
+ ],
+ "token_check": [
+  {
+   "source": "oopy_01_overview",
+   "tokens": 25,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/02_행사개요.md"
+ ],
+ "chunk_count": 7
+}

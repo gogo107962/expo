@@ -1,0 +1,259 @@
+{
+ "document_id": "sim2026-schedule",
+ "category": "일정",
+ "subcategory": "마감일·현장일정",
+ "document_type": "일정표",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": "코엑스 C홀",
+ "page_title": "2. 전시회 주요일정",
+ "source_url": "https://sourcinginmarket.oopy.io/a9c29d78-ee68-827e-8326-01aae44b245d",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크 수집 완료",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 6건 포함",
+ "related_documents": [
+  "sim2026-application-process",
+  "sim2026-faq",
+  "sim2026-site-application",
+  "sim2026-general-preparation"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "조기신청 마감",
+   "source_value": "2026. 8. 7.(금)",
+   "normalized_value": "2026-08-07",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "참가신청 마감",
+   "source_value": "2026. 10. 30.(금)",
+   "normalized_value": "2026-10-30",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C1)",
+   "validation_note": "원문 표기 '2026. 10 .30. (금)'(공백 위치 상이)",
+   "source_layer": "raw",
+   "conflict_id": "C1",
+   "found_in_source": true
+  },
+  {
+   "field": "부대시설 신청 마감",
+   "source_value": "2026. 10. 23.(금)",
+   "normalized_value": "2026-10-23",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C4)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C4",
+   "found_in_source": true
+  },
+  {
+   "field": "잔금납부 마감",
+   "source_value": "| 4 | 잔금납부 마감 | 2026. 10. 30.(금)",
+   "normalized_value": "2026-10-30",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C2)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C2",
+   "found_in_source": true
+  },
+  {
+   "field": "MD 구매상담회 회원가입",
+   "source_value": "2026.10.14(수) ~ 10.30(금)",
+   "normalized_value": {
+    "start": "2026-10-14",
+    "end": "2026-10-30"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "MD 구매상담회 상담신청",
+   "source_value": "2026.11.02(월) ~ 11.13(금)",
+   "normalized_value": {
+    "start": "2026-11-02",
+    "end": "2026-11-13"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부스장치공사(독립부스)",
+   "source_value": "2026.11.23(월) ~ 11.24(화) 08:00~20:00",
+   "normalized_value": {
+    "start": "2026-11-23T08:00",
+    "end": "2026-11-24T20:00"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전시품 반입(조립·프리미엄·알파·픽셀)",
+   "source_value": "2026.11.24(화) 12:00~20:00",
+   "normalized_value": {
+    "start": "2026-11-24T12:00",
+    "end": "2026-11-24T20:00"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "홀 내부 차량 진입 불가 시점",
+   "source_value": "11.24(화) 15:00 이후",
+   "normalized_value": "2026-11-24T15:00",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "사전 통보 대상 중량",
+   "source_value": "1.5ton 이상",
+   "normalized_value": 1.5,
+   "unit": "ton",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부대시설 장치공사",
+   "source_value": "2026.11.23(월) ~ 11.24(화) 08:00~16:00",
+   "normalized_value": {
+    "start": "2026-11-23",
+    "end": "2026-11-24",
+    "hours": "08:00-16:00"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전시품 반출",
+   "source_value": "2026.11.27(금) 17:30 ~ 21:00",
+   "normalized_value": {
+    "date": "2026-11-27",
+    "hours": "17:30-21:00"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C5)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C5",
+   "found_in_source": true
+  },
+  {
+   "field": "장치 철거",
+   "source_value": "2026.11.27(금) 21:00 ~ 23:59",
+   "normalized_value": {
+    "date": "2026-11-27",
+    "hours": "21:00-23:59"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C5)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C5",
+   "found_in_source": true
+  },
+  {
+   "field": "출입증 배포",
+   "source_value": "2026.11.24(화) 14:00 ~",
+   "normalized_value": "2026-11-24T14:00",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "화물차 무료주차",
+   "source_value": "3시간 동안 무료",
+   "normalized_value": 3,
+   "unit": "시간",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부대시설 사용 신청서 제출 구분",
+   "source_value": "부대시설 사용 신청서, 위험물 반입 신고서, 중량물 반입 신고서, 보세 전시품 신고서 | 선택 제출",
+   "normalized_value": "선택 제출(전 부스 유형)",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C3)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C3",
+   "found_in_source": true
+  }
+ ],
+ "images": [],
+ "attachments": [
+  {
+   "file_name": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf",
+   "format": "pdf",
+   "size": "1.1 MiB",
+   "download_url": "(sim2026-notice-main 첨부와 동일 파일)",
+   "linked_document": "sim2026-pdf-ems-manual"
+  }
+ ],
+ "links": [],
+ "source_issues": [
+  "원문 표에서 '부대시설 장치공사' 행이 동일 내용으로 2번 반복됨 → Raw 추출 시 1행으로 합침(정제 단계 처리)",
+  "'전시품 반입(독립부스)' 행이 '1-2일차'인데 일정은 2026.11.23(월) 08:00~20:00 하루만 표기"
+ ],
+ "conflict_ids": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C17"
+ ],
+ "token_check": [
+  {
+   "source": "oopy_02_schedule",
+   "tokens": 25,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/03_주요일정.md"
+ ],
+ "chunk_count": 4
+}

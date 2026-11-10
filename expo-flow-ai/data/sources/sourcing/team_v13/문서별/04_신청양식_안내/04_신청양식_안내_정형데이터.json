@@ -1,0 +1,130 @@
+{
+ "document_id": "sim2026-forms-guide",
+ "category": "제출서류",
+ "subcategory": "신청양식 설명",
+ "document_type": "안내 페이지",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": "코엑스 C홀",
+ "page_title": "1. 신청양식 안내",
+ "source_url": "https://sourcinginmarket.oopy.io/1a429d78-ee68-822d-9370-8180c6783097",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크 수집 완료",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+ "related_documents": [
+  "sim2026-notice-main",
+  "sim2026-pdf-ems-manual",
+  "sim2026-regulations"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "출입증 교부 시점",
+   "source_value": "11월 24일 14시 이후",
+   "normalized_value": "2026-11-24T14:00",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "기본부스 제공 전기",
+   "source_value": "약 1KW",
+   "normalized_value": 1,
+   "unit": "kW",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": "조명용 전기 포함",
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "중량물 신고 기준",
+   "source_value": "평방미터당 1.5t 이상",
+   "normalized_value": 1.5,
+   "unit": "t/㎡",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "상호간판명 신청 대상",
+   "source_value": "조립부스, 프리미엄부스, 알파부스, 픽셀마켓, 독립부스로 참가하는 모든 기업",
+   "normalized_value": "전 부스 유형",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C6)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C6",
+   "found_in_source": true
+  },
+  {
+   "field": "자체시공 필수 제출 서류",
+   "source_value": "자체시공서약서, 자체시공신고서, 사업자등록증, 도면/부스사진",
+   "normalized_value": [
+    "자체시공서약서",
+    "자체시공신고서",
+    "사업자등록증",
+    "도면/부스사진"
+   ],
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-oopy03-01",
+   "document_id": "sim2026-forms-guide",
+   "image_description": "제출서류 8종과 부스 유형별 필수/선택 구분 안내 표 이미지(1849x946). OCR 결과가 EMS 매뉴얼 2쪽 텍스트와 일치",
+   "image_type": "표 이미지",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A9f04e8a9-8f8e-45ba-8163-b6ebfe60609c…&blockId=3fe29d78-ee68-80b2-a690-ebdb2f4ba586",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/04_신청양식_안내/제출서류8종_필수선택_안내표.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/04_신청양식_안내/제출서류8종_필수선택_안내표.png",
+   "original_format": "PNG",
+   "width": 1849,
+   "height": 946,
+   "vision_note": null,
+   "analysis_status": "OCR 완료(신뢰도 86)",
+   "file_name_ko": "제출서류8종_필수선택_안내표"
+  }
+ ],
+ "attachments": [
+  {
+   "file_name": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf",
+   "format": "pdf",
+   "size": "1.1 MiB",
+   "download_url": "(sim2026-notice-main 첨부와 동일 파일)",
+   "linked_document": "sim2026-pdf-ems-manual"
+  }
+ ],
+ "links": [],
+ "source_issues": [
+  "이 페이지의 '독립부스 장치공사 신고서'는 EMS 화면 목록에서 '자체 시공 신고'로 표시됨(이미지 OCR)"
+ ],
+ "conflict_ids": [
+  "C6"
+ ],
+ "token_check": [
+  {
+   "source": "oopy_03_forms",
+   "tokens": 7,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/04_신청양식_안내.md"
+ ],
+ "chunk_count": 9
+}

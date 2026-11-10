@@ -1,0 +1,378 @@
+{
+ "document_id": "sim2026-pdf-booth-alpha",
+ "category": "부스",
+ "subcategory": "알파부스",
+ "document_type": "부스 매뉴얼(PDF)",
+ "operator": "(주)우인 (사무국 게시)",
+ "facility": "코엑스 C홀",
+ "page_title": "알파부스 매뉴얼 (소싱인마켓2026_알파부스 매뉴얼(2).pdf)",
+ "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Ab1cacc89-623e-4162-8fa8-7093e9beb62a%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%932026_%EC%95%8C%ED%8C%8C%EB%B6%80%EC%8A%A4_%EB%A7%A4%EB%89%B4%EC%96%BC%282%29.pdf&blockId=3fe29d78-ee68-8009-a94b-e93caa3b0e22",
+ "source_type": "pdf_attachment",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 일부 완료",
+ "collection_note": "텍스트 레이어 수집 완료 / PDF 원본·쪽 이미지 저장, 도면 수치 판독 미실시",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+ "related_documents": [
+  "sim2026-booth-manual-index",
+  "sim2026-site-application",
+  "sim2026-pdf-booth-premium-ab"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "규격",
+   "source_value": "1부스당 : 3mX3mX(H)3.82m",
+   "normalized_value": {
+    "w_m": 3,
+    "d_m": 3,
+    "h_m": 3.82
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "상호간판 A(코너)",
+   "source_value": "| 상호간판 A(상부현수막) | 2760x1010mm |",
+   "normalized_value": {
+    "w_mm": 2760,
+    "h_mm": 1010
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "상호간판 A(정면)",
+   "source_value": "| 상호간판 A(상부현수막) | 2930x1010mm |",
+   "normalized_value": {
+    "w_mm": 2930,
+    "h_mm": 1010
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "서브간판 B",
+   "source_value": "| 서브간판 B(도광판) | 1755x355mm |",
+   "normalized_value": {
+    "w_mm": 1755,
+    "h_mm": 355
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "스포트라이트(코너)",
+   "source_value": "| 주광색 스포트라이트 | 4개 |",
+   "normalized_value": 4,
+   "unit": "개",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "스포트라이트(정면, 표)",
+   "source_value": "| 주광색 스포트라이트 | 3개 |",
+   "normalized_value": 3,
+   "unit": "개",
+   "validation_status": "출처 간 불일치(C14)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C14",
+   "found_in_source": true
+  },
+  {
+   "field": "간판 글자수",
+   "source_value": "국문명 12글자 / 영문명 40글자",
+   "normalized_value": {
+    "ko_chars": 12,
+    "en_chars": 40
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "추가옵션 마감",
+   "source_value": "추가옵션 신청 및 그래픽 제출 마감날짜 26년 11월 9일",
+   "normalized_value": "2026-11-09",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "그래픽 제작 의뢰 기한",
+   "source_value": "_ ~11/2 까지",
+   "normalized_value": "2026-11-02",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "그래픽 제작",
+   "source_value": "| 그래픽 제작 | 1 | 식 | 500,000 | 500,000 |",
+   "normalized_value": 500000,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "켈지실사",
+   "source_value": "| 켈지실사 | 1 | m | 130,000 | 130,000 |",
+   "normalized_value": 130000,
+   "unit": "KRW/m(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "현수막족자봉(Half)",
+   "source_value": "| 현수막족자봉(Half) | 1 | Ea | 150,000 | 150,000 |",
+   "normalized_value": 150000,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "현수막족자봉(Full)",
+   "source_value": "| 현수막족자봉(Full) | 1 | ea | 187,500 | 187,500 |",
+   "normalized_value": 187500,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "폼보드 실사배접",
+   "source_value": "| 폼보드 실사배접 | 1 | m | 200,000 | 200,000 |",
+   "normalized_value": 200000,
+   "unit": "KRW/m(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "합판 손궤비",
+   "source_value": "합판 손궤비 \\50,000원/장",
+   "normalized_value": 50000,
+   "unit": "KRW/장",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "우인 연락처",
+   "source_value": "TEL. 031-926-3112 / FAX. 031-926-3114 / E-mail. 9283002@naver.com",
+   "normalized_value": {
+    "tel": "031-926-3112",
+    "fax": "031-926-3114",
+    "email": "9283002@naver.com"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-pdf-booth-alpha-p01",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 1쪽 — 알파부스 / 2026.11.25(수) ~ 11.27(금) / COEX C Hall / : 취향발견",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/01쪽_알파부스_2026_11_25_수_11.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "01쪽_알파부스_2026_11_25_수_11"
+  },
+  {
+   "image_id": "img-pdf-booth-alpha-p02",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 2쪽 — 알파부스 [코너부스 2면 오픈] 조립부스 — ※ 위의 시안은 코너부스 2면 오픈 형태입니다.",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/02쪽_알파부스_코너부스_2면_오픈_조립부스_위의.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "02쪽_알파부스_코너부스_2면_오픈_조립부스_위의"
+  },
+  {
+   "image_id": "img-pdf-booth-alpha-p03",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 3쪽 — 알파부스 [코너부스 2면 오픈] 부스사양 및 제공내역",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/03쪽_알파부스_코너부스_2면_오픈_부스사양_및.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "03쪽_알파부스_코너부스_2면_오픈_부스사양_및"
+  },
+  {
+   "image_id": "img-pdf-booth-alpha-p04",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 4쪽 — 알파부스 [정면부스 1면 오픈] 조립부스 — ※ 위의 시안은 정면부스 1면 오픈 형태입니다.",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/04쪽_알파부스_정면부스_1면_오픈_조립부스_위의.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "04쪽_알파부스_정면부스_1면_오픈_조립부스_위의"
+  },
+  {
+   "image_id": "img-pdf-booth-alpha-p05",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 5쪽 — 부스사양 및 제공내역 (페이지 제목은 '코너부스 2면 오픈'으로 표기되어 있으나 FRONT VIEW 도면)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/05쪽_부스사양_및_제공내역_페이지_제목은_코너부스.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "05쪽_부스사양_및_제공내역_페이지_제목은_코너부스"
+  },
+  {
+   "image_id": "img-pdf-booth-alpha-p06",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 6쪽 — 매뉴얼 추가 발주 안내사항 ((유료) 추가 발주 가능, 부가세 별도)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/06쪽_매뉴얼_추가_발주_안내사항_유료_추가.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "06쪽_매뉴얼_추가_발주_안내사항_유료_추가"
+  },
+  {
+   "image_id": "img-pdf-booth-alpha-p07",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 7쪽 — 디자인 매뉴얼 그래픽 송부방법 (이미지 위주)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/07쪽_디자인_매뉴얼_그래픽_송부방법_이미지_위주.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "07쪽_디자인_매뉴얼_그래픽_송부방법_이미지_위주"
+  },
+  {
+   "image_id": "img-pdf-booth-alpha-p08",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 8쪽 — 디자인 매뉴얼 주의사항",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/08쪽_디자인_매뉴얼_주의사항.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "08쪽_디자인_매뉴얼_주의사항"
+  },
+  {
+   "image_id": "img-pdf-booth-alpha-p09",
+   "document_id": "sim2026-pdf-booth-alpha",
+   "image_description": "소싱인마켓2026_알파부스 매뉴얼(2).pdf 9쪽 — (주)우인 연락처: TEL. 031-926-3112 / FAX. 031-926-3114 / E-mail. 9",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/20_알파부스_매뉴얼/09쪽_주_우인_연락처.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_알파부스 매뉴얼(2).pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "09쪽_주_우인_연락처"
+  }
+ ],
+ "attachments": [],
+ "links": [],
+ "source_issues": [
+  "5쪽 제목은 '코너부스 2면 오픈'이나 FRONT VIEW 도면이며 스팟 4EA로 표기(4쪽 정면 표는 3개) → C14"
+ ],
+ "conflict_ids": [
+  "C14"
+ ],
+ "token_check": [
+  {
+   "source": "pdf_booth_alpha",
+   "tokens": 31,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/03_PDF_텍스트/20_알파부스_매뉴얼.txt"
+ ],
+ "chunk_count": 6
+}

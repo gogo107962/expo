@@ -1,0 +1,1338 @@
+{
+ "dataset": "AX Assistant AI 업무지식 라이브러리 — 소싱인마켓 2026",
+ "version": "v1.3-2026-11-04",
+ "generated_at": "2026-11-02",
+ "taxonomy": {
+  "행사정보": "행사 개요·규모·참가기업 정보",
+  "일정": "신청·납부 마감, 공사·반입·반출 일정",
+  "참가신청·계약": "참가신청 절차, 부스 단가, 계약금·잔금, EMS 사용법",
+  "제출서류": "필수·조건부·선택 제출 서류와 양식",
+  "부스": "부스 유형별 규격·제공 내역·추가옵션",
+  "시설·부대시설": "전시장 시설 사양, 전기·LAN·급배수·압축공기",
+  "시공·반입출": "부스 시공, 반입·반출, 철거, 시간외 작업",
+  "운영규정": "설치 제한, 안전, 위험물, 소음, 배선 규정",
+  "연락처·협력업체": "사무국·협력업체 연락처",
+  "비즈니스프로그램": "상담회, 피칭 등 참가기업 프로그램",
+  "FAQ": "자주 묻는 질문(참가업체·관람객)"
+ },
+ "layers": {
+  "A_raw": "데이터/원문/",
+  "B_cleaned": "데이터/정제본/01_RAG_청크·정형데이터/",
+  "C_enriched": "데이터/원문/07_OCR_원출력/, 데이터/정제본/05_출처간_불일치/, 문서별 *_정형데이터.json"
+ },
+ "documents": [
+  {
+   "document_id": "sim2026-notice-main",
+   "category": "제출서류",
+   "subcategory": "필수·선택 제출 공지",
+   "document_type": "공지",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": null,
+   "page_title": "코엑스 소싱인마켓 참가기업 매뉴얼 (메인 · 공지사항)",
+   "source_url": "https://sourcinginmarket.oopy.io/",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크·첨부·이미지 11개 파일 저장 완료 (포스터 이미지는 OCR 실패, Vision으로 내용 확인)",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 4건 포함",
+   "related_documents": [
+    "sim2026-forms-guide",
+    "sim2026-schedule",
+    "sim2026-pdf-ems-manual",
+    "sim2026-application-process"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/01_공지_메인/01_공지_메인_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/01_공지_메인/01_공지_메인_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/01_공지_메인/01_공지_메인_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/01_공지_메인.md"
+   ],
+   "chunk_count": 7,
+   "attribute_count": 8,
+   "image_count": 11,
+   "attachment_count": 1,
+   "conflict_ids": [
+    "C3",
+    "C13",
+    "C15",
+    "C16"
+   ],
+   "name_ko": "01_공지_메인",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/01_공지_메인.html"
+  },
+  {
+   "document_id": "sim2026-event-overview",
+   "category": "행사정보",
+   "subcategory": "행사 개요",
+   "document_type": "안내 페이지",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "1. 전시회 개요",
+   "source_url": "https://sourcinginmarket.oopy.io/08029d78-ee68-83bd-9eeb-81d67cd92720",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문 수집 완료 / 본문 이미지 1개 파일 저장(2026-11-04)",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 2건 포함",
+   "related_documents": [
+    "sim2026-schedule",
+    "sim2026-business-matching",
+    "sim2026-high-pitching",
+    "sim2026-faq"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/02_행사개요/02_행사개요_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/02_행사개요/02_행사개요_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/02_행사개요/02_행사개요_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/02_행사개요.md"
+   ],
+   "chunk_count": 7,
+   "attribute_count": 9,
+   "image_count": 1,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C5",
+    "C7"
+   ],
+   "name_ko": "02_행사개요",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/02_행사개요.html"
+  },
+  {
+   "document_id": "sim2026-schedule",
+   "category": "일정",
+   "subcategory": "마감일·현장일정",
+   "document_type": "일정표",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "2. 전시회 주요일정",
+   "source_url": "https://sourcinginmarket.oopy.io/a9c29d78-ee68-827e-8326-01aae44b245d",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 6건 포함",
+   "related_documents": [
+    "sim2026-application-process",
+    "sim2026-faq",
+    "sim2026-site-application",
+    "sim2026-general-preparation"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/03_주요일정/03_주요일정_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/03_주요일정/03_주요일정_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/03_주요일정/03_주요일정_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/03_주요일정.md"
+   ],
+   "chunk_count": 4,
+   "attribute_count": 16,
+   "image_count": 0,
+   "attachment_count": 1,
+   "conflict_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C17"
+   ],
+   "name_ko": "03_주요일정",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/03_주요일정.html"
+  },
+  {
+   "document_id": "sim2026-forms-guide",
+   "category": "제출서류",
+   "subcategory": "신청양식 설명",
+   "document_type": "안내 페이지",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "1. 신청양식 안내",
+   "source_url": "https://sourcinginmarket.oopy.io/1a429d78-ee68-822d-9370-8180c6783097",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+   "related_documents": [
+    "sim2026-notice-main",
+    "sim2026-pdf-ems-manual",
+    "sim2026-regulations"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/04_신청양식_안내/04_신청양식_안내_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/04_신청양식_안내/04_신청양식_안내_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/04_신청양식_안내/04_신청양식_안내_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/04_신청양식_안내.md"
+   ],
+   "chunk_count": 9,
+   "attribute_count": 5,
+   "image_count": 1,
+   "attachment_count": 1,
+   "conflict_ids": [
+    "C6"
+   ],
+   "name_ko": "04_신청양식_안내",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/04_신청양식_안내.html"
+  },
+  {
+   "document_id": "sim2026-application-process",
+   "category": "참가신청·계약",
+   "subcategory": "신청·납부 절차",
+   "document_type": "절차 안내",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": null,
+   "page_title": "2. 부대사용 신청 제출 방법",
+   "source_url": "https://sourcinginmarket.oopy.io/90c29d78-ee68-827d-baee-01dc39f64ff9",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "별도 검증 필요",
+   "collection_note": "본문 수집 완료 / EMS 화면 이미지 3개 OCR(신청 기간 정보 포함, 사람 검수 필요)",
+   "validation_status": "별도 검증 필요 / 출처 간 불일치 5건 포함",
+   "related_documents": [
+    "sim2026-pdf-ems-manual",
+    "sim2026-site-application",
+    "sim2026-schedule",
+    "sim2026-faq"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/05_부대사용_신청방법/05_부대사용_신청방법_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/05_부대사용_신청방법/05_부대사용_신청방법_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/05_부대사용_신청방법/05_부대사용_신청방법_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/05_부대사용_신청방법.md",
+    "데이터/원문/07_OCR_원출력/웹페이지이미지_OCR원출력.json"
+   ],
+   "chunk_count": 5,
+   "attribute_count": 11,
+   "image_count": 3,
+   "attachment_count": 1,
+   "conflict_ids": [
+    "C2",
+    "C3",
+    "C8",
+    "C16",
+    "C17"
+   ],
+   "name_ko": "05_부대사용_신청방법",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/05_부대사용_신청방법.html"
+  },
+  {
+   "document_id": "sim2026-booth-manual-index",
+   "category": "부스",
+   "subcategory": "부스 매뉴얼 목록",
+   "document_type": "첨부파일 목록",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "7. 부스 매뉴얼",
+   "source_url": "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료",
+   "related_documents": [
+    "sim2026-pdf-booth-assembled",
+    "sim2026-pdf-booth-alpha",
+    "sim2026-pdf-booth-premium-ab",
+    "sim2026-pdf-booth-pixel",
+    "sim2026-site-application"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/06_부스매뉴얼_목록/06_부스매뉴얼_목록_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/06_부스매뉴얼_목록/06_부스매뉴얼_목록_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/06_부스매뉴얼_목록/06_부스매뉴얼_목록_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/06_부스매뉴얼_목록.md"
+   ],
+   "chunk_count": 1,
+   "attribute_count": 1,
+   "image_count": 5,
+   "attachment_count": 5,
+   "conflict_ids": [],
+   "name_ko": "06_부스매뉴얼_목록",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/06_부스매뉴얼_목록.html"
+  },
+  {
+   "document_id": "sim2026-general-preparation",
+   "category": "시공·반입출",
+   "subcategory": "전시품 보호·시공·철거·참관",
+   "document_type": "안내 페이지",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "1. 일반 준비사항 안내",
+   "source_url": "https://sourcinginmarket.oopy.io/2c729d78-ee68-82d1-902e-818b71bc6fd8",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문 수집 완료 / hwp 첨부 2종 원본 저장, 본문은 sim2026-hwp-coex-forms로 분리",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+   "related_documents": [
+    "sim2026-regulations",
+    "sim2026-venue-facilities",
+    "sim2026-schedule",
+    "sim2026-booth-manual-index"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/07_일반준비사항/07_일반준비사항_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/07_일반준비사항/07_일반준비사항_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/07_일반준비사항/07_일반준비사항_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/07_일반준비사항.md"
+   ],
+   "chunk_count": 10,
+   "attribute_count": 8,
+   "image_count": 0,
+   "attachment_count": 2,
+   "conflict_ids": [
+    "C5"
+   ],
+   "name_ko": "07_일반준비사항",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/07_일반준비사항.html"
+  },
+  {
+   "document_id": "sim2026-hwp-coex-forms",
+   "category": "제출서류",
+   "subcategory": "자체시공 양식",
+   "document_type": "양식(hwp)",
+   "operator": "코엑스 (사무국 게시)",
+   "facility": "코엑스 C홀",
+   "page_title": "코엑스 작업신고서 · 자체시공 서약서 양식 (hwp 첨부 2종)",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Aecda9088-edfc-4e36-a9c1-13d7654237a9%3A11__%EC%BD%94%EC%97%91%EC%8A%A4_%EC%9E%91%EC%97%85%EC%8B%A0%EA%B3%A0%EC%84%9C.hwp&blockId=40729d78-ee68-8054-9d7f-ed395dd6d3e0&download=true",
+   "source_type": "hwp_attachment",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "hwp 2종 본문 레코드 직접 추출(OCR 아님), 표 재구성",
+   "validation_status": "수치 대조 완료",
+   "related_documents": [
+    "sim2026-general-preparation",
+    "sim2026-regulations",
+    "sim2026-forms-guide"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/08_코엑스_작업신고서_자체시공서약서/08_코엑스_작업신고서_자체시공서약서_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/08_코엑스_작업신고서_자체시공서약서/08_코엑스_작업신고서_자체시공서약서_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/08_코엑스_작업신고서_자체시공서약서/08_코엑스_작업신고서_자체시공서약서_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/04_hwp_텍스트/08_코엑스_작업신고서_자체시공서약서.txt"
+   ],
+   "chunk_count": 11,
+   "attribute_count": 5,
+   "image_count": 0,
+   "attachment_count": 2,
+   "conflict_ids": [],
+   "name_ko": "08_코엑스_작업신고서_자체시공서약서",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-venue-facilities",
+   "category": "시설·부대시설",
+   "subcategory": "전시장 사양·전기·LAN·급배수",
+   "document_type": "안내 페이지",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "2. 전시장 및 부대시설 안내",
+   "source_url": "https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료",
+   "related_documents": [
+    "sim2026-site-application",
+    "sim2026-pdf-ems-manual",
+    "sim2026-regulations",
+    "sim2026-faq"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/09_전시장_및_부대시설/09_전시장_및_부대시설_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/09_전시장_및_부대시설/09_전시장_및_부대시설_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/09_전시장_및_부대시설/09_전시장_및_부대시설_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/09_전시장_및_부대시설.md"
+   ],
+   "chunk_count": 8,
+   "attribute_count": 17,
+   "image_count": 2,
+   "attachment_count": 0,
+   "conflict_ids": [],
+   "name_ko": "09_전시장_및_부대시설",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/09_전시장_및_부대시설.html"
+  },
+  {
+   "document_id": "sim2026-regulations",
+   "category": "운영규정",
+   "subcategory": "설치·안전·위험물·소음·배선",
+   "document_type": "규정",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "3. 제반규정",
+   "source_url": "https://sourcinginmarket.oopy.io/96929d78-ee68-828a-986b-812b5dc1ccf4",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료",
+   "related_documents": [
+    "sim2026-general-preparation",
+    "sim2026-venue-facilities",
+    "sim2026-forms-guide"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/10_제반규정/10_제반규정_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/10_제반규정/10_제반규정_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/10_제반규정/10_제반규정_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/10_제반규정.md"
+   ],
+   "chunk_count": 17,
+   "attribute_count": 10,
+   "image_count": 0,
+   "attachment_count": 0,
+   "conflict_ids": [],
+   "name_ko": "10_제반규정",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/10_제반규정.html"
+  },
+  {
+   "document_id": "sim2026-contacts",
+   "category": "연락처·협력업체",
+   "subcategory": "사무국·협력업체",
+   "document_type": "연락처",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "3. 비상 연락망",
+   "source_url": "https://sourcinginmarket.oopy.io/0a129d78-ee68-8337-b2ff-016ce39c3355",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료",
+   "related_documents": [
+    "sim2026-notice-main",
+    "sim2026-pdf-booth-assembled",
+    "sim2026-pdf-booth-alpha"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/11_비상연락망/11_비상연락망_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/11_비상연락망/11_비상연락망_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/11_비상연락망/11_비상연락망_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/11_비상연락망.md"
+   ],
+   "chunk_count": 3,
+   "attribute_count": 10,
+   "image_count": 0,
+   "attachment_count": 0,
+   "conflict_ids": [],
+   "name_ko": "11_비상연락망",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/11_비상연락망.html"
+  },
+  {
+   "document_id": "sim2026-business-matching",
+   "category": "비즈니스프로그램",
+   "subcategory": "상담회",
+   "document_type": "프로그램 안내",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "4. 소싱인 비즈니스 상담회(비즈매칭) 안내",
+   "source_url": "https://sourcinginmarket.oopy.io/ab529d78-ee68-830a-bb56-812ed804582e",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+   "related_documents": [
+    "sim2026-pdf-md-guide",
+    "sim2026-schedule",
+    "sim2026-event-overview"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/12_비즈니스상담회/12_비즈니스상담회_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/12_비즈니스상담회/12_비즈니스상담회_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/12_비즈니스상담회/12_비즈니스상담회_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/12_비즈니스상담회.md"
+   ],
+   "chunk_count": 5,
+   "attribute_count": 5,
+   "image_count": 0,
+   "attachment_count": 1,
+   "conflict_ids": [
+    "C12"
+   ],
+   "name_ko": "12_비즈니스상담회",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/12_비즈니스상담회.html"
+  },
+  {
+   "document_id": "sim2026-high-pitching",
+   "category": "비즈니스프로그램",
+   "subcategory": "피칭",
+   "document_type": "프로그램 안내",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": "코엑스 C홀",
+   "page_title": "6. 하이(HIGH) 소싱피칭",
+   "source_url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-80eb-b118-f9766b06b423",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료",
+   "related_documents": [
+    "sim2026-event-overview",
+    "sim2026-business-matching"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/13_하이소싱피칭/13_하이소싱피칭_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/13_하이소싱피칭/13_하이소싱피칭_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/13_하이소싱피칭/13_하이소싱피칭_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/13_하이소싱피칭.md"
+   ],
+   "chunk_count": 8,
+   "attribute_count": 6,
+   "image_count": 0,
+   "attachment_count": 0,
+   "conflict_ids": [],
+   "name_ko": "13_하이소싱피칭",
+   "raw_html": "데이터/원문/02_웹페이지_HTML/13_하이소싱피칭.html"
+  },
+  {
+   "document_id": "sim2026-site-application",
+   "category": "참가신청·계약",
+   "subcategory": "참가 절차·부스 단가·부대시설 비용",
+   "document_type": "안내 페이지",
+   "operator": "소싱인마켓 2026 공식 홈페이지(코엑스)",
+   "facility": "코엑스 C홀",
+   "page_title": "참가신청 - 소싱인마켓 2026",
+   "source_url": "https://sourcinginmarket.co.kr/sub-03",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 일부 완료",
+   "collection_note": "본문 수집 완료 / 이미지 16개 파일 저장(부스 사진 미분석), 픽셀마켓 Notion 안내 접근 불가",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 4건 포함",
+   "related_documents": [
+    "sim2026-application-process",
+    "sim2026-booth-manual-index",
+    "sim2026-venue-facilities",
+    "sim2026-faq"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/14_홈페이지_참가신청_부스단가/14_홈페이지_참가신청_부스단가_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/14_홈페이지_참가신청_부스단가/14_홈페이지_참가신청_부스단가_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/14_홈페이지_참가신청_부스단가/14_홈페이지_참가신청_부스단가_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/14_홈페이지_참가신청_부스단가.md"
+   ],
+   "chunk_count": 6,
+   "attribute_count": 11,
+   "image_count": 16,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C1",
+    "C9",
+    "C10",
+    "C11"
+   ],
+   "name_ko": "14_홈페이지_참가신청_부스단가",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-faq",
+   "category": "FAQ",
+   "subcategory": "참가업체·관람객 FAQ",
+   "document_type": "FAQ",
+   "operator": "소싱인마켓 2026 공식 홈페이지(코엑스)",
+   "facility": "코엑스 C홀",
+   "page_title": "FAQ - 소싱인마켓 2026",
+   "source_url": "https://sourcinginmarket.co.kr/sub-12?hl=ko",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 6건 포함",
+   "related_documents": [
+    "sim2026-schedule",
+    "sim2026-site-application",
+    "sim2026-venue-facilities",
+    "sim2026-event-overview"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/15_자주묻는질문_FAQ/15_자주묻는질문_FAQ_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/15_자주묻는질문_FAQ/15_자주묻는질문_FAQ_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/15_자주묻는질문_FAQ/15_자주묻는질문_FAQ_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/15_자주묻는질문_FAQ.md"
+   ],
+   "chunk_count": 21,
+   "attribute_count": 12,
+   "image_count": 0,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C1",
+    "C2",
+    "C4",
+    "C6",
+    "C7",
+    "C8"
+   ],
+   "name_ko": "15_자주묻는질문_FAQ",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-booth-layout",
+   "category": "부스",
+   "subcategory": "부스배치도",
+   "document_type": "이미지 페이지",
+   "operator": "소싱인마켓 2026 공식 홈페이지(코엑스)",
+   "facility": "코엑스 C홀",
+   "page_title": "부스배치도 - 소싱인마켓 2026",
+   "source_url": "https://www.sourcinginmarket.co.kr/booth",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "원문에 정보 없음",
+   "collection_note": "2026 배치도 미게시. 2025 배치도 구역명 원본 이미지 판독(참고용) / 2025 업체리스트 OCR 원문 저장(미검수)",
+   "validation_status": "수치 대조 완료",
+   "related_documents": [
+    "sim2026-faq",
+    "sim2026-directory"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/16_부스배치도/16_부스배치도_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/16_부스배치도/16_부스배치도_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/16_부스배치도/16_부스배치도_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/16_부스배치도.md"
+   ],
+   "chunk_count": 3,
+   "attribute_count": 0,
+   "image_count": 3,
+   "attachment_count": 0,
+   "conflict_ids": [],
+   "name_ko": "16_부스배치도",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-directory",
+   "category": "행사정보",
+   "subcategory": "참가기업 디렉토리",
+   "document_type": "목록 페이지",
+   "operator": "소싱인마켓 2026 공식 홈페이지(코엑스)",
+   "facility": null,
+   "page_title": "참가업체 디렉토리 (e-소싱) - 소싱인마켓 2026",
+   "source_url": "https://sourcinginmarket.co.kr/product-directories",
+   "source_type": "web_page",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "원문에 정보 없음",
+   "collection_note": "2026·2025 등록 0건",
+   "validation_status": "수치 대조 완료",
+   "related_documents": [
+    "sim2026-notice-main",
+    "sim2026-pdf-ems-manual",
+    "sim2026-business-matching"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/17_참가업체_디렉토리/17_참가업체_디렉토리_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/17_참가업체_디렉토리/17_참가업체_디렉토리_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/17_참가업체_디렉토리/17_참가업체_디렉토리_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/01_웹페이지_텍스트/17_참가업체_디렉토리.md"
+   ],
+   "chunk_count": 1,
+   "attribute_count": 1,
+   "image_count": 0,
+   "attachment_count": 0,
+   "conflict_ids": [],
+   "name_ko": "17_참가업체_디렉토리",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-pdf-ems-manual",
+   "category": "참가신청·계약",
+   "subcategory": "EMS 온라인 신청",
+   "document_type": "시스템 매뉴얼(PDF)",
+   "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+   "facility": null,
+   "page_title": "2026 소싱인마켓 온라인 참가신청 매뉴얼 (EMS 매뉴얼.pdf)",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A949eac3f-7397-467f-a4c3-3cd6ed6b2f24%3A2026_%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93_%EC%98%A8%EB%9D%BC%EC%9D%B8%EC%8B%A0%EC%B2%AD%EC%8B%9C%EC%8A%A4%ED%85%9C_EMS_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf&blockId=3f729d78-ee68-804d-b009-f36354d72da3",
+   "source_type": "pdf_attachment",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "텍스트 레이어 수집 완료 / 화면 캡처 4~15쪽 OCR 후 원본 쪽 이미지(300dpi) 대조·교정 완료(2026-11-04)",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 4건 포함",
+   "related_documents": [
+    "sim2026-application-process",
+    "sim2026-notice-main",
+    "sim2026-forms-guide",
+    "sim2026-site-application"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/18_EMS_온라인신청_매뉴얼/18_EMS_온라인신청_매뉴얼_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/18_EMS_온라인신청_매뉴얼/18_EMS_온라인신청_매뉴얼_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/18_EMS_온라인신청_매뉴얼/18_EMS_온라인신청_매뉴얼_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/03_PDF_텍스트/18_EMS_온라인신청_매뉴얼.txt",
+    "데이터/원문/07_OCR_원출력/18_EMS매뉴얼_화면캡처_OCR원출력.json"
+   ],
+   "chunk_count": 16,
+   "attribute_count": 10,
+   "image_count": 15,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C1",
+    "C3",
+    "C13",
+    "C16"
+   ],
+   "name_ko": "18_EMS_온라인신청_매뉴얼",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-pdf-booth-assembled",
+   "category": "부스",
+   "subcategory": "조립부스",
+   "document_type": "부스 매뉴얼(PDF)",
+   "operator": "(주)프로디자인그룹 (사무국 게시)",
+   "facility": "코엑스 C홀",
+   "page_title": "조립부스 매뉴얼 (소싱인마켓2026_조립부스 매뉴얼_1030.pdf)",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Aed831dba-0e41-409c-b08c-b570601b757c%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%932026_%EC%A1%B0%EB%A6%BD%EB%B6%80%EC%8A%A4_%EB%A7%A4%EB%89%B4%EC%96%BC_1030.pdf&blockId=40929d78-ee68-803a-9b0d-f882d972d2b1",
+   "source_type": "pdf_attachment",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 일부 완료",
+   "collection_note": "텍스트 레이어 수집 완료 / PDF 원본·쪽 이미지 저장, 도면 수치 판독 미실시",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 2건 포함",
+   "related_documents": [
+    "sim2026-booth-manual-index",
+    "sim2026-site-application",
+    "sim2026-contacts",
+    "sim2026-faq"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/19_조립부스_매뉴얼/19_조립부스_매뉴얼_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/19_조립부스_매뉴얼/19_조립부스_매뉴얼_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/19_조립부스_매뉴얼/19_조립부스_매뉴얼_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/03_PDF_텍스트/19_조립부스_매뉴얼.txt"
+   ],
+   "chunk_count": 9,
+   "attribute_count": 14,
+   "image_count": 11,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C9",
+    "C15"
+   ],
+   "name_ko": "19_조립부스_매뉴얼",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-pdf-booth-alpha",
+   "category": "부스",
+   "subcategory": "알파부스",
+   "document_type": "부스 매뉴얼(PDF)",
+   "operator": "(주)우인 (사무국 게시)",
+   "facility": "코엑스 C홀",
+   "page_title": "알파부스 매뉴얼 (소싱인마켓2026_알파부스 매뉴얼(2).pdf)",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Ab1cacc89-623e-4162-8fa8-7093e9beb62a%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%932026_%EC%95%8C%ED%8C%8C%EB%B6%80%EC%8A%A4_%EB%A7%A4%EB%89%B4%EC%96%BC%282%29.pdf&blockId=3fe29d78-ee68-8009-a94b-e93caa3b0e22",
+   "source_type": "pdf_attachment",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 일부 완료",
+   "collection_note": "텍스트 레이어 수집 완료 / PDF 원본·쪽 이미지 저장, 도면 수치 판독 미실시",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+   "related_documents": [
+    "sim2026-booth-manual-index",
+    "sim2026-site-application",
+    "sim2026-pdf-booth-premium-ab"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/20_알파부스_매뉴얼/20_알파부스_매뉴얼_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/20_알파부스_매뉴얼/20_알파부스_매뉴얼_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/20_알파부스_매뉴얼/20_알파부스_매뉴얼_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/03_PDF_텍스트/20_알파부스_매뉴얼.txt"
+   ],
+   "chunk_count": 6,
+   "attribute_count": 16,
+   "image_count": 9,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C14"
+   ],
+   "name_ko": "20_알파부스_매뉴얼",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "category": "부스",
+   "subcategory": "프리미엄부스",
+   "document_type": "부스 매뉴얼(PDF)",
+   "operator": "(주)우인 (사무국 게시)",
+   "facility": "코엑스 C홀",
+   "page_title": "프리미엄부스 A/B 매뉴얼 (프리미엄A·B 부스_매뉴얼.pdf 2개 파일)",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Af4e4daca-fd59-4df0-95c9-b8bdbf53a133%3A%EC%86%8C%EC%8B%B1%EC%9D%B8_%EB%A7%88%EC%BC%93_2026_%28%EC%A3%BC%29%EC%9A%B0%EC%9D%B8_%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84A_%EB%B6%80%EC%8A%A4_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf&blockId=3fa29d78-ee68-8069-894e-e8aa9f61f7af",
+   "source_type": "pdf_attachment",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 일부 완료",
+   "collection_note": "텍스트 레이어 수집 완료 / PDF 원본·쪽 이미지 저장, 도면 수치 판독 미실시",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+   "related_documents": [
+    "sim2026-booth-manual-index",
+    "sim2026-site-application",
+    "sim2026-pdf-booth-alpha"
+   ],
+   "event": "소싱인마켓 2026",
+   "source_url_b": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A07956b15-669d-46eb-964e-f43235a83928%3A%EC%86%8C%EC%8B%B1%EC%9D%B8_%EB%A7%88%EC%BC%93_2026_%28%EC%A3%BC%29%EC%9A%B0%EC%9D%B8_%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84B_%EB%B6%80%EC%8A%A4_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf&blockId=3fa29d78-ee68-80a1-ae54-e56296fe838b",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/21_프리미엄부스AB_매뉴얼/21_프리미엄부스AB_매뉴얼_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/21_프리미엄부스AB_매뉴얼/21_프리미엄부스AB_매뉴얼_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/21_프리미엄부스AB_매뉴얼/21_프리미엄부스AB_매뉴얼_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/03_PDF_텍스트/21_프리미엄부스AB_매뉴얼.txt"
+   ],
+   "chunk_count": 4,
+   "attribute_count": 8,
+   "image_count": 14,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C10"
+   ],
+   "name_ko": "21_프리미엄부스AB_매뉴얼",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-pdf-booth-pixel",
+   "category": "부스",
+   "subcategory": "픽셀마켓",
+   "document_type": "부스 매뉴얼(PDF)",
+   "operator": "픽셀마켓 운영사(pixel_market@manmanhan.kr) (사무국 게시)",
+   "facility": "코엑스 C홀",
+   "page_title": "픽셀마켓 매뉴얼 (소싱인마켓_픽셀마켓 매뉴얼.pdf)",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Ab6271e29-4b4b-45a2-bd59-42652dc1c8f4%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93_%ED%94%BD%EC%85%80%EB%A7%88%EC%BC%93_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf&blockId=3fb29d78-ee68-80b9-9320-d3b331b03ded",
+   "source_type": "pdf_attachment",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 일부 완료",
+   "collection_note": "텍스트 레이어 수집 완료 / PDF 원본·쪽 이미지 저장, 그림 판독 미실시",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+   "related_documents": [
+    "sim2026-booth-manual-index",
+    "sim2026-site-application"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/22_픽셀마켓_매뉴얼/22_픽셀마켓_매뉴얼_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/22_픽셀마켓_매뉴얼/22_픽셀마켓_매뉴얼_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/22_픽셀마켓_매뉴얼/22_픽셀마켓_매뉴얼_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/03_PDF_텍스트/22_픽셀마켓_매뉴얼.txt"
+   ],
+   "chunk_count": 9,
+   "attribute_count": 10,
+   "image_count": 11,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C11"
+   ],
+   "name_ko": "22_픽셀마켓_매뉴얼",
+   "raw_html": null
+  },
+  {
+   "document_id": "sim2026-pdf-md-guide",
+   "category": "비즈니스프로그램",
+   "subcategory": "MD 구매상담회",
+   "document_type": "프로그램 가이드(PDF)",
+   "operator": "(사)한국MD협회 (사무국 게시)",
+   "facility": "코엑스 C홀",
+   "page_title": "2026 소싱인마켓 MD 구매상담회 참가기업 안내 매뉴얼 (PDF)",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A954269aa-fbd9-4bff-a429-2ceea86ea9cd%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93_2026_MD_%EA%B5%AC%EB%A7%A4%EC%83%81%EB%8B%B4%ED%9A%8C_%EC%83%81%EB%8B%B4_%EB%A7%A4%EC%B9%AD_%EC%8B%A0%EC%B2%AD_%EA%B0%80%EC%9D%B4%EB%93%9C_%EA%B8%B0%EC%97%85.pdf&blockId=3f729d78-ee68-80cd-8e07-ca3d3b9cfa9d",
+   "source_type": "pdf_attachment",
+   "collected_at": "2026-11-02",
+   "version": "v1.3-2026-11-04",
+   "collection_status": "수집 완료",
+   "collection_note": "본문·표·링크 수집 완료",
+   "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+   "related_documents": [
+    "sim2026-business-matching",
+    "sim2026-schedule"
+   ],
+   "event": "소싱인마켓 2026",
+   "files": {
+    "md": "데이터/정제본/01_RAG_청크·정형데이터/문서별/23_MD구매상담회_가이드/23_MD구매상담회_가이드_정제본.md",
+    "jsonl": "데이터/정제본/01_RAG_청크·정형데이터/문서별/23_MD구매상담회_가이드/23_MD구매상담회_가이드_청크.jsonl",
+    "json": "데이터/정제본/01_RAG_청크·정형데이터/문서별/23_MD구매상담회_가이드/23_MD구매상담회_가이드_정형데이터.json"
+   },
+   "raw_files": [
+    "데이터/원문/03_PDF_텍스트/23_MD구매상담회_가이드.txt"
+   ],
+   "chunk_count": 7,
+   "attribute_count": 7,
+   "image_count": 14,
+   "attachment_count": 0,
+   "conflict_ids": [
+    "C12"
+   ],
+   "name_ko": "23_MD구매상담회_가이드",
+   "raw_html": null
+  }
+ ],
+ "not_collected": [
+  {
+   "item": "참가업체 마케팅 지원 패키지 9개 페이지(그립, KCI, EMI, XPACE, 팝티브, 굿플랜, 한국도심공항, HOT ITEMS 인터뷰, 소싱포굿)",
+   "url": "https://sourcinginmarket.oopy.io/f1729d78-ee68-8207-a9a7-81437355ca2a",
+   "scope": "추가 발견 범위",
+   "status": "수집 제외(선택 홍보 상품, 참가 필수 업무 아님)"
+  },
+  {
+   "item": "2026 참가업체 온라인설명회 영상(mp4, 910.2 MiB)",
+   "url": "https://sourcinginmarket.oopy.io/9a829d78-ee68-82bb-bfc4-01115263cdd9",
+   "scope": "추가 발견 범위",
+   "status": "수집 제외(영상, 전사 미실시)"
+  },
+  {
+   "item": "픽셀마켓 신청절차 안내(Notion)",
+   "url": "https://app.notion.com/p/3b53747f5d498006b7d3f3f00cc37c89",
+   "scope": "추가 발견 범위",
+   "status": "접근 불가(notion.site 도메인 접근 미승인)"
+  },
+  {
+   "item": "메인 페이지 섹션 배너 링크 대상(241a6839…, 24da6839…)",
+   "url": "https://sourcinginmarket.oopy.io/",
+   "scope": "추가 발견 범위",
+   "status": "접근 불가(notion.site로 이동, 접근 미승인)"
+  },
+  {
+   "item": "일정 캘린더 항목 페이지 4개(사전등록일·장치공사일·전시일·철거일)",
+   "url": "https://sourcinginmarket.oopy.io/33629d78-ee68-80fa-959a-f048e60de5e6",
+   "scope": "추가 발견 범위",
+   "status": "수집 제외(주요일정 페이지와 중복 가능성, 미확인)"
+  },
+  {
+   "item": "홈페이지 공지사항 게시판",
+   "url": "https://sourcinginmarket.co.kr/",
+   "scope": "추가 발견 범위",
+   "status": "미수집(다음 단계 권장: FAQ가 협력업체 안내 게시글로 안내)"
+  },
+  {
+   "item": "코엑스 지정 협력업체 목록",
+   "url": "https://business.coex.co.kr/exhibition-hall/cooperative-firm/",
+   "scope": "추가 발견 범위",
+   "status": "미수집(코엑스 공통 자료, 다음 단계)"
+  },
+  {
+   "item": "코엑스 홀매니저실 제출서류 양식",
+   "url": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/form/",
+   "scope": "추가 발견 범위",
+   "status": "미수집(코엑스 공통 자료, 다음 단계)"
+  },
+  {
+   "item": "hwp 양식 2종 본문(코엑스 작업신고서, 자체시공 서약서)",
+   "url": "https://sourcinginmarket.oopy.io/2c729d78-ee68-82d1-902e-818b71bc6fd8",
+   "scope": "최초 범위 첨부",
+   "status": "수집 완료(2026-11-04): 본문 추출 → sim2026-hwp-coex-forms"
+  },
+  {
+   "item": "홈페이지(sourcinginmarket.co.kr) 4개 페이지 원본 HTML(참가신청·FAQ·부스배치도·디렉토리)",
+   "url": "https://sourcinginmarket.co.kr/",
+   "scope": "원본 보관(사용자 결정 2026-11-04)",
+   "status": "미수집(작업 공간에서 해당 도메인 접근 차단, 브라우저 미연결). 본문 텍스트는 수집 완료"
+  },
+  {
+   "item": "참가기업 디렉토리 2024 탭",
+   "url": "https://sourcinginmarket.co.kr/product-directories",
+   "scope": "최초 범위",
+   "status": "미확인"
+  }
+ ],
+ "conflicts": [
+  {
+   "conflict_id": "C1",
+   "severity": "높음",
+   "topic": "참가신청(일반신청) 마감",
+   "values": [
+    {
+     "value": "2026-10-30",
+     "document_id": "sim2026-schedule"
+    },
+    {
+     "value": "2026-10-23",
+     "document_id": "sim2026-faq"
+    },
+    {
+     "value": "2026-10-23",
+     "document_id": "sim2026-site-application"
+    },
+    {
+     "value": "2026-10-23",
+     "document_id": "sim2026-pdf-ems-manual"
+    }
+   ],
+   "policy": "확정 답변 보류. 출처별 값을 모두 제시하고 사무국(02-6000-8091/8694, sipremium@coex.co.kr) 확인 안내"
+  },
+  {
+   "conflict_id": "C2",
+   "severity": "높음",
+   "topic": "잔금 납부 마감",
+   "values": [
+    {
+     "value": "2026-10-30",
+     "document_id": "sim2026-schedule"
+    },
+    {
+     "value": "2026-10-30",
+     "document_id": "sim2026-application-process"
+    },
+    {
+     "value": "2026-10-23",
+     "document_id": "sim2026-faq"
+    }
+   ],
+   "policy": "확정 답변 보류. 출처별 값을 모두 제시하고 사무국(02-6000-8091/8694, sipremium@coex.co.kr) 확인 안내"
+  },
+  {
+   "conflict_id": "C3",
+   "severity": "높음",
+   "topic": "부대시설 사용 신청서 필수 여부(독립부스)",
+   "values": [
+    {
+     "value": "독립부스 필수",
+     "document_id": "sim2026-notice-main"
+    },
+    {
+     "value": "선택 제출(전 부스 유형)",
+     "document_id": "sim2026-schedule"
+    },
+    {
+     "value": "선택 제출 / 독립부스 필수(2쪽)",
+     "document_id": "sim2026-pdf-ems-manual"
+    },
+    {
+     "value": "필수(EMS 화면, 부스 구분 없음)",
+     "document_id": "sim2026-application-process"
+    }
+   ],
+   "policy": "확정 답변 보류. 출처별 값을 모두 제시하고 사무국(02-6000-8091/8694, sipremium@coex.co.kr) 확인 안내"
+  },
+  {
+   "conflict_id": "C4",
+   "severity": "중간",
+   "topic": "부대시설 신청·추가·수정 기한",
+   "values": [
+    {
+     "value": "2026-10-23",
+     "document_id": "sim2026-schedule"
+    },
+    {
+     "value": "전시 개최 한 달 전",
+     "document_id": "sim2026-faq"
+    },
+    {
+     "value": "현장 추가 가능(사전신청 요망)",
+     "document_id": "sim2026-schedule"
+    }
+   ],
+   "policy": "출처별 값을 함께 제시하고 '확인 필요' 표시"
+  },
+  {
+   "conflict_id": "C5",
+   "severity": "낮음",
+   "topic": "11/27 반출·철거 시간",
+   "values": [
+    {
+     "value": "반출 17:30~21:00 / 철거 21:00~23:59",
+     "document_id": "sim2026-schedule"
+    },
+    {
+     "value": "17:00~24:00",
+     "document_id": "sim2026-general-preparation"
+    },
+    {
+     "value": "17:00 이후 철거 준비",
+     "document_id": "sim2026-event-overview"
+    }
+   ],
+   "policy": "주 출처 값으로 안내하되 차이를 함께 표시"
+  },
+  {
+   "conflict_id": "C6",
+   "severity": "중간",
+   "topic": "독립부스 상호간판",
+   "values": [
+    {
+     "value": "상호간판명 신청 모든 기업 필수",
+     "document_id": "sim2026-forms-guide"
+    },
+    {
+     "value": "독립부스는 상호간판 미제공",
+     "document_id": "sim2026-faq"
+    }
+   ],
+   "policy": "출처별 값을 함께 제시하고 '확인 필요' 표시"
+  },
+  {
+   "conflict_id": "C7",
+   "severity": "중간",
+   "topic": "관람객 현장 입장료",
+   "values": [
+    {
+     "value": "10,000원",
+     "document_id": "sim2026-event-overview"
+    },
+    {
+     "value": "20,000원",
+     "document_id": "sim2026-faq"
+    }
+   ],
+   "policy": "출처별 값을 함께 제시하고 '확인 필요' 표시"
+  },
+  {
+   "conflict_id": "C8",
+   "severity": "낮음",
+   "topic": "계약금 7일 기산점",
+   "values": [
+    {
+     "value": "인보이스 발행일",
+     "document_id": "sim2026-application-process"
+    },
+    {
+     "value": "신청서 접수",
+     "document_id": "sim2026-faq"
+    }
+   ],
+   "policy": "주 출처 값으로 안내하되 차이를 함께 표시"
+  },
+  {
+   "conflict_id": "C9",
+   "severity": "높음",
+   "topic": "조립부스 높이",
+   "values": [
+    {
+     "value": "2.44m",
+     "document_id": "sim2026-site-application"
+    },
+    {
+     "value": "3.5m(옥타부스)",
+     "document_id": "sim2026-pdf-booth-assembled"
+    }
+   ],
+   "policy": "확정 답변 보류. 출처별 값을 모두 제시하고 사무국(02-6000-8091/8694, sipremium@coex.co.kr) 확인 안내"
+  },
+  {
+   "conflict_id": "C10",
+   "severity": "높음",
+   "topic": "프리미엄부스 높이",
+   "values": [
+    {
+     "value": "3.5m",
+     "document_id": "sim2026-site-application"
+    },
+    {
+     "value": "2.87m",
+     "document_id": "sim2026-pdf-booth-premium-ab"
+    }
+   ],
+   "policy": "확정 답변 보류. 출처별 값을 모두 제시하고 사무국(02-6000-8091/8694, sipremium@coex.co.kr) 확인 안내"
+  },
+  {
+   "conflict_id": "C11",
+   "severity": "중간",
+   "topic": "픽셀마켓 A/B 타입 명칭",
+   "values": [
+    {
+     "value": "A=일반 전시대, B=카운터",
+     "document_id": "sim2026-site-application"
+    },
+    {
+     "value": "A=카운터형, B=일반 전시대",
+     "document_id": "sim2026-pdf-booth-pixel"
+    }
+   ],
+   "policy": "출처별 값을 함께 제시하고 '확인 필요' 표시"
+  },
+  {
+   "conflict_id": "C12",
+   "severity": "중간",
+   "topic": "MD 상담신청 최대 건수",
+   "values": [
+    {
+     "value": "6건",
+     "document_id": "sim2026-business-matching"
+    },
+    {
+     "value": "8건",
+     "document_id": "sim2026-pdf-md-guide"
+    }
+   ],
+   "policy": "출처별 값을 함께 제시하고 '확인 필요' 표시"
+  },
+  {
+   "conflict_id": "C13",
+   "severity": "중간",
+   "topic": "기업 디렉토리(온라인 신청) 마감",
+   "values": [
+    {
+     "value": "~10/23",
+     "document_id": "sim2026-notice-main"
+    },
+    {
+     "value": "2026-10-30 00:00",
+     "document_id": "sim2026-pdf-ems-manual"
+    }
+   ],
+   "policy": "출처별 값을 함께 제시하고 '확인 필요' 표시"
+  },
+  {
+   "conflict_id": "C14",
+   "severity": "낮음",
+   "topic": "알파부스 정면형 스포트라이트 수",
+   "values": [
+    {
+     "value": "3개(표)",
+     "document_id": "sim2026-pdf-booth-alpha"
+    },
+    {
+     "value": "4EA(도면)",
+     "document_id": "sim2026-pdf-booth-alpha"
+    }
+   ],
+   "policy": "주 출처 값으로 안내하되 차이를 함께 표시"
+  },
+  {
+   "conflict_id": "C15",
+   "severity": "낮음",
+   "topic": "조립부스 매뉴얼 연락처",
+   "values": [
+    {
+     "value": "AI Summit Seoul & Expo 사무국",
+     "document_id": "sim2026-pdf-booth-assembled"
+    },
+    {
+     "value": "소싱인마켓 2026 사무국",
+     "document_id": "sim2026-notice-main"
+    }
+   ],
+   "policy": "주 출처 값으로 안내하되 차이를 함께 표시"
+  },
+  {
+   "conflict_id": "C16",
+   "severity": "낮음",
+   "topic": "독립부스 장치공사 신고서",
+   "values": [
+    {
+     "value": "독립부스 필수",
+     "document_id": "sim2026-notice-main"
+    },
+    {
+     "value": "목록에 없음",
+     "document_id": "sim2026-pdf-ems-manual"
+    },
+    {
+     "value": "'자체 시공 신고' 선택(EMS 화면)",
+     "document_id": "sim2026-application-process"
+    }
+   ],
+   "policy": "주 출처 값으로 안내하되 차이를 함께 표시"
+  },
+  {
+   "conflict_id": "C17",
+   "severity": "높음",
+   "topic": "EMS 시스템상 신청 가능 기간",
+   "values": [
+    {
+     "value": "참가신청서·부대시설·간판·출입증 등 ~2026-10-31 (EMS 화면 원본 이미지 확인, img-oopy04-02·03)",
+     "document_id": "sim2026-application-process"
+    },
+    {
+     "value": "부대사용 ~10/23, 참가 확정 ~10/30 (본문 텍스트)",
+     "document_id": "sim2026-application-process"
+    },
+    {
+     "value": "부대시설 신청 마감 2026-10-23",
+     "document_id": "sim2026-schedule"
+    }
+   ],
+   "policy": "확정 답변 보류. 출처별 값을 모두 제시하고 사무국(02-6000-8091/8694, sipremium@coex.co.kr) 확인 안내"
+  }
+ ],
+ "totals": {
+  "documents": 23,
+  "chunks": 177,
+  "attributes": 200,
+  "images": 116,
+  "conflicts": 17
+ },
+ "file_naming": "파일·폴더명은 한글. document_id·image_id·chunk_id는 시스템 키라 영문 유지(문서 이름 대응표: 이 파일 documents[].name_ko)",
+ "excluded_from_dataset": [
+  {
+   "file": "05_부스유형별_매뉴얼_요약.docx",
+   "reason": "PDF 원문을 재정리한 요약본. 원문 청크와 내용이 중복되어 RAG·데이터셋에서 제외(사용자 결정 2026-11-04)"
+  },
+  {
+   "file": "11b_MD구매상담회_가이드.docx",
+   "reason": "PDF 원문을 재정리한 요약본. 원문 청크와 내용이 중복되어 RAG·데이터셋에서 제외(사용자 결정 2026-11-04)"
+  }
+ ]
+}

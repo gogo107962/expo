@@ -1,0 +1,112 @@
+{
+ "document_id": "sim2026-business-matching",
+ "category": "비즈니스프로그램",
+ "subcategory": "상담회",
+ "document_type": "프로그램 안내",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": "코엑스 C홀",
+ "page_title": "4. 소싱인 비즈니스 상담회(비즈매칭) 안내",
+ "source_url": "https://sourcinginmarket.oopy.io/ab529d78-ee68-830a-bb56-812ed804582e",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크 수집 완료",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+ "related_documents": [
+  "sim2026-pdf-md-guide",
+  "sim2026-schedule",
+  "sim2026-event-overview"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "MD 구매 상담회 초청 MD 수",
+   "source_value": "MD 150여명",
+   "normalized_value": 150,
+   "unit": "명(약)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "MD 상담신청 최대 건수",
+   "source_value": "최대 6건까지 상담신청 가능",
+   "normalized_value": 6,
+   "unit": "건",
+   "validation_status": "출처 간 불일치(C12)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C12",
+   "found_in_source": true
+  },
+  {
+   "field": "참가기업당 평균 상담 횟수",
+   "source_value": "참가기업당 평균 3-4회만 상담진행",
+   "normalized_value": {
+    "min": 3,
+    "max": 4
+   },
+   "unit": "회",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "유통 바이어 상담회 대상",
+   "source_value": "E-소싱플랫폼에 제품등록을 완료한 기업",
+   "normalized_value": "E-소싱플랫폼에 제품등록을 완료한 기업",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "소싱 인사이트 상담회 대상",
+   "source_value": "1인 창업자, 스타트업, 스몰브랜드(3인 이하)",
+   "normalized_value": "1인 창업자, 스타트업, 스몰브랜드(3인 이하)",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [],
+ "attachments": [
+  {
+   "file_name": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "format": "pdf",
+   "size": "963 KiB",
+   "download_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A954269aa-fbd9-4bff-a429-2ceea86ea9cd%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93_2026_MD_%EA%B5%AC%EB%A7%A4%EC%83%81%EB%8B%B4%ED%9A%8C_%EC%83%81%EB%8B%B4_%EB%A7%A4%EC%B9%AD_%EC%8B%A0%EC%B2%AD_%EA%B0%80%EC%9D%B4%EB%93%9C_%EA%B8%B0%EC%97%85.pdf&blockId=3f729d78-ee68-80cd-8e07-ca3d3b9cfa9d",
+   "linked_document": "sim2026-pdf-md-guide"
+  }
+ ],
+ "links": [
+  "https://dream-matching.net/"
+ ],
+ "source_issues": [],
+ "conflict_ids": [
+  "C12"
+ ],
+ "token_check": [
+  {
+   "source": "oopy_11_business_matching",
+   "tokens": 3,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/12_비즈니스상담회.md"
+ ],
+ "chunk_count": 5
+}

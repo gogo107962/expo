@@ -374,6 +374,38 @@ class Build:
                                "review_status": self.AISAP_STATUS.get(c.get("status"), c.get("status"))})
             self.add_chunks(did, pieces, self.AISAP_STATUS.get(d["status"], d["status"]))
 
+    # ------------------------------------------------------------ 4c. 소싱인마켓 팀 수집본 v1.3 (교차검증용)
+    TEAM_SEARCHABLE = {"sim2026-pdf-ems-manual"}   # 우리 정제본에 없는 EMS 화면 4~15쪽 교정본만 검색 대상. 나머지는 참고(검색 제외)
+
+    def load_team_v13(self):
+        """팀원이 같은 매뉴얼을 독립적으로 수집·정제한 세트(23문서 177청크). 같은 쪽이 두 번 검색되지 않도록
+        EMS 매뉴얼만 검색에 넣고 나머지는 searchable=0으로 적재해 교차검증·Library 참고용으로 쓴다."""
+        base = os.path.join(DATA, "sources", "sourcing", "team_v13")
+        f = os.path.join(base, "전체_청크.jsonl")
+        if not os.path.exists(f):
+            return
+        self.src(f)
+        rows = [json.loads(l) for l in open(f, encoding="utf-8") if l.strip()]
+        by_doc = defaultdict(list)
+        for r in rows:
+            by_doc[r["document_id"]].append(r)
+        for did, chs in by_doc.items():
+            m = chs[0]
+            doc_id = f"team-{did}"
+            searchable = 1 if did in self.TEAM_SEARCHABLE else 0
+            self.add_doc(doc_id=doc_id, event_scope="sourcing2026", title=f"[팀 수집본 v1.3] {m.get('page_title') or did}",
+                         source_owner="소싱인마켓 2026 사무국", doc_type={"공지": "공지", "FAQ": "FAQ"}.get(m.get("document_type"), m.get("document_type") or "매뉴얼"),
+                         audience=["참가업체"], stage=None, topics=[m.get("category"), m.get("subcategory")], halls=["코엑스 C홀"],
+                         source_file="data/sources/sourcing/team_v13/전체_청크.jsonl", source_url=m.get("source_url") or "미확인",
+                         source_posted="미확인", source_version=m.get("version") or "v1.3-2026-11-04", collected_at=m.get("collected_at") or "2026-11-02",
+                         validation_status=m.get("validation_status") or "미확인", cleaned_path="data/sources/sourcing/team_v13/문서별/",
+                         raw_sha256=None, meta_auto=1, origin="team_v13",
+                         note=("EMS 화면 4~15쪽 OCR 교정본 — 우리 정제본에 없는 내용이라 검색 대상" if searchable else "우리 정제본과 같은 원문을 팀원이 독립 정제한 것 → 교차검증·참고용, 검색 제외"))
+            pieces = [{"heading_path": c.get("section"), "page_from": None, "page_to": None, "loc": c.get("chunk_id"),
+                       "content": c["content"], "content_type": "본문", "searchable": searchable,
+                       "review_status": c.get("validation_status") or "미확인"} for c in chs]
+            self.add_chunks(doc_id, pieces, m.get("validation_status") or "미확인")
+
     # ------------------------------------------------------------ 5. homepage
     def load_homepage(self):
         idx = J(self.src(os.path.join(HP, "_index.json")))
@@ -847,7 +879,7 @@ class Build:
         return "\n".join(L)
 
     def run(self):
-        self.load_events(); self.load_coex_md(); self.load_manifest(); self.load_raw(); self.load_aisap(); self.load_homepage()
+        self.load_events(); self.load_coex_md(); self.load_manifest(); self.load_raw(); self.load_aisap(); self.load_team_v13(); self.load_homepage()
         self.load_rules(); self.load_structured(); self.load_rental_table(); self.load_coex_conflicts(); self.load_forms(); self.load_eval()
         self.verify_quotes(); self.run_checks()
         rep = self.report()

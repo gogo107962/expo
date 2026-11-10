@@ -1,0 +1,47 @@
+{
+ "document_id": "sim2026-directory",
+ "category": "행사정보",
+ "subcategory": "참가기업 디렉토리",
+ "document_type": "목록 페이지",
+ "operator": "소싱인마켓 2026 공식 홈페이지(코엑스)",
+ "facility": null,
+ "page_title": "참가업체 디렉토리 (e-소싱) - 소싱인마켓 2026",
+ "source_url": "https://sourcinginmarket.co.kr/product-directories",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "원문에 정보 없음",
+ "collection_note": "2026·2025 등록 0건",
+ "validation_status": "수치 대조 완료",
+ "related_documents": [
+  "sim2026-notice-main",
+  "sim2026-pdf-ems-manual",
+  "sim2026-business-matching"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "2026 등록 기업 수",
+   "source_value": "0개의 목록이 있습니다.",
+   "normalized_value": 0,
+   "unit": "건",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [],
+ "attachments": [],
+ "links": [],
+ "source_issues": [
+  "2026·2025 모두 0건(원문에 정보 없음). 2024 탭은 미확인"
+ ],
+ "conflict_ids": [],
+ "token_check": [],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/17_참가업체_디렉토리.md"
+ ],
+ "chunk_count": 1
+}

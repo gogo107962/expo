@@ -1,0 +1,381 @@
+{
+ "document_id": "sim2026-pdf-booth-assembled",
+ "category": "부스",
+ "subcategory": "조립부스",
+ "document_type": "부스 매뉴얼(PDF)",
+ "operator": "(주)프로디자인그룹 (사무국 게시)",
+ "facility": "코엑스 C홀",
+ "page_title": "조립부스 매뉴얼 (소싱인마켓2026_조립부스 매뉴얼_1030.pdf)",
+ "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Aed831dba-0e41-409c-b08c-b570601b757c%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%932026_%EC%A1%B0%EB%A6%BD%EB%B6%80%EC%8A%A4_%EB%A7%A4%EB%89%B4%EC%96%BC_1030.pdf&blockId=40929d78-ee68-803a-9b0d-f882d972d2b1",
+ "source_type": "pdf_attachment",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 일부 완료",
+ "collection_note": "텍스트 레이어 수집 완료 / PDF 원본·쪽 이미지 저장, 도면 수치 판독 미실시",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 2건 포함",
+ "related_documents": [
+  "sim2026-booth-manual-index",
+  "sim2026-site-application",
+  "sim2026-contacts",
+  "sim2026-faq"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "규격",
+   "source_value": "규격 3mX3mX3.5m(h)",
+   "normalized_value": {
+    "w_m": 3,
+    "d_m": 3,
+    "h_m": 3.5
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C9)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C9",
+   "found_in_source": true
+  },
+  {
+   "field": "부스 시스템",
+   "source_value": "부스사양: 옥타부스",
+   "normalized_value": "옥타",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "스포트라이트",
+   "source_value": "스포트라이트 5개",
+   "normalized_value": 5,
+   "unit": "개",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "콘센트",
+   "source_value": "콘센트(2구/220V) 1개",
+   "normalized_value": 1,
+   "unit": "개(2구/220V)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "파이텍스",
+   "source_value": "파이텍스 9m",
+   "normalized_value": 9,
+   "unit": "m",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "인포데스크 규격",
+   "source_value": "인포데스크 W1000xD500xH750",
+   "normalized_value": {
+    "w_mm": 1000,
+    "d_mm": 500,
+    "h_mm": 750
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "추가옵션 마감",
+   "source_value": "추가옵션 신청 및 그래픽 제출 마감날짜 2026년 11월 11일",
+   "normalized_value": "2026-11-11",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "1m 벽체 캘지실사 출력",
+   "source_value": "| 1m 벽체 캘지실사 출력 | 1 | M | 970*2390(mm) | 130,000원 | 시공+철거 |",
+   "normalized_value": 130000,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": "품목-가격 대응은 텍스트 순서 기준(별도 검증 필요)",
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "3m 현수막 족자봉",
+   "source_value": "| 3m 현수막 족자봉 | 1 | EA | 2900*2380(mm) | 190,000원 | 시공 |",
+   "normalized_value": 190000,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": "품목-가격 대응은 텍스트 순서 기준(별도 검증 필요)",
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "3m 폼보드 실사출력",
+   "source_value": "| 3m 폼보드 실사출력 | 1 | EA | 2930*2400(mm) | 650,000원 | 시공+철거 |",
+   "normalized_value": 650000,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": "품목-가격 대응은 텍스트 순서 기준(별도 검증 필요)",
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "안내데스크 로고 변경",
+   "source_value": "| 안내데스크 로고 변경 | 1 | job | 로고 ai파일 제출 | 40,000원 | 작업 |",
+   "normalized_value": 40000,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": "품목-가격 대응은 텍스트 순서 기준(별도 검증 필요)",
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "합판 손상비",
+   "source_value": "합판 손상(70,000원/장)",
+   "normalized_value": 70000,
+   "unit": "KRW/장",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "정비비용",
+   "source_value": "정비비용(50,000원/장)",
+   "normalized_value": 50000,
+   "unit": "KRW/장",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "프로디자인 연락처",
+   "source_value": "TEL. 02-6956-4725 / FAX. 02-6956-4728 / E-mail. pro@pro-design.co.kr",
+   "normalized_value": {
+    "tel": "02-6956-4725",
+    "fax": "02-6956-4728",
+    "email": "pro@pro-design.co.kr"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-pdf-booth-assembled-p01",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 1쪽 — 조립부스 매뉴얼",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/01쪽_조립부스_매뉴얼.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "01쪽_조립부스_매뉴얼"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p02",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 2쪽 — PROJECT OVERVIEW - 2026 소싱인마켓 / EXHIBITION 전시개요",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/02쪽_PROJECT_OVERVIEW_2026_소싱인마켓_EXHIBITION.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "02쪽_PROJECT_OVERVIEW_2026_소싱인마켓_EXHIBITION"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p03",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 3쪽 — 장치시공내역 / 시안 / 규격 3mX3mX3.5m(h)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/03쪽_장치시공내역_시안_규격_3mX3mX3.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "03쪽_장치시공내역_시안_규격_3mX3mX3"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p04",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 4쪽 — 제작도 / 규격 3mX3mX3.5m(h)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/04쪽_제작도_규격_3mX3mX3_5m_h.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "04쪽_제작도_규격_3mX3mX3_5m_h"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p05",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 5쪽 — 매뉴얼 / 그래픽 종류1",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/05쪽_매뉴얼_그래픽_종류1.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "05쪽_매뉴얼_그래픽_종류1"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p06",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 6쪽 — 매뉴얼 / 그래픽 종류2",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/06쪽_매뉴얼_그래픽_종류2.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "06쪽_매뉴얼_그래픽_종류2"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p07",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 7쪽 — 매뉴얼 / 그래픽 시공 예시 사진",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/07쪽_매뉴얼_그래픽_시공_예시_사진.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "07쪽_매뉴얼_그래픽_시공_예시_사진"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p08",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 8쪽 — 매뉴얼 / 그래픽 안내",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/08쪽_매뉴얼_그래픽_안내.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "08쪽_매뉴얼_그래픽_안내"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p09",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 9쪽 — 매뉴얼 / 그래픽 송부방법 (이미지 위주, 텍스트 없음)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/09쪽_매뉴얼_그래픽_송부방법_이미지_위주.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "09쪽_매뉴얼_그래픽_송부방법_이미지_위주"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p10",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 10쪽 — 매뉴얼 / 유의사항",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/10쪽_매뉴얼_유의사항.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "10쪽_매뉴얼_유의사항"
+  },
+  {
+   "image_id": "img-pdf-booth-assembled-p11",
+   "document_id": "sim2026-pdf-booth-assembled",
+   "image_description": "소싱인마켓2026_조립부스 매뉴얼_1030.pdf 11쪽 — (주)프로디자인그룹 연락처",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/19_조립부스_매뉴얼/11쪽_주_프로디자인그룹_연락처.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓2026_조립부스 매뉴얼_1030.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "11쪽_주_프로디자인그룹_연락처"
+  }
+ ],
+ "attachments": [],
+ "links": [],
+ "source_issues": [
+  "2~9쪽 하단 연락처가 다른 행사 'AI Summit Seoul & Expo 사무국(02-6000-1108/8197, aise@coex.co.kr)'으로 표기 → C15",
+  "Raw는 PDF 텍스트 레이어를 쪽 단위로 정리한 추출본(표는 텍스트 순서로 재구성)"
+ ],
+ "conflict_ids": [
+  "C9",
+  "C15"
+ ],
+ "token_check": [
+  {
+   "source": "pdf_booth_assembled",
+   "tokens": 36,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/03_PDF_텍스트/19_조립부스_매뉴얼.txt"
+ ],
+ "chunk_count": 9
+}

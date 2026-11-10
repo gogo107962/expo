@@ -1,0 +1,117 @@
+{
+ "document_id": "sim2026-hwp-coex-forms",
+ "category": "제출서류",
+ "subcategory": "자체시공 양식",
+ "document_type": "양식(hwp)",
+ "operator": "코엑스 (사무국 게시)",
+ "facility": "코엑스 C홀",
+ "page_title": "코엑스 작업신고서 · 자체시공 서약서 양식 (hwp 첨부 2종)",
+ "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Aecda9088-edfc-4e36-a9c1-13d7654237a9%3A11__%EC%BD%94%EC%97%91%EC%8A%A4_%EC%9E%91%EC%97%85%EC%8B%A0%EA%B3%A0%EC%84%9C.hwp&blockId=40729d78-ee68-8054-9d7f-ed395dd6d3e0&download=true",
+ "source_type": "hwp_attachment",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "hwp 2종 본문 레코드 직접 추출(OCR 아님), 표 재구성",
+ "validation_status": "수치 대조 완료",
+ "related_documents": [
+  "sim2026-general-preparation",
+  "sim2026-regulations",
+  "sim2026-forms-guide"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "자체시공 시 함께 제출할 서류",
+   "source_value": "※ 기타사항: 도면(입면도, 평면도), 사업자 등록증 사본, 작업신고서 제출",
+   "normalized_value": [
+    "도면(입면도·평면도)",
+    "사업자등록증 사본",
+    "작업신고서"
+   ],
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전기공사 시공 주체",
+   "source_value": "모든 전기공사는 COEX 등록업체가 시공하며 참가업체 시공은 절대 불허한다",
+   "normalized_value": "COEX 등록업체만(참가업체 시공 불가)",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "자재 조건",
+   "source_value": "자재는 방염처리 되었거나 불연성인 자재를 사용한다.(후방염시 필증 제출)",
+   "normalized_value": "방염처리 또는 불연성(후방염 시 필증 제출)",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "사용 금지 공구",
+   "source_value": "전동공구(절단기, 대패, 톱, 그라인더)를 사용할 수 없다",
+   "normalized_value": [
+    "절단기",
+    "대패",
+    "톱",
+    "그라인더"
+   ],
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "작업자 명단 칸 수",
+   "source_value": "10",
+   "normalized_value": 10,
+   "unit": "명(부족 시 별지)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [],
+ "attachments": [
+  {
+   "file_name": "11_ 코엑스 작업신고서.hwp",
+   "format": "hwp",
+   "size": "107 KiB",
+   "download_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Aecda9088-edfc-4e36-a9c1-13d7654237a9%3A11__%EC%BD%94%EC%97%91%EC%8A%A4_%EC%9E%91%EC%97%85%EC%8B%A0%EA%B3%A0%EC%84%9C.hwp&blockId=40729d78-ee68-8054-9d7f-ed395dd6d3e0&download=true",
+   "linked_document": null
+  },
+  {
+   "file_name": "11_자체시공서약서양식.hwp",
+   "format": "hwp",
+   "size": "32.5 KiB",
+   "download_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A344abf18-9e18-4c2e-b32a-b9453335c84b%3A11_%EC%9E%90%EC%B2%B4%EC%8B%9C%EA%B3%B5%EC%84%9C%EC%95%BD%EC%84%9C%EC%96%91%EC%8B%9D.hwp&blockId=40729d78-ee68-80fc-9444-e14f868221ab&download=true",
+   "linked_document": null
+  }
+ ],
+ "links": [],
+ "source_issues": [
+  "HWP 5.0 본문 레코드에서 직접 추출(OCR 아님). 표 레이아웃은 정제 문서에서 표로 재구성",
+  "제출처·제출 기한은 양식에 없음(원문에 정보 없음)",
+  "source_url은 작업신고서 파일 주소, 서약서 주소는 attachments에 기록"
+ ],
+ "conflict_ids": [],
+ "token_check": [],
+ "raw_files": [
+  "데이터/원문/04_hwp_텍스트/08_코엑스_작업신고서_자체시공서약서.txt"
+ ],
+ "chunk_count": 11
+}

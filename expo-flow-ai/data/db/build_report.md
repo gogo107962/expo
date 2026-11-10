@@ -1,27 +1,27 @@
-# expo.db 빌드 리포트 (2026-11-10 15:41:02)
+# expo.db 빌드 리포트 (2026-11-10 16:21:45)
 
 | 테이블 | 행 수 |
 |---|---|
 | events | 32 |
-| documents | 198 |
-| chunks | 2019 |
+| documents | 221 |
+| chunks | 2199 |
 | conditions | 28 |
 | requirement_items | 38 |
 | evidence | 69 |
-| facts | 165 |
-| conflicts | 21 |
-| conflict_facts | 49 |
+| facts | 178 |
+| conflicts | 27 |
+| conflict_facts | 62 |
 | forms | 36 |
 | partners | 705 |
 | halls | 5 |
 | directory | 401 |
 | eval_questions | 74 |
 
-검색 대상 청크: 1153 / 2019
-내용 종류: {'본문': 1657, '표': 280, '사람 전사': 63, '도면 판독': 19}
+검색 대상 청크: 1169 / 2199
+내용 종류: {'본문': 1837, '표': 280, '사람 전사': 63, '도면 판독': 19}
 사람 전사 청크: 100
-문서 출처별: {'coex_md': 8, 'manifest': 130, 'raw_json': 2, 'aisap_demo': 19, 'homepage_page': 34, 'homepage_post': 5}
-행사별 문서: {'coex': 35, 'sourcing2026': 121, 'sourcing2025': 25, 'foodweek2026': 3, 'aiot2026': 1, 'alltt2026': 1, 'cafeshow2026': 1, 'coffeexpo2026': 1, 'franchise86': 1, 'frieze2026': 1, 'illust2026': 1, 'incos': 1, 'interbattery': 1, 'kes2026': 1, 'khf': 1, 'kimes2027': 1, 'sibf2026': 1, 'siif2026': 1}
+문서 출처별: {'coex_md': 8, 'manifest': 130, 'raw_json': 2, 'aisap_demo': 19, 'team_v13': 23, 'homepage_page': 34, 'homepage_post': 5}
+행사별 문서: {'coex': 35, 'sourcing2026': 144, 'sourcing2025': 25, 'foodweek2026': 3, 'aiot2026': 1, 'alltt2026': 1, 'cafeshow2026': 1, 'coffeexpo2026': 1, 'franchise86': 1, 'frieze2026': 1, 'illust2026': 1, 'incos': 1, 'interbattery': 1, 'kes2026': 1, 'khf': 1, 'kimes2027': 1, 'sibf2026': 1, 'siif2026': 1}
 
 ## 점검
 
@@ -32,7 +32,7 @@
 | 3 | 청크 없는 문서 | 경고 | 16개 ['sourcing2026-manual-09', 'sourcing2026-manual-10', 'sourcing2026-manual-11', 'sourcing2026-manual-14', 'sourcing2026-manual-15', 'sourcing2026-manual-16'] |
 | 4 | 코엑스 md → 청크 글자 보존율 ≥ 90% | 통과 | coex-eco-friendly-event-guide 102%; coex-exhibition-hall-users-guide 100%; coex-facility-operation-rules 106%; coex-hall-rental-rates-2026 103%; coex-media-gate-manual 100%; coex-service-partner-manual 100%; coex-water-supply-drainage-precautions 104%; seoul-mice-esg-guideline 105% |
 | 5 | 참조 무결성(superseded_by·event_scope·conflict_facts) | 통과 | superseded [], scope [], conflict_facts 0 |
-| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 66/66, facts 122/122 |
+| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 66/66, facts 135/135 |
 | 7 | OCR 청크 검색 제외 | 통과 | 0개 |
 | 8 | 조건식 키가 conditions에 있음 | 통과 | 없는 키 0개 [] |
 | 9 | 검색 대상 중복 청크 | 경고 | 1개를 검색 제외 처리 [('sourcing2026-manual-50#005', 'sourcing2026-manual-50#004')] |
@@ -57,4 +57,4 @@
 | sub-15 | sourcing2026-web-sub-15 | hp2026-sub-15 | 0.852 | - | - |
 | sub-16 | sourcing2026-web-sub-16 | hp2026-sub-16 | 0.839 | - | - |
 
-원본 파일 69개 sha256 기록(build_sources).
+원본 파일 70개 sha256 기록(build_sources).

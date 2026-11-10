@@ -1,0 +1,201 @@
+{
+ "document_id": "sim2026-faq",
+ "category": "FAQ",
+ "subcategory": "참가업체·관람객 FAQ",
+ "document_type": "FAQ",
+ "operator": "소싱인마켓 2026 공식 홈페이지(코엑스)",
+ "facility": "코엑스 C홀",
+ "page_title": "FAQ - 소싱인마켓 2026",
+ "source_url": "https://sourcinginmarket.co.kr/sub-12?hl=ko",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크 수집 완료",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 6건 포함",
+ "related_documents": [
+  "sim2026-schedule",
+  "sim2026-site-application",
+  "sim2026-venue-facilities",
+  "sim2026-event-overview"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "일반신청 마감",
+   "source_value": "일반신청 마감: 2026년 10월 23일(금)",
+   "normalized_value": "2026-10-23",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C1)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C1",
+   "found_in_source": true
+  },
+  {
+   "field": "계약금",
+   "source_value": "계약금(총 부스비의 30%)는 신청서 접수 후 7일 이내",
+   "normalized_value": {
+    "rate_pct": 30,
+    "days": 7,
+    "from": "신청서 접수"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C8)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C8",
+   "found_in_source": true
+  },
+  {
+   "field": "잔금 마감",
+   "source_value": "잔금 70%는 10월 23일(금)까지",
+   "normalized_value": {
+    "rate_pct": 70,
+    "date": "2026-10-23"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C2)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C2",
+   "found_in_source": true
+  },
+  {
+   "field": "세금계산서 발행",
+   "source_value": "전시 종료 후, 7일 이내 일괄 발행",
+   "normalized_value": "전시 종료 후 7일 이내",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부대시설 추가·수정 기한",
+   "source_value": "전시 개최 한 달 전까지 추가 구매 및 수정",
+   "normalized_value": "전시 개최 1개월 전",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C4)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C4",
+   "found_in_source": true
+  },
+  {
+   "field": "독립부스 최소 신청",
+   "source_value": "독립부스는 2개 부스부터 신청이 가능",
+   "normalized_value": 2,
+   "unit": "부스",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "자체 시공 허용 조건",
+   "source_value": "4시간 이내 조립이 가능한 자체 보유 집기만을 활용",
+   "normalized_value": 4,
+   "unit": "시간 이내 조립",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "독립부스 상호간판",
+   "source_value": "독립부스의 경우, 상호간판이 제공되지 않습니다.",
+   "normalized_value": "미제공",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C6)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C6",
+   "found_in_source": true
+  },
+  {
+   "field": "전기 공급 시작(예상)",
+   "source_value": "장치공사 마지막 날 오후 4시 이후",
+   "normalized_value": "2026-11-24T16:00 이후(예상)",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "작업차량 무료주차",
+   "source_value": "3시간 무료주차",
+   "normalized_value": 3,
+   "unit": "시간",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "관람객 입장료",
+   "source_value": "사전등록 시 무료, 현장등록 시 20,000원",
+   "normalized_value": {
+    "preregistration_krw": 0,
+    "onsite_krw": 20000
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C7)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C7",
+   "found_in_source": true
+  },
+  {
+   "field": "주차 요금",
+   "source_value": "최초 30분 3,000원/ 15분 1,500원/ 1일 주차 시 60,000원",
+   "normalized_value": {
+    "first_30min_krw": 3000,
+    "per_15min_krw": 1500,
+    "daily_krw": 60000
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [],
+ "attachments": [],
+ "links": [
+  "https://business.coex.co.kr/exhibition-hall/cooperative-firm/"
+ ],
+ "source_issues": [
+  "답변은 아코디언으로 접혀 있어 HTML에서 추출",
+  "'소싱인마 사무국'(오탈자) 원문 그대로 보존"
+ ],
+ "conflict_ids": [
+  "C1",
+  "C2",
+  "C4",
+  "C6",
+  "C7",
+  "C8"
+ ],
+ "token_check": [
+  {
+   "source": "site_faq",
+   "tokens": 25,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/15_자주묻는질문_FAQ.md"
+ ],
+ "chunk_count": 21
+}

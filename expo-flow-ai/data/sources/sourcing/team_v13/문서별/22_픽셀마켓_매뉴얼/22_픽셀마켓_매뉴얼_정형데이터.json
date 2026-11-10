@@ -1,0 +1,337 @@
+{
+ "document_id": "sim2026-pdf-booth-pixel",
+ "category": "부스",
+ "subcategory": "픽셀마켓",
+ "document_type": "부스 매뉴얼(PDF)",
+ "operator": "픽셀마켓 운영사(pixel_market@manmanhan.kr) (사무국 게시)",
+ "facility": "코엑스 C홀",
+ "page_title": "픽셀마켓 매뉴얼 (소싱인마켓_픽셀마켓 매뉴얼.pdf)",
+ "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Ab6271e29-4b4b-45a2-bd59-42652dc1c8f4%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93_%ED%94%BD%EC%85%80%EB%A7%88%EC%BC%93_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf&blockId=3fb29d78-ee68-80b9-9320-d3b331b03ded",
+ "source_type": "pdf_attachment",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 일부 완료",
+ "collection_note": "텍스트 레이어 수집 완료 / PDF 원본·쪽 이미지 저장, 그림 판독 미실시",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+ "related_documents": [
+  "sim2026-booth-manual-index",
+  "sim2026-site-application"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "부스 크기",
+   "source_value": "1500mm x 1500mm, 높이 2200mm / 2150mm",
+   "normalized_value": {
+    "w_mm": 1500,
+    "d_mm": 1500,
+    "h_mm": [
+     2200,
+     2150
+    ]
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": "높이 2개 표기(별도 검증 필요)",
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "조명",
+   "source_value": "| 5 | 조명 | 2개 (주광색) |",
+   "normalized_value": 2,
+   "unit": "개",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "선반",
+   "source_value": "| 6 | 선반 | 5개 |",
+   "normalized_value": 5,
+   "unit": "개",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전기",
+   "source_value": "| 8 | 전기 | 1kw |",
+   "normalized_value": 1,
+   "unit": "kW",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "타입 A",
+   "source_value": "| A | 카운터형 |",
+   "normalized_value": "카운터형",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C11)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C11",
+   "found_in_source": true
+  },
+  {
+   "field": "타입 B",
+   "source_value": "| B | 일반 전시대 |",
+   "normalized_value": "일반 전시대",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C11)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C11",
+   "found_in_source": true
+  },
+  {
+   "field": "간판 사이즈",
+   "source_value": "간판 사이즈 630mm x 260mm",
+   "normalized_value": {
+    "w_mm": 630,
+    "h_mm": 260
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "백월 출력 사이즈",
+   "source_value": "출력 사이즈 920 × 1850 (mm)",
+   "normalized_value": {
+    "w_mm": 920,
+    "h_mm": 1850
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "선반 사이즈",
+   "source_value": "선반 사이즈 1040 × 200 (mm)",
+   "normalized_value": {
+    "w_mm": 1040,
+    "d_mm": 200
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "선반 최대 하중",
+   "source_value": "약 10kg",
+   "normalized_value": 10,
+   "unit": "kg/개",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-pdf-booth-pixel-p01",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 1쪽 — 소싱인마켓 2026 메인 테마관 픽셀마켓 / 픽셀마켓 매뉴얼",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/01쪽_소싱인마켓_2026_메인_테마관_픽셀마켓.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "01쪽_소싱인마켓_2026_메인_테마관_픽셀마켓"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p02",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 2쪽 — 목차: 1. 부스구성 2. 부스타입 3. 간판 4. 출력물 5. 선반 6. 주의사항 7. FAQ 8. 출력물",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/02쪽_목차_1_부스구성_2_부스타입_3.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "02쪽_목차_1_부스구성_2_부스타입_3"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p03",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 3쪽 — 구성품 목록",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/03쪽_구성품_목록.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "03쪽_구성품_목록"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p04",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 4쪽 — 부스 타입 — 총 3가지 타입 중 선택할 수 있습니다.",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/04쪽_부스_타입_총_3가지_타입_중.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "04쪽_부스_타입_총_3가지_타입_중"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p05",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 5쪽 — 간판",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/05쪽_간판.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "05쪽_간판"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p06",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 6쪽 — 출력물 — 실사출력 시공 영역과 사이즈를 확인해 주세요.",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/06쪽_출력물_실사출력_시공_영역과_사이즈를_확인해.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "06쪽_출력물_실사출력_시공_영역과_사이즈를_확인해"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p07",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 7쪽 — 출력물 설치 방법",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/07쪽_출력물_설치_방법.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "07쪽_출력물_설치_방법"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p08",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 8쪽 — 선반 — 선반 사이즈와 설치 가능 높이를 확인해 주세요.",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/08쪽_선반_선반_사이즈와_설치_가능_높이를.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "08쪽_선반_선반_사이즈와_설치_가능_높이를"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p09",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 9쪽 — 주의사항 — 원활한 행사 운영을 위해 아래 내용을 꼭 확인해 주세요.",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/09쪽_주의사항_원활한_행사_운영을_위해_아래.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "09쪽_주의사항_원활한_행사_운영을_위해_아래"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p10",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 10쪽 — FAQ",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/10쪽_FAQ.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "10쪽_FAQ"
+  },
+  {
+   "image_id": "img-pdf-booth-pixel-p11",
+   "document_id": "sim2026-pdf-booth-pixel",
+   "image_description": "소싱인마켓_픽셀마켓 매뉴얼.pdf 11쪽 — 제작·설치 문의: pixel_market@manmanhan.kr",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/22_픽셀마켓_매뉴얼/11쪽_제작_설치_문의_pixel_market@manmanhan_kr.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓_픽셀마켓 매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1754,
+   "height": 1241,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "11쪽_제작_설치_문의_pixel_market@manmanhan_kr"
+  }
+ ],
+ "attachments": [],
+ "links": [],
+ "source_issues": [
+  "구성품 번호-이름 대응과 주의사항 번호-제목 대응은 텍스트 순서 기준(원문 그림과 대조 필요)"
+ ],
+ "conflict_ids": [
+  "C11"
+ ],
+ "token_check": [
+  {
+   "source": "pdf_booth_pixel",
+   "tokens": 20,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/03_PDF_텍스트/22_픽셀마켓_매뉴얼.txt"
+ ],
+ "chunk_count": 9
+}

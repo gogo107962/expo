@@ -1,0 +1,84 @@
+{
+ "document_id": "sim2026-booth-layout",
+ "category": "부스",
+ "subcategory": "부스배치도",
+ "document_type": "이미지 페이지",
+ "operator": "소싱인마켓 2026 공식 홈페이지(코엑스)",
+ "facility": "코엑스 C홀",
+ "page_title": "부스배치도 - 소싱인마켓 2026",
+ "source_url": "https://www.sourcinginmarket.co.kr/booth",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "원문에 정보 없음",
+ "collection_note": "2026 배치도 미게시. 2025 배치도 구역명 원본 이미지 판독(참고용) / 2025 업체리스트 OCR 원문 저장(미검수)",
+ "validation_status": "수치 대조 완료",
+ "related_documents": [
+  "sim2026-faq",
+  "sim2026-directory"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [],
+ "images": [
+  {
+   "image_id": "img-booth-2025-plan",
+   "document_id": "sim2026-booth-layout",
+   "image_description": "2025 부스배치도(3000x1705)",
+   "image_type": "배치도",
+   "source_url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_floor_plan.png",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/16_부스배치도/2025_부스배치도.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/16_부스배치도/2025_부스배치도.png",
+   "original_format": "PNG",
+   "width": 3000,
+   "height": 1705,
+   "vision_note": null,
+   "analysis_status": "Vision 확인(구역명 원본 판독, 2025 참고) + OCR 원문 저장",
+   "file_name_ko": "2025_부스배치도"
+  },
+  {
+   "image_id": "img-booth-2025-list1",
+   "document_id": "sim2026-booth-layout",
+   "image_description": "2025 업체리스트 1(3143x2130)",
+   "image_type": "목록 이미지",
+   "source_url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_01.png",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/16_부스배치도/2025_참가업체리스트1.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/16_부스배치도/2025_참가업체리스트1.png",
+   "original_format": "PNG",
+   "width": 3143,
+   "height": 2130,
+   "vision_note": null,
+   "analysis_status": "OCR 원문 저장(미검수, 2025 참고)",
+   "file_name_ko": "2025_참가업체리스트1"
+  },
+  {
+   "image_id": "img-booth-2025-list2",
+   "document_id": "sim2026-booth-layout",
+   "image_description": "2025 업체리스트 2(3142x1975)",
+   "image_type": "목록 이미지",
+   "source_url": "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_02.png",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/16_부스배치도/2025_참가업체리스트2.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/16_부스배치도/2025_참가업체리스트2.png",
+   "original_format": "PNG",
+   "width": 3142,
+   "height": 1975,
+   "vision_note": null,
+   "analysis_status": "OCR 원문 저장(미검수, 2025 참고)",
+   "file_name_ko": "2025_참가업체리스트2"
+  }
+ ],
+ "attachments": [],
+ "links": [
+  "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_01.png",
+  "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_exhibitor_list_02.png",
+  "https://cdn.ems.coex.co.kr/event/1236/@20261236/cms/2025_floor_plan.png"
+ ],
+ "source_issues": [
+  "2026 탭은 비어 있음(원문에 정보 없음). FAQ: '참가업체 리스트 및 부스 배치도는 추후 홈페이지를 통해 공개될 예정'"
+ ],
+ "conflict_ids": [],
+ "token_check": [],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/16_부스배치도.md"
+ ],
+ "chunk_count": 3
+}

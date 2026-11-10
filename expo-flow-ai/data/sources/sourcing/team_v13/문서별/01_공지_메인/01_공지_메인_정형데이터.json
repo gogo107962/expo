@@ -1,0 +1,327 @@
+{
+ "document_id": "sim2026-notice-main",
+ "category": "제출서류",
+ "subcategory": "필수·선택 제출 공지",
+ "document_type": "공지",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": null,
+ "page_title": "코엑스 소싱인마켓 참가기업 매뉴얼 (메인 · 공지사항)",
+ "source_url": "https://sourcinginmarket.oopy.io/",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크·첨부·이미지 11개 파일 저장 완료 (포스터 이미지는 OCR 실패, Vision으로 내용 확인)",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 4건 포함",
+ "related_documents": [
+  "sim2026-forms-guide",
+  "sim2026-schedule",
+  "sim2026-pdf-ems-manual",
+  "sim2026-application-process"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "온라인 신청 시스템 제출 기한(공지 제목)",
+   "source_value": "(~10/23)",
+   "normalized_value": "2026-10-23",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C13)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C13",
+   "found_in_source": true
+  },
+  {
+   "field": "출입증 수령 시작",
+   "source_value": "11/24(화) 14:00시 이후",
+   "normalized_value": "2026-11-24T14:00",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "출입증 수령 장소",
+   "source_value": "C홀 입구 등록데스크",
+   "normalized_value": "C홀 입구 등록데스크",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "독립부스 최소 전기 신청량",
+   "source_value": "최소 1kW 이상",
+   "normalized_value": 1,
+   "unit": "kW",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부대시설 사용 신청서 필수 대상",
+   "source_value": "부대시설 사용 신청서 (독립부스 필수)",
+   "normalized_value": "독립부스",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C3)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C3",
+   "found_in_source": true
+  },
+  {
+   "field": "독립부스 장치공사 신고서 필수 대상",
+   "source_value": "독립부스 장치공사 신고서 (독립부스 필수)",
+   "normalized_value": "독립부스",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C16)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C16",
+   "found_in_source": true
+  },
+  {
+   "field": "사무국 전화",
+   "source_value": "02-6000-8091/8694",
+   "normalized_value": "02-6000-8091/8694",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "사무국 이메일",
+   "source_value": "sipremium@coex.co.kr",
+   "normalized_value": "sipremium@coex.co.kr",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-oopy00-01",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_16)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A02dcf963-5a71-44af-ab11-3eb608f2c285…&blockId=50529d78-ee68-82b8-9711-81f0a1789bcb",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_전시회_주요사항.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_전시회_주요사항.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_전시회_주요사항"
+  },
+  {
+   "image_id": "img-oopy00-02",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_24)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A0b22c3eb-3826-4602-ace5-370f414bd8fa…&blockId=49729d78-ee68-8293-b16e-011896dcdba8",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_각종신청_이용안내.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_각종신청_이용안내.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_각종신청_이용안내"
+  },
+  {
+   "image_id": "img-oopy00-03",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_17)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A2ad91f8d-fa35-4d45-8909-a8ef7224223a…&blockId=bc729d78-ee68-8329-b4d6-0126ce9cc5c3",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_장치공사_전시품반출입.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_장치공사_전시품반출입.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_장치공사_전시품반출입"
+  },
+  {
+   "image_id": "img-oopy00-04",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_23)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A379cf453-28d4-4881-8271-20ed40b03bca…&blockId=f1729d78-ee68-8207-a9a7-81437355ca2a",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_마케팅지원패키지.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_마케팅지원패키지.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_마케팅지원패키지"
+  },
+  {
+   "image_id": "img-oopy00-05",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_21)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A1eb41e0e-3260-419c-b674-4ebf49119689…&blockId=65429d78-ee68-836f-9b5e-816982a2a345",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_참가업체설명회_영상.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_참가업체설명회_영상.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_참가업체설명회_영상"
+  },
+  {
+   "image_id": "img-oopy00-06",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_19)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A2f278482-9829-4d49-83da-9be874d8d79b…&blockId=c0a29d78-ee68-83f1-b16f-01531a3e30ab",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_프로모션가이드.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_프로모션가이드.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_프로모션가이드"
+  },
+  {
+   "image_id": "img-oopy00-07",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_18)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A7b486547-c473-4726-9867-746f6d912fd9…&blockId=f8f29d78-ee68-8369-a932-81e6f877777e",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_선적운송통관.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_선적운송통관.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_선적운송통관"
+  },
+  {
+   "image_id": "img-oopy00-08",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_20)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A3963b27b-2bad-4e87-aaf4-b8f61136e000…&blockId=70429d78-ee68-8311-8dd3-017efc08687d",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_교통주차안내.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_교통주차안내.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_교통주차안내"
+  },
+  {
+   "image_id": "img-oopy00-09",
+   "document_id": "sim2026-notice-main",
+   "image_description": "섹션 배너(Frame_22)",
+   "image_type": "섹션 배너",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A61b0b901-40f8-4ed5-a511-2fc145de4c8b…&blockId=8b529d78-ee68-82dc-8934-017e6a9a7680",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/섹션배너_지정협력업체.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/섹션배너_지정협력업체.jpg",
+   "original_format": "JPEG",
+   "width": 4320,
+   "height": 2400,
+   "vision_note": null,
+   "analysis_status": "파일 저장 완료(미분석)",
+   "file_name_ko": "섹션배너_지정협력업체"
+  },
+  {
+   "image_id": "img-oopy00-10",
+   "document_id": "sim2026-notice-main",
+   "image_description": "'소싱인마켓 Q&A' 문구 이미지(576x224). OCR 결과 '소싱인마켓 / Q&A'",
+   "image_type": "본문 이미지",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A74540272-77cf-475d-b287-e2ca8ba7778a…&blockId=e9f29d78-ee68-838a-a17b-01db92c8b7c3",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/소싱인마켓_QnA_문구.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/소싱인마켓_QnA_문구.png",
+   "original_format": "PNG",
+   "width": 576,
+   "height": 224,
+   "vision_note": null,
+   "analysis_status": "OCR 완료(신뢰도 91)",
+   "file_name_ko": "소싱인마켓_QnA_문구"
+  },
+  {
+   "image_id": "img-oopy00-11",
+   "document_id": "sim2026-notice-main",
+   "image_description": "세로형 이미지(721x1020). OCR 신뢰도 25로 판독 실패",
+   "image_type": "본문 이미지",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A14e7a10b-622a-4350-9508-cb52ab066e29…&blockId=3f429d78-ee68-803e-9832-fddf3b550216",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/01_공지_메인/행사포스터_키비주얼.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/01_공지_메인/행사포스터_키비주얼.png",
+   "original_format": "PNG",
+   "width": 721,
+   "height": 1020,
+   "vision_note": "행사 키비주얼 포스터: '소싱인마켓 2026 : 취향발견', 2026.11.25-27 Coex Hall C, PIXEL MARKET·So! Goods 표기, 주최·후원 로고",
+   "analysis_status": "Vision 확인(OCR 판독 실패)",
+   "file_name_ko": "행사포스터_키비주얼"
+  }
+ ],
+ "attachments": [
+  {
+   "file_name": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf",
+   "format": "pdf",
+   "size": "1.1 MiB",
+   "download_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A949eac3f-7397-467f-a4c3-3cd6ed6b2f24%3A2026_%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93_%EC%98%A8%EB%9D%BC%EC%9D%B8%EC%8B%A0%EC%B2%AD%EC%8B%9C%EC%8A%A4%ED%85%9C_EMS_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf&blockId=3f729d78-ee68-804d-b009-f36354d72da3",
+   "linked_document": "sim2026-pdf-ems-manual"
+  }
+ ],
+ "links": [
+  "https://business.coex.co.kr/exhibition-hall/cooperative-firm/",
+  "https://sourcinginmarket.co.kr/",
+  "https://sourcinginmarket.co.kr/booth-events",
+  "https://sourcinginmarket.co.kr/product-directories",
+  "https://sourcinginmarket.oopy.io/1a429d78-ee68-822d-9370-8180c6783097",
+  "https://sourcinginmarket.oopy.io/ab529d78-ee68-830a-bb56-812ed804582e"
+ ],
+ "source_issues": [
+  "페이지 하단 달력 위젯(2026년 11월)의 날짜 숫자는 본문 정보가 아니어서 수집에서 제외",
+  "'6. 부스 매뉴얼 바로가기'로 안내하지만 실제 페이지 제목은 '7. 부스 매뉴얼'"
+ ],
+ "conflict_ids": [
+  "C3",
+  "C13",
+  "C15",
+  "C16"
+ ],
+ "token_check": [
+  {
+   "source": "oopy_00_home",
+   "tokens": 30,
+   "missing": [],
+   "excluded": [
+    "13",
+    "16",
+    "17",
+    "19",
+    "21",
+    "28"
+   ],
+   "excluded_reason": "페이지 달력 위젯의 날짜 숫자(본문 아님)"
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/01_공지_메인.md"
+ ],
+ "chunk_count": 7
+}

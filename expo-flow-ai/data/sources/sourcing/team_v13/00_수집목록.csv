@@ -1,0 +1,15 @@
+﻿번호,자료명,원문_URL,자료형태,저장파일,수집상태,비고
+1,참가기업 종합 매뉴얼(메인 공지),https://sourcinginmarket.oopy.io/,웹 글 + PDF 첨부,word/01_참가기업_종합매뉴얼_공지.docx; EMS 매뉴얼 PDF는 01_다운로드_파일목록.csv,완료,
+2,전시회 주요일정,https://sourcinginmarket.oopy.io/a9c29d78-ee68-827e-8326-01aae44b245d,웹 표,csv/02_주요일정_마감일.csv; csv/02_주요일정_현장일정.csv,완료,참가신청·잔금 마감 출처 간 불일치
+3,신청양식 안내,https://sourcinginmarket.oopy.io/1a429d78-ee68-822d-9370-8180c6783097,웹 표,csv/03_신청양식.csv,완료,메인 공지의 e-소싱·체험/이벤트 포함
+4,부대사용 신청 제출 방법,https://sourcinginmarket.oopy.io/90c29d78-ee68-827d-baee-01dc39f64ff9,웹 절차,csv/04_부대사용_신청절차.csv,완료,
+5,부스 유형별 매뉴얼,https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e,PDF 5종,01_다운로드_파일목록.csv; csv/05_부스유형_규격_단가.csv,다운로드 경로 확보,규격·단가는 공식 홈페이지 참가신청 페이지에서 보완
+6,일반 준비사항 안내,https://sourcinginmarket.oopy.io/2c729d78-ee68-82d1-902e-818b71bc6fd8,웹 글 + hwp 양식 2종,word/06_일반_준비사항.docx; hwp는 01_다운로드_파일목록.csv,완료,
+7,전시장 및 부대시설 안내,https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d,웹 글 + 이미지 표,word/07_전시장_및_부대시설.docx; csv/07_부대시설_가격.csv; csv/07_전시장_시설현황.csv,완료,이미지 표는 화면 보고 전사
+8,제반규정,https://sourcinginmarket.oopy.io/96929d78-ee68-828a-986b-812b5dc1ccf4,웹 글,word/08_제반규정.docx,완료,
+9,참가기업 FAQ,https://sourcinginmarket.co.kr/sub-12?hl=ko,웹 Q&A,csv/09_FAQ.csv,완료,참가업체 13 + 관람객 8
+10,비상 연락망,https://sourcinginmarket.oopy.io/0a129d78-ee68-8337-b2ff-016ce39c3355,웹 표,csv/10_비상연락망.csv,완료,개인 연락처 포함
+11,비즈니스 상담회 안내,https://sourcinginmarket.oopy.io/ab529d78-ee68-830a-bb56-812ed804582e,웹 글 + PDF,word/11_비즈니스_상담회.docx; PDF는 01_다운로드_파일목록.csv,완료,
+12,하이(HIGH) 소싱피칭,https://sourcinginmarket.oopy.io/3f429d78-ee68-80eb-b118-f9766b06b423,웹 글,word/12_하이소싱피칭.docx; csv/12_하이소싱피칭_일정.csv,완료,
+13,부스배치도,https://www.sourcinginmarket.co.kr/booth,이미지,01_다운로드_파일목록.csv (2025 PNG 3개),2026 미게시,2026 탭 비어 있음. 2025 배치도·업체리스트 이미지만 존재
+14,참가기업 디렉토리 e-소싱,https://sourcinginmarket.co.kr/product-directories,웹 목록,csv/14_e소싱_디렉토리.csv (빈 양식),데이터 없음,2026·2025 모두 '0개의 목록' 표시

@@ -1,0 +1,268 @@
+{
+ "document_id": "sim2026-application-process",
+ "category": "참가신청·계약",
+ "subcategory": "신청·납부 절차",
+ "document_type": "절차 안내",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": null,
+ "page_title": "2. 부대사용 신청 제출 방법",
+ "source_url": "https://sourcinginmarket.oopy.io/90c29d78-ee68-827d-baee-01dc39f64ff9",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "별도 검증 필요",
+ "collection_note": "본문 수집 완료 / EMS 화면 이미지 3개 OCR(신청 기간 정보 포함, 사람 검수 필요)",
+ "validation_status": "별도 검증 필요 / 출처 간 불일치 5건 포함",
+ "related_documents": [
+  "sim2026-pdf-ems-manual",
+  "sim2026-site-application",
+  "sim2026-schedule",
+  "sim2026-faq"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "계약금 비율",
+   "source_value": "계약금 인보이스(30%)",
+   "normalized_value": 30,
+   "unit": "%",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "계약금 납부 기한",
+   "source_value": "계약금 인보이스 발행일로부터 7일 내",
+   "normalized_value": {
+    "days": 7,
+    "from": "계약금 인보이스 발행일"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C8)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C8",
+   "found_in_source": true
+  },
+  {
+   "field": "부대사용 신청 기한",
+   "source_value": "부대사용 추가 신청(~26.10.23)",
+   "normalized_value": "2026-10-23",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C17)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C17",
+   "found_in_source": true
+  },
+  {
+   "field": "최종 참가 확정(전체 참가비 납부) 기한",
+   "source_value": "전체 참가비 납부 및 최종 참가 확정 (~26.10.30)",
+   "normalized_value": "2026-10-30",
+   "unit": null,
+   "validation_status": "출처 간 불일치(C2)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C2",
+   "found_in_source": true
+  },
+  {
+   "field": "EMS 참가신청서 신청 가능 기간(이미지)",
+   "source_value": "신청 가능 기간: 2026-02-13 00:00 ~ 2026-",
+   "normalized_value": {
+    "start": "2026-02-13T00:00",
+    "end": "2026-10-31T00:00"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C17)",
+   "validation_note": "이미지 OCR. 끝 날짜는 다음 줄 '10-3100:00'을 '10-31 00:00'으로 판독",
+   "source_layer": "enriched:ocr+원본 이미지 대조",
+   "conflict_id": "C17",
+   "found_in_source": true
+  },
+  {
+   "field": "EMS 부대시설 신청 가능 기간(이미지)",
+   "source_value": "1 부 대 시설 필수 2026-02-13 ~ 2026-10-31",
+   "normalized_value": {
+    "form": "부대시설",
+    "required": "필수",
+    "start": "2026-02-13",
+    "end": "2026-10-31"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C17)",
+   "validation_note": null,
+   "source_layer": "enriched:ocr+원본 이미지 대조",
+   "conflict_id": "C17",
+   "found_in_source": true
+  },
+  {
+   "field": "EMS 상호간판 신청 가능 기간(이미지)",
+   "source_value": "2 상 호 간 판 필수 2026-01-21~ 2026-10-31",
+   "normalized_value": {
+    "form": "상호간판",
+    "required": "필수",
+    "start": "2026-01-21",
+    "end": "2026-10-31"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C17)",
+   "validation_note": null,
+   "source_layer": "enriched:ocr+원본 이미지 대조",
+   "conflict_id": "C17",
+   "found_in_source": true
+  },
+  {
+   "field": "EMS 출입증 신청 가능 기간(이미지)",
+   "source_value": "3 출 입 증 필수 2026-01-21 ~ 2026-10-31",
+   "normalized_value": {
+    "form": "출입증",
+    "required": "필수",
+    "start": "2026-01-21",
+    "end": "2026-10-31"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C17)",
+   "validation_note": null,
+   "source_layer": "enriched:ocr+원본 이미지 대조",
+   "conflict_id": "C17",
+   "found_in_source": true
+  },
+  {
+   "field": "EMS 소싱인 HOT ITEMS(홍보 기사) 신청 가능 기간(이미지)",
+   "source_value": "소 싱 인 HOT ITEMS (홍보 기사) 선택 2026-04-23 ~ 2026-10-31",
+   "normalized_value": {
+    "form": "소싱인 HOT ITEMS(홍보 기사)",
+    "required": "선택",
+    "start": "2026-04-23",
+    "end": "2026-10-31"
+   },
+   "unit": null,
+   "validation_status": "이미지 원본 확인(OCR 후 원본 대조)",
+   "validation_note": null,
+   "source_layer": "enriched:ocr+원본 이미지 대조",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "EMS 자체 시공 신고 신청 가능 기간(이미지)",
+   "source_value": "자 체 시공 신고 선택 2026-01-21 ~ 2026-10-31",
+   "normalized_value": {
+    "form": "자체 시공 신고",
+    "required": "선택",
+    "start": "2026-01-21",
+    "end": "2026-10-31"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C16)",
+   "validation_note": null,
+   "source_layer": "enriched:ocr+원본 이미지 대조",
+   "conflict_id": "C16",
+   "found_in_source": true
+  },
+  {
+   "field": "EMS 위험물·중량물·보세 신고 신청 가능 기간(이미지)",
+   "source_value": "6 위험물 신고 선택 2026-01-21~ 2026-10-31",
+   "normalized_value": {
+    "forms": [
+     "위험물 신고",
+     "중량물 신고",
+     "보세 신고"
+    ],
+    "required": "선택",
+    "start": "2026-01-21",
+    "end": "2026-10-31"
+   },
+   "unit": null,
+   "validation_status": "이미지 원본 확인(OCR 후 원본 대조)",
+   "validation_note": null,
+   "source_layer": "enriched:ocr+원본 이미지 대조",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-oopy04-01",
+   "document_id": "sim2026-application-process",
+   "image_description": "EMS 참가업체 로그인 화면 캡처(2002x1150): 기업명 또는 사업자번호로 조회, 기업 계정 만들기, 통합 회원가입 안내",
+   "image_type": "시스템 화면 캡처",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Ae30780ee-cd30-4962-b16d-fddc56d77037…&blockId=3f729d78-ee68-80c0-87ea-f3467e730e8b",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/05_부대사용_신청방법/EMS_로그인화면.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/05_부대사용_신청방법/EMS_로그인화면.png",
+   "original_format": "PNG",
+   "width": 2002,
+   "height": 1150,
+   "vision_note": null,
+   "analysis_status": "OCR 완료(신뢰도 88)",
+   "file_name_ko": "EMS_로그인화면"
+  },
+  {
+   "image_id": "img-oopy04-02",
+   "document_id": "sim2026-application-process",
+   "image_description": "EMS 전시 참가신청 '신청서 타입' 단계 화면(2041x1297): '소싱인마켓 2026 전시 부스 참가 신청서', 신청 가능 기간 2026-02-13 00:00 ~ 2026-10-31 00:00(OCR)",
+   "image_type": "시스템 화면 캡처",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A38e924c3-13b9-4638-bf67-45ece4a935df…&blockId=3f729d78-ee68-80d0-b5b0-fa9c0325794b",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/05_부대사용_신청방법/EMS_신청서타입_선택화면.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/05_부대사용_신청방법/EMS_신청서타입_선택화면.png",
+   "original_format": "PNG",
+   "width": 2041,
+   "height": 1297,
+   "vision_note": null,
+   "analysis_status": "OCR 완료(신뢰도 84)",
+   "file_name_ko": "EMS_신청서타입_선택화면"
+  },
+  {
+   "image_id": "img-oopy04-03",
+   "document_id": "sim2026-application-process",
+   "image_description": "EMS 마이페이지 부대사용 화면(2048x931, 행사번호 20261236): 신청서 8종의 필수/선택 구분과 신청 가능 기간 표",
+   "image_type": "시스템 화면 캡처",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Acfde42f4-eace-4f92-b2ec-05c28f38d621…&blockId=3f729d78-ee68-80ad-9564-fefc599ad52f",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/05_부대사용_신청방법/EMS_부대사용신청서_목록_신청기간화면.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/05_부대사용_신청방법/EMS_부대사용신청서_목록_신청기간화면.png",
+   "original_format": "PNG",
+   "width": 2067,
+   "height": 940,
+   "vision_note": "EMS 부대사용 신청서 8종 표 원본 확인: 신청서명·필수/선택·신청 가능 기간(2026-01-21/02-13/04-23 ~ 2026-10-31)이 OCR 판독값과 모두 일치(C17 근거 확인)",
+   "analysis_status": "OCR 완료(신뢰도 87) + Vision 확인(값 일치)",
+   "file_name_ko": "EMS_부대사용신청서_목록_신청기간화면"
+  }
+ ],
+ "attachments": [
+  {
+   "file_name": "2026 소싱인마켓 온라인신청시스템 EMS 매뉴얼.pdf",
+   "format": "pdf",
+   "size": "1.1 MiB",
+   "download_url": "(sim2026-notice-main 첨부와 동일 파일)",
+   "linked_document": "sim2026-pdf-ems-manual"
+  }
+ ],
+ "links": [],
+ "source_issues": [
+  "원문 단계 번호가 1, 2, 3, 5, 6, 6으로 표기됨(4 누락, 6 중복). 수정하지 않고 보존",
+  "이미지(EMS 화면)의 신청 가능 기간(~2026-10-31)이 본문 텍스트 기한(10/23, 10/30)과 다름 → C17"
+ ],
+ "conflict_ids": [
+  "C2",
+  "C3",
+  "C8",
+  "C16",
+  "C17"
+ ],
+ "token_check": [
+  {
+   "source": "oopy_04_application_process",
+   "tokens": 5,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/05_부대사용_신청방법.md",
+  "데이터/원문/07_OCR_원출력/웹페이지이미지_OCR원출력.json"
+ ],
+ "chunk_count": 5
+}

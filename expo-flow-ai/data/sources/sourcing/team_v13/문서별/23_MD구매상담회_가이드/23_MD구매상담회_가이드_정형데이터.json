@@ -1,0 +1,352 @@
+{
+ "document_id": "sim2026-pdf-md-guide",
+ "category": "비즈니스프로그램",
+ "subcategory": "MD 구매상담회",
+ "document_type": "프로그램 가이드(PDF)",
+ "operator": "(사)한국MD협회 (사무국 게시)",
+ "facility": "코엑스 C홀",
+ "page_title": "2026 소싱인마켓 MD 구매상담회 참가기업 안내 매뉴얼 (PDF)",
+ "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A954269aa-fbd9-4bff-a429-2ceea86ea9cd%3A%EC%86%8C%EC%8B%B1%EC%9D%B8%EB%A7%88%EC%BC%93_2026_MD_%EA%B5%AC%EB%A7%A4%EC%83%81%EB%8B%B4%ED%9A%8C_%EC%83%81%EB%8B%B4_%EB%A7%A4%EC%B9%AD_%EC%8B%A0%EC%B2%AD_%EA%B0%80%EC%9D%B4%EB%93%9C_%EA%B8%B0%EC%97%85.pdf&blockId=3f729d78-ee68-80cd-8e07-ca3d3b9cfa9d",
+ "source_type": "pdf_attachment",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크 수집 완료",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+ "related_documents": [
+  "sim2026-business-matching",
+  "sim2026-schedule"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "회원가입 기간",
+   "source_value": "회원가입 기간 : 2026.10.14(수) ~ 10.30(금)",
+   "normalized_value": {
+    "start": "2026-10-14",
+    "end": "2026-10-30"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "상담신청 기간",
+   "source_value": "상담신청 기간 : 2026.11.02(월) ~ 11.13(금)",
+   "normalized_value": {
+    "start": "2026-11-02",
+    "end": "2026-11-13"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "최종 매칭표 확인",
+   "source_value": "최종 상담 매칭표 확인 : 2026.11.20(금)",
+   "normalized_value": "2026-11-20",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "상담 기간",
+   "source_value": "바이어(MD) 상담기간 : 2026.11.25(수) ~ 11.27(금)",
+   "normalized_value": {
+    "start": "2026-11-25",
+    "end": "2026-11-27"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "최대 상담신청 건수",
+   "source_value": "최대 8건까지 상담신청 가능해요",
+   "normalized_value": 8,
+   "unit": "건",
+   "validation_status": "출처 간 불일치(C12)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C12",
+   "found_in_source": true
+  },
+  {
+   "field": "평균 상담 배정",
+   "source_value": "기업당 평균 3~4회정도 상담 배정",
+   "normalized_value": {
+    "min": 3,
+    "max": 4
+   },
+   "unit": "회",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "문의처",
+   "source_value": "문의처 : 02-6327-7011, info@korea-md.or.kr",
+   "normalized_value": {
+    "tel": "02-6327-7011",
+    "email": "info@korea-md.or.kr"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-pdf-md-guide-p01",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 1쪽 — 2026 소싱인마켓 구매상담회 참가기업 안내 매뉴얼",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/01쪽_소싱인마켓_구매상담회_참가기업_안내_매뉴얼.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "01쪽_소싱인마켓_구매상담회_참가기업_안내_매뉴얼"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p02",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 2쪽 — 순서",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/02쪽_순서.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "02쪽_순서"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p03",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 3쪽 — 회원가입하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/03쪽_회원가입하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "03쪽_회원가입하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p04",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 4쪽 — 회원가입하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/04쪽_회원가입하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "04쪽_회원가입하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p05",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 5쪽 — 행사신청하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/05쪽_행사신청하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "05쪽_행사신청하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p06",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 6쪽 — 행사신청하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/06쪽_행사신청하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "06쪽_행사신청하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p07",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 7쪽 — 상담신청 용어 설명",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/07쪽_상담신청_용어_설명.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "07쪽_상담신청_용어_설명"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p08",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 8쪽 — 상담신청하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/08쪽_상담신청하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": "다른 상담회 예시 화면 포함",
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "08쪽_상담신청하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p09",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 9쪽 — 상담신청하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/09쪽_상담신청하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": "다른 상담회 예시 화면 포함",
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "09쪽_상담신청하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p10",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 10쪽 — 상담신청하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/10쪽_상담신청하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": "다른 상담회 예시 화면 포함",
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "10쪽_상담신청하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p11",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 11쪽 — 상담신청하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/11쪽_상담신청하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": "다른 상담회 예시 화면 포함",
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "11쪽_상담신청하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p12",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 12쪽 — 상담신청하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/12쪽_상담신청하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": "다른 상담회 예시 화면 포함",
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "12쪽_상담신청하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p13",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 13쪽 — 상담신청하기",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/13쪽_상담신청하기.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": "다른 상담회 예시 화면 포함",
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "13쪽_상담신청하기"
+  },
+  {
+   "image_id": "img-pdf-md-guide-p14",
+   "document_id": "sim2026-pdf-md-guide",
+   "image_description": "소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf 14쪽 — FAQ(자주하는 질문)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/23_MD구매상담회_가이드/14쪽_FAQ_자주하는_질문.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인마켓 2026 MD 구매상담회_상담 매칭 신청 가이드_기업.pdf",
+   "original_format": "PDF",
+   "width": 2000,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "14쪽_FAQ_자주하는_질문"
+  }
+ ],
+ "attachments": [],
+ "links": [
+  "https://www.dream-matching.net/"
+ ],
+ "source_issues": [
+  "예시 화면의 A~J 회사, 11/21·11/22 날짜, '2026.5.29' 등은 다른 상담회 예시라 데이터에서 제외"
+ ],
+ "conflict_ids": [
+  "C12"
+ ],
+ "token_check": [
+  {
+   "source": "pdf_md_guide",
+   "tokens": 26,
+   "missing": [],
+   "excluded": [
+    "2026.5.29"
+   ],
+   "excluded_reason": "다른 상담회 예시 화면의 날짜(데이터 제외)"
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/03_PDF_텍스트/23_MD구매상담회_가이드.txt"
+ ],
+ "chunk_count": 7
+}

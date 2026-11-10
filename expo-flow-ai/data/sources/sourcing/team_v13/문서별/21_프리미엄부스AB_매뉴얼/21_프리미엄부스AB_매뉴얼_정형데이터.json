@@ -1,0 +1,370 @@
+{
+ "document_id": "sim2026-pdf-booth-premium-ab",
+ "category": "부스",
+ "subcategory": "프리미엄부스",
+ "document_type": "부스 매뉴얼(PDF)",
+ "operator": "(주)우인 (사무국 게시)",
+ "facility": "코엑스 C홀",
+ "page_title": "프리미엄부스 A/B 매뉴얼 (프리미엄A·B 부스_매뉴얼.pdf 2개 파일)",
+ "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Af4e4daca-fd59-4df0-95c9-b8bdbf53a133%3A%EC%86%8C%EC%8B%B1%EC%9D%B8_%EB%A7%88%EC%BC%93_2026_%28%EC%A3%BC%29%EC%9A%B0%EC%9D%B8_%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84A_%EB%B6%80%EC%8A%A4_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf&blockId=3fa29d78-ee68-8069-894e-e8aa9f61f7af",
+ "source_type": "pdf_attachment",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 일부 완료",
+ "collection_note": "텍스트 레이어 수집 완료 / PDF 원본·쪽 이미지 저장, 도면 수치 판독 미실시",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+ "related_documents": [
+  "sim2026-booth-manual-index",
+  "sim2026-site-application",
+  "sim2026-pdf-booth-alpha"
+ ],
+ "event": "소싱인마켓 2026",
+ "source_url_b": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A07956b15-669d-46eb-964e-f43235a83928%3A%EC%86%8C%EC%8B%B1%EC%9D%B8_%EB%A7%88%EC%BC%93_2026_%28%EC%A3%BC%29%EC%9A%B0%EC%9D%B8_%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84B_%EB%B6%80%EC%8A%A4_%EB%A7%A4%EB%89%B4%EC%96%BC.pdf&blockId=3fa29d78-ee68-80a1-ae54-e56296fe838b",
+ "attributes": [
+  {
+   "field": "규격",
+   "source_value": "규격 3mX3mX(H)2.87m",
+   "normalized_value": {
+    "w_m": 3,
+    "d_m": 3,
+    "h_m": 2.87
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C10)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C10",
+   "found_in_source": true
+  },
+  {
+   "field": "부스 시스템",
+   "source_value": "| 아트월 시스템 | 1식 |",
+   "normalized_value": "아트월",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "암스포트라이트",
+   "source_value": "| 암스포트라이트 | 3개 |",
+   "normalized_value": 3,
+   "unit": "개",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "상호간판(도광판)",
+   "source_value": "| 상호간판(도광판) | 1755x355mm |",
+   "normalized_value": {
+    "w_mm": 1755,
+    "h_mm": 355
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "하프 벽체 캘지 실사 출력",
+   "source_value": "| 하프 벽체 캘지 실사 출력 | 1.5 | M | 157,500 | 157,500 |",
+   "normalized_value": 157500,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "풀 벽체 수성 장폭 출력",
+   "source_value": "| 풀 벽체 수성 장폭 출력 | 2.85 | M | 270,000 | 270,000 |",
+   "normalized_value": 270000,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "추가옵션 마감",
+   "source_value": "추가옵션 신청 및 그래픽 제출 마감날짜 26년 11월 9일",
+   "normalized_value": "2026-11-09",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "출력물 사이즈(A/B)",
+   "source_value": "A 2,890X2,850(mm) / 2,890X1,500(mm), B 2,900X2,850(mm) / 2,900X1,500(mm)",
+   "normalized_value": {
+    "A": [
+     "2890x2850",
+     "2890x1500"
+    ],
+    "B": [
+     "2900x2850",
+     "2900x1500"
+    ]
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-pdf-booth-premium-a-p01",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf 1쪽 — 프리미엄 부스 A (B) / 2026.11.25(수) ~ 11.27(금) / COEX C Hall / : 취",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄A_01쪽_프리미엄_부스_A_B_2026.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄A_01쪽_프리미엄_부스_A_B_2026"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-a-p02",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf 2쪽 — 프리미엄 A 부스 시안 — ※ 위의 시안은 1면 오픈 형태입니다. (B: 2면 오픈 형태)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄A_02쪽_프리미엄_A_부스_시안_위의_시안은.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄A_02쪽_프리미엄_A_부스_시안_위의_시안은"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-a-p03",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf 3쪽 — 제작도 3mX3mX(H)2.87m",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄A_03쪽_제작도_3mX3mX_H_2_87m.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄A_03쪽_제작도_3mX3mX_H_2_87m"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-a-p04",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf 4쪽 — 매뉴얼 추가 발주 안내사항 ((유료) 추가 발주 가능, 부가세 별도)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄A_04쪽_매뉴얼_추가_발주_안내사항_유료_추가.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄A_04쪽_매뉴얼_추가_발주_안내사항_유료_추가"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-a-p05",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf 5쪽 — 디자인 매뉴얼 그래픽 송부방법 (이미지 위주)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄A_05쪽_디자인_매뉴얼_그래픽_송부방법_이미지_위주.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄A_05쪽_디자인_매뉴얼_그래픽_송부방법_이미지_위주"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-a-p06",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf 6쪽 — 디자인 매뉴얼 주의사항",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄A_06쪽_디자인_매뉴얼_주의사항.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄A_06쪽_디자인_매뉴얼_주의사항"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-a-p07",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf 7쪽 — (주)우인 연락처: TEL. 031-926-3112 / FAX. 031-926-3114 / E-mail. 9",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄A_07쪽_주_우인_연락처.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄A 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄A_07쪽_주_우인_연락처"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-b-p01",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf 1쪽 — 프리미엄 부스 A (B) / 2026.11.25(수) ~ 11.27(금) / COEX C Hall / : 취",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄B_01쪽_프리미엄_부스_A_B_2026.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄B_01쪽_프리미엄_부스_A_B_2026"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-b-p02",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf 2쪽 — 프리미엄 A 부스 시안 — ※ 위의 시안은 1면 오픈 형태입니다. (B: 2면 오픈 형태)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄B_02쪽_프리미엄_A_부스_시안_위의_시안은.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄B_02쪽_프리미엄_A_부스_시안_위의_시안은"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-b-p03",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf 3쪽 — 제작도 3mX3mX(H)2.87m",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄B_03쪽_제작도_3mX3mX_H_2_87m.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄B_03쪽_제작도_3mX3mX_H_2_87m"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-b-p04",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf 4쪽 — 매뉴얼 추가 발주 안내사항 ((유료) 추가 발주 가능, 부가세 별도)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄B_04쪽_매뉴얼_추가_발주_안내사항_유료_추가.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄B_04쪽_매뉴얼_추가_발주_안내사항_유료_추가"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-b-p05",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf 5쪽 — 디자인 매뉴얼 그래픽 송부방법 (이미지 위주)",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄B_05쪽_디자인_매뉴얼_그래픽_송부방법_이미지_위주.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄B_05쪽_디자인_매뉴얼_그래픽_송부방법_이미지_위주"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-b-p06",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf 6쪽 — 디자인 매뉴얼 주의사항",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄B_06쪽_디자인_매뉴얼_주의사항.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄B_06쪽_디자인_매뉴얼_주의사항"
+  },
+  {
+   "image_id": "img-pdf-booth-premium-b-p07",
+   "document_id": "sim2026-pdf-booth-premium-ab",
+   "image_description": "소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf 7쪽 — (주)우인 연락처: TEL. 031-926-3112 / FAX. 031-926-3114 / E-mail. 9",
+   "image_type": "PDF 쪽 이미지",
+   "source_url": "(PDF 원본) 소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/21_프리미엄부스AB_매뉴얼/프리미엄B_07쪽_주_우인_연락처.jpg",
+   "original_path": "데이터/원문/05_첨부파일/소싱인 마켓 2026_(주)우인_프리미엄B 부스_매뉴얼.pdf",
+   "original_format": "PDF",
+   "width": 1625,
+   "height": 1125,
+   "vision_note": null,
+   "analysis_status": "텍스트 레이어 추출 완료",
+   "file_name_ko": "프리미엄B_07쪽_주_우인_연락처"
+  }
+ ],
+ "attachments": [],
+ "links": [],
+ "source_issues": [
+  "A·B 두 PDF를 한 문서로 통합(차이: 개방 형태 1면/2면, 출력물 가로 2,890/2,900mm). 원천 파일은 2개이며 source_url_b에 B 파일 기록",
+  "B 파일 텍스트 레이어에 '2.8 7 m', '1755x35 5' 등 글자 분리가 있어 A 파일 값과 대조해 확인"
+ ],
+ "conflict_ids": [
+  "C10"
+ ],
+ "token_check": [
+  {
+   "source": "pdf_booth_premium_a",
+   "tokens": 28,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  },
+  {
+   "source": "pdf_booth_premium_b",
+   "tokens": 29,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/03_PDF_텍스트/21_프리미엄부스AB_매뉴얼.txt"
+ ],
+ "chunk_count": 4
+}

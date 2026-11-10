@@ -1,0 +1,168 @@
+{
+ "document_id": "sim2026-general-preparation",
+ "category": "시공·반입출",
+ "subcategory": "전시품 보호·시공·철거·참관",
+ "document_type": "안내 페이지",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": "코엑스 C홀",
+ "page_title": "1. 일반 준비사항 안내",
+ "source_url": "https://sourcinginmarket.oopy.io/2c729d78-ee68-82d1-902e-818b71bc6fd8",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문 수집 완료 / hwp 첨부 2종 원본 저장, 본문은 sim2026-hwp-coex-forms로 분리",
+ "validation_status": "수치 대조 완료 / 출처 간 불일치 1건 포함",
+ "related_documents": [
+  "sim2026-regulations",
+  "sim2026-venue-facilities",
+  "sim2026-schedule",
+  "sim2026-booth-manual-index"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "장치·철거기간 전시장 사용 시간",
+   "source_value": "08:00~20:00(12시간)",
+   "normalized_value": {
+    "hours": "08:00-20:00",
+    "duration_h": 12
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "시간 외 사용 신청서 제출 기한",
+   "source_value": "당일 16:00까지",
+   "normalized_value": "당일 16:00",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "독립부스 1부스 규격",
+   "source_value": "3m X 3m = 2.7평",
+   "normalized_value": {
+    "width_m": 3,
+    "depth_m": 3,
+    "pyeong": 2.7
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "독립부스 높이 제한",
+   "source_value": "최대 5m",
+   "normalized_value": 5,
+   "unit": "m",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "독립부스 설계도 제출 시점",
+   "source_value": "부스 설계도 제출(컬러 제출, D-3주)",
+   "normalized_value": "D-21일(전시 개최 기준, 컬러)",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "복층 구조계산서 제출 기한",
+   "source_value": "전시개최 2주 전까지",
+   "normalized_value": "D-14일",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "C홀 화물출입구",
+   "source_value": "가로 6m X 높이 5m",
+   "normalized_value": {
+    "width_m": 6,
+    "height_m": 5
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "C홀 철거 일정",
+   "source_value": "당일 철거 (11/27 금 17:00 – 24:00)",
+   "normalized_value": {
+    "date": "2026-11-27",
+    "hours": "17:00-24:00"
+   },
+   "unit": null,
+   "validation_status": "출처 간 불일치(C5)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": "C5",
+   "found_in_source": true
+  }
+ ],
+ "images": [],
+ "attachments": [
+  {
+   "file_name": "11_ 코엑스 작업신고서.hwp",
+   "format": "hwp",
+   "size": "107 KiB",
+   "download_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3Aecda9088-edfc-4e36-a9c1-13d7654237a9%3A11__%EC%BD%94%EC%97%91%EC%8A%A4_%EC%9E%91%EC%97%85%EC%8B%A0%EA%B3%A0%EC%84%9C.hwp&blockId=40729d78-ee68-8054-9d7f-ed395dd6d3e0&download=true",
+   "linked_document": "sim2026-hwp-coex-forms"
+  },
+  {
+   "file_name": "11_자체시공서약서양식.hwp",
+   "format": "hwp",
+   "size": "32.5 KiB",
+   "download_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A344abf18-9e18-4c2e-b32a-b9453335c84b%3A11_%EC%9E%90%EC%B2%B4%EC%8B%9C%EA%B3%B5%EC%84%9C%EC%95%BD%EC%84%9C%EC%96%91%EC%8B%9D.hwp&blockId=40729d78-ee68-80fc-9444-e14f868221ab&download=true",
+   "linked_document": "sim2026-hwp-coex-forms"
+  }
+ ],
+ "links": [
+  "https://business.coex.co.kr/exhibition-hall/coex-lease-info/form/",
+  "https://business.coex.co.kr/exhibition-hall/cooperative-firm/",
+  "https://sourcinginmarket.co.kr/tickets/2692",
+  "https://sourcinginmarket.oopy.io/8ab29d78-ee68-821d-9173-8100bcec562e"
+ ],
+ "source_issues": [
+  "hwp 양식 2종 본문은 sim2026-hwp-coex-forms 문서로 분리 수집(2026-11-04)"
+ ],
+ "conflict_ids": [
+  "C5"
+ ],
+ "token_check": [
+  {
+   "source": "oopy_06_general_preparation",
+   "tokens": 16,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/07_일반준비사항.md"
+ ],
+ "chunk_count": 10
+}

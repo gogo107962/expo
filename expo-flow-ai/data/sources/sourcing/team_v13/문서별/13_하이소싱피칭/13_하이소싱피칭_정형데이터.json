@@ -1,0 +1,122 @@
+{
+ "document_id": "sim2026-high-pitching",
+ "category": "비즈니스프로그램",
+ "subcategory": "피칭",
+ "document_type": "프로그램 안내",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": "코엑스 C홀",
+ "page_title": "6. 하이(HIGH) 소싱피칭",
+ "source_url": "https://sourcinginmarket.oopy.io/3f429d78-ee68-80eb-b118-f9766b06b423",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크 수집 완료",
+ "validation_status": "수치 대조 완료",
+ "related_documents": [
+  "sim2026-event-overview",
+  "sim2026-business-matching"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "신청 기간",
+   "source_value": "2026. 10. 19.(월) ~ 10. 30.(금) 18:00",
+   "normalized_value": {
+    "start": "2026-10-19",
+    "end": "2026-10-30T18:00"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "서류 심사",
+   "source_value": "2026. 11. 02.(월) ~ 11. 06.(금)",
+   "normalized_value": {
+    "start": "2026-11-02",
+    "end": "2026-11-06"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "결과 발표",
+   "source_value": "2026. 11. 10.(화)",
+   "normalized_value": "2026-11-10",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "프로그램 운영",
+   "source_value": "2026. 11. 25.(수) ~ 11. 27.(금) 10:30 ~ 12:00",
+   "normalized_value": {
+    "start": "2026-11-25",
+    "end": "2026-11-27",
+    "hours": "10:30-12:00"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "피칭 기업 수",
+   "source_value": "일자별 3개 기업씩, 3일간 총 9개 기업",
+   "normalized_value": {
+    "per_day": 3,
+    "total": 9
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "발표자료 분량",
+   "source_value": "20페이지 이내",
+   "normalized_value": 20,
+   "unit": "페이지 이하(PDF)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [],
+ "attachments": [],
+ "links": [
+  "https://docs.google.com/forms/d/e/1FAIpQLSeMmrbcQ9tGeG_0fDlO1I53lOPl6HQ8R4lcbR_1zJTY1R3Oew/viewform?usp=publish-editor"
+ ],
+ "source_issues": [],
+ "conflict_ids": [],
+ "token_check": [
+  {
+   "source": "oopy_12_high_pitching",
+   "tokens": 25,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/13_하이소싱피칭.md"
+ ],
+ "chunk_count": 8
+}

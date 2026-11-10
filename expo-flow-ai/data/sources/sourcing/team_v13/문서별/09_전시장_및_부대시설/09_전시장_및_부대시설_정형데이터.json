@@ -1,0 +1,280 @@
+{
+ "document_id": "sim2026-venue-facilities",
+ "category": "시설·부대시설",
+ "subcategory": "전시장 사양·전기·LAN·급배수",
+ "document_type": "안내 페이지",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": "코엑스 C홀",
+ "page_title": "2. 전시장 및 부대시설 안내",
+ "source_url": "https://sourcinginmarket.oopy.io/0ce29d78-ee68-83cb-8528-810a9768141d",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크 수집 완료",
+ "validation_status": "수치 대조 완료",
+ "related_documents": [
+  "sim2026-site-application",
+  "sim2026-pdf-ems-manual",
+  "sim2026-regulations",
+  "sim2026-faq"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "C홀 위치",
+   "source_value": "(06164) 서울시 강남구 영동대로 513 코엑스 3층 C홀",
+   "normalized_value": "(06164) 서울시 강남구 영동대로 513 코엑스 3층 C홀",
+   "unit": null,
+   "validation_status": "원문 일치",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "바닥 하중",
+   "source_value": "1.5tons / ㎡",
+   "normalized_value": 1.5,
+   "unit": "t/㎡",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "화물 출입구",
+   "source_value": "6M × 5M(높이)",
+   "normalized_value": {
+    "width_m": 6,
+    "height_m": 5
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "화물 출입구 차량 제한",
+   "source_value": "2.5톤 초과 차량 진입 금지",
+   "normalized_value": 2.5,
+   "unit": "t",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부스 최대 시공 높이",
+   "source_value": "부스 최대 시공 높이 : 5m",
+   "normalized_value": 5,
+   "unit": "m",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전기 공급",
+   "source_value": "220V / 60Hz / 단상, 220V / 60Hz / 삼상, 380V / 60Hz / 삼상",
+   "normalized_value": [
+    "220V/60Hz/단상",
+    "220V/60Hz/삼상",
+    "380V/60Hz/삼상"
+   ],
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부스 전력 차단 시점",
+   "source_value": "매일 전시회가 끝나고 30분 후",
+   "normalized_value": "전시 종료 30분 후",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "압축공기 공급·차단",
+   "source_value": "압축공기는 전시회 30분 전에 공급되고, 전시회 종료 30분 후에 차단",
+   "normalized_value": {
+    "on": "개장 30분 전",
+    "off": "종료 30분 후"
+   },
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전기 단가(1kW)",
+   "source_value": "| 전기 | 단상 220V/60Hz kw, 삼상 220V/60Hz kw, 삼상 380V/60Hz kw (※ 모든 전기는 1KW 기준임) | 60,000 원 |",
+   "normalized_value": 60000,
+   "unit": "KRW/kW(VAT 별도)",
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": null,
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전기 24시간 단가",
+   "source_value": "| 전기 | 24시간 | 80,000 원 |",
+   "normalized_value": 80000,
+   "unit": "KRW/kW(VAT 별도)",
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": null,
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "인터넷 단가",
+   "source_value": "| 인터넷 | 1port | 150,000 원 |",
+   "normalized_value": 150000,
+   "unit": "KRW/port(VAT 별도)",
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": null,
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "RF시스템 단가",
+   "source_value": "| RF시스템 | 1대 | 200,000 원 |",
+   "normalized_value": 200000,
+   "unit": "KRW/대(VAT 별도)",
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": null,
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "급배수 단가",
+   "source_value": "| 급배수 | 1식 | 150,000 원 |",
+   "normalized_value": 150000,
+   "unit": "KRW/식(VAT 별도)",
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": null,
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "압축공기 단가",
+   "source_value": "| 압축공기 | 압축공기 | 150,000 원 |",
+   "normalized_value": 150000,
+   "unit": "KRW(VAT 별도)",
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": null,
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "시설현황 Power supply",
+   "source_value": "3ψ 4W 390-220V / 3ψ 4W 208-120V / 3ψ 3W 220",
+   "normalized_value": "3ψ 4W 390-220V / 3ψ 4W 208-120V / 3ψ 3W 220",
+   "unit": null,
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": "[2026-11-04 수정] 원본 이미지(img-oopy07-01) 대조 후 전사 오류 수정. 본문 '전기 공급' 표기와 형식도 다름",
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "급수 압력",
+   "source_value": "1.5kg/㎡(max)",
+   "normalized_value": 1.5,
+   "unit": "kg/㎡(max)",
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": "[2026-11-04 수정] 원본 이미지(img-oopy07-01) 대조 후 전사 오류 수정",
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "압축공기 압력",
+   "source_value": "6.6 ~ 7.7kg/㎡(max)",
+   "normalized_value": {
+    "min": 6.6,
+    "max": 7.7
+   },
+   "unit": "kg/㎡",
+   "validation_status": "이미지 전사(화면 확인)",
+   "validation_note": "[2026-11-04 수정] 원본 이미지(img-oopy07-01) 대조 후 전사 오류 수정",
+   "source_layer": "raw(이미지 전사)",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [
+  {
+   "image_id": "img-oopy07-01",
+   "document_id": "sim2026-venue-facilities",
+   "image_description": "시설 현황 표(전기·전화·급수·배수·압축공기 사양). 화면 확인 후 Raw에 전사",
+   "image_type": "표 이미지",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A43fdafcd-3576-479f-a8b0-0e84174298c5…&blockId=74129d78-ee68-8243-9015-0109dc54df6b",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/09_전시장_및_부대시설/시설현황표.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/09_전시장_및_부대시설/시설현황표.png",
+   "original_format": "PNG",
+   "width": 928,
+   "height": 478,
+   "vision_note": "시설 현황 표 원본. 원문 표기는 '3ψ'(Raw 전사본은 '3φ'), 압력 단위는 'kg/㎡'(Raw 전사본은 'kg/㎠') → 전사 오류",
+   "analysis_status": "Vision 확인 + Raw 전사(전사 오류 2건 발견 → 2026-11-04 수정 완료)",
+   "file_name_ko": "시설현황표"
+  },
+  {
+   "image_id": "img-oopy07-02",
+   "document_id": "sim2026-venue-facilities",
+   "image_description": "부대시설 가격 안내 표(VAT 별도). 화면 확인 후 Raw에 전사. 공식 홈페이지 참가신청 페이지 텍스트 가격과 일치",
+   "image_type": "표 이미지",
+   "source_url": "https://oopy.lazyrockets.com/api/v2/notion/fileUrl?src=attachment%3A7de9236a-13b6-40cd-91d7-aec7a74edd01…&blockId=3f429d78-ee68-80b5-8395-cbac388bb0ae",
+   "storage_path": "데이터/정제본/04_이미지(JPG)/09_전시장_및_부대시설/부대시설_가격안내표.jpg",
+   "original_path": "데이터/원문/06_이미지_원본/09_전시장_및_부대시설/부대시설_가격안내표.png",
+   "original_format": "PNG",
+   "width": 1044,
+   "height": 430,
+   "vision_note": "부대시설 가격 안내 표 원본. Raw 전사본·공식 홈페이지 텍스트 가격과 일치",
+   "analysis_status": "Vision 확인 + Raw 전사(일치)",
+   "file_name_ko": "부대시설_가격안내표"
+  }
+ ],
+ "attachments": [],
+ "links": [
+  "https://sourcinginmarket.oopy.io/90c29d78-ee68-827d-baee-01dc39f64ff9"
+ ],
+ "source_issues": [
+  "원문 섹션 기호가 '라. 유선 LAN 설치' 다음 '바. 급배수'로 이어짐('마' 누락). 수정하지 않고 보존",
+  "시설현황 이미지의 전압 표기(390-220V, 208-120V)와 본문 '전기 공급'(220V/380V) 표기가 다름 — 별도 검증 필요",
+  "[2026-11-04 발견] Raw의 시설현황 표 전사 오류 2종: 원본 이미지는 'ψ'(전사본 'φ', 7곳: 전압 3·파이프 규격 4), 압력 단위 'kg/㎡'(전사본 'kg/㎠', 2곳). 원본 이미지 파일로 확인. 사용자 승인 후 Raw 수정 완료(수정 전 파일은 .bak_20261104로 보관)"
+ ],
+ "conflict_ids": [],
+ "token_check": [
+  {
+   "source": "oopy_07_venue_facilities",
+   "tokens": 11,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/09_전시장_및_부대시설.md"
+ ],
+ "chunk_count": 8
+}

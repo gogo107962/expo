@@ -1,0 +1,154 @@
+{
+ "document_id": "sim2026-regulations",
+ "category": "운영규정",
+ "subcategory": "설치·안전·위험물·소음·배선",
+ "document_type": "규정",
+ "operator": "소싱인마켓 2026 사무국 (주최 코엑스·(사)한국MD협회)",
+ "facility": "코엑스 C홀",
+ "page_title": "3. 제반규정",
+ "source_url": "https://sourcinginmarket.oopy.io/96929d78-ee68-828a-986b-812b5dc1ccf4",
+ "source_type": "web_page",
+ "collected_at": "2026-11-02",
+ "version": "v1.3-2026-11-04",
+ "collection_status": "수집 완료",
+ "collection_note": "본문·표·링크 수집 완료",
+ "validation_status": "수치 대조 완료",
+ "related_documents": [
+  "sim2026-general-preparation",
+  "sim2026-venue-facilities",
+  "sim2026-forms-guide"
+ ],
+ "event": "소싱인마켓 2026",
+ "attributes": [
+  {
+   "field": "복층 면적 한도",
+   "source_value": "복층면적은 사용면적(바닥면적)의 1/3 이내",
+   "normalized_value": "1/3 이하",
+   "unit": "바닥면적 대비",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부스 칸막이 개방",
+   "source_value": "둘레의 1/2 이상을 개방",
+   "normalized_value": "1/2 이상",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "복층계단 폭",
+   "source_value": "복층계단의 폭은 1.2m 이상",
+   "normalized_value": 1.2,
+   "unit": "m(이상)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "복층 소화기",
+   "source_value": "보행거리 10m마다 소화기를 비치",
+   "normalized_value": 10,
+   "unit": "m마다",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "천장 마감 시 자동확산소화기",
+   "source_value": "10㎡당 1개 이상의 자동 확산 소화기",
+   "normalized_value": 10,
+   "unit": "㎡당 1개 이상",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "복층 출입구 넓이",
+   "source_value": "복층 출입구 넓이는 0.9m 이상",
+   "normalized_value": 0.9,
+   "unit": "m(이상)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "부스 높이 제한",
+   "source_value": "입구를 기준으로 위치에 따라 5M 등으로 제한",
+   "normalized_value": 5,
+   "unit": "m",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "전시품 위치",
+   "source_value": "30cm 부스 안쪽에 위치",
+   "normalized_value": 30,
+   "unit": "cm(부스 경계 안쪽)",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "소음 허용치",
+   "source_value": "85dB에 한하여 전시장 반입이 가능",
+   "normalized_value": 85,
+   "unit": "dB",
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  },
+  {
+   "field": "반입 금지 가스",
+   "source_value": "프로판 가스는 전시장 안으로 반입할 수 없습니다",
+   "normalized_value": "프로판 가스 반입 금지",
+   "unit": null,
+   "validation_status": "원문 일치(형식 정규화)",
+   "validation_note": null,
+   "source_layer": "raw",
+   "conflict_id": null,
+   "found_in_source": true
+  }
+ ],
+ "images": [],
+ "attachments": [],
+ "links": [],
+ "source_issues": [
+  "원문 번호가 13(재 임대) → 14(청소) → 15(배선) → 13(흡연금지)로 중복. 수정하지 않고 보존"
+ ],
+ "conflict_ids": [],
+ "token_check": [
+  {
+   "source": "oopy_08_regulations",
+   "tokens": 14,
+   "missing": [],
+   "excluded": [],
+   "excluded_reason": null
+  }
+ ],
+ "raw_files": [
+  "데이터/원문/01_웹페이지_텍스트/10_제반규정.md"
+ ],
+ "chunk_count": 17
+}
