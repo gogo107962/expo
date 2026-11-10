@@ -7,6 +7,8 @@
   data/originals/_index.json 에 {doc_id: {file, name, bytes, sha256}} 를 적는다.
 - data/originals/ 는 저장소에 넣지 않는다(.gitignore). 팀원마다 이 스크립트를 한 번 돌리면 된다. 서버는 _index.json 만 읽는다.
 - 같은 이름이 여러 개면 '사본'이 아닌 것을 고르고, 그래도 여럿이면 첫 번째를 쓰고 경고한다.
+- 인자로 zip 파일을 줘도 되고, 폴더 안에 있는 zip(예: OneDrive_2026-11-10.zip)도 풀지 않고 그대로 뒤진다.
+- 인자를 안 주면 내 PC의 Downloads·Desktop·Documents 를 뒤진다.
 """
 import hashlib
 import json
@@ -14,8 +16,9 @@ import os
 import shutil
 import sqlite3
 import sys
+import zipfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("EXPO_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, "data", "db", "expo.db")
 OUT = os.path.join(ROOT, "data", "originals")
 EXTS = (".pdf", ".hwp", ".hwpx", ".docx", ".xlsx", ".pptx", ".png", ".jpg", ".jpeg")
@@ -29,13 +32,52 @@ def sha256(path):
     return h.hexdigest()
 
 
+def _zip_name(info):
+    """zip 안 한글 파일명: UTF-8 표시가 없으면 cp437로 읽힌 것을 cp949로 되돌린다."""
+    if info.flag_bits & 0x800:
+        return info.filename
+    try:
+        return info.filename.encode("cp437").decode("cp949")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return info.filename
+
+
+def _scan_zip(path, found):
+    try:
+        z = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError):
+        return
+    for info in z.infolist():
+        name = _zip_name(info)
+        if not info.is_dir() and name.lower().endswith(EXTS):
+            found.setdefault(os.path.basename(name), []).append((path, info, name))
+
+
+def _copy(src, dst):
+    if isinstance(src, tuple):   # (zip 경로, ZipInfo, 이름)
+        with zipfile.ZipFile(src[0]) as z, z.open(src[1]) as f, open(dst, "wb") as g:
+            shutil.copyfileobj(f, g)
+    else:
+        shutil.copyfile(src, dst)
+
+
+def _label(src):
+    return f"{os.path.basename(src[0])}!{src[2]}" if isinstance(src, tuple) else src
+
+
 def main(folders):
     found = {}
     for folder in folders:
-        for d, _, files in os.walk(folder):
+        if os.path.isfile(folder) and folder.lower().endswith(".zip"):
+            _scan_zip(folder, found)
+            continue
+        for d, dirs, files in os.walk(folder):
+            dirs[:] = [x for x in dirs if x not in (".git", "node_modules", "originals", "__pycache__", "AppData")]
             for fn in files:
                 if fn.lower().endswith(EXTS):
                     found.setdefault(fn, []).append(os.path.join(d, fn))
+                elif fn.lower().endswith(".zip") and os.path.getsize(os.path.join(d, fn)) > 1_000_000:
+                    _scan_zip(os.path.join(d, fn), found)
     con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
     rows = con.execute("SELECT doc_id, source_file, title FROM documents WHERE source_file IS NOT NULL").fetchall()
     os.makedirs(OUT, exist_ok=True)
@@ -49,12 +91,13 @@ def main(folders):
             if base.lower().endswith(EXTS):
                 missing += 1
             continue
-        pick = sorted(cands, key=lambda p: ("사본" in p, len(p)))[0]
-        if len(cands) > 1 and not all(sha256(c) == sha256(pick) for c in cands):
-            print(f"[경고] 같은 이름 여러 개(내용 다름) → {pick} 사용: {base}")
+        pick = sorted(cands, key=lambda p: ("사본" in _label(p), isinstance(p, tuple), len(_label(p))))[0]
         ext = os.path.splitext(base)[1].lower()
         dst = os.path.join(OUT, doc_id + ext)
-        shutil.copyfile(pick, dst)
+        _copy(pick, dst)
+        sizes = {(c[1].file_size if isinstance(c, tuple) else os.path.getsize(c)) for c in cands}
+        if len(sizes) > 1:
+            print(f"[경고] 같은 이름인데 크기가 다른 파일이 여러 개 → {_label(pick)} 사용: {base}")
         idx[doc_id] = {"file": doc_id + ext, "name": base, "bytes": os.path.getsize(dst), "sha256": sha256(dst)}
         linked += 1
     with open(idx_path, "w", encoding="utf-8") as f:
@@ -63,6 +106,9 @@ def main(folders):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print(__doc__); sys.exit(1)
-    main(sys.argv[1:])
+    args = sys.argv[1:]
+    if not args:
+        home = os.path.expanduser("~")
+        args = [p for p in (os.path.join(home, x) for x in ("Downloads", "Desktop", "Documents")) if os.path.isdir(p)]
+        print("찾는 곳:", ", ".join(args))
+    main(args)

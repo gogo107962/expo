@@ -211,6 +211,8 @@ def main():
     print(f"  참가사 화면(EXPO DESK)  http://127.0.0.1:{port}/desk/     ← 첫 화면(/ 로 열어도 여기로 이동)")
     print(f"  관리자                  http://127.0.0.1:{port}/admin/")
     print(f"  초기 프로토타입(v0.x)   http://127.0.0.1:{port}/legacy/")
+    n_orig = len(get_service().originals())
+    print(f"  원문 파일(PDF 등) 연결 {n_orig}건" + ("" if n_orig >= 20 else "  ← Library '원문 열기'를 쓰려면: python scripts\\link_originals.py  (Downloads의 OneDrive zip을 풀지 않고 찾아 연결)"))
     print("  끄기: Ctrl + C")
     if os.environ.get("NO_BROWSER") != "1":
         try:
