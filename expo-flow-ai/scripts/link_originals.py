@@ -13,6 +13,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -86,6 +87,7 @@ def main(folders):
     linked = missing = 0
     for doc_id, sf, title in rows:
         base = os.path.basename(sf.replace("\\", "/"))
+        base = re.sub(r"\s+p\.\d+$", "", base)   # 'Hall_A-cad-2024년.pdf p.1' 처럼 쪽 표시가 붙은 경우
         cands = found.get(base)
         if not cands:
             if base.lower().endswith(EXTS):

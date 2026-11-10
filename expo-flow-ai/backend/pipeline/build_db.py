@@ -366,28 +366,37 @@ class Build:
         by_doc = defaultdict(list)
         for c in k["chunks"]:
             by_doc[c["doc"]].append(c)
+        cf = os.path.join(DATA, "sources", "coex", "aisap", "_drawing_checks.json")
+        ck = J(self.src(cf)) if os.path.exists(cf) else {}
+        checks = ck.get("docs", {})
+        checks_by = ("사람 확인 " + str(ck["human_checked"])) if ck.get("human_checked") else f"Claude {ck.get('checked_at', '')}, 사람 확인 전"
         for d in k["docs"]:
             did = f"aisap-{d['id']}"
             dup = self.AISAP_OVERLAP.get(d["id"])
             is_dwg = d["ds"] == "dwg"
+            chk = checks.get(d["id"])   # 원본 도면 대조 기록(_drawing_checks.json)
+            chk_status = None
+            if chk:
+                chk_status = ("도면 판독 · 원본 도면 대조 일치(" + checks_by + ")") if chk["result"] == "일치" else ("도면 판독 · " + chk["result"])
             url = d["url"] if d["url"].startswith("http") else None
             self.add_doc(doc_id=did, event_scope="coex", title=f"코엑스 {d['title']} ({d['type']})", source_owner="코엑스",
                          doc_type="도면" if is_dwg else "시설 안내", audience=["참가업체", "주최사", "시공업체"], stage=["준비"],
                          topics=[d.get("cat"), d.get("facility")], halls=[d["facility"]] if d.get("facility") else None,
                          source_file=None if url else d["url"], source_url=url or "미확인(데모 저장소 파일)",
                          source_posted=d.get("year") or "미확인", source_version=f"수집 {d['date']} · AISAP 데이터셋",
-                         collected_at=d["date"], validation_status=self.AISAP_STATUS.get(d["status"], d["status"]),
+                         collected_at=d["date"], validation_status=chk_status or self.AISAP_STATUS.get(d["status"], d["status"]),
                          cleaned_path="data/sources/coex/aisap/knowledge.json", raw_sha256=None, meta_auto=1, origin="aisap_demo",
                          note=" · ".join(x for x in [("팀 정제본 " + dup + " 과 겹쳐 검색 제외") if dup else None,
-                                                     "도면 그림을 AI가 읽어 적은 글(판독 결과), 수치는 원본 도면 확인 필요" if is_dwg else None] if x) or None)
+                                                     ("도면 그림을 AI가 읽어 적은 글(판독 결과). 원본 도면과 대조: " + chk["checked"] + (" · " + chk["remark"] if chk.get("remark") else "")) if chk
+                                                     else ("도면 그림을 AI가 읽어 적은 글(판독 결과), 수치는 원본 도면 확인 필요" if is_dwg else None)] if x) or None)
             pieces = []
             for c in by_doc.get(d["id"], []):
                 pieces.append({"heading_path": c.get("sec"), "page_from": c.get("page"), "page_to": c.get("page"),
                                "loc": c.get("img") or c.get("file") or None,
                                "content": f"[코엑스 {d['title']} · {c.get('sec') or ''}]\n{c['text'].strip()}",
                                "content_type": "도면 판독" if is_dwg else "본문", "searchable": 0 if dup else 1,
-                               "review_status": self.AISAP_STATUS.get(c.get("status"), c.get("status"))})
-            self.add_chunks(did, pieces, self.AISAP_STATUS.get(d["status"], d["status"]))
+                               "review_status": chk_status or self.AISAP_STATUS.get(c.get("status"), c.get("status"))})
+            self.add_chunks(did, pieces, chk_status or self.AISAP_STATUS.get(d["status"], d["status"]))
 
     # ------------------------------------------------------------ 4c. 소싱인마켓 팀 수집본 v1.3 (교차검증용)
     TEAM_SEARCHABLE = {"sim2026-pdf-ems-manual"}   # 우리 정제본에 없는 EMS 화면 4~15쪽 교정본만 검색 대상. 나머지는 참고(검색 제외)
