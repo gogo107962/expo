@@ -15,7 +15,43 @@ class Store:
             status TEXT DEFAULT 'open', answer TEXT, answered_by TEXT, answered_at TEXT, count INTEGER DEFAULT 1)""")
         self.db.execute("""CREATE TABLE IF NOT EXISTS notices(
             id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT, title TEXT, body TEXT, author TEXT, created_at TEXT)""")
+        # 질문-답변 기록: 정확도·시간 절감 측정의 원자료. 개인정보는 넣지 않는다(질문 본문만).
+        self.db.execute("""CREATE TABLE IF NOT EXISTS ask_log(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, event_id TEXT, question TEXT, status TEXT, mode TEXT,
+            answer TEXT, citations TEXT, conflicts TEXT, elapsed_ms INTEGER, session TEXT, feedback TEXT, note TEXT)""")
         self.db.commit()
+
+    # ----- 질문-답변 기록 -----
+    def log_ask(self, event_id, question, res, elapsed_ms, session=None):
+        import json
+        cur = self.db.execute("INSERT INTO ask_log(at, event_id, question, status, mode, answer, citations, conflicts, elapsed_ms, session) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                              (datetime.now().isoformat(timespec="seconds"), event_id, question, res.get("status"), res.get("mode"),
+                               res.get("answer"), json.dumps([{"doc_id": c.get("doc_id"), "page": c.get("page"), "chunk_id": c.get("chunk_id")} for c in res.get("citations", [])], ensure_ascii=False),
+                               json.dumps([c.get("conflict_id") or c.get("topic") for c in res.get("conflicts", [])], ensure_ascii=False), int(elapsed_ms), session))
+        self.db.commit()
+        return cur.lastrowid
+
+    def feedback(self, log_id, feedback, note=None):
+        """사용자 평가: 'ok'(맞음) / 'wrong'(틀림) / 'partial'. 정확도 집계에 쓴다."""
+        cur = self.db.execute("UPDATE ask_log SET feedback=?, note=? WHERE id=?", (feedback, note, log_id))
+        self.db.commit()
+        return cur.rowcount
+
+    def ask_log(self, event_id=None, limit=200):
+        import json
+        q = "SELECT * FROM ask_log" + (" WHERE event_id=?" if event_id else "") + " ORDER BY id DESC LIMIT ?"
+        rows = [dict(r) for r in self.db.execute(q, ((event_id, limit) if event_id else (limit,)))]
+        for r in rows:
+            r["citations"] = json.loads(r["citations"] or "[]"); r["conflicts"] = json.loads(r["conflicts"] or "[]")
+        return rows
+
+    def ask_stats(self, event_id=None):
+        w = " WHERE event_id=?" if event_id else ""
+        a = (event_id,) if event_id else ()
+        tot = self.db.execute(f"SELECT COUNT(*) n, AVG(elapsed_ms) ms FROM ask_log{w}", a).fetchone()
+        by_status = {r["status"]: r["n"] for r in self.db.execute(f"SELECT status, COUNT(*) n FROM ask_log{w} GROUP BY status", a)}
+        fb = {r["feedback"]: r["n"] for r in self.db.execute(f"SELECT feedback, COUNT(*) n FROM ask_log{w + (' AND' if w else ' WHERE')} feedback IS NOT NULL GROUP BY feedback", a)}
+        return {"count": tot["n"], "avg_elapsed_ms": round(tot["ms"] or 0), "by_status": by_status, "feedback": fb}
 
     # ----- 공지사항: 주최사가 쓰면 바로 색인되어 AI 답변 근거가 된다 -----
     def add_notice(self, event_id, title, body, author="사무국"):

@@ -337,6 +337,43 @@ class Build:
                        "content_type": "본문", "searchable": 0 if sup else 1} for p in doc["pages"] if p["text"].strip()]
             self.add_chunks(did, pieces, "원문 대조 완료")
 
+    # ------------------------------------------------------------ 4b. EXPO DESK 데모 지식(AISAP 데이터셋)
+    AISAP_OVERLAP = {"coex-parking-information": "coex-web-parking-information", "coex-facilities-information": "coex-web-facilities-information"}
+    AISAP_STATUS = {"source_verified": "원문 대조 완료(화면 글자)", "vision_extracted_needs_review": "도면 판독(검토 전)", "needs_review": "검토 전"}
+
+    def load_aisap(self):
+        """팀원 데모(EXPO DESK)의 AISAP 정제 데이터셋 19문서 71청크. 코엑스 홀 A~D·더플라츠·CAD 도면은 팀 DB에 없던 자료라 가져온다.
+        주차·시설정보 2문서는 팀 정제본과 겹치므로 검색 제외(문서 목록에는 남김)."""
+        f = os.path.join(DATA, "sources", "coex", "aisap", "knowledge.json")
+        if not os.path.exists(f):
+            return
+        k = J(self.src(f))
+        by_doc = defaultdict(list)
+        for c in k["chunks"]:
+            by_doc[c["doc"]].append(c)
+        for d in k["docs"]:
+            did = f"aisap-{d['id']}"
+            dup = self.AISAP_OVERLAP.get(d["id"])
+            is_dwg = d["ds"] == "dwg"
+            url = d["url"] if d["url"].startswith("http") else None
+            self.add_doc(doc_id=did, event_scope="coex", title=f"코엑스 {d['title']} ({d['type']})", source_owner="코엑스",
+                         doc_type="도면" if is_dwg else "시설 안내", audience=["참가업체", "주최사", "시공업체"], stage=["준비"],
+                         topics=[d.get("cat"), d.get("facility")], halls=[d["facility"]] if d.get("facility") else None,
+                         source_file=None if url else d["url"], source_url=url or "미확인(데모 저장소 파일)",
+                         source_posted=d.get("year") or "미확인", source_version=f"수집 {d['date']} · AISAP 데이터셋",
+                         collected_at=d["date"], validation_status=self.AISAP_STATUS.get(d["status"], d["status"]),
+                         cleaned_path="data/sources/coex/aisap/knowledge.json", raw_sha256=None, meta_auto=1, origin="aisap_demo",
+                         note=" · ".join(x for x in [("팀 정제본 " + dup + " 과 겹쳐 검색 제외") if dup else None,
+                                                     "도면 그림을 AI가 읽어 적은 글(판독 결과), 수치는 원본 도면 확인 필요" if is_dwg else None] if x) or None)
+            pieces = []
+            for c in by_doc.get(d["id"], []):
+                pieces.append({"heading_path": c.get("sec"), "page_from": c.get("page"), "page_to": c.get("page"),
+                               "loc": c.get("img") or c.get("file") or None,
+                               "content": f"[코엑스 {d['title']} · {c.get('sec') or ''}]\n{c['text'].strip()}",
+                               "content_type": "도면 판독" if is_dwg else "본문", "searchable": 0 if dup else 1,
+                               "review_status": self.AISAP_STATUS.get(c.get("status"), c.get("status"))})
+            self.add_chunks(did, pieces, self.AISAP_STATUS.get(d["status"], d["status"]))
+
     # ------------------------------------------------------------ 5. homepage
     def load_homepage(self):
         idx = J(self.src(os.path.join(HP, "_index.json")))
@@ -810,7 +847,7 @@ class Build:
         return "\n".join(L)
 
     def run(self):
-        self.load_events(); self.load_coex_md(); self.load_manifest(); self.load_raw(); self.load_homepage()
+        self.load_events(); self.load_coex_md(); self.load_manifest(); self.load_raw(); self.load_aisap(); self.load_homepage()
         self.load_rules(); self.load_structured(); self.load_rental_table(); self.load_coex_conflicts(); self.load_forms(); self.load_eval()
         self.verify_quotes(); self.run_checks()
         rep = self.report()

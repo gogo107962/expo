@@ -59,7 +59,9 @@ ROUTES = [
     ("GET", r"/api/questions", lambda s, g, q, b: s.questions(q.get("status"))),
     ("GET", r"/api/questions/(\d+)/draft", lambda s, g, q, b: s.draft_answer(int(g[0]))),
     ("GET", r"/api/notices", lambda s, g, q, b: s.notices(q.get("event_id"))),
-    ("POST", r"/api/ask", lambda s, g, q, b: (_need(b, "question", "event_id"), s.ask(b["question"], b["event_id"], include_archive=bool(b.get("include_archive"))))[1]),
+    ("POST", r"/api/ask", lambda s, g, q, b: (_need(b, "question", "event_id"), s.ask(b["question"], b["event_id"], include_archive=bool(b.get("include_archive")), session=b.get("session")))[1]),
+    ("POST", r"/api/ask_log/(\d+)/feedback", lambda s, g, q, b: (_need(b, "feedback"), s.feedback(int(g[0]), b["feedback"], b.get("note")))[1]),
+    ("GET", r"/api/ask_log", lambda s, g, q, b: s.ask_log(q.get("event_id"), q.get("limit", 200))),
     ("POST", r"/api/judge", lambda s, g, q, b: (_need(b, "event_id"), s.judge(b["event_id"], b.get("conditions"), b.get("plan_text"), b.get("today")))[1]),
     ("POST", r"/api/checklist", lambda s, g, q, b: (_need(b, "event_id"), s.checklist(b["event_id"], b.get("profile", {}), b.get("today")))[1]),
     ("POST", r"/api/notices", lambda s, g, q, b: (_need(b, "event_id", "title", "body"), s.add_notice(b["event_id"], b["title"], b["body"], b.get("author", "사무국")))[1]),
@@ -142,6 +144,8 @@ class Handler(BaseHTTPRequestHandler):
         if p in ("", "/"):
             p = "/index.html"
         path = os.path.normpath(os.path.join(FRONT, p.lstrip("/")))
+        if os.path.isdir(path):
+            path = os.path.join(path, "index.html")   # /desk/ → frontend/desk/index.html (EXPO DESK 연결판)
         if not path.startswith(FRONT) or not os.path.isfile(path):
             return self._json({"error": "not found"}, 404)
         with open(path, "rb") as f:

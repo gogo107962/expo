@@ -131,7 +131,7 @@ def _cite(c):
     return {"doc_id": c["doc_id"], "title": c["title"], "page": c.get("page"), "page_to": c.get("page_to"), "loc": c.get("loc"),
             "heading_path": c.get("heading_path"), "event_id": c["event_id"], "approved_by": c.get("approved_by"), "chunk_id": c["id"],
             "content_type": c.get("content_type"), "human_transcribed": c.get("human_transcribed", False),
-            "review_status": c.get("review_status"), "source_url": c.get("source_url")}
+            "review_status": c.get("review_status"), "source_url": c.get("source_url"), "quote": (c.get("text") or "")[:240]}
 
 
 def _llm_answer(question, chunks):

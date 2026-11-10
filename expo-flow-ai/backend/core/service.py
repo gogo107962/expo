@@ -84,7 +84,7 @@ class Service:
 
     def health(self):
         bi = self.db.build_info()
-        return {"ok": True, "version": "0.3", "knowledge_db": {"built_at": bi.get("built_at"), "documents": bi.get("documents"), "chunks": bi.get("chunks")},
+        return {"ok": True, "version": "0.3", "knowledge_db": {"built_at": bi.get("built_at"), "documents": int(bi.get("rows.documents") or 0), "chunks": int(bi.get("rows.chunks") or 0)},
                 "chunks_indexed": len(self.index.chunks), "events": sorted(self._events),
                 "llm": "on" if (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY")) else "off (추출형 답변)"}
 
@@ -128,7 +128,9 @@ class Service:
         return self._conf_cache[event_id]
 
     # ----- 참가기업 -----
-    def ask(self, question, event_id, record=True, include_archive=False):
+    def ask(self, question, event_id, record=True, include_archive=False, session=None):
+        import time
+        t0 = time.time()
         self._event(event_id)
         question = self._text(question, "질문", MAX_QUESTION_CHARS)
         topics = self.topics.get(event_id, [])
@@ -153,7 +155,22 @@ class Service:
             res["answer"] += "\n\n⚠ 관련 항목의 값이 공식 문서마다 다릅니다. 임의로 고르지 않으니 아래 출처를 보고 사무국에 확인하세요."
         if res["status"] == "확인 필요" and record:
             res["question_id"] = self.store.add_question(event_id, question)
+        res["elapsed_ms"] = int((time.time() - t0) * 1000)
+        if record:
+            res["log_id"] = self.store.log_ask(event_id, question, res, res["elapsed_ms"], session)
         return res
+
+    def feedback(self, log_id, feedback, note=None):
+        if feedback not in ("ok", "wrong", "partial"):
+            raise BadRequest("feedback는 ok / wrong / partial 중 하나여야 합니다.", {"feedback": feedback})
+        if not self.store.feedback(int(log_id), feedback, (note or "")[:500] or None):
+            raise NotFound("기록이 없습니다.", {"log_id": log_id})
+        return {"ok": True}
+
+    def ask_log(self, event_id=None, limit=200):
+        if event_id:
+            self._event(event_id)
+        return {"stats": self.store.ask_stats(event_id), "rows": self.store.ask_log(event_id, min(int(limit or 200), 1000))}
 
     def judge(self, event_id, conditions=None, plan_text=None, today=None):
         self._event(event_id, need_rules=True)

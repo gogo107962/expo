@@ -40,6 +40,7 @@ python -m backend.devserver
 | 바로 실행 | `python -m backend.devserver` → http://127.0.0.1:8000 | 파이썬 3.10+ 표준 라이브러리만 사용 |
 | FastAPI | `pip install -r requirements.txt` 후 `uvicorn backend.app:app --reload` | 같은 로직·API |
 | 정적 데모 | `frontend/index.html`을 브라우저로 열기 | 서버 없이 미리 계산한 결과로 동작 |
+| **EXPO DESK 연결판** | 서버 실행 후 http://127.0.0.1:8000/desk/ | 팀원 데모(EXPO DESK Lite)를 팀 DB·서버에 연결한 화면. `frontend/desk/README.md` |
 | 평가 | `python -m backend.eval.run --event sourcing2026 --set dev --verbose` | 결과는 expo.db `eval_runs`에 기록 |
 | 테스트 | `python tests/test_api.py` · `python tests/test_rules.py` · `python tests/test_search.py` | test_api는 개발 서버를 임시 포트에 띄워 전 API를 실제 HTTP로 검사 |
 
@@ -119,6 +120,8 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 **참가기업 매뉴얼(사이트 메뉴 구조) 산출물**: [`data/processed/manual/`](data/processed/manual/) — 원문 `소싱인마켓-2026-참가기업-매뉴얼_원문.xlsx`, 정제본 `sourcing-in-market-2026.md` (섹션 1~10 → 페이지 → 본문·첨부·사진 전사). 원본 파일·사진 67개(약 100MB)는 저장소에 넣지 않고 `data/sources/sourcing/oopy_originals_manifest.json`에 크기·sha256 기록. 빌드: `python scripts/export_manual.py <출력> <원본 zip manifest>`
 
 **공식 홈페이지(sourcinginmarket.co.kr, 메뉴 구조) 산출물**: [`data/processed/homepage/`](data/processed/homepage/) — 원문 `소싱인마켓-2026-공식홈페이지_원문.xlsx`(메뉴 페이지 34 · 게시판 글 597 · 첨부 원문 · 디렉토리 401 · 파일목록), 정제본 `sourcing-in-market-2026-homepage.md`(메뉴 → 페이지 → 탭 → 첨부 내용 → 사진 속 글자, 게시판 5개, 부록 디렉토리·체험이벤트·미수집). 원본 첨부·사진 399개(약 370MB)는 저장소에 넣지 않고 `data/sources/sourcing/homepage/_originals_manifest.json`에 sha256 기록. 사진 사람 전사: `homepage/_human_transcriptions.json`, 파일 텍스트 추출(HWP·PDF·XLSX·OCR): `homepage/_extract_text.json`. 빌드: `python tools/extract_files.py <원본 폴더> <추출 json> <tessdata>` → `python scripts/export_homepage.py <출력> <추출 json> data/sources/sourcing/homepage/_human_transcriptions.json`
+
+**v0.4 (2026-11-10)**: 팀 논의 결정안(프로젝트 문서 `팀논의_결정안_20261110`) 구현 — ② 질문-답변 기록 `ask_log`(+피드백 API), ④ 데모 지식 71청크(코엑스 홀·CAD 도면) 적재(`data/sources/coex/aisap/`), ③⑤⑦⑧ EXPO DESK Lite를 `frontend/desk/`에 넣고 어시스턴트·사전 점검·대시보드·Library를 서버에 연결, 행사 데이터를 소싱인마켓 2026으로 통일.
 
 **백엔드 v0.3 (2026-11-09)**: 입력 검증·오류 형식 통일(`core/errors.py`), 새 API `/api/health` `/api/items` `/api/conditions` `/api/eval`, 필수/선택 표기 충돌(`level_conflict_id`) 판정 반영, 서식 기재 항목 초안(`forms.fields`, `scripts/extract_form_fields.py`), 빌드 점검 11(홈페이지 1차·2차 수집본 수치 비교), 전 API 통합 테스트 `tests/test_api.py`. 자세한 API 표는 2-1절.
 

@@ -132,6 +132,16 @@ def test_office_flow():
     assert any(c["doc_id"] == "notice-sourcing2026" for c in r["citations"])
 
 
+def test_ask_log_and_feedback():
+    st, r = call("POST", "/api/ask", {"question": "유선 인터넷 1회선 비용은 얼마인가요?", "event_id": "sourcing2026", "session": "t1"})
+    assert r["log_id"] and r["elapsed_ms"] >= 0
+    assert call("POST", f"/api/ask_log/{r['log_id']}/feedback", {"feedback": "ok"})[1]["ok"]
+    assert call("POST", f"/api/ask_log/{r['log_id']}/feedback", {"feedback": "great"})[0] == 400
+    assert call("POST", "/api/ask_log/999999/feedback", {"feedback": "ok"})[0] == 404
+    st, lg = call("GET", "/api/ask_log?event_id=sourcing2026&limit=5")
+    assert st == 200 and lg["stats"]["count"] >= 1 and lg["rows"][0]["feedback"] == "ok" and lg["rows"][0]["session"] == "t1"
+
+
 def test_upload_rejects_non_pdf():
     boundary = "XX"
     raw = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n테스트\r\n"
@@ -154,6 +164,8 @@ def test_misc():
     assert call("GET", "/api/nothing")[0] == 404
     with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 프런트 정적 파일
         assert r.status == 200 and b"<html" in r.read().lower()
+    with urllib.request.urlopen(BASE + "/desk/", timeout=10) as r:  # EXPO DESK 연결판(디렉터리 → index.html)
+        assert r.status == 200 and b"api.js" in r.read()
 
 
 if __name__ == "__main__":

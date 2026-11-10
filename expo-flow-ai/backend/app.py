@@ -62,6 +62,12 @@ class AskIn(BaseModel):
     question: str = Field(..., description="자연어 질문(500자 이하)")
     event_id: str
     include_archive: bool = Field(False, description="지난 회차·검색 제외 문서까지 포함")
+    session: str | None = Field(None, description="화면이 만든 세션 식별자(실험 참가자 구분용, 개인정보 아님)")
+
+
+class FeedbackIn(BaseModel):
+    feedback: str = Field(..., description="ok / wrong / partial")
+    note: str | None = None
 
 
 class JudgeIn(BaseModel):
@@ -143,7 +149,17 @@ def eval_summary():
 # ---------- 참가기업 ----------
 @app.post("/api/ask", tags=["참가기업"])
 def ask(body: AskIn):
-    return svc.ask(body.question, body.event_id, include_archive=body.include_archive)
+    return svc.ask(body.question, body.event_id, include_archive=body.include_archive, session=body.session)
+
+
+@app.post("/api/ask_log/{log_id}/feedback", tags=["참가기업"])
+def ask_feedback(log_id: int, body: FeedbackIn):
+    return svc.feedback(log_id, body.feedback, body.note)
+
+
+@app.get("/api/ask_log", tags=["사무국"])
+def ask_log(event_id: str | None = None, limit: int = 200):
+    return svc.ask_log(event_id, limit)
 
 
 @app.get("/api/items", tags=["참가기업"])
@@ -202,6 +218,12 @@ async def upload(file: UploadFile = File(...), title: str = Form(...), event_id:
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(os.path.join(FRONT, "index.html"))
+
+
+@app.get("/desk", include_in_schema=False)
+@app.get("/desk/", include_in_schema=False)
+def desk():
+    return FileResponse(os.path.join(FRONT, "desk", "index.html"))
 
 
 app.mount("/", StaticFiles(directory=FRONT), name="front")
