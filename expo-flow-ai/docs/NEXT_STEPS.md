@@ -29,6 +29,15 @@
 | E | 대표 연락처 23건 | `data/rules/coex_common.json`·`sourcing2026.json`의 `facts`(kind=연락처) | 이용 안내서 13쪽·비상연락망 24쪽·사무국 대표번호. 번호 재확인 |
 | F | LLM 답변 품질 | `python scripts/llm_eval.py` → `data/eval/llm_review_*.csv` | 키를 넣은 뒤 74문항 답을 사람이 읽고 판정(맞음/틀림/부분) |
 
+## 0-2. 임베딩(의미 검색) — 작업 중, 아직 꺼져 있음 (11/10 밤 기준)
+
+배포본(main)에는 **반영하지 않았다**. `feature/ai-assistant-mvp` 브랜치에만 있고, 기본값은 꺼짐(`EMBEDDINGS=on`일 때만 동작)이라 지금 서비스는 그대로 키워드 검색(BM25)이다.
+
+- 된 것: 모델 실행(`backend/core/embed.py`, multilingual-e5-small ONNX 8비트) · 순수 파이썬 토크나이저(`unigram.py`) · 청크 벡터 1,280개(`data/embeddings/`, 0.93MB) · 벡터 빌드(`python -m backend.pipeline.build_embeddings`) · 하이브리드 검색 코드(`index.py`, RRF) · 비교 평가(`python scripts/retrieval_eval.py`) · 말 바꾼 질문 세트 70개(`data/eval/paraphrase/`, Claude 초안)
+- **첫 측정 결과(좋지 않음)**: 키워드 순위와 의미 순위를 1:1로 합치면 기존 평가가 오히려 떨어진다 — 소싱 dev R@1 13/17 → 10/17, R@5 17/17 → 16/17, 푸드위크 dev R@5 26/26 → 23/26. 말 바꾼 질문은 둘 다 낮다(소싱 R@5 10/29 → 10/29, 푸드위크 8/24 → 10/24). 즉 지금 방식 그대로는 켜면 안 된다.
+- 다음에 할 것: ① 결합 방식 비교(의미 가중치 낮추기, BM25 상위 후보만 의미 점수로 재정렬, 행사 문서 우선) → 기존 평가를 떨어뜨리지 않는 설정이 있는지 확인 ② 없으면 임베딩은 'BM25가 못 찾을 때만 쓰는 보조'로 한정하거나 넣지 않기로 결정 ③ 켜기로 하면 보류(근거 없음) 판정이 약해지지 않는지 확인 → requirements.txt(onnxruntime·numpy)·render.yaml 반영 → 배포본 메모리 확인(실측: 모델 올린 뒤 약 +156MB, 올리는 순간 +243MB — 무료 512MB 안)
+- 모델 파일(118MB)은 저장소에 없다(`data/models/`는 .gitignore). 원본은 형준 PC 바탕화면에 있고, 빌드 스크립트가 Hugging Face 공식 주소에서 받아 sha256을 확인한다.
+
 ## 1. 이번 주 (11/11 ~ 11/15, 5주차) — 확정·검수
 
 | # | 할 일 | 담당 | 상태 | 완료 기준 |

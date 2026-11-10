@@ -167,7 +167,7 @@ OPINION = ("추천", "어떤 게 좋", "뭐가 좋", "괜찮은", "제일 좋", 
 OTHER_VENUES = ("킨텍스", "kintex", "벡스코", "bexco", "엑스코", "exco", "송도컨벤시아", "김대중컨벤션", "aT센터", "at센터", "세텍", "setec", "수원메쎄", "대전컨벤션", "dcc")
 
 
-def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False):
+def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False, hybrid=None):
     if any(w in question for w in OPINION):
         # 공식 문서는 업체·제품을 추천하지 않는다. 판단을 대신하지 않고 목록으로 안내한다.
         return {"status": "확인 필요", "mode": "none",
@@ -180,7 +180,7 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         return {"status": "확인 필요", "mode": "none",
                 "answer": f"'{venue}'은(는) 이 서비스가 담고 있는 코엑스 행사·코엑스 전시장 규정 범위 밖입니다. 해당 전시장 또는 그 행사 사무국 자료를 확인하세요.",
                 "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "다른 전시장"}, "candidates": []}
-    hits = index.search(question, event_id=event_id, k=k, include_archive=include_archive)
+    hits = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=hybrid)
     conflicts = conflicts or []
     related = []
     for t in topics or []:

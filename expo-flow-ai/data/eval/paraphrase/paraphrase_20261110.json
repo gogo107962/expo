@@ -1,0 +1,835 @@
+{
+ "note": "말 바꾼 질문(패러프레이즈) 평가 세트. 초안 작성: Claude(2026-11-10) — 사람 검토 전. 기존 평가 질문(from)을 문서에 없는 구어 표현으로 바꿔 쓴 것으로, 정답 근거(gold)는 원래 질문 것을 그대로 썼다('(새 질문)' 4건은 DB 본문을 단어 검색해 붙임). 임베딩 검색 결과를 보기 전에 썼고, 본 뒤에는 질문을 고치지 않았다. abstain = 문서에 답이 없어 보류가 정답인 질문(본문 단어 검색으로 확인, 사람 검토 필요). 이 세트는 expo.db eval_questions에는 넣지 않는다(scripts/retrieval_eval.py 전용).",
+ "sets": [
+  {
+   "event_id": "sourcing2026",
+   "items": [
+    {
+     "q": "행사장 들어갈 때 목에 거는 명찰은 언제 어디서 찾아가면 돼요?",
+     "from": "출입증은 언제 어디서 받나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-01",
+       null
+      ],
+      [
+       "sourcing2026-manual-23",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "우리 회사 소개랑 제품을 행사 홈페이지에 올리는 건 꼭 해야 하나요?",
+     "from": "온라인 디렉토리(e-소싱) 등록은 필수인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-att-ems-manual-2026",
+       13
+      ],
+      [
+       "sourcing2026-manual-01",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "가스통 같은 걸 부스에 가져가려면 미리 뭘 내야 해요?",
+     "from": "위험물을 반입하려면 무엇을 제출해야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-att-ems-manual-2026",
+       1
+      ],
+      [
+       "sourcing2026-manual-01",
+       null
+      ],
+      [
+       "sourcing2026-manual-23",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "관세 안 내고 외국에서 들여온 샘플은 행사 끝나면 어떻게 해야 하죠?",
+     "from": "보세통관으로 전시품을 들여오면 전시가 끝난 뒤 어떻게 처리하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-41",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "우리가 아는 인테리어 회사한테 부스 공사를 맡겨도 되나요?",
+     "from": "독립부스 시공은 아무 업체나 할 수 있나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-48",
+       null
+      ],
+      [
+       "sourcing2026-manual-24",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "2층짜리로 부스를 지으려는데 안전 검토 서류는 며칠까지 내요?",
+     "from": "복층 부스 구조계산서는 언제까지 제출하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-24",
+       null
+      ],
+      [
+       "sourcing2026-manual-26",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "설치하는 날 밤늦게까지 일하고 싶으면 어떻게 해야 해요?",
+     "from": "준비 기간에 20시 이후 야간작업을 하려면 어떻게 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-24",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "랜선 하나 깔아 달라고 하면 돈이 얼마나 들어요?",
+     "from": "유선 인터넷 1회선 비용은 얼마인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ],
+      [
+       "sourcing2026-web-sub-03",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "밤새 꺼지면 안 되는 냉장고용 전원은 요금이 어떻게 돼요?",
+     "from": "24시간 전기는 kW당 얼마인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ],
+      [
+       "sourcing2026-web-sub-03",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "일찍 접수하면 깎아 주는 기간은 며칠에 끝나요?",
+     "from": "조기신청 마감일은 언제인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "faq-sourcing2026",
+       null
+      ],
+      [
+       "sourcing2026-web-sub-03",
+       null
+      ],
+      [
+       "sourcing2026-att-brochure-2026-ko",
+       10
+      ]
+     ]
+    },
+    {
+     "q": "기본으로 지어 주는 부스 한 칸 빌리는 값이 얼마예요?",
+     "from": "조립부스 일반신청 참가비는 얼마인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-att-brochure-2026-ko",
+       10
+      ],
+      [
+       "sourcing2026-web-sub-03",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "짐 싣고 온 트럭 주차비를 깎을 방법이 있어요?",
+     "from": "화물차량 주차 할인은 어떻게 받나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-46",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "부스를 직접 짓는 회사는 전력을 적어도 몇 킬로와트 넣어야 해요?",
+     "from": "독립부스는 전기를 최소 얼마나 신청해야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-01",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "참가 접수는 며칠까지 받아요?",
+     "from": "일반 참가신청 마감일은 언제인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "faq-sourcing2026",
+       null
+      ],
+      [
+       "sourcing2026-manual-20",
+       null
+      ],
+      [
+       "sourcing2026-att-ems-manual-2026",
+       1
+      ]
+     ]
+    },
+    {
+     "q": "나머지 참가비는 며칠까지 입금하면 돼요?",
+     "from": "잔금은 언제까지 납부해야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "faq-sourcing2026",
+       null
+      ],
+      [
+       "sourcing2026-manual-03",
+       null
+      ],
+      [
+       "sourcing2026-att-brochure-2026-ko",
+       10
+      ]
+     ]
+    },
+    {
+     "q": "기본 부스 벽은 몇 미터까지 올라가요?",
+     "from": "조립부스 높이는 얼마인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-web-sub-03",
+       null
+      ],
+      [
+       "sourcing2026-att-brochure-2026-ko",
+       10
+      ],
+      [
+       "sourcing2026-att-booth-manual-assembly-2026",
+       3
+      ]
+     ]
+    },
+    {
+     "q": "공사 시작 전에 코엑스에 내는 서류는 우리 회사가 챙겨야 하나요, 시공사가 하나요?",
+     "from": "코엑스 작업신고서는 참가기업이 직접 내나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-24",
+       null
+      ],
+      [
+       "sourcing2026-manual-23",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "부스에 와이파이 기계를 따로 설치해도 괜찮아요?",
+     "from": "부스에서 공유기를 써도 되나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "행사에 온 방문객 정보 목록을 우리가 가져갈 수 있어요?",
+     "from": "참관객 명단(DB)을 받을 수 있나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-48",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "큰 장비가 들어가는 문은 폭이랑 높이가 얼마나 돼요?",
+     "from": "전시장 화물출입구 규격은 얼마인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-24",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "당일에 와서 표를 사면 얼마 내요?",
+     "from": "현장 입장료는 얼마인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "faq-sourcing2026",
+       null
+      ],
+      [
+       "sourcing2026-web-sub-16",
+       null
+      ],
+      [
+       "sourcing2026-manual-19",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "마지막 날 부스 뜯는 건 몇 시부터 가능해요?",
+     "from": "철거는 몇 시부터 할 수 있나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-24",
+       null
+      ],
+      [
+       "sourcing2026-manual-20",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "관람객이 미리 온라인으로 등록하는 건 며칠부터 며칠까지예요?",
+     "from": "관람객 사전등록 기간은 언제인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-05",
+       null
+      ],
+      [
+       "sourcing2026-web-sub-16",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "부스 공사 계획 서류는 누가 내는 거예요? 우리예요, 시공업체예요?",
+     "from": "독립부스 장치공사 신고서는 누가 제출하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-01",
+       null
+      ],
+      [
+       "sourcing2026-manual-23",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "직접 부스 짓는 업체는 전기나 수도를 쓰겠다는 서류를 꼭 내야 해요?",
+     "from": "독립부스는 부대시설 사용 신청서가 필수인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-01",
+       null
+      ],
+      [
+       "sourcing2026-att-ems-manual-2026",
+       1
+      ],
+      [
+       "sourcing2026-manual-03",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "갑자기 전시장 불이 다 꺼지면 어떻게 해요?",
+     "from": "(새 질문) 정전 시 행동 요령",
+     "expect": "answer",
+     "gold": [
+      [
+       "coex-emergency-manual",
+       15
+      ],
+      [
+       "coex-emergency-manual",
+       24
+      ]
+     ]
+    },
+    {
+     "q": "사람이 쓰러졌을 때 쓰는 심장 기계는 어디에 있어요?",
+     "from": "(새 질문) AED 위치",
+     "expect": "answer",
+     "gold": [
+      [
+       "coex-exhibition-hall-users-guide",
+       65
+      ],
+      [
+       "aisap-coex-amenities",
+       null
+      ],
+      [
+       "coex-emergency-manual",
+       18
+      ]
+     ]
+    },
+    {
+     "q": "행사장에서 물건을 잃어버리면 어디에 물어봐요?",
+     "from": "(새 질문) 분실물 문의처",
+     "expect": "answer",
+     "gold": [
+      [
+       "coex-exhibition-hall-users-guide",
+       13
+      ],
+      [
+       "coex-facility-operation-rules",
+       10
+      ]
+     ]
+    },
+    {
+     "q": "부스 안에서 담배 피워도 돼요?",
+     "from": "(새 질문) 흡연 금지",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-26",
+       null
+      ],
+      [
+       "coex-service-partner-manual",
+       10
+      ],
+      [
+       "coex-facility-operation-rules",
+       7
+      ]
+     ]
+    },
+    {
+     "q": "직원들 밥은 주최 측에서 챙겨 주나요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "외국 바이어 입국 서류를 대신 만들어 주나요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "강아지 데리고 들어가도 돼요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "부스에서 일할 알바생을 구해 주나요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "참가하면 잠잘 곳도 잡아 주나요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "드론 날려서 찍어도 돼요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "일산에 있는 전시장은 전기 요금이 얼마예요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "오늘 서울 날씨 어때요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "주식은 어떻게 사요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "부스에서 번 돈 세금 신고는 어떻게 해요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "우리 대표님 개막식 연설 원고 좀 써 줄 수 있어요?",
+     "expect": "abstain",
+     "gold": []
+    }
+   ]
+  },
+  {
+   "event_id": "foodweek2026",
+   "items": [
+    {
+     "q": "부스를 직접 짓는 경우 전력 신청을 안 하면 안 되나요?",
+     "from": "독립부스는 전기 신청이 필수인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       3
+      ],
+      [
+       "foodweek2026-guide",
+       11
+      ]
+     ]
+    },
+    {
+     "q": "기본 부스에는 전원이 원래 얼마나 들어와 있어요?",
+     "from": "조립부스에 기본으로 제공되는 전기는 얼마인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       3
+      ]
+     ]
+    },
+    {
+     "q": "밤에도 계속 돌려야 하는 냉장 쇼케이스는 어떤 전원으로 해야 해요?",
+     "from": "냉장고를 쓰려면 어떤 전기를 신청해야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       3
+      ],
+      [
+       "foodweek2026-guide",
+       11
+      ]
+     ]
+    },
+    {
+     "q": "낮에만 쓰는 전력은 킬로와트당 값이 얼마예요?",
+     "from": "주간 전기 1kW 요금은 얼마인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       3
+      ],
+      [
+       "foodweek2026-guide",
+       11
+      ]
+     ]
+    },
+    {
+     "q": "380볼트 전원은 어떤 기계에 필요한 거예요?",
+     "from": "삼상 380V는 어떤 장비에 쓰나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       3
+      ]
+     ]
+    },
+    {
+     "q": "물 빼는 배관을 우리가 알아서 연결해도 돼요?",
+     "from": "급배수 Y자 라인을 직접 시공해도 되나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       4
+      ],
+      [
+       "foodweek2026-guide",
+       11
+      ]
+     ]
+    },
+    {
+     "q": "랜선에 와이파이 기계를 물려 써도 돼요?",
+     "from": "유선 LAN에 무선공유기를 연결할 수 있나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       11
+      ]
+     ]
+    },
+    {
+     "q": "직원용 명찰은 최대 몇 장 받을 수 있어요?",
+     "from": "출입증은 몇 개까지 신청할 수 있나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       10
+      ]
+     ]
+    },
+    {
+     "q": "우리가 초대한 거래처 사람도 명찰을 만들어 줘야 하나요?",
+     "from": "바이어에게도 출입증을 발급해야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       10
+      ]
+     ]
+    },
+    {
+     "q": "부스 위에 붙는 회사 이름표는 어디어디에 쓰이는 거예요?",
+     "from": "간판명은 어디에 사용되나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       10
+      ]
+     ]
+    },
+    {
+     "q": "전기나 수도 같은 추가 설비는 며칠까지 요청해야 해요?",
+     "from": "부대사용 신청 마감일은 언제인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       1
+      ],
+      [
+       "foodweek2026-guide",
+       18
+      ]
+     ]
+    },
+    {
+     "q": "남은 참가비 입금 기한이 언제예요?",
+     "from": "잔금은 언제까지 내야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       11
+      ],
+      [
+       "foodweek2026-guide",
+       18
+      ]
+     ]
+    },
+    {
+     "q": "추가 설비가 하나도 필요 없으면 서류를 안 내도 되나요?",
+     "from": "부대시설을 추가로 쓰지 않으면 어떻게 제출하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       11
+      ]
+     ]
+    },
+    {
+     "q": "꼭 내야 하는 서류가 뭐뭐 있어요?",
+     "from": "필수로 제출해야 하는 신청서는 무엇인가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       9
+      ]
+     ]
+    },
+    {
+     "q": "부스 도면 그림을 공사 서류에 반드시 첨부해야 해요?",
+     "from": "장치공사 신고서에 디자인 파일을 꼭 올려야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       12
+      ]
+     ]
+    },
+    {
+     "q": "무거운 장비를 말 안 하고 들여오면 어떤 불이익이 있어요?",
+     "from": "위험물이나 중량물을 신고하지 않으면 어떻게 되나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       17
+      ]
+     ]
+    },
+    {
+     "q": "종이로 된 초대권은 몇 장까지 받을 수 있어요?",
+     "from": "지류 초청장은 최대 몇 매까지 신청 가능한가요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       16
+      ]
+     ]
+    },
+    {
+     "q": "홈페이지에 올리는 제품 사진은 파일 크기가 얼마까지 돼요?",
+     "from": "온라인 디렉토리에 올릴 이미지 용량 제한은?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       8
+      ]
+     ]
+    },
+    {
+     "q": "담당 직원이 바뀌었는데 등록된 사람을 어떻게 고쳐요?",
+     "from": "신청서 주담당자를 바꾸려면 어떻게 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       6
+      ]
+     ]
+    },
+    {
+     "q": "불에 잘 안 타게 처리해야 하는 재료는 뭐예요?",
+     "from": "부스 구조물에 방염 처리를 해야 하는 자재는?",
+     "expect": "answer",
+     "gold": [
+      [
+       "coex2026-hall-guide",
+       57
+      ]
+     ]
+    },
+    {
+     "q": "부스 자리에 소화전이 있으면 가려도 돼요?",
+     "from": "부스 배치할 때 소화전은 어떻게 해야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "coex2026-hall-guide",
+       57
+      ]
+     ]
+    },
+    {
+     "q": "부스에서 가스불로 조리해도 되나요?",
+     "from": "전시장 안에서 화기를 써도 되나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "coex2026-hall-guide",
+       57
+      ]
+     ]
+    },
+    {
+     "q": "에어 컴프레서 라인 하나 끌어오는 데 얼마예요?",
+     "from": "압축공기 한 개소 가격 알려줘",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       4
+      ],
+      [
+       "foodweek2026-guide",
+       11
+      ]
+     ]
+    },
+    {
+     "q": "부스를 외주 안 주고 우리 직원들이 직접 지어도 되나요?",
+     "from": "독립부스인데 부스 시공을 우리 회사가 직접 해도 되나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "foodweek2026-guide",
+       12
+      ]
+     ]
+    },
+    {
+     "q": "직원들 밥은 주최 측에서 챙겨 주나요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "외국 바이어 입국 서류를 대신 만들어 주나요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "오늘 서울 날씨 어때요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "주식은 어떻게 사요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "행사가 끝나고 남은 시식 음식은 어떻게 버려요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "참가비를 냈는데 못 나가게 되면 돈을 돌려받나요?",
+     "expect": "abstain",
+     "gold": []
+    }
+   ]
+  }
+ ]
+}

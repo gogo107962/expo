@@ -7,12 +7,25 @@
 import json
 import math
 import os
+import threading
 from collections import Counter, defaultdict
 
+from . import embed
 from .text import word_tokens, normalize, split_sentences, tokenize
 
 CHUNK_CHARS = 350
 PLATFORM_EVENT = "coex"  # 코엑스 전시장 공통 규정: 모든 코엑스 행사에 적용
+
+# 하이브리드 검색(키워드 BM25 + 의미 임베딩): 두 순위를 RRF(1/(K+순위))로 합친다. 임베딩을 못 쓰면 BM25만.
+RRF_K = int(os.environ.get("HYBRID_RRF_K", "60"))
+SEM_WEIGHT = float(os.environ.get("HYBRID_SEM_WEIGHT", "1.0"))     # 의미 순위의 무게(키워드 = 1.0)
+SEM_POOL = int(os.environ.get("HYBRID_SEM_POOL", "50"))            # 의미 순위는 위에서 이만큼만 본다
+
+
+def passage_text(c: dict) -> str:
+    """임베딩에 넣는 글: 문서 제목 · 절 경로 + 본문(줄바꿈 살린 것). 빌드(build_embeddings)와 서버가 같은 글을 써야 키가 맞는다."""
+    head = c["title"] + (" · " + c["heading_path"] if c.get("heading_path") else "")
+    return head + "\n" + (c.get("raw") or c["text"])
 
 
 def chunk_document(doc: dict) -> list:
@@ -56,6 +69,9 @@ class Index:
         self._df = Counter()
         self._len = []
         self._avg = 1.0
+        self._mat = None        # 청크 벡터 행렬(검색 때 처음 만든다)
+        self._has = None        # 벡터가 있는 청크 표시
+        self._filling = False
 
     # ---------- 문서 관리 ----------
     def load_dir(self, path: str):
@@ -111,6 +127,57 @@ class Index:
                 self._wdf.update(words)
                 self._wdf_event.setdefault(c["event_id"], Counter()).update(words)
         self._avg = (sum(self._len) / len(self._len)) if self._len else 1.0
+        self._mat = self._has = None
+
+    # ---------- 임베딩 ----------
+    def _vectors(self):
+        """(행렬, 있음표시) — 저장된 벡터를 청크 순서대로 놓는다. 저장소에 없는 청크(새 공지·업로드 문서)는 뒤에서 따로 임베딩해 채운다."""
+        if self._mat is not None:
+            return self._mat, self._has
+        import numpy as np
+        vecs = embed.store()
+        chunks = self.chunks
+        mat = np.zeros((len(chunks), embed.DIM), dtype=np.float32)
+        has = np.zeros(len(chunks), dtype=bool)
+        missing = []
+        for i, c in enumerate(chunks):
+            if not c.get("searchable", True):
+                continue
+            k = c.get("_ek") or embed.key(passage_text(c))
+            c["_ek"] = k
+            v = vecs.get(k)
+            if v is None:
+                missing.append(i)
+            else:
+                mat[i] = v
+                has[i] = True
+        if chunks is self.chunks:
+            self._mat, self._has = mat, has
+        if missing and not self._filling:
+            self._filling = True
+            threading.Thread(target=self._fill, args=(chunks, missing), daemon=True).start()
+        return mat, has
+
+    def _fill(self, chunks, missing):
+        """저장소에 없는 청크를 임베딩해 메모리 저장소에 넣는다(서버가 켜진 동안만 유지). 끝나면 다음 검색에서 행렬을 다시 만든다."""
+        try:
+            e = embed.get()
+            if e is None:
+                return
+            vecs = embed.store()
+            for s in range(0, len(missing), 4):
+                part = [chunks[i] for i in missing[s:s + 4]]
+                out = e.encode([passage_text(c) for c in part], batch=4)
+                for c, v in zip(part, out):
+                    vecs[c["_ek"]] = v
+            self._mat = self._has = None
+        except Exception:  # noqa: BLE001 — 실패해도 그 청크는 키워드 검색으로는 계속 잡힌다
+            pass
+        finally:
+            self._filling = False
+
+    def hybrid_ready(self) -> bool:
+        return embed.default_on() and embed.available() and bool(embed.store())
 
     def word_df(self, word: str, event_id: str = None, include_platform: bool = True) -> int:
         """어절 단위 문서빈도. event_id를 주면 그 행사 + 플랫폼 공통 문서만 센다."""
@@ -129,10 +196,12 @@ class Index:
 
     # ---------- 검색 ----------
     def search(self, query: str, event_id: str = None, k: int = 5, include_platform: bool = True,
-               include_archive: bool = False, content_types: set = None) -> list:
+               include_archive: bool = False, content_types: set = None, hybrid: bool = None) -> list:
+        """상위 k개 청크. 각 항목의 score = BM25 점수(키워드가 하나도 안 걸리면 0), sem = 질문과의 코사인(임베딩을 쓸 때만),
+        retrieval = 'hybrid' | 'bm25'. hybrid=None이면 임베딩을 쓸 수 있을 때 자동으로 켠다."""
         base = tokenize(query)
         q = tokenize(query, expand=True)
-        if not q or not self.chunks:
+        if not self.chunks:
             return []
         qtf = Counter(q)
         # 동의어로 늘린 토큰('언제'→'마감·기한' 등)은 원래 질문 단어의 절반 가중치
@@ -140,16 +209,16 @@ class Index:
         qw = {t: (1.0 if t in base_set else 0.5) for t in qtf}
         N = len(self.chunks)
         k1, b = 1.2, 0.75
-        scored = []
+        scored, eligible = [], []
+        allowed = ({event_id} | ({PLATFORM_EVENT} if include_platform else set())) if event_id else None
         for i, c in enumerate(self.chunks):
             if not include_archive and not c.get("searchable", True):
                 continue
             if content_types and c.get("content_type") not in content_types:
                 continue
-            if event_id:
-                allowed = {event_id} | ({PLATFORM_EVENT} if include_platform else set())
-                if c["event_id"] not in allowed:
-                    continue
+            if allowed is not None and c["event_id"] not in allowed:
+                continue
+            eligible.append(i)
             tf = self._tf[i]
             s = 0.0
             for t, qn in qtf.items():
@@ -167,12 +236,45 @@ class Index:
             if s > 0:
                 scored.append((s, i))
         scored.sort(reverse=True)
+        bm25 = dict((i, s) for s, i in scored)
+        sims = self._semantic(query, eligible) if (hybrid or (hybrid is None and self.hybrid_ready())) and query.strip() else None   # hybrid=True: 평가용 강제 켜기
+        if sims is None:
+            order, mode = [i for _, i in scored[:k]], "bm25"
+        else:
+            # RRF: 키워드 순위와 의미 순위를 1/(K+순위)로 더한다. 점수 크기가 서로 달라도(15점대 vs 0.8대) 순위만 쓰므로 맞출 필요가 없다.
+            fused = defaultdict(float)
+            for r, (_, i) in enumerate(scored[:200]):
+                fused[i] += 1.0 / (RRF_K + r + 1)
+            for r, (i, _) in enumerate(sorted(sims.items(), key=lambda x: -x[1])[:SEM_POOL]):
+                fused[i] += SEM_WEIGHT / (RRF_K + r + 1)
+            order = [i for i, _ in sorted(fused.items(), key=lambda x: (-x[1], -bm25.get(x[0], 0.0)))[:k]]
+            mode = "hybrid"
         out = []
-        for s, i in scored[:k]:
+        for i in order:
             item = dict(self.chunks[i])
-            item["score"] = round(s, 3)
+            item.pop("_ek", None)
+            item["score"] = round(bm25.get(i, 0.0), 3)
+            if sims is not None:
+                item["sem"] = round(float(sims.get(i, 0.0)), 4)
+            item["retrieval"] = mode
             out.append(item)
         return out
+
+    def _semantic(self, query, eligible):
+        """질문과 각 청크의 코사인 {청크 번호: 값}. 임베딩을 못 쓰면 None(→ BM25만)."""
+        try:
+            qv = embed.query_vector(query)
+            if qv is None:
+                return None
+            mat, has = self._vectors()
+            import numpy as np
+            idx = np.array([i for i in eligible if i < len(has) and has[i]], dtype=np.int64)
+            if not len(idx):
+                return None
+            sims = mat[idx] @ qv
+            return dict(zip(idx.tolist(), sims.tolist()))
+        except Exception:  # noqa: BLE001 — 임베딩 쪽 오류로 검색이 멈추면 안 된다
+            return None
 
     def page_text(self, doc_id: str, page: int) -> str:
         doc = self.docs.get(doc_id)
