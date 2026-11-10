@@ -99,6 +99,9 @@ CREATE TABLE requirement_items (
   deadline_fact_id     TEXT,                -- 단일 마감일이면
   deadline_conflict_id TEXT,                -- 마감일 후보가 여럿이면 충돌을 가리킴
   level_conflict_id    TEXT,                -- 필수/선택 표기가 문서마다 다르면 충돌을 가리킴
+  deadline_rule        TEXT,                -- 날짜가 아닌 상대 기한('인보이스 발행일로부터 7일 이내', '작업 당일 16:00까지')
+  deadline_by_booth    TEXT,                -- 부스 유형별 마감 {"조립": fact_id, …} (JSON)
+  deadline_note        TEXT,                -- 마감에 대한 확인 메모('공식 문서에 기한 없음 — 확인한 문서 …')
   note                 TEXT,
   PRIMARY KEY (event_id, item_id)
 );

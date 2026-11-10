@@ -344,7 +344,8 @@ class Service:
                     head += "\n\n※ 실제 제출·승인 여부는 EMS에서 확인하세요(이 서비스는 EMS 제출 상태를 알 수 없습니다)."
             elif intent in ("when", "must", "where") and self._SUBMIT_Q.search(question) and not self._RECEIVE_Q.search(question):
                 qw = set(word_tokens(question))
-                j = checklist.judge(self.db, event_id, cond)
+                found, _ = rules.extract_conditions(question, self.db.conditions(event_id))      # 질문에 적힌 부스 유형 등('조립부스 그래픽…')
+                j = checklist.judge(self.db, event_id, {**found, **{k: v for k, v in cond.items() if v not in (None, "")}})
                 best = None
                 for it in j["items"]:
                     nw = [w for w in word_tokens(it["name"]) if len(w) >= 2]
@@ -358,21 +359,43 @@ class Service:
                           "추가 질문": "조건에 해당하면 필수가 되는 항목입니다(해당 여부는 AI 사전 점검에서 확인)", "선택": "선택 항목입니다",
                           "필수 여부 확인 필요": "필수 여부가 문서마다 달라 사무국 확인이 필요한 항목입니다", "해당 없음": "입력하신 조건에서는 해당하지 않는 항목입니다"}
                     n = cite(it["evidence"][0]) if it.get("evidence") else None
-                    head = f"「{it['name']}」{self._eun(it['name'])} {jm.get(it['judgement'], it['judgement'])}." + (f" [{n}]" if n else "")
+                    verdict = jm.get(it["judgement"], it["judgement"])
+                    if it["level"] == "선택" and it["judgement"] in ("추가 질문", "선택"):
+                        verdict = "선택 항목입니다(필요한 경우에만 신청)"
+                    head = f"「{it['name']}」{self._eun(it['name'])} {verdict}." + (f" [{n}]" if n else "")
                     dl = it.get("deadline") or {}
                     if dl.get("candidates"):
                         head += f"\n• 마감: 문서마다 다르게 적혀 있어요 ({' / '.join(dl['candidates'])}) — 하나로 정하지 않았으니 사무국에 확인하세요."
-                    elif dl.get("raw") or dl.get("date"):
-                        head += f"\n• 마감: {dl.get('raw') or dl.get('date')}"
+                    elif dl.get("date"):
+                        m = cite(dl["source"]) if dl.get("source") and len(res["citations"]) < 8 else None
+                        raw = dl.get("raw") or dl["date"]
+                        head += f"\n• 마감: {dl['date']}" + (f" ({raw})" if raw != dl["date"] and not raw.startswith(dl["date"]) else "") + (f" — {dl['booth']}부스 기준" if dl.get("booth") else "") + (f" [{m}]" if m else "")
+                    elif dl.get("by_booth"):
+                        head += "\n• 마감: 부스 유형마다 달라요 — " + ", ".join(f"{b}부스 {x['date']}" for b, x in dl["by_booth"].items())
+                    elif dl.get("rule"):
+                        head += f"\n• 기한: {dl['rule']} (날짜가 아니라 기준일에 따라 정해지는 기한이에요)"
                     else:
                         head += "\n• 마감: 이 항목만의 마감일은 공식 문서에서 확인하지 못했어요 — 사무국 확인이 필요합니다."
+                    if dl.get("rule") and (dl.get("candidates") or dl.get("date") or dl.get("by_booth")):
+                        head += f"\n• 함께 적힌 기한: {dl['rule']}"
+                    if dl.get("note"):
+                        head += f"\n• 참고: {dl['note']}"
                     if it.get("where"):
                         head += f"\n• 제출하는 곳: {it['where']}"
                     head += "\n※ 제출·승인 여부는 EMS에서 직접 확인하세요."
-        if head is None and intent == "price":
-            head = self._fact_direct(question, event_id, cite)
         kinds = {"when": ("날짜", "시간"), "price": ("금액",), "size": ("사양", "수치"), "must": ("필수 여부",), "contact": ("연락처",)}.get(intent, ())
         topic_conflicts = [c for c in topic_conflicts if c.get("kind") in kinds]     # 질문이 묻는 종류(날짜·금액·규격…)의 값이 다를 때만 맨 앞에 올린다
+        # 추출형이 첫 줄로 고른 문장 안에 '문서마다 다른 값'이 들어 있으면(예: 입장료 10,000 vs 20,000) 그 값을 단정하지 않고 출처별 값을 먼저 보여준다
+        dtxt = re.sub(r"\D", "", res.get("direct") or "")
+        for c in res.get("conflicts") or []:
+            if c.get("kind") in kinds and c not in topic_conflicts and dtxt:
+                vals = {re.sub(r"\D", "", str(sc.get("value") or "")) for sc in c.get("sources") or []}
+                if any(len(v) >= 3 and v in dtxt for v in vals):
+                    topic_conflicts.append(c)
+        if head is None and intent == "price" and not topic_conflicts:
+            head = self._fact_direct(question, event_id, cite)
+        if head is None and intent == "contact" and not topic_conflicts:            # 연락처가 문서마다 다르면(주차 고객센터) 아래 '출처별 값'이 먼저다
+            head = self._fact_direct(question, event_id, cite, kind="연락처")
         if head is None and topic_conflicts:
             c = topic_conflicts[0]
             by = {}
@@ -391,7 +414,7 @@ class Service:
             lines = [ln if ln.startswith("• ") else "• " + ln for ln in body.split("\n") if ln.strip()]
             res["answer"] = head + ("\n\n문서에서 찾은 관련 내용\n" + "\n".join(lines) if lines else "") + warn
             res["direct"] = head.split("\n")[0]
-            res["direct_kind"] = "rule" if "※" in head else "fact" if head.startswith("공식 자료에 적힌") else "conflict"
+            res["direct_kind"] = "fact" if head.startswith("공식 자료에 적힌") else "rule" if "※" in head else "conflict"
         else:
             res["direct_kind"] = "quote" if res.get("direct") else None
 
@@ -458,29 +481,31 @@ class Service:
                 return "은" if (ord(ch) - 0xAC00) % 28 else "는"
         return "은(는)"
 
-    def _fact_direct(self, question, event_id, cite):
-        """금액 질문: 사실값 표(facts, 인용문이 원문과 대조된 값)에서 질문 주제와 맞는 단가를 찾아 먼저 보여준다. 없으면 None."""
+    def _fact_direct(self, question, event_id, cite, kind="금액"):
+        """금액·연락처 질문: 사실값 표(facts, 인용문이 원문과 대조된 값)에서 질문 주제와 맞는 값을 찾아 먼저 보여준다. 없으면 None."""
         from . import compose
-        skip = {"비용", "가격", "단가", "금액", "요금", "추가", "신청", "사용", "부스", "부대시설", "참가비", "부스비", "참가"}
+        skip = {"비용", "가격", "단가", "금액", "요금", "추가", "신청", "사용", "부스", "부대시설", "참가비", "부스비", "참가", "코엑스", "담당", "부서", "어디"}
         words = [w for w in compose._stem(compose.qwords(question), self.index, event_id) if w not in skip]
         if not words:
             return None
-        rows = self.db.q("SELECT * FROM facts WHERE event_scope IN (?, 'coex') AND kind='금액'", event_id)
+        rows = self.db.q("SELECT * FROM facts WHERE event_scope IN (?, 'coex') AND kind=? AND fact_id NOT IN (SELECT fact_id FROM conflict_facts)", event_id, kind)
         order = {"structured": 0, "rental_table": 1, "rules": 2, "team_v13": 3}
         scored = []
         for f in rows:
             hay = (f["topic"] or "").replace(" ", "").lower()
             hit = [w for w in words if any(v in hay for v in compose._variants(w))]
             if hit and len(hit) == len(words) and f["quote"]:
-                scored.append((order.get(f["origin"], 9), len(hay), f))
+                scored.append((0 if f["event_scope"] == event_id else 1, order.get(f["origin"], 9), len(hay), f))
         if not scored:
             return None
-        scored.sort(key=lambda x: x[:2])
+        scored.sort(key=lambda x: x[:3])
         out, seen = [], set()
-        for _, _, f in scored:
+        for _, _, _, f in scored:
             norm = str(f["value_norm"] or "")
             unit = (f["unit"] or "").replace("KRW/", "").replace("KRW", "").strip()
-            if re.fullmatch(r"\d{3,}", norm):                # 정규화된 금액이 있으면 그 값을(표 한 행에 여러 금액이 있어도 헷갈리지 않게)
+            if kind == "연락처":
+                val, key = "☎ " + f["value_raw"], (re.sub(r"\D", "", f["value_raw"]), "")
+            elif re.fullmatch(r"\d{3,}", norm):                # 정규화된 금액이 있으면 그 값을(표 한 행에 여러 금액이 있어도 헷갈리지 않게)
                 val, key = f"{int(norm):,}원" + (f" / {unit}" if unit else ""), (norm, unit)
             else:
                 val = re.sub(r"\s*\|\s*", " · ", f["quote"]).strip(" ·")
@@ -494,7 +519,9 @@ class Service:
             out.append(f"• {f['topic']} — {val} [{n}]")
             if len(out) == 3:
                 break
-        return ("공식 자료에 적힌 금액입니다.\n" + "\n".join(out)) if out else None
+        if not out:
+            return None
+        return ("공식 자료에 적힌 연락처입니다.\n" if kind == "연락처" else "공식 자료에 적힌 금액입니다.\n") + "\n".join(out)
 
     def profile(self, session, event_id):
         self._event(event_id)

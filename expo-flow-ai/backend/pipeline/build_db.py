@@ -84,6 +84,41 @@ def squash(s):
     return re.sub(r"\s+", "", s or "")
 
 
+_TITLE = r"(?:선임부장|부장|차장|과장|대리|주임|책임|팀장|매니저|수석|선임|사원|실장|이사)"
+_PERSON = re.compile(r"(?<![가-힣])([가-힣]{2,4})(\s)(" + _TITLE + r")(?![가-힣])")   # '홍길동 주임' — 이름과 직책 사이에 공백이 있을 때만
+_MOBILE = re.compile(r"01[016789]-?\d{3,4}-?\d{4}")
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_GENERIC_MAIL = ("info", "venue", "sipremium", "contact", "help", "support", "admin", "webmaster", "sales", "office")
+PII_LOG = {"lines": 0, "names": 0, "mobiles": 0, "emails": 0}
+
+
+def redact_person_contacts(text):
+    """개인정보 원칙: '성명 + 직책'이 적힌 줄(담당자 연락망)에서 이름·휴대폰·개인 이메일을 가린다. 부서 대표번호(02-…)와 직책·담당 업무는 남긴다.
+    회사 대표번호로 실린 번호(협력업체 명부의 전화 칸)는 사람 이름과 함께 있지 않으면 건드리지 않는다."""
+    out = []
+    for line in (text or "").split("\n"):
+        personal_mail = [m for m in _EMAIL.findall(line) if m.split("@")[0].lower() not in _GENERIC_MAIL]
+        # 연락처(휴대폰·개인 이메일)가 같은 줄에 있을 때만 '성명 직책'으로 본다 — '안전관리 책임', '주차장'처럼 직책 낱말이 든 일반 문장을 건드리지 않게
+        if (_MOBILE.search(line) or personal_mail) and _PERSON.search(line):
+            PII_LOG["lines"] += 1
+
+            def name(m):
+                PII_LOG["names"] += 1
+                return "○○○" + m.group(2) + m.group(3)
+            line = _PERSON.sub(name, line)
+            line, n = _MOBILE.subn("010-****-****", line)
+            PII_LOG["mobiles"] += n
+
+            def mail(m):
+                if m.group(0).split("@")[0].lower() in _GENERIC_MAIL:
+                    return m.group(0)
+                PII_LOG["emails"] += 1
+                return "(개인 이메일 가림)"
+            line = _EMAIL.sub(mail, line)
+        out.append(line)
+    return "\n".join(out)
+
+
 def split_long(text, limit=MAX_CHARS):
     """문단 경계로 나누고, 그래도 길면 문장 경계로 나눈다."""
     if len(text) <= limit:
@@ -154,6 +189,7 @@ class Build:
         text_acc = []
         for p in pieces:
             for part in split_long(p["content"]):
+                part = redact_person_contacts(part)
                 n += 1
                 ct = p.get("content_type") or content_type_default
                 self.add("chunks", chunk_id=f"{doc_id}#{n:03d}", doc_id=doc_id, seq=n, heading_path=p.get("heading_path"),
@@ -283,6 +319,7 @@ class Build:
         by_doc = defaultdict(list)
         for c in chunks:
             by_doc[c["document_id"]].append(c)
+        self._apply_table_fixes(by_doc)
         for d in man["documents"]:
             did = d["document_id"]
             if did.startswith("sourcing2026-"):
@@ -332,6 +369,52 @@ class Build:
                                "searchable": 0 if (scope == "sourcing2025" or sup) else 1})
             self.add_chunks(did, pieces, "원문 대조 완료")
         self.manifest_not_collected = man.get("not_collected", [])
+
+    def _apply_table_fixes(self, by_doc):
+        """깨진 표 교정(data/sources/sourcing/corrections/table_fixes.json): 문서의 본문 청크를 이어 붙여 find→replace 한 뒤 다시 나눈다.
+        - find가 본문에 없으면 원본이 바뀐 것 → 적용하지 않고 점검 12 실패.
+        - find와 replace의 숫자 묶음이 다르면 값이 더해지거나 빠진 것 → 적용하지 않고 점검 12 실패.
+        이미지 전사 청크는 건드리지 않고 본문 청크 뒤에 그대로 둔다."""
+        self.table_fix_log = []
+        path = os.path.join(DATA, "sources", "sourcing", "corrections", "table_fixes.json")
+        if not os.path.exists(path):
+            return
+        fixes = J(self.src(path)).get("fixes", [])
+        digits = lambda t: sorted(re.findall(r"\d+", t))
+        by_fix = defaultdict(list)
+        for f in fixes:
+            by_fix[f["doc_id"]].append(f)
+        for did, fl in by_fix.items():
+            cs = by_doc.get(did) or []
+            body = [c for c in cs if not c["source_type"].startswith("이미지 전사")]
+            rest = [c for c in cs if c["source_type"].startswith("이미지 전사")]
+            if not body:
+                self.table_fix_log.append((did, "실패", "본문 청크 없음"))
+                continue
+            head = re.match(r"^\[[^\]\n]*\]", body[0]["content"])
+            text = "\n".join(re.sub(r"^\[[^\]\n]*\]\n?", "", c["content"], count=1) for c in body)
+            ok = True
+            for f in fl:
+                if f["find"] not in text:
+                    self.table_fix_log.append((did, "실패", "find가 본문에 없음: " + f["find"][:40].replace("\n", " ")))
+                    ok = False
+                elif digits(f["find"]) != digits(f["replace"]):
+                    self.table_fix_log.append((did, "실패", "숫자가 달라짐: " + f["find"][:40].replace("\n", " ")))
+                    ok = False
+                else:
+                    text = text.replace(f["find"], f["replace"], 1)
+            if not ok:
+                continue
+            status = " / ".join(dict.fromkeys(x for c in body for x in c["validation_status"].split(" / "))) + " / 표 교정(숫자 보존 확인 · 사람 검수 전)"
+            tmpl = dict(body[0])
+            new = []
+            for part in split_long(text, MAX_CHARS - (len(head.group(0)) + 1 if head else 0)):
+                c = dict(tmpl)
+                c["content"] = ((head.group(0) + "\n") if head else "") + part.strip()
+                c["validation_status"] = status
+                new.append(c)
+            by_doc[did] = new + rest
+            self.table_fix_log.append((did, "적용", f"{len(fl)}곳 · 본문 청크 {len(body)}→{len(new)}"))
 
     # ------------------------------------------------------------ 4. data/raw (쪽 단위 json)
     def load_raw(self):
@@ -616,7 +699,7 @@ class Build:
                                refs, "rules", norm=it["deadline"], status="규칙 파일 값(원문 쪽 참조)")
                 elif cands:
                     # 후보가 여럿: 같은 주제의 known_conflict가 있으면 그것을, 없으면 새 충돌을 만든다
-                    match = next((c for c in r.get("known_conflicts", []) if c["id"].startswith(it["id"])), None)
+                    match = next((c for c in r.get("known_conflicts", []) if c["id"].startswith(it["id"]) and c.get("kind") == "날짜"), None)
                     if match and len({c["date"] for c in cands}) > 1:
                         dcid = f"{ev}:{match['id']}"
                     elif len({c["date"] for c in cands}) > 1:
@@ -625,21 +708,30 @@ class Build:
                                  status="사무국 확인 필요", decided_value=None, decided_by=None, decided_at=None, note="규칙 파일 deadline_candidates")
                         for i, c in enumerate(cands, 1):
                             fid = f"{dcid}#{i}"
-                            self._fact(fid, ev, f"{it['name']} 마감", "날짜", c | {"value": c["date"]}, refs, "rules", norm=c["date"])
+                            self._fact(fid, ev, f"{it['name']} 마감", "날짜", c | {"value": c.get("value") or c["date"]}, refs, "rules", norm=c["date"])
                             self.add("conflict_facts", conflict_id=dcid, fact_id=fid)
                     else:
                         dfid = f"{ev}:{it['id']}:deadline"
                         c = cands[0]
-                        self._fact(dfid, ev, f"{it['name']} 마감", "날짜", c | {"value": c["date"]}, refs, "rules", norm=c["date"])
+                        self._fact(dfid, ev, f"{it['name']} 마감", "날짜", c | {"value": c.get("value") or c["date"]}, refs, "rules", norm=c["date"])
+                # 부스 유형별 마감(시공사가 달라 날짜가 다름): 유형마다 사실값을 만들고 {유형: fact_id}로 가리킨다
+                by_booth = {}
+                for booth, c in (it.get("deadline_by_booth") or {}).items():
+                    bfid = f"{ev}:{it['id']}:deadline:{booth}"
+                    self._fact(bfid, ev, f"{it['name']} 마감({booth}부스)", "날짜", c | {"value": c.get("value") or c["date"]}, refs, "rules", norm=c["date"])
+                    by_booth[booth] = bfid
                 lvl_cf = next((c for c in r.get("known_conflicts", []) if c.get("kind") == "필수 여부"
                                and (it["id"] in c.get("items", []) or (not c.get("items") and c["id"].startswith(it["id"])))), None)
                 self.add("requirement_items", item_id=it["id"], event_id=ev, phase=it.get("phase"), name=it["name"], level=it["level"],
                          condition_expr=expr, where_to_submit=it.get("where"), submitter_role=it.get("role", "참가기업"),
                          form_id=None, deadline_fact_id=dfid, deadline_conflict_id=dcid,
-                         level_conflict_id=f"{ev}:{lvl_cf['id']}" if lvl_cf else None, note=it.get("note"))
+                         level_conflict_id=f"{ev}:{lvl_cf['id']}" if lvl_cf else None, note=it.get("note"),
+                         deadline_rule=it.get("deadline_rule"), deadline_by_booth=jl(by_booth) if by_booth else None, deadline_note=it.get("deadline_note"))
                 srcs = it.get("sources") or [{"ref": "manual", "loc": p, "quote": None} for p in it.get("pages", [])]
                 for s in srcs:
                     self._evidence(ev, it["id"], s, refs)
+            for x in r.get("facts", []):   # 행사 단일 사실값(사무국 대표 연락처 등) — 충돌이 아닌 값
+                self._fact(f"{ev}:{x['id']}", ev, x["topic"], x["kind"], x, refs, "rules", norm=x.get("value_norm"), unit=x.get("unit"))
             pr = r.get("prices") or {}
             for k, v in pr.items():
                 if isinstance(v, (int, float)):
@@ -884,6 +976,11 @@ class Build:
         # 7 OCR 검색 제외
         ocr_s = [x["chunk_id"] for x in chunks if x["content_type"] == "OCR" and x["searchable"]]
         c.append((7, "OCR 청크 검색 제외", "통과" if not ocr_s else "실패", f"{len(ocr_s)}개"))
+        # 12 표 교정(table_fixes): 모두 적용됐고 숫자가 보존됐는지
+        tf = getattr(self, "table_fix_log", [])
+        bad_tf = [f"{d}: {m}" for d, st, m in tf if st != "적용"]
+        self._check12 = (12, "깨진 표 교정이 원문에 그대로 적용됨(숫자 보존)", "통과" if not bad_tf else "실패",
+                         (f"{sum(1 for _, st, _ in tf if st == '적용')}개 문서 적용 " + "; ".join(f"{d} {m}" for d, st, m in tf if st == "적용")) if not bad_tf else "; ".join(bad_tf))
         # 8 조건식 키 존재
         conds = defaultdict(set)
         for r in self.rows["conditions"]:
@@ -909,7 +1006,12 @@ class Build:
         c.append((9, "검색 대상 중복 청크", "통과" if not dup else "경고", f"{len(dup)}개를 검색 제외 처리 {dup[:3]}"))
         # 10 개인정보 패턴(담당자 휴대폰·이메일)
         pii = [x["chunk_id"] for x in chunks if re.search(r"01[016789]-?\d{3,4}-?\d{4}", x["content"]) and x["doc_id"].startswith("hp2026-board")]
-        c.append((10, "게시글 휴대폰 번호 패턴", "통과" if not pii else "경고", f"{len(pii)}개 청크(공개 게시글 연락처로 보임 — 확인)"))
+        person = [x["chunk_id"] for x in chunks if x["searchable"] and _PERSON.search(x["content"]) and (_MOBILE.search(x["content"]) or any(
+            m.split("@")[0].lower() not in _GENERIC_MAIL for m in _EMAIL.findall(x["content"])) and "○○○" not in x["content"])]
+        firm_mobile = [x["chunk_id"] for x in chunks if x["searchable"] and re.search(r"01[016789]-\d{3,4}-\d{4}", x["content"])]
+        c.append((10, "개인정보: 담당자(성명+직책) 줄의 이름·휴대폰·개인 이메일 가림", "통과" if not pii and not person else "경고",
+                  f"가린 줄 {PII_LOG['lines']}(이름 {PII_LOG['names']} · 휴대폰 {PII_LOG['mobiles']} · 이메일 {PII_LOG['emails']}), 게시글 휴대폰 {len(pii)}개 청크. "
+                  f"사람 이름 없이 회사 전화 칸에 실린 휴대폰 번호 {len(firm_mobile)}개 청크는 그대로 둠(공식 협력업체 명부·매뉴얼 협력업체 표 — 팀 결정 필요)"))
         # 11 홈페이지 1차(sourcing2026-web-*) vs 2차(hp2026-*) 수집본 본문 비교 — 숫자·날짜가 다르면 공지 변경 가능성
         import difflib
         text_of = defaultdict(str)
@@ -931,6 +1033,7 @@ class Build:
         flagged = [d for d in self.hp_diff if d["only_a"] or d["only_b"]]
         c.append((11, "홈페이지 1차·2차 수집본 숫자·날짜 일치", "통과" if not flagged else "경고",
                   f"{len(flagged)}/{len(self.hp_diff)}쪽에서 한쪽에만 있는 수치 발견 → build_report '홈페이지 수집본 비교' 참고"))
+        c.append(self._check12)
         self.checks = [x for x in self.checks if x[0] != 0] + c
         self.warn0 = [x for x in self.checks if x[0] == 0]
 

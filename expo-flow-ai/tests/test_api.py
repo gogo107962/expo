@@ -62,9 +62,19 @@ def test_documents_chunk_page():
 def test_ask_answer_first():
     """답 먼저: 연락처 표·규칙 판정·사실값으로 만든 직접 답이 맨 앞에 오고, 구어체 질문도 보류하지 않는다."""
     st, r = call("POST", "/api/ask", {"question": "전시장 대관 문의랑 계약에 대해서 궁금하면 어디에 전화해? 연락처 알려줘", "event_id": "sourcing2026"})
-    first = r["answer"].split("\n")[0]
+    first = r["answer"].split("\n\n")[0]
     assert st == 200 and r["status"] == "근거 있음" and "전시서비스팀" in first and "02-6000-1112" in first, r["answer"][:200]
-    assert r["direct_kind"] == "quote" and r["citations"][0]["doc_id"] == "coex-exhibition-hall-users-guide"
+    assert r["direct_kind"] == "fact" and any(c["doc_id"] == "coex-exhibition-hall-users-guide" for c in r["citations"])      # 연락처 사실값(이용 안내서 13쪽 표)
+    st, r = call("POST", "/api/ask", {"question": "주차 고객센터 전화번호 알려줘", "event_id": "sourcing2026"})
+    first = r["answer"].split("\n\n")[0]
+    assert r["direct_kind"] == "conflict" and "02-6005-7130" in first and "02-6002-7130" in first      # 문서마다 다른 번호는 둘 다
+    st, r = call("POST", "/api/ask", {"question": "입장료는 얼마야?", "event_id": "sourcing2026"})
+    first = r["answer"].split("\n\n")[0]
+    assert r["direct_kind"] == "conflict" and "10,000원" in first and "20,000원" in first
+    st, r = call("POST", "/api/ask", {"question": "조립부스 그래픽 제출은 언제까지야?", "event_id": "sourcing2026"})
+    assert "2026-11-11" in r["answer"].split("\n\n")[0] and "조립부스 기준" in r["answer"]                  # 부스 유형별 마감
+    st, r = call("POST", "/api/ask", {"question": "계약금은 언제까지 내야 해?", "event_id": "sourcing2026"})
+    assert "인보이스 발행일로부터 7일 이내" in r["answer"].split("\n\n")[0]                                # 날짜가 아닌 상대 기한
     st, r = call("POST", "/api/ask", {"question": "독립부스는 어떤 서류를 꼭 내야 하나요?", "event_id": "sourcing2026"})
     assert r["direct_kind"] == "rule" and "독립부스 장치공사 신고" in r["answer"] and "EMS" in r["answer"], r["answer"][:300]
     st, r = call("POST", "/api/ask", {"question": "출입증은 언제까지 신청해야 해?", "event_id": "sourcing2026"})

@@ -87,6 +87,8 @@ class KnowledgeDB:
             r["deadline"] = self.fact(r["deadline_fact_id"]) if r["deadline_fact_id"] else None
             r["deadline_conflict"] = self.conflict(r["deadline_conflict_id"]) if r["deadline_conflict_id"] else None
             r["level_conflict"] = self.conflict(r["level_conflict_id"]) if r.get("level_conflict_id") else None
+            bb = _j(r.get("deadline_by_booth")) if r.get("deadline_by_booth") else None
+            r["deadline_by_booth"] = {b: self.fact(fid) for b, fid in bb.items()} if isinstance(bb, dict) else None
         return rows
 
     def fact(self, fact_id):

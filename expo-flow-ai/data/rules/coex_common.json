@@ -258,7 +258,139 @@
    "doc_id": "coex-exbox-logistics-manual",
    "loc": 19,
    "quote": "주문 후 7일 이내 미입금 시 주문이 자동 취소됩니다."
+  },
+  {
+   "id": "contact_venue_rental",
+   "topic": "전시장 대관 문의 / 계약 — 코엑스 전시서비스팀",
+   "kind": "연락처",
+   "value": "02-6000-1112, 1124",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 전시장 대관 문의 / 계약 | 코엑스 전시서비스팀 | 02-6000-1112, 1124 |"
+  },
+  {
+   "id": "contact_meeting_room",
+   "topic": "회의실 임대 문의 — 코엑스 컨벤션서비스팀",
+   "kind": "연락처",
+   "value": "1661-9001",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 회의실 임대 문의 | 코엑스 컨벤션서비스팀 | 1661-9001 |"
+  },
+  {
+   "id": "contact_hall_manager",
+   "topic": "전시장 현장운영 / 기술 지원 — 코엑스 홀매니저실",
+   "kind": "연락처",
+   "value": "02-6000-1143~5, 1148",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 전시장 현장운영 / 기술 지원 | 코엑스 홀매니저실 | 02-6000-1143~5, 1148 |"
+  },
+  {
+   "id": "contact_lan",
+   "topic": "유선 인터넷 — KTNET",
+   "kind": "연락처",
+   "value": "02-6000-2356~7",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 유선 인터넷 | KTNET | 02-6000-2356~7 |"
+  },
+  {
+   "id": "contact_phone_wifi",
+   "topic": "전화 / 무선 인터넷 — SK 브로드밴드",
+   "kind": "연락처",
+   "value": "02-6000-1588",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 전화 / 무선 인터넷 | SK 브로드밴드 | 02-6000-1588 |"
+  },
+  {
+   "id": "contact_parking",
+   "topic": "주차 고객서비스센터 — 글로벌피엠코 (카카오T 운영사)",
+   "kind": "연락처",
+   "value": "02-6002-7130",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 주차 고객서비스센터 | 글로벌피엠코 (카카오T 운영사) | 02-6002-7130 |"
+  },
+  {
+   "id": "contact_waste",
+   "topic": "폐기물 처리업체 — ㈜녹색사람들",
+   "kind": "연락처",
+   "value": "02-6000-3565",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 폐기물 처리업체 | ㈜녹색사람들 | 02-6000-3565 |"
+  },
+  {
+   "id": "contact_catering",
+   "topic": "연회 및 케이터링 — 신세계 푸드",
+   "kind": "연락처",
+   "value": "02-6002-2013",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 연회 및 케이터링 | 신세계 푸드 | 02-6002-2013 |"
+  },
+  {
+   "id": "contact_callcenter",
+   "topic": "종합안내 — 코엑스 콜센터",
+   "kind": "연락처",
+   "value": "02-6000-0114",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 종합안내 | 코엑스 콜센터 | 02-6000-0114 |"
+  },
+  {
+   "id": "contact_safety",
+   "topic": "안전 문의 / 신고 · 분실물 습득 신고 · 휠체어 대여 — 코엑스 안전상황실 (1층 서문 옆)",
+   "kind": "연락처",
+   "value": "02-6000-0112",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 안전 문의 / 신고 분실물 습득 신고 / 휠체어 대여 | 코엑스 안전상황실 | 02-6000-0112 | 1층 서문 옆 |"
+  },
+  {
+   "id": "contact_first_aid",
+   "topic": "응급처치 — 의무실 (1층 서문 옆)",
+   "kind": "연락처",
+   "value": "02-6000-1119",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 응급처치 first aid | 의무실 | 02-6000-1119 | 1층 서문 옆 |"
+  },
+  {
+   "id": "contact_ev_charge",
+   "topic": "무역센터 전기차 충전소 — ㈜포스코ICT (코엑스 옥상 주차장)",
+   "kind": "연락처",
+   "value": "1600-4047",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-exhibition-hall-users-guide",
+   "loc": 13,
+   "quote": "| 무역센터 전기차 충전소 | ㈜포스코ICT | 1600-4047 | 코엑스 옥상 주차장 |"
   }
  ],
- "facts_note": "코엑스 공통 사실값(충돌 아닌 단일 값). 인용은 빌드 점검 6에서 정제본 원문과 대조. ExBox 요금은 2026-11-10 그림 전사본 기준 — 실제 청구액은 ExBox 주문 화면·요금표 조회가 기준."
+ "facts_note": "코엑스 공통 사실값(충돌 아닌 단일 값). 인용은 빌드 점검 6에서 정제본 원문과 대조. ExBox 요금은 2026-11-10 그림 전사본 기준 — 실제 청구액은 ExBox 주문 화면·요금표 조회가 기준. 연락처 12건(contact_*)은 전시장 이용 안내서 13쪽 '주요 서비스 연락처' 표의 부서·업체 대표번호만 — 담당자 개인 연락처는 넣지 않는다."
 }

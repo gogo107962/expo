@@ -59,8 +59,32 @@ def judge(db, event_id, conditions, today=None):
                 dday = d["value_raw"]
             dl = {"date": d["value_norm"], "raw": d["value_raw"], "source": {"doc_id": d["doc_id"], "title": d["ref_title"], "loc": d["loc"], "quote": d["quote"]},
                   "validation": d["validation_status"]}
+        elif it.get("deadline_by_booth"):
+            # 부스 유형마다 마감일이 다른 항목: 부스 유형을 알면 그 날짜, 모르면 유형별 날짜를 모두 보여준다
+            bb = it["deadline_by_booth"]
+            booth = str(conditions.get("booth") or "")
+            f = bb.get(booth)
+            if f and f.get("value_norm"):
+                try:
+                    days = (date.fromisoformat(f["value_norm"]) - today_d).days
+                    dday = f"D-{days}" if days > 0 else ("D-day" if days == 0 else f"마감 {-days}일 지남")
+                except ValueError:
+                    dday = f["value_raw"]
+                dl = {"date": f["value_norm"], "raw": f["value_raw"], "booth": booth, "validation": f["validation_status"],
+                      "source": {"doc_id": f["doc_id"], "title": f["ref_title"], "loc": f["loc"], "quote": f["quote"]}}
+            else:
+                dl = {"by_booth": {b: {"date": x["value_norm"], "source": {"doc_id": x["doc_id"], "title": x["ref_title"], "loc": x["loc"], "quote": x["quote"]}}
+                                   for b, x in bb.items() if x}}
+                dday = "부스 유형별 마감: " + " · ".join(f"{b} {x['date'][5:].replace('-', '.')}" for b, x in dl["by_booth"].items())
+        elif it.get("deadline_rule"):
+            dl = {"rule": it["deadline_rule"]}                # 날짜가 아닌 상대 기한(기준일에 따라 달라짐)
+            dday = it["deadline_rule"]
         else:
             dday = "마감일 표기 없음 · 확인 필요"
+        if dl is not None and it.get("deadline_rule") and "rule" not in dl:
+            dl["rule"] = it["deadline_rule"]                  # 날짜와 함께 적힌 상대 기한(예: 설계도는 D-3주)
+        if it.get("deadline_note"):
+            dl = dict(dl or {}, note=it["deadline_note"])
         items.append({
             "id": it["item_id"], "name": it["name"], "level": it["level"], "phase": it["phase"], "judgement": judgement,
             "condition": it["condition_expr"], "where": it["where_to_submit"], "role": it["submitter_role"],

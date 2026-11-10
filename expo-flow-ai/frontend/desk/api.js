@@ -42,6 +42,7 @@
     todos: function () { return API.get('/api/todo?session=' + encodeURIComponent(API.session) + '&event_id=' + API.event); },
     setTodo: function (itemId, done) { return API.put('/api/todo', { session: API.session, event_id: API.event, item_id: itemId, done: !!done }); },
     chunk: function (id) { return API.get('/api/chunk?chunk_id=' + encodeURIComponent(id)); },
+    contacts: function () { return API.get('/api/facts?event_id=' + API.event + '&kind=' + encodeURIComponent('연락처')).then(function (r) { return r.rows || []; }); },
     feedback: function (logId, fb) { return API.post('/api/ask_log/' + logId + '/feedback', { feedback: fb }); },
 
     /* 서버 답변 → 데모 대화 형식 {steps, hold, html, cites:[{srv}], follow, log_id}
@@ -112,7 +113,7 @@
       return (items || []).filter(function (i) { return i.judgement !== '해당 없음'; }).map(function (i) {
         var dl = i.deadline || {}, conflict = !!dl.candidates;
         return { id: 'srv-' + i.id, title: i.name, desc: (i.judgement === '추가 질문' ? '조건을 답하면 필수 여부가 정해져요 · ' : '') + (i.note || '').slice(0, 90),
-                 owner: i.role || '참가기업', due: conflict ? null : (dl.date || null), dueRaw: conflict ? ('마감 ' + dl.candidates.join(' / ') + ' · 사무국 확인') : (dl.raw || null),
+                 owner: i.role || '참가기업', due: conflict ? null : (dl.date || null), dueRaw: conflict ? ('마감 ' + dl.candidates.join(' / ') + ' · 사무국 확인') : (dl.raw || dl.rule || (dl.by_booth ? i.dday : null)),
                  badge: conflict ? 'conflict' : i.judgement === '추가 질문' ? 'ask' : i.judgement === '필수 여부 확인 필요' ? 'level' : null,
                  judgement: i.judgement, level: i.level, where: i.where, status: i.status, srv: true,
                  src: i.evidence && i.evidence[0] ? { srv: { doc_id: i.evidence[0].doc_id, title: i.evidence[0].title, page: i.evidence[0].loc, quote: i.evidence[0].quote } } : null };

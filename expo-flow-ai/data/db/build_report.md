@@ -6,25 +6,25 @@
 |---|---|
 | events | 32 |
 | documents | 226 |
-| chunks | 2348 |
+| chunks | 2346 |
 | conditions | 28 |
 | requirement_items | 38 |
 | evidence | 69 |
-| facts | 382 |
-| conflicts | 27 |
-| conflict_facts | 97 |
+| facts | 411 |
+| conflicts | 32 |
+| conflict_facts | 107 |
 | forms | 36 |
 | partners | 705 |
 | halls | 5 |
 | directory | 401 |
 | eval_questions | 74 |
 
-검색 대상 청크: 1280 / 2348
-내용 종류: {'본문': 1942, 'OCR': 38, '표': 286, '사람 전사': 63, '도면 판독': 19}
+검색 대상 청크: 1278 / 2346
+내용 종류: {'본문': 1944, 'OCR': 38, '표': 282, '사람 전사': 63, '도면 판독': 19}
 사람 전사 청크: 128
 문서 출처별: {'coex_md': 13, 'manifest': 130, 'raw_json': 2, 'aisap_demo': 19, 'team_v13': 23, 'homepage_page': 34, 'homepage_post': 5}
 행사별 문서: {'coex': 40, 'sourcing2026': 144, 'sourcing2025': 25, 'foodweek2026': 3, 'aiot2026': 1, 'alltt2026': 1, 'cafeshow2026': 1, 'coffeexpo2026': 1, 'franchise86': 1, 'frieze2026': 1, 'illust2026': 1, 'incos': 1, 'interbattery': 1, 'kes2026': 1, 'khf': 1, 'kimes2027': 1, 'sibf2026': 1, 'siif2026': 1}
-사실값 출처별: {'rules': 117, 'team_v13': 185, 'structured': 34, 'rental_table': 46} (팀 정형 속성 190개 중 연락처·담당자 15개 제외)
+사실값 출처별: {'rules': 146, 'team_v13': 185, 'structured': 34, 'rental_table': 46} (팀 정형 속성 190개 중 연락처·담당자 15개 제외)
 
 ## 점검
 
@@ -35,12 +35,13 @@
 | 3 | 청크 없는 문서 | 경고 | 16개 ['sourcing2026-manual-09', 'sourcing2026-manual-10', 'sourcing2026-manual-11', 'sourcing2026-manual-14', 'sourcing2026-manual-15', 'sourcing2026-manual-16'] |
 | 4 | 코엑스 md → 청크 글자 보존율 ≥ 90% | 통과 | coex-construction-safety-training 101%; coex-eco-friendly-event-guide 102%; coex-emergency-manual 100%; coex-exbox-logistics-manual 100%; coex-exhibition-hall-users-guide 100%; coex-facility-operation-rules 106%; coex-floor-diagrams-2d 103%; coex-hall-rental-rates-2026 103%; coex-media-gate-manual 100%; coex-service-partner-manual 100%; coex-venue-guide-2025 100%; coex-water-supply-drainage-precautions 104%; seoul-mice-esg-guideline 105% |
 | 5 | 참조 무결성(superseded_by·event_scope·conflict_facts) | 통과 | superseded [], scope [], conflict_facts 0 |
-| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 66/66, facts 339/339 |
+| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 66/66, facts 368/368 |
 | 7 | OCR 청크 검색 제외 | 통과 | 0개 |
 | 8 | 조건식 키가 conditions에 있음 | 통과 | 없는 키 0개 [] |
 | 9 | 검색 대상 중복 청크 | 경고 | 1개를 검색 제외 처리 [('sourcing2026-manual-50#005', 'sourcing2026-manual-50#004')] |
-| 10 | 게시글 휴대폰 번호 패턴 | 통과 | 0개 청크(공개 게시글 연락처로 보임 — 확인) |
+| 10 | 개인정보: 담당자(성명+직책) 줄의 이름·휴대폰·개인 이메일 가림 | 통과 | 가린 줄 23(이름 23 · 휴대폰 3 · 이메일 20), 게시글 휴대폰 0개 청크. 사람 이름 없이 회사 전화 칸에 실린 휴대폰 번호 67개 청크는 그대로 둠(공식 협력업체 명부·매뉴얼 협력업체 표 — 팀 결정 필요) |
 | 11 | 홈페이지 1차·2차 수집본 숫자·날짜 일치 | 경고 | 2/11쪽에서 한쪽에만 있는 수치 발견 → build_report '홈페이지 수집본 비교' 참고 |
+| 12 | 깨진 표 교정이 원문에 그대로 적용됨(숫자 보존) | 통과 | 6개 문서 적용 sourcing2026-web-sub-03 4곳 · 본문 청크 2→2; sourcing2026-web-sub-07 1곳 · 본문 청크 1→2; sourcing2026-web-sub-15 1곳 · 본문 청크 1→1; sourcing2026-web-sub-16 1곳 · 본문 청크 1→1; sourcing2026-manual-32 1곳 · 본문 청크 1→1; sourcing2026-manual-20 1곳 · 본문 청크 2→2 |
 
 ## 홈페이지 수집본 비교 (1차 2026-10 vs 2차 2026-11-03)
 
@@ -51,13 +52,13 @@
 | booth | sourcing2026-web-booth | hp2026-booth | 한쪽 본문 없음 | - | - |
 | sub-01 | sourcing2026-web-sub-01 | hp2026-sub-01 | 0.973 | - | 300개사 |
 | sub-02 | sourcing2026-web-sub-02 | hp2026-sub-02 | 0.951 | - | 147개사, 166개사, 168개사, 188부스, 192부스, 202개사, 250부스, 258부스, 283개사, 309개사, 334부스, 371개사 |
-| sub-03 | sourcing2026-web-sub-03 | hp2026-sub-03 | 0.882 | - | - |
-| sub-07 | sourcing2026-web-sub-07 | hp2026-sub-07 | 0.795 | - | - |
+| sub-03 | sourcing2026-web-sub-03 | hp2026-sub-03 | 0.9 | - | - |
+| sub-07 | sourcing2026-web-sub-07 | hp2026-sub-07 | 0.724 | - | - |
 | sub-09 | sourcing2026-web-sub-09 | hp2026-sub-09 | 0.961 | - | - |
 | sub-10 | sourcing2026-web-sub-10 | hp2026-sub-10 | 0.882 | - | - |
 | sub-11 | sourcing2026-web-sub-11 | hp2026-sub-11 | 0.642 | - | - |
 | sub-12 | faq-sourcing2026 | hp2026-sub-12 | 0.733 | - | - |
-| sub-15 | sourcing2026-web-sub-15 | hp2026-sub-15 | 0.852 | - | - |
-| sub-16 | sourcing2026-web-sub-16 | hp2026-sub-16 | 0.839 | - | - |
+| sub-15 | sourcing2026-web-sub-15 | hp2026-sub-15 | 0.878 | - | - |
+| sub-16 | sourcing2026-web-sub-16 | hp2026-sub-16 | 0.805 | - | - |
 
-원본 파일 99개 sha256 기록(build_sources).
+원본 파일 100개 sha256 기록(build_sources).
