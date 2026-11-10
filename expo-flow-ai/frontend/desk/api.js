@@ -57,9 +57,32 @@
       else if (r.status !== '근거 있음') { hold = (r.answer || '').split('\n')[0]; holdKind = 'none'; steps.push(['답을 확정하지 않았어요', r.question_id ? '사무국 질문함 #' + r.question_id + '에 전달' : '보류']); }
       var answerText = r.answer || '';
       if (holdKind === 'none') answerText = answerText.split('\n').slice(1).join('\n').trim() || '행사별 규정이면 주최사 사무국에, 시설·현장 문의는 코엑스 홀매니저실에 확인해 주세요. 이 질문은 사무국 질문함에 전달됐어요.';
-      answerText = answerText.split('\n').map(function (ln) { return /^[•\-] /.test(ln) && ln.indexOf(' | ') > 0 ? ln.replace(/ \| /g, ' · ') : ln; }).join('\n'); /* 표 행 근거는 칸 구분을 ·로 */
-      var body = API.esc(answerText).replace(/\[(\d+)\]/g, function (m, n) { return '[' + n + ']'; }).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
-      var html = '<p>' + body + '</p>';
+      /* 답 먼저: 첫 덩어리(직접 답)는 크게, '함께 확인할 내용'은 작게, '문서에서 찾은 관련 내용'은 접어서. [n]은 아래 근거 카드 번호 */
+      var headConflict = r.direct_kind === 'conflict' || /문서마다 다르게/.test((answerText.split('\n\n')[0] || ''));
+      var html = '', first = true;
+      function lines2html(ls) {
+        var out = '', li = [];
+        function flush() { if (li.length) { out += '<ul>' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; li = []; } }
+        ls.forEach(function (ln) {
+          var t = API.esc(ln.replace(/ \| /g, ' · '));
+          if (/^[•\-] /.test(ln)) li.push(t.replace(/^[•\-] /, ''));
+          else if (/^※/.test(ln)) { flush(); out += '<p class="muted" style="font-size:12.5px">' + t + '</p>'; }
+          else { flush(); out += '<p>' + t + '</p>'; }
+        });
+        flush(); return out;
+      }
+      answerText.split(/\n{2,}/).forEach(function (blk) {
+        var ls = blk.split('\n').filter(function (x) { return x.trim(); });
+        if (!ls.length) return;
+        if (/^⚠/.test(ls[0])) { if (!hold) html += '<p class="muted" style="font-size:12.5px">' + API.esc(ls.join(' ')) + '</p>'; return; }
+        if (ls[0] === '함께 확인할 내용') { html += '<div class="ans-more"><div class="ans-more-h">함께 확인할 내용</div>' + lines2html(ls.slice(1)) + '</div>'; return; }
+        if (ls[0] === '문서에서 찾은 관련 내용') { html += '<details class="ans-more"><summary class="ans-more-h">문서에서 찾은 관련 내용 ' + (ls.length - 1) + '건</summary>' + lines2html(ls.slice(1)) + '</details>'; return; }
+        if (first && holdKind !== 'none') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }
+        html += lines2html(ls); first = false;
+      });
+      if (!html) html = '<p></p>';
+      var holdAfter = holdKind === 'conflict' && !headConflict;   /* 답은 나왔고, 인용 문서에 '문서마다 다른 값'이 섞여 있는 경우 → 안내는 답 아래에 */
+      if (holdAfter) hold = '이 답과 관련된 항목 중 공식 문서마다 값이 다른 것이 있어요. 아래 표를 보고 사무국에 확인하세요.';
       if (r.conflicts && r.conflicts.length) {
         html += r.conflicts.map(function (c) {
           return '<div class="conf"><b>' + API.esc(c.topic || '') + '</b> · <span class="muted">' + API.esc(c.status || '사무국 확인 필요') + '</span><table class="conf-t"><thead><tr><th>값</th><th>출처</th><th>원문</th></tr></thead><tbody>'
@@ -76,7 +99,7 @@
       }
       var applied = (r.applied_conditions || []).map(API.condLabel);
       var follow = holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', '관련 서식은 뭐가 있어?'];
-      return { steps: steps, hold: hold, holdKind: holdKind, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, srv: true, applied: applied };
+      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, srv: true, applied: applied };
     },
 
     /* 서버 점검 결과(items) → 데모 할 일 형식. 마감이 충돌이면 due를 비우고 badge로 표시한다(날짜를 고르지 않는다). */

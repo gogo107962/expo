@@ -415,7 +415,7 @@
     if (!off) { injectHelp(cur, c); markOff(c); }
     if (changed) c.classList.add('enter');
     paintBell();
-    if (cur === 'assistant') { c.style.padding = '0'; c.style.maxWidth = 'none'; } else { c.style.padding = ''; c.style.maxWidth = ''; }
+    if (cur === 'assistant') { c.style.padding = '0'; c.style.maxWidth = 'none'; fitAsst(); } else { c.style.padding = ''; c.style.maxWidth = ''; }
     mapRedraw = null;
     if (!off && AFTER[cur]) AFTER[cur]();
     renderFab(cur);
@@ -831,6 +831,9 @@
     cv.addEventListener('pointerup', function () { drag = null; });
   }
   window.addEventListener('resize', function () { if (mapRedraw && $('#hm3d')) mapRedraw(); });
+  /* AI 어시스턴트 높이 = 창 높이 − 위쪽 머리 영역(배너·헤더가 줄바꿈돼도 맞게 실제 위치로 계산). 대화는 .thread 안에서만 스크롤 */
+  function fitAsst() { var a = document.querySelector('.asst'); if (!a) return; window.scrollTo(0, 0); a.style.height = Math.max(360, window.innerHeight - a.getBoundingClientRect().top) + 'px'; a.style.minHeight = '0'; }
+  window.addEventListener('resize', fitAsst);
 
   function viewHalls() {
     if (!hallSel) hallSel = ex().hallKey;
@@ -1016,7 +1019,9 @@
     if (res.steps) h += '<button class="steps" aria-expanded="false" data-steps="' + mi + '">' + ic('chev') + res.steps.length + '가지 업무를 진행했어요</button><div class="step-list" id="st-' + mi + '" hidden>' + res.steps.map(function (s) { return '<div>✓ ' + esc(s[0]) + ' <em>· ' + esc(s[1]) + '</em></div>'; }).join('') + '</div>';
     if (res.ask) return h + '<div class="ask"><b>' + esc(res.ask) + '</b><span class="muted" style="font-size:12px">하나 선택</span><div class="opts">' + res.opts.map(function (o, i) { return '<button data-q="' + esc(o) + '"><i>' + (i + 1) + '</i>' + esc(o) + '</button>'; }).join('') + '</div></div></div>';
     var body = (res.html || '').replace(/\[(\d)\]/g, function (m, n) { return '<sup class="n" data-ci="' + mi + ':' + (n - 1) + '" title="근거 ' + n + '">' + n + '</sup>'; });
-    h += '<div class="ans">' + (res.hold ? '<div class="hold' + (res.holdKind === 'conflict' ? ' hold-conflict' : '') + '">' + ic('alert', ' width="16" height="16" style="flex:none;margin-top:2px"') + '<span><b>' + (res.holdKind === 'conflict' ? '사무국 확인 필요' : '확정 보류') + '</b> · ' + esc(res.hold) + '</span></div>' : '') + body;
+    var holdBox = res.hold ? '<div class="hold' + (res.holdKind === 'conflict' ? ' hold-conflict' : '') + (res.holdAfter ? ' hold-after' : '') + '">' + ic('alert', ' width="16" height="16" style="flex:none;margin-top:2px"') + '<span><b>' + (res.holdAfter ? '함께 확인' : res.holdKind === 'conflict' ? '사무국 확인 필요' : '확정 보류') + '</b> · ' + esc(res.hold) + '</span></div>' : '';
+    if (res.holdAfter) { var ci = body.indexOf('<div class="conf">'); body = ci >= 0 ? body.slice(0, ci) + holdBox + body.slice(ci) : body + holdBox; holdBox = ''; } /* [SERVER] 답이 나온 경우 안내는 답 아래(출처별 값 표 바로 위)에 */
+    h += '<div class="ans">' + holdBox + body;
     if (res.srv) h += '<div class="row" style="margin-top:8px;gap:6px"><span class="pill acc">팀 DB · ' + esc(res.mode || '') + '</span>' + (res.applied && res.applied.length ? '<span class="muted" style="font-size:12px">적용 조건: ' + esc(res.applied.join(' · ')) + '</span>' : '<span class="muted" style="font-size:12px">조건 없이 답함</span>') + (res.log_id ? (res.fb ? '<span class="muted" style="font-size:12px">평가 기록됨</span>' : '<button class="btn sm ghost" data-fb="ok" data-log="' + res.log_id + '" data-mi="' + mi + '">맞아요</button><button class="btn sm ghost" data-fb="wrong" data-log="' + res.log_id + '" data-mi="' + mi + '">틀렸어요</button>') : '') + '</div>'; /* [SERVER] */
     if (res.cites && res.cites.length) h += '<div class="row" style="margin-top:10px">' + res.cites.map(function (c, i) { return cite(c, String(i + 1)); }).join('') + '</div>';
     h += '</div>';
@@ -1084,7 +1089,16 @@
     return h;
   }
   function paintThreads() {
-    ['#thread', '#mini-thread'].forEach(function (s) { var el = $(s); if (el) { el.innerHTML = threadHtml(); el.scrollTop = el.scrollHeight; } });
+    ['#thread', '#mini-thread'].forEach(function (s) {
+      var el = $(s); if (!el) return;
+      el.innerHTML = threadHtml();
+      /* 새 답이 길면 맨 아래가 아니라 방금 한 질문이 위에 오도록(답의 첫 줄부터 읽게) */
+      var us = el.querySelectorAll('.msg-u'), lu = us[us.length - 1];
+      var top = lu ? lu.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12 : 0;
+      el.style.scrollBehavior = 'auto';
+      el.scrollTop = (lu && el.scrollHeight - top > el.clientHeight) ? top : el.scrollHeight;
+      el.style.scrollBehavior = '';
+    });
     var ctx = $('#ctx'); if (ctx) ctx.innerHTML = ctxHtml();
     var list = $('#conv-list'); if (list) list.innerHTML = convList();
   }

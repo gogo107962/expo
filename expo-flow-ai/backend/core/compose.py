@@ -1,0 +1,382 @@
+"""추출형 답변 구성기 — LLM 없이 '질문에 대한 답'을 먼저 내놓는다.
+
+근거 청크에서 문장·표 행·FAQ 답을 단위로 떼어 내고, 질문 유형(연락처·기한·금액·규격·가능 여부…)에 맞는 단위를 골라
+맨 위에 '직접 답'으로 올린다. 문장을 새로 지어내지 않는다:
+  - 산문 문장은 원문 그대로 쓴다.
+  - 표 행은 머리행 이름을 붙여 '항목 — 열이름 값' 꼴로 풀어 쓴다(값은 원문 그대로).
+  - 연락처 표 행만 '○○ 문의는 △△(전화)로 하시면 됩니다' 틀에 넣는다(칸 값은 원문 그대로).
+맞는 단위가 없으면 직접 답을 만들지 않고 '가장 가까운 내용'이라고 밝히고 보여준다.
+"""
+import math
+import re
+
+from .text import SYNONYMS, _table_rows, normalize, split_sentences, word_tokens
+
+# 질문에서 '무엇을 묻는지'만 나타내는 말 — 문장 고르기(겹침 계산)에서는 뺀다.
+ASK_WORDS = {"언제", "어디", "어디서", "어디에", "어디로", "얼마", "얼마나", "몇", "뭐", "뭘", "뭐가", "무엇", "어떻게", "어떤", "누구", "왜",
+             "알려", "알려줘", "알려주세요", "궁금", "궁금해", "문의", "연락처", "전화", "전화번호", "번호", "해야", "되나요", "하나요",
+             "인가요", "있나요", "가능", "경우", "관련", "대해", "대해서", "좀", "혹시", "그냥", "아무", "우리", "저희", "제가", "필요", "방법",
+             "하려면", "싶어", "싶은데", "받나요", "되나", "하나", "하면", "할", "수", "있어", "돼", "되는지", "인지",
+             "받을", "받는", "받고", "받아", "쓸", "써도", "쓰면", "살", "사려면", "먹어", "나면", "해도", "내야", "낼", "내는", "하는", "되는", "있는", "없는", "뒤", "후"}
+
+PHONE = re.compile(r"(?:\(?0\d{1,2}\)?[\s\-)]*)?\d{3,4}\s?[-~]\s?\d{4}(?:\s?[~,/]\s?\d{1,4})*")
+DATEISH = re.compile(r"\d{1,2}\s?[./월]\s?\d{1,2}|\d{1,2}\s?시|\d{1,2}:\d{2}|\d+\s?(?:일|주|개월|시간)\s?(?:전|이내|내|후|이전|까지)|당일|한 달 전")
+MONEY = re.compile(r"\d[\d,]*\s?(?:원|만원|천원|%)|무료|유료|\d{2,3},\d{3}")
+SIZE = re.compile(r"\d[\d,.]*\s?(?:mm|cm|m\b|㎡|kg|t\b|톤|tons?|kw|평)", re.I)
+YESNO = re.compile(r"가능|불가|금지|허용|제한|안 ?됩니다|됩니다|않|없습니다|있습니다|하여야|해야|필수|선택|제공")
+PLACE = re.compile(r"홀|층|로비|데스크|센터|사무국|EMS|마이페이지|페이지|홈페이지|이메일|메일|발급대|창구|실\b|주차장|출입구|로딩|게이트")
+
+INTENTS = [   # (이름, 질문 패턴, 답에 있어야 할 패턴) — 위에서부터 먼저 맞는 것을 쓴다
+    ("contact", re.compile(r"연락처|전화|번호|문의처|어디(?:에|로|다)?\s?(?:문의|연락|물어|신고)|담당\s?부서|누구(?:한테|에게)"), PHONE),
+    ("size", re.compile(r"높이|규격|크기|면적|하중|너비|폭|몇\s?(?:미터|m|kg|톤|kw)|용량"), SIZE),
+    ("price", re.compile(r"얼마|비용|가격|단가|금액|요금|수수료|할인|무료|유료"), MONEY),
+    ("when", re.compile(r"언제|까지|마감|기한|며칠|몇\s?시|기간|날짜|일정|시간"), DATEISH),
+    ("yesno", re.compile(r"되나|돼\??$|돼요|될까|가능|해도|써도|가져가도|들여와도|할 수 있|수 있나|되는지|안 되|금지"), YESNO),
+    ("must", re.compile(r"필수|꼭|내야|제출해야|의무|반드시|뭘 내|무엇을 내|어떤 서류"), re.compile(r"필수|의무|반드시|제출|선택")),
+    ("where", re.compile(r"어디|장소|위치"), PLACE),
+]
+
+_NOTE = re.compile(r"^\(참고\)|추론|대응 관계|보임\b|원본 확인|교정")          # 팀이 붙인 해설·추정 — 공식 문서 문장이 아니다
+_JUNK = re.compile(r"CONTENTS|목차|^\d+\s?Sourcing|sourcinginmarket\.co\.kr\s|^※?\s?출처")
+_HEADER_CELL = {"번호", "구분", "비고", "내용", "항목", "품목", "단가", "단위", "수량", "금액", "제출기한", "제출서류", "담당", "연락처", "위치", "상세내용", "신청양식", "no", "no."}
+_COLLOQ = ("이랑", "랑", "하고", "한테", "보고", "이요", "인데", "는데", "이야", "야")
+
+
+def intent_of(question):
+    for name, pat, want in INTENTS:
+        if pat.search(question):
+            return name, want
+    return "what", None
+
+
+def qwords(question):
+    """겹침 계산에 쓸 질문 핵심어(조사·어미·구어 꼬리 제거, 묻는 말 제외)."""
+    out = []
+    for w in word_tokens(question):
+        for tail in _COLLOQ:
+            if len(w) > len(tail) + 1 and w.endswith(tail):
+                w = w[: -len(tail)]
+                break
+        if len(w) >= 2 and w not in ASK_WORDS and w not in out:
+            out.append(w)
+    return out
+
+
+# 답 문장 고르기에만 쓰는 말 바꿈(검색 사전과 별개 — 검색 점수·평가에 영향 없음)
+PARAPHRASE = {"끝": ["종료"], "끝난": ["종료"], "끝나면": ["종료"], "끝나고": ["종료"], "야간": ["오후8시", "20:00", "시간외"], "야간작업": ["시간외작업", "오후8시이후"],
+              "사": ["구입", "구매", "판매"], "사려면": ["구입", "구매"], "살": ["구입", "구매"], "신고": ["신고", "연락"], "명단": ["db"],
+              "포함": ["포함", "제공"], "참가비": ["부스비", "단가", "참가비"], "부스비": ["단가", "부스비"], "들여오": ["반입"], "가져오": ["반입"], "버리": ["폐기"], "치우": ["철거"]}
+
+
+def _variants(w):
+    v = {w}
+    for s in PARAPHRASE.get(w, []):
+        v.add(s)
+    for s in SYNONYMS.get(w, []):
+        if len(s) >= 2 and s not in ("원", "까지"):
+            v.add(s)
+    return v
+
+
+def tables(text):
+    """청크 본문 속 마크다운 표 → [{'headers': [...], 'rows': [[칸…], …]}]. 줄바꿈이 눌린 본문('| a | b | | c |')도 읽는다."""
+    if "|" not in (text or ""):
+        return []
+    lines = text.split("\n") if "\n" in text else re.split(r"(?<=\|)\s+(?=\|)", text)
+    out, cur = [], None
+    for ln in lines:
+        st = ln.strip()
+        if not st.startswith("|") and st.count("|") >= 2:
+            st = st[st.index("|"):]
+        if not st.startswith("|"):
+            cur = None
+            continue
+        if not st.endswith("|") and st.count("|") >= 2:
+            st = st[: st.rindex("|") + 1]
+        if re.fullmatch(r"\|[\s\-:|]+\|", st):          # 구분선: 바로 앞 행이 머리행
+            if cur and cur["rows"]:
+                cur["headers"] = cur["rows"].pop()
+            continue
+        cells = [c.strip().replace("**", "") for c in st.strip("|").split("|")]
+        if cur is None:
+            cur = {"headers": [], "rows": []}
+            out.append(cur)
+        cur["rows"].append(cells)
+    return [t for t in out if t["rows"]]
+
+
+def _row_of(sentence, tabs):
+    """표 행 문장('소제목 | a | b')이 어느 표의 어느 행인지 찾는다 → (headers, cells)."""
+    parts = [p.strip() for p in sentence.split(" | ")]
+    best = None
+    for t in tabs:
+        for cells in t["rows"]:
+            vals = [normalize(c) for c in cells if c]
+            if vals and all(v in parts for v in vals):
+                if best is None or len(vals) > len([c for c in best[1] if c]):
+                    best = (t["headers"], cells)
+    return best
+
+
+def _is_header_row(s):
+    cells = [c.strip().lower() for c in s.split(" | ")]
+    return len(cells) >= 2 and sum(c in _HEADER_CELL for c in cells) >= max(2, len(cells) - 1)
+
+
+def units(chunk):
+    """청크 → 답 후보 단위 [{'text', 'kind': 'sent'|'row'|'faq', 'after_q': bool}]. FAQ는 'Q. … A. …'의 A만 답으로 쓴다."""
+    text = chunk.get("text") or ""
+    out = []
+    m = re.search(r"Q\.\s*(.{4,200}?\?)\s*A\.\s*(.+)", text, re.S)
+    if m:
+        ans = [s for s in split_sentences(m.group(2)) if not s.endswith("?")]
+        if ans:
+            q = normalize(m.group(1))
+            n = 2 if len(ans) > 1 and len(ans[0]) + len(ans[1]) <= 220 else 1
+            out.append({"text": " ".join(ans[:n]), "kind": "faq", "q": q})
+            for a in ans[n:]:
+                out.append({"text": a, "kind": "sent", "q": q})
+            return out
+    prev_q, prev_row = None, None
+    for s in split_sentences(text):
+        if " | " in s and "|" in text:
+            if not _is_header_row(s):
+                out.append({"text": s, "kind": "row", "prev": prev_row})
+            prev_row = s
+            continue
+        if len(s) > 140 and re.search(r"\s[•◦■▶]\s", s):     # 글머리표가 한 줄로 눌린 문장은 항목별로 쪼갠다(앞머리는 맥락으로 붙임)
+            frags = [f.strip() for f in re.split(r"\s[•◦■▶]\s", s) if len(f.strip()) > 3]
+            lead = frags[0] if len(frags[0]) <= 30 else None
+            for f in (frags[1:] if lead else frags):
+                out.append({"text": f, "kind": "sent", "q": lead or ""})
+            continue
+        if s.endswith("?") or re.search(r"(나요|까요|ㄴ가요|습니까)\??$", s):
+            prev_q = s                      # 질문 문장은 답이 아니다 — 바로 뒤 문장이 그 답
+            continue
+        u = {"text": s, "kind": "sent"}
+        if prev_q:
+            u["q"] = prev_q
+            prev_q = None
+        out.append(u)
+    return out
+
+
+_VERB_TAIL = ("나", "도", "면", "해", "서", "고", "게", "지", "요", "까", "돼", "려", "는", "은", "던", "야", "어")
+
+
+def _verbish(t):
+    ch = t[-1]
+    return t.endswith(_VERB_TAIL) or ("가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 == 8)      # '받을'처럼 ㄹ받침으로 끝나는 꼴
+
+
+def _stem(words, index, event_id):
+    """조사·어미가 붙은 꼴('업체나', '포함돼', '문의해')은 문서에 훨씬 자주 나오는 앞부분('업체', '포함', '문의')으로 바꾼다."""
+    if index is None:
+        return words
+    out = []
+    for t in words:
+        df = index.word_df(t, event_id)
+        for i in range(len(t) - 1, 1, -1):
+            if index.word_df(t[:i], event_id) >= max(3, 5 * df):
+                t = t[:i]
+                break
+        if t not in out and t not in ASK_WORDS:
+            out.append(t)
+    return out
+
+
+def _weights(words, index, event_id):
+    """드문 말(출입증·대관)이 흔한 말(신청·마감)보다 무겁다. 문서에 없거나 거의 없는 활용형('해도', '나면')은 거의 세지 않는다."""
+    w = {}
+    for t in words:
+        df = index.word_df(t, event_id) if index is not None else 1
+        w[t] = 0.12 if (not df or (df <= 2 and _verbish(t))) else 1.0 / (1.0 + math.log1p(df))
+    return w
+
+
+def _cov(words, weights, hay):
+    tot = sum(weights.values()) or 1.0
+    got = sum(weights[t] for t in words if any(v in hay for v in _variants(t)))
+    return got / tot
+
+
+STRONG = re.compile(r"반드시|금지|불가|할 수 없|안 ?됩니다|가능합니다|허용|제공되지 않|지원하지 않")
+
+
+def focus(s, keys, before=60, after=120):
+    """긴 문장에서 핵심어 둘레만 잘라낸다(낱말 경계에서 자르고 잘린 쪽에 … 표시). 핵심어가 없으면 None."""
+    pos = min((s.find(k) for k in keys if k in s), default=-1)
+    if pos < 0:
+        return None
+    a, b = max(0, pos - before), min(len(s), pos + after)
+    if a > 0:
+        sp = s.find(" ", a)
+        a = sp + 1 if 0 <= sp < pos else a
+    if b < len(s):
+        sp = s.rfind(" ", pos, b)
+        b = sp if sp > pos + 20 else b
+    return ("… " if a > 0 else "") + s[a:b].strip() + (" …" if b < len(s) else "")
+
+
+def pick(question, chunks, index=None, event_id=None, limit=3):
+    """→ (intent, [(unit, chunk, score)…]) 점수 높은 순. 첫 항목이 직접 답 후보."""
+    intent, want = intent_of(question)
+    words = _stem(qwords(question), index, event_id)
+    weights = _weights(words, index, event_id)
+    # 핵심어: 질문에서 가장 드문 말(출입증·대관·급배수…). 이 말이 문장이나 그 소제목에 없으면 답 후보가 아니다
+    ranked = sorted((t for t in words if weights[t] > 0.12), key=lambda t: -weights[t])
+    anchor = ranked[0] if ranked else None
+    anchors = set()                                          # 핵심어 후보: 가장 드문 말 둘('유선 인터넷'의 유선·인터넷)
+    for t in ranked[:2]:
+        anchors |= _variants(t)
+    cands = []
+    for rank, c in enumerate(chunks):
+        head = normalize((c.get("heading_path") or "") + " " + (c.get("title") or "")).replace(" ", "").lower()
+        for u in units(c):
+            s = u["text"]
+            if len(s) > 170 and u["kind"] == "sent" and anchor:      # 한 줄로 눌린 긴 덩어리는 핵심어 둘레만 잘라 쓴다(원문 그대로의 일부)
+                w = focus(s, _variants(anchor))
+                if w:
+                    u = dict(u, text=w, clipped=True)
+                    s = w
+            hay = normalize(s + " " + u.get("q", "")).replace(" ", "").lower()
+            prev = normalize(u.get("prev") or "").replace(" ", "").lower()      # 비교표: 바로 윗줄(열 이름)도 맥락
+            if re.search(r"\d{2}", prev):
+                prev = ""                                    # 숫자가 있는 윗줄은 열 이름이 아니라 다른 자료 행이다
+            cov = _cov(words, weights, hay) if words else 0.0
+            cov_ctx = _cov(words, weights, hay + head + prev) if words else 0.0
+            score = cov + (0.8 if prev else 0.35) * (cov_ctx - cov)   # 소제목·문서 제목에만 있는 말은 약하게, 열 이름은 거의 그대로 인정
+            if score <= 0:
+                continue
+            if anchor and not any(v in hay + head + prev for v in anchors):
+                score *= 0.5                                # 핵심어가 문장·소제목 어디에도 없으면 크게 깎는다
+            elif anchor and not any(v in hay for v in anchors):
+                score *= 0.85
+            has_want = want is None or bool(want.search(s))
+            if want is not None:
+                score *= 1.45 if has_want else 0.55
+            if u["kind"] == "row" and s.count(" | ") > 6:
+                score *= 0.7                                # 칸이 뒤섞여 한 줄이 된 표 행
+            if intent in ("yesno", "must") and STRONG.search(s):
+                score *= 1.2
+            if u["kind"] == "faq" or u.get("q"):
+                score *= 1.15
+            if len(s) < 12:
+                score *= 0.3
+            elif len(s) > 260:
+                score *= 0.6                                # 슬라이드가 한 줄로 눌린 덩어리
+            if _NOTE.search(s):
+                score *= 0.25
+            if _JUNK.search(s):
+                score *= 0.15
+            if u.get("clipped"):
+                score *= 0.75
+            score += 0.04 * max(0, 3 - rank)                # 검색 순위가 높은 청크를 조금 우대
+            u = dict(u, has_anchor=bool(anchor) and any(v in hay + prev for v in anchors), has_want=has_want)
+            cands.append((score, u, c))
+    cands.sort(key=lambda x: -x[0])
+    # 금액·기한·연락처처럼 '값'을 묻는 질문의 첫 답은 그 값이 들어 있는 문장이어야 한다
+    if want is not None and cands and not cands[0][1]["has_want"]:
+        alt = next((x for x in cands if x[1]["has_want"] and x[1]["has_anchor"] and x[0] >= cands[0][0] * 0.4), None)
+        if alt:
+            cands.remove(alt)
+            cands.insert(0, (max(alt[0], cands[0][0]), alt[1], alt[2]))
+    out, seen = [], set()
+    for sc, u, c in cands:
+        if out and sc < out[0][2] * 0.62:
+            break
+        key = re.sub(r"\W", "", u["text"])[:40]
+        if key in seen or any(key[:24] in k or k[:24] in key for k in seen):
+            continue
+        if out and anchor and not u.get("has_anchor"):      # '함께 볼 내용'은 핵심어가 문장 안에 있는 것만
+            continue
+        seen.add(key)
+        out.append((u, c, sc))
+        if len(out) == limit:
+            break
+    return intent, out
+
+
+def _clean_cell(c):
+    return re.sub(r"\s+", " ", c.replace("•", "").replace("◦", "")).strip(" ·-")
+
+
+def _column_table(prev, parts, question):
+    """머리행이 구분선 없이 바로 윗줄에 있는 비교표('조립부스 | 알파부스 | …' 아래 '제공내역 | 2.44m | 3.82m | …').
+    열 개수가 정확히 맞을 때만 열 이름을 붙인다(안 맞으면 None — 짐작으로 칸을 맞추지 않는다)."""
+    if not prev:
+        return None
+    heads = [h.strip() for h in prev.split(" | ") if h.strip()]
+    if heads and heads[0] in _HEADER_CELL:
+        heads = heads[1:]
+    if heads and re.search(r"이미지|사진|비고", heads[-1]) and len(heads) == len(parts):
+        heads = heads[:-1]
+    key, vals = parts[0], parts[1:]
+    if len(heads) != len(vals) or len(vals) < 2 or any(len(h) > 14 or re.search(r"\d{3}", h) for h in heads):
+        return None
+    words = qwords(question)
+    hit = [i for i, h in enumerate(heads) if any(w in h.replace(" ", "") or h.replace(" ", "") in w for w in words)]
+    if len(hit) == 1:
+        return f"{heads[hit[0]]} {key}: {_clean_cell(vals[hit[0]])}"
+    return f"{key} — " + " · ".join(f"{h}: {_clean_cell(v)}" for h, v in zip(heads, vals))
+
+
+def contact_snippet(sentence, question):
+    """한 줄로 눌린 연락망 문장에서 질문이 가리키는 '이름 + 전화번호' 조각만 꺼낸다. 못 찾으면 None."""
+    words = qwords(question)
+    best = None
+    for m in re.finditer(r"([가-힣A-Za-z]{2,15})\s*[:(]?\s*((?:\(?0\d{1,2}\)?[\s\-)]*)\d{3,4}\s?-\s?\d{4}(?:\s?[/,~]\s?\d{3,4})*)", sentence):
+        label = m.group(1).strip()
+        n = sum(1 for w in words if w in label.replace(" ", "") or label.replace(" ", "") in w)
+        if n and (best is None or n > best[0]):
+            best = (n, label, m.group(2).strip())
+    return f"{best[1]} ☎ {best[2]}" if best else None
+
+
+def format_row(sentence, chunk, question, intent, prev=None):
+    """표 행 문장을 사람이 읽는 한 줄로. 값은 원문 칸 그대로."""
+    found = _row_of(sentence, tables(chunk.get("text") or ""))
+    parts = [p.strip() for p in sentence.split(" | ")]
+    if not (found and found[0]) and intent != "contact":
+        col = _column_table(prev, parts, question)
+        if col:
+            return col
+    if found:
+        headers, cells = found
+        ctx = parts[0] if parts and parts[0] not in [normalize(c) for c in cells] else None
+    else:
+        headers, cells, ctx = [], parts, None
+    pairs = [(headers[i] if i < len(headers) else "", _clean_cell(c)) for i, c in enumerate(cells)]
+    pairs = [(h, v) for h, v in pairs if v]
+    if len(pairs) > 2 and re.fullmatch(r"\d{1,2}", pairs[0][1]):     # 맨 앞 순번 칸은 뺀다
+        pairs = pairs[1:]
+    if not pairs:
+        return sentence.replace(" | ", " · ")
+    if intent == "contact":
+        phone = next(((h, v) for h, v in pairs if PHONE.search(v)), None)
+        if phone:
+            rest = [(h, v) for h, v in pairs if (h, v) != phone]
+            words = qwords(question)
+            rest.sort(key=lambda hv: -sum(1 for w in words if w in hv[1].replace(" ", "")))
+            label = rest[0][1] if rest else None
+            org = next((v for h, v in rest[1:] if not PHONE.search(v) and len(v) <= 30), None)
+            extra = [v for h, v in rest[1:] if v != org]
+            if label and org:
+                return f"「{label}」 문의는 {org}(☎ {phone[1]})로 하시면 됩니다." + (f" ({' · '.join(extra)})" if extra else "")
+            if label:
+                return f"「{label}」 연락처는 ☎ {phone[1]}입니다."
+    key = pairs[0][1]
+    tail = [(f"{h} {v}" if h and h not in ("비고", "내용", "상세내용") and len(h) <= 12 else v) for h, v in pairs[1:]]
+    lead = f"[{ctx}] " if ctx and ctx not in key else ""
+    return f"{lead}{key} — " + " · ".join(tail) if tail else f"{lead}{key}"
+
+
+def render(unit, chunk, question, intent):
+    s = unit["text"]
+    if unit["kind"] == "row":
+        return format_row(s, chunk, question, intent, unit.get("prev"))
+    if intent == "contact" and len(s) > 60:
+        snip = contact_snippet(s, question)
+        if snip:
+            return snip
+    return s

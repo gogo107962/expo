@@ -772,3 +772,17 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 .raw-now{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);border-top:1px solid var(--line);padding-top:10px}
 .raw-seg{grid-template-columns:1fr 1fr}
 .help-row{display:flex;justify-content:flex-end}
+
+/* [SERVER] 답 먼저: 직접 답은 크게, 근거 문장은 작게 */
+.ans .ans-direct{font-size:15px;font-weight:600;line-height:1.65;color:var(--text)}
+.ans .ans-direct p{margin:0 0 6px}
+.ans .ans-direct ul{font-weight:500;margin:4px 0 6px}
+.ans .ans-more{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--text-2)}
+.ans .ans-more-h{font-size:12px;font-weight:700;color:var(--text-3);margin-bottom:4px;cursor:default}
+.ans details.ans-more>summary{cursor:pointer;list-style:revert}
+.ans .hold.hold-after{margin:10px 0 0}
+/* AI 어시스턴트: 화면 높이에 고정하고 대화만 안에서 스크롤(대화가 늘어도 페이지가 길어지지 않게) */
+.asst{grid-template-rows:minmax(0,1fr);overflow:hidden}
+.asst-main,.asst-list,.ctx{min-height:0}
+.thread{min-height:0;overscroll-behavior:contain;scroll-behavior:smooth}
+.asst-input{flex:none;border-top:1px solid var(--line);background:var(--bg)}

@@ -59,6 +59,26 @@ def test_documents_chunk_page():
     assert call("GET", "/api/page?doc_id=nodoc&page=1")[0] == 404
 
 
+def test_ask_answer_first():
+    """답 먼저: 연락처 표·규칙 판정·사실값으로 만든 직접 답이 맨 앞에 오고, 구어체 질문도 보류하지 않는다."""
+    st, r = call("POST", "/api/ask", {"question": "전시장 대관 문의랑 계약에 대해서 궁금하면 어디에 전화해? 연락처 알려줘", "event_id": "sourcing2026"})
+    first = r["answer"].split("\n")[0]
+    assert st == 200 and r["status"] == "근거 있음" and "전시서비스팀" in first and "02-6000-1112" in first, r["answer"][:200]
+    assert r["direct_kind"] == "quote" and r["citations"][0]["doc_id"] == "coex-exhibition-hall-users-guide"
+    st, r = call("POST", "/api/ask", {"question": "독립부스는 어떤 서류를 꼭 내야 하나요?", "event_id": "sourcing2026"})
+    assert r["direct_kind"] == "rule" and "독립부스 장치공사 신고" in r["answer"] and "EMS" in r["answer"], r["answer"][:300]
+    st, r = call("POST", "/api/ask", {"question": "출입증은 언제까지 신청해야 해?", "event_id": "sourcing2026"})
+    assert r["direct_kind"] == "rule" and r["answer"].startswith("「출입증 신청」은 ") and "마감" in r["answer"]
+    st, r = call("POST", "/api/ask", {"question": "전기 추가하려면 얼마야?", "event_id": "sourcing2026"})
+    assert r["direct_kind"] == "fact" and "60,000원" in r["answer"] and "80,000원" in r["answer"], r["answer"][:300]
+    st, r = call("POST", "/api/ask", {"question": "일반 참가신청 마감일은 언제인가요?", "event_id": "sourcing2026"})
+    assert "10.23" in r["answer"].split("\n\n")[0] and "10.30" in r["answer"].split("\n\n")[0]      # 하나를 고르지 않고 둘 다
+    st, r = call("POST", "/api/ask", {"question": "조립부스에 뭐가 포함돼?", "event_id": "sourcing2026"})
+    assert r["status"] != "확인 필요" and "포함됩니다" in r["answer"].split("\n")[0]
+    for e in r["evidence"]:      # 인용 문장은 근거 청크 원문에 실제로 있어야 한다(잘라 쓴 조각 포함)
+        assert e["cite"] >= 1 and e["sentence"].strip("… ")[:20]
+
+
 def test_ask_grounded_conflict_abstain():
     st, r = call("POST", "/api/ask", {"question": "유선 인터넷 1회선 비용은 얼마인가요?", "event_id": "sourcing2026"})
     assert st == 200 and r["status"] == "근거 있음" and r["citations"] and "150,000" in r["answer"]

@@ -11,13 +11,18 @@ import os
 import re
 import urllib.request
 
+from . import compose
 from .text import split_sentences, tokenize
 
 STOP = {"어떻게", "무엇", "뭐", "되나요", "하나요", "있나요", "인가요", "알려", "주세요", "해야", "하나",
-        "어디", "언제", "얼마", "까지", "우리", "저희", "회사", "제가", "어떤", "무슨", "어느", "무엇인가요", "가능한가요", "부스", "신청", "전시", "참가", "업체", "필요", "경우", "되는", "하는"}
+        "어디", "언제", "얼마", "까지", "우리", "저희", "회사", "제가", "어떤", "무슨", "어느", "무엇인가요", "가능한가요", "부스", "신청", "전시", "참가", "업체", "필요", "경우", "되는", "하는",
+        # 구어체 질문에 붙는 말(문서에 없다고 해서 답을 보류할 이유가 아니다)
+        "궁금", "궁금해", "궁금한", "궁금한데", "아무", "아무나", "뭐가", "뭘", "뭐야", "그냥", "대해", "대해서", "알려줘", "알고", "싶어", "싶은데", "싶어요", "연락처", "전화", "전화번호", "번호"}
+_COLLOQ_TAIL = ("이랑", "랑", "하고", "한테", "이요", "인데", "는데")   # '문의랑', '계약이랑' — 조사 사전에 없는 구어 꼬리
 
 MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "15.0"))        # 청크가 1,000자로 커져 점수대가 올라감(2026-11-09 재조정)
 MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))  # 상위 2개 청크 기준
+DIRECT_MIN = float(os.environ.get("QA_DIRECT_MIN", "0.5"))   # 이 점수 미만이면 '직접 답'이라 하지 않고 '가장 가까운 내용'으로 보여준다
 MIN_COVERAGE_TOP1 = float(os.environ.get("QA_MIN_COVERAGE_TOP1", "0.4"))  # 1위 청크만으로도 핵심어 40%는 있어야 답한다
 
 
@@ -25,6 +30,12 @@ def _content_words(q):
     words = [w for w in re.findall(r"[가-힣a-zA-Z0-9]+", q)]
     out = []
     for w in words:
+        for tail in _COLLOQ_TAIL:
+            if len(w) > len(tail) + 1 and w.endswith(tail):
+                w = w[: -len(tail)]
+                break
+        if w in STOP:
+            continue
         t = tokenize(w)
         if t and t[0] not in STOP and len(t[0]) >= 2:
             out.append(t[0])
@@ -45,7 +56,7 @@ def _coverage(question, text):
     return hit / len(cw)
 
 
-_VERBISH = ("는", "은", "던", "요", "까", "나", "도", "면", "고", "서", "게", "지", "니", "려", "데", "해", "줘", "죠", "어", "야")
+_VERBISH = ("는", "은", "던", "요", "까", "나", "도", "면", "고", "서", "게", "지", "니", "려", "데", "해", "줘", "죠", "어", "야", "돼", "됨", "됐", "함")
 
 
 def _ends_with_rieul(w):
@@ -77,6 +88,9 @@ def _missing_terms(index, question, event_id=None):
             continue
         # 복합어는 구성 어절 bigram이 어절로 존재하면 통과시키지 않는다(엄격) — 단, 3자 이상 접두 어절이 있으면 통과('참가업체'→'참가')
         if len(w) >= 4 and any(index.word_df(w[:i], event_id) for i in range(3, len(w))):
+            continue
+        # 두 낱말을 붙여 쓴 복합어('야간작업' = 야간 + 작업): 두 조각이 모두 문서에 있으면 없는 단어가 아니다
+        if len(w) >= 4 and any(index.word_df(w[:i], event_id) and index.word_df(w[i:], event_id) for i in range(2, len(w) - 1)):
             continue
         missing.append((w, "다른 행사" if glob else None))
     return missing
@@ -235,19 +249,39 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     except Exception as e:  # 네트워크·키 오류 시 추출형으로 대체
         text, mode = None, f"extractive (LLM 오류: {type(e).__name__})"
 
-    picked = _pick_sentences(question, used)
-    evidence = [{"sentence": s, **_cite(c)} for s, c in picked]
+    # 답 먼저: 질문 유형에 맞는 문장·표 행·FAQ 답을 맨 위에 올리고, 나머지는 '함께 볼 내용'으로 붙인다(문장은 원문 그대로).
+    # 답 문장은 검색 상위 5개 청크에서 고르고, 출처 번호는 실제로 인용한 청크부터 매긴다
+    pool = used + [h for h in hits[:5] if h not in used]
+    intent, picked = compose.pick(question, pool, index, event_id)
+    citations, seen = [], {}
+    for c in [c for _, c, _ in picked] + used:
+        key = (c["doc_id"], c["page"])
+        if key not in seen and len(citations) < 4:
+            seen[key] = len(citations) + 1
+            citations.append(_cite(c) | {"score": c["score"]})
+
+    def num(c):
+        return seen.get((c["doc_id"], c["page"]), 1)
+
+    evidence = [{"sentence": u["text"], "display": compose.render(u, c, question, intent), "cite": num(c), **_cite(c)} for u, c, _ in picked]
+    direct = None
+    if picked and picked[0][2] >= DIRECT_MIN:
+        direct = evidence[0]["display"]
     if text is None:
-        text = "공식 문서에서 찾은 내용입니다.\n" + "\n".join(f"• {s} [{_label(c)}]" for s, c in picked)
+        if direct:
+            text = f"{direct} [{evidence[0]['cite']}]"
+            more = evidence[1:]
+            if more:
+                text += "\n\n함께 확인할 내용\n" + "\n".join(f"• {e['display']} [{e['cite']}]" for e in more)
+        elif evidence:
+            text = "질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.\n" + "\n".join(f"• {e['display']} [{e['cite']}]" for e in evidence)
+        else:
+            text = "관련 문서는 찾았지만 질문에 답하는 문장을 고르지 못했어요. 아래 근거 문서를 열어 확인해 주세요."
         if related:
             text += "\n\n⚠ 이 항목은 문서 안에서 날짜가 서로 다르게 적혀 있습니다. 어느 쪽이 맞는지 임의로 고르지 않으니 사무국에 확인하세요."
 
     status = "사무국 확인 필요" if related else "근거 있음"
-    citations, seen = [], set()
-    for c in used:
-        key = (c["doc_id"], c["page"])
-        if key not in seen:
-            seen.add(key)
-            citations.append(_cite(c) | {"score": c["score"]})
     return {"status": status, "mode": mode, "answer": text, "evidence": evidence, "citations": citations,
-            "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2)}}
+            "direct": direct, "intent": intent,
+            "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2),
+                                            "pick_score": round(picked[0][2], 2) if picked else 0}}
