@@ -589,7 +589,7 @@
     var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>체크하면 대시보드에 바로 반영돼요. 항목을 누르면 세부 내용이 열려요.</p></div><a class="btn sm" href="#home">' + ic('cal', ' width="15" height="15"') + '달력은 대시보드에서</a></div>'
       + utabs([['all', '전체', openAll.length], ['mine', '내 할 일', openAll.filter(function (t) { return t.owner === D.user.name; }).length], ['week', '7일 내 마감', openAll.filter(function (t) { return days(t.due) <= 7; }).length]], schedFilter, 'sf');
     h += '<section><div class="card"><div class="card-h"><h2>체크리스트</h2><span class="muted tnum">' + done.length + ' / ' + list.length + ' 완료</span></div><div class="card-b">'
-      + (open.length ? '<div class="stg-list">' + STAGES.map(function (sg) { return stageBox(sg, open.filter(function (t) { return stageOf(t) === sg.k; })); }).join('') + '</div>' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
+      + stageCards(open, done)
       + '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') + '</div></div></section>';
     return h;
   }
@@ -603,6 +603,28 @@
     var id = String(t.id || '').replace(/^srv-/, '');
     for (var i = 0; i < 2; i++) { var s = STAGES[i]; if (s.ids.indexOf(id) >= 0 || (!t.srv && s.re.test(t.title || ''))) return s.k; }
     return 'docs';
+  }
+  /* 2026-11-10 사용자 요청: 단계 박스를 Library 출처 탭처럼 카드 3개로. 카드를 누르면 그 단계 체크리스트가 아래로 펼쳐지고,
+     「접기」나 같은 카드를 다시 누르면 카드만 남는다. 넓은 화면은 카드 줄 아래, 좁은 화면(한 줄씩)은 누른 카드 바로 아래에 펼친다 */
+  var schStage = null;
+  function stageCards(open, done) {
+    var sel = STAGES.filter(function (sg) { return sg.k === schStage; })[0];
+    var h = '<div class="stg-cards">' + STAGES.map(function (sg, i) {
+      var n = open.filter(function (t) { return stageOf(t) === sg.k; }).length, d = done.filter(function (t) { return stageOf(t) === sg.k; }).length;
+      var ph = (ex().phases || []).filter(function (p) { return p.name === sg.phase; })[0], on = sg.k === schStage;
+      return '<button class="stg-card ' + sg.k + (on ? ' on' : '') + '" data-stg="' + sg.k + '" aria-expanded="' + on + '" aria-controls="stg-panel" style="order:' + (i * 2 + 1) + '">'
+        + '<span class="stg-ic">' + ic(sg.icon, ' width="16" height="16"') + '</span>'
+        + '<span class="stg-tx"><b>' + sg.t + '</b><small>' + (ph ? esc(ph.date) + (ph.state === 'now' ? ' · 지금 단계' : ph.state === 'done' ? ' · 지난 단계' : '') : '준비 단계') + '</small></span>'
+        + '<span class="stg-cnt"><b class="tnum">' + n + '</b><small>남음' + (d ? ' · 완료 ' + d : '') + '</small></span>'
+        + '<span class="stg-chev">' + ic('chev', ' width="16" height="16"') + '</span></button>';
+    }).join('');
+    if (sel) {
+      var i = STAGES.indexOf(sel), items = open.filter(function (t) { return stageOf(t) === sel.k; });
+      h += '<section id="stg-panel" class="stg-panel ' + sel.k + '" style="--mo:' + (i * 2 + 2) + '" aria-label="' + sel.t + ' 체크리스트">'
+        + '<div class="stg-ph"><b>' + sel.t + '</b><span class="stg-n tnum">' + items.length + '건</span><button class="btn sm ghost" data-stg="" aria-label="' + sel.t + ' 체크리스트 접기">접기<span class="stg-up">' + ic('chev', ' width="14" height="14"') + '</span></button></div>'
+        + (items.length ? items.map(todoRow).join('') : '<p class="muted" style="font-size:12.5px;margin:10px 4px">' + (open.length ? '이 단계의 남은 할 일이 없어요.' : '조건에 맞는 할 일이 없어요. 모두 끝냈거나 다른 담당자의 일이에요.') + '</p>') + '</section>';
+    }
+    return h + '</div>' + (sel ? '' : '<p class="muted stg-hint">카드를 누르면 그 단계의 체크리스트가 펼쳐져요.</p>');
   }
   function stageBox(sg, open) {
     var ph = (ex().phases || []).filter(function (p) { return p.name === sg.phase; })[0];
@@ -1987,6 +2009,7 @@
     if (ds.ownsave) { var sel = document.querySelector('input[name=own]:checked'), oc = chatById(ds.ownsave); if (sel && oc) { oc.owner = sel.value; save(); } closeDrawer(); paintThreads(); toast('담당자를 ' + (sel ? sel.value : '') + '님으로 바꿨어요.'); return; }
     if (ds.xp) { var bx = t.closest('.xpbox'); if (bx) { var op = !bx.classList.contains('open'); bx.classList.toggle('open', op); t.setAttribute('aria-expanded', String(op)); } return; }
     if (ds.sf) { schedFilter = ds.sf; render(); return; }
+    if (ds.stg != null) { schStage = ds.stg && ds.stg !== schStage ? ds.stg : null; render(); var pn = ds.stg && document.getElementById('stg-panel'); if (pn && pn.getBoundingClientRect().top > innerHeight - 120) pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (!schStage) { var c = document.querySelector('[data-stg="' + ds.stg + '"]') || document.querySelector('.stg-cards'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); } return; }
     if (ds.subf) { subFilter = ds.subf; render(); return; }
     if (ds.lf) { libFilter = ds.lf; render(); return; }
     if (ds.lsrc) { libSrc = ds.lsrc; libFilter = 'all'; render(); return; }
@@ -2066,7 +2089,7 @@
     else if (a === 'menu') { $('#side').classList.toggle('open'); }
     else if (a === 'sidetg') { S.sideMini = !S.sideMini; save(); $('.app').classList.toggle('side-mini', S.sideMini); t.setAttribute('aria-label', S.sideMini ? '사이드바 펴기' : '사이드바 접기'); t.title = t.getAttribute('aria-label'); t.setAttribute('aria-expanded', String(!S.sideMini)); }
     else if (a === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); if (mapRedraw) mapRedraw(); }
-    else if (a === 'logout') { libSrc = null; S.role = null; save(); history.replaceState(null, '', location.pathname); render(); }
+    else if (a === 'logout') { libSrc = null; schStage = null; S.role = null; save(); history.replaceState(null, '', location.pathname); render(); }
     else if (a === 'mclose') closeDrawer();
     else if (a === 'inquiry') inquiryModal();
     else if (a === 'iqsend') { var v = $('#iq-text').value.trim(); if (!v) { $('#iq-text').focus(); return; } S.sent.push({ id: 's' + Date.now(), co: '㈜한빛로보틱스', who: '김서윤', at: nowStr(), q: v, ask: v, st: 'new' }); logPush('문의 등록 · ㈜한빛로보틱스'); save(); closeDrawer(); toast('주최사 문의함에 보냈어요. 주최사로 로그인하면 확인할 수 있어요.'); }

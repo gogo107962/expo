@@ -46,3 +46,7 @@ python -m backend.devserver          # 또는 uvicorn backend.app:app
 
 미반영: 대화 3줄 요약(Q11 b — LLM 키 결정 뒤 AI 요약으로).
 서버 추가: `GET/POST /api/my_tasks`, `DELETE /api/my_tasks/{id}?session=&event_id=` (store `my_tasks` 테이블, 테스트 `test_my_tasks`).
+
+### 2026-11-10 · 세부 일정표 단계 카드
+- 체크리스트의 준비 단계 3개(참가신청 마감 / 부대시설·잔금 / 서류·점검)를 Library 출처 탭과 같은 카드 3장으로 바꿨어요. 카드에는 단계 기간과 남은 건수가 보여요.
+- 카드를 누르면 그 단계 체크리스트가 아래로 펼쳐지고, 「접기」나 같은 카드를 다시 누르면 카드만 남아요. 넓은 화면은 카드 줄 아래, 좁은 화면(640px 이하)은 누른 카드 바로 아래에 펼쳐져요.
