@@ -1,0 +1,24 @@
+# Render 무료 배포 설정 (Blueprint). GitHub main 에 push 하면 자동으로 다시 배포된다.
+#   - 무료 플랜(plan: free): 0.1 CPU · 512MB. 15분쯤 아무도 안 쓰면 잠들고, 다음 접속 때 깨어나는 데 1분 안팎 걸린다.
+#   - 디스크는 임시: 재배포·재시작하면 To-Do·질문 기록·공지·업로드(expoflow.db, data/uploaded)가 처음 상태로 돌아간다.
+#   - 원문 PDF(data/originals)는 저장소에 없으므로 배포본 Library에는 '원문 파일' 버튼이 없다(출처 링크만).
+#   - 관리자 화면(/admin/)은 ADMIN_PASSWORD(자동 생성 — Render 대시보드 Environment 에서 확인)로 잠근다. 아이디는 아무거나.
+services:
+  - type: web
+    name: expo-flow-ai
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: expo-flow-ai
+    buildCommand: pip install -r requirements.txt && python -m backend.pipeline.build_db
+    startCommand: python -m backend.devserver
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: HOST
+        value: 0.0.0.0
+      - key: ADMIN_PASSWORD
+        generateValue: true

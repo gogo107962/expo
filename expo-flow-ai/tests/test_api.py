@@ -234,6 +234,27 @@ def test_misc():
     if linked:   # data/originals 가 연결된 환경이면 PDF가 inline으로 내려와야 한다
         with urllib.request.urlopen(BASE + "/api/documents/" + urllib.parse.quote(linked[0]["doc_id"]) + "/file", timeout=20) as r:
             assert r.status == 200 and r.headers.get("Content-Disposition", "").startswith(("inline", "attachment"))
+    # 관리자 보호: ADMIN_PASSWORD 가 있으면 관리자 화면·관리 API는 401, 비밀번호를 주면 통과, 참가사 API는 그대로
+    import base64
+    os.environ["ADMIN_PASSWORD"] = "t3st-pw"
+    try:
+        for path in ("/admin/", "/api/questions", "/api/ask_log"):
+            try:
+                urllib.request.urlopen(BASE + path, timeout=10)
+                raise AssertionError("401이어야 함: " + path)
+            except urllib.error.HTTPError as e:
+                assert e.code == 401 and "Basic" in e.headers.get("WWW-Authenticate", ""), path
+        req = urllib.request.Request(BASE + "/api/questions", headers={"Authorization": "Basic " + base64.b64encode(b"admin:t3st-pw").decode()})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            assert r.status == 200
+        req = urllib.request.Request(BASE + "/api/questions", headers={"Authorization": "Basic " + base64.b64encode(b"admin:wrong").decode()})
+        try:
+            urllib.request.urlopen(req, timeout=10); raise AssertionError("틀린 비밀번호는 401")
+        except urllib.error.HTTPError as e:
+            assert e.code == 401
+        assert call("GET", "/api/notices?event_id=sourcing2026")[0] == 200 and call("GET", "/api/health")[0] == 200
+    finally:
+        del os.environ["ADMIN_PASSWORD"]
     with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 첫 화면은 /desk/ 로 이동(EXPO DESK 연결판)
         assert r.status == 200 and r.url.endswith("/desk/") and b"api.js" in r.read()
     with urllib.request.urlopen(BASE + "/legacy/", timeout=10) as r:  # 초기 프로토타입 보존

@@ -29,12 +29,22 @@ from .core.service import ROOT, Service
 log = logging.getLogger("expoflow")
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
-app = FastAPI(title="EXPO FLOW AI", version="0.3",
+app = FastAPI(title="EXPO FLOW AI", version="0.9",
               description="전시 참가기업을 위한 공식 규정 기반 업무지원·사전점검 Assistant API. 모든 답변은 출처를 붙이고, 근거가 없으면 보류한다.")
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173").split(","),
                    allow_methods=["*"], allow_headers=["*"])
 svc = Service()
 FRONT = os.path.join(ROOT, "frontend")
+
+
+@app.middleware("http")
+async def admin_guard(request: Request, call_next):
+    """ADMIN_PASSWORD 가 있으면 관리자 화면·관리 API는 HTTP Basic 인증(비밀번호만 확인). devserver와 같은 규칙을 쓴다."""
+    from .devserver import admin_ok, is_admin_path
+    if is_admin_path(request.method, request.url.path) and not admin_ok(request.headers.get("authorization")):
+        return JSONResponse({"error": "관리자 비밀번호가 필요합니다.", "detail": None}, status_code=401,
+                            headers={"WWW-Authenticate": 'Basic realm="EXPO FLOW AI admin", charset="UTF-8"'})
+    return await call_next(request)
 
 
 # ---------- 오류 → JSON ----------

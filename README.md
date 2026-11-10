@@ -26,6 +26,10 @@ python -m backend.devserver             # http://127.0.0.1:8000   (설치 없음
 - FastAPI로 띄우려면 `pip install -r requirements.txt` 후 `uvicorn backend.app:app --reload` (API 문서 `/docs`)
 - 초기 프로토타입만 보려면 저장소 루트에서 `node preview.cjs` → http://127.0.0.1:4173
 
+## 팀 공유 링크 (무료 배포)
+
+`main`에 push하면 Render 무료 웹 서비스로 자동 배포된다(설정 `render.yaml`). 처음 한 번 연결하는 방법과 한계는 [`expo-flow-ai/docs/DEPLOY.md`](expo-flow-ai/docs/DEPLOY.md).
+
 ## 핵심 기능 3가지
 
 1. **제출 전 점검** — 참가 조건으로 필요한 제출 항목·마감·참고 견적·관련 서식. 마감이 문서마다 다르면 날짜를 고르지 않고 후보와 출처를 보여준다.

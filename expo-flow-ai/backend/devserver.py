@@ -78,6 +78,37 @@ ROUTES = [
 ]
 
 
+# ---- 관리자 보호: 환경변수 ADMIN_PASSWORD 가 있으면(공개 배포) 관리자 화면·관리 API는 HTTP Basic 인증을 요구한다.
+#      로컬에서 변수 없이 띄우면 전처럼 열려 있다. 아이디는 아무거나, 비밀번호만 본다.
+_ADMIN_API = [
+    ("POST", r"/api/documents/upload"), ("GET", r"/api/documents/uploads"), ("DELETE", r"/api/documents/uploads/[^/]+"),
+    ("POST", r"/api/notices"), ("GET", r"/api/questions"), ("GET", r"/api/questions/\d+/draft"),
+    ("POST", r"/api/questions/\d+/approve"), ("GET", r"/api/ask_log"),
+]
+
+
+def is_admin_path(method, path):
+    if path == "/admin" or path.startswith("/admin/"):
+        return True
+    return any(m == method and re.fullmatch(pat, path) for m, pat in _ADMIN_API)
+
+
+def admin_ok(auth_header):
+    """ADMIN_PASSWORD 가 없으면 항상 통과. 있으면 Authorization: Basic 의 비밀번호가 같아야 한다."""
+    pw = os.environ.get("ADMIN_PASSWORD")
+    if not pw:
+        return True
+    if not auth_header or not auth_header.lower().startswith("basic "):
+        return False
+    try:
+        import base64
+        import hmac
+        given = base64.b64decode(auth_header[6:].strip()).decode("utf-8", "replace").split(":", 1)[-1]
+        return hmac.compare_digest(given.encode(), pw.encode())
+    except Exception:
+        return False
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stderr.write("%s %s\n" % (self.command, self.path))
@@ -98,6 +129,15 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         p = unquote(u.path)
+        if is_admin_path(method, p) and not admin_ok(self.headers.get("Authorization")):
+            body = json.dumps({"error": "관리자 비밀번호가 필요합니다.", "detail": None}, ensure_ascii=False).encode("utf-8")
+            self.send_response(401)
+            self.send_header("WWW-Authenticate", 'Basic realm="EXPO FLOW AI admin", charset="UTF-8"')
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         try:
             if method == "POST" and p == "/api/documents/upload":
                 return self._upload()
@@ -205,22 +245,25 @@ def serve(port, host="127.0.0.1"):
 
 def main():
     port = int(os.environ.get("PORT", "8000"))
+    host = os.environ.get("HOST", "127.0.0.1")       # 배포 환경(Render 등)에서는 HOST=0.0.0.0
+    hosted = host != "127.0.0.1" or bool(os.environ.get("RENDER"))
     st = get_service().health()
     kd = st.get("knowledge_db", {})
-    print(f"EXPO FLOW AI devserver v{st.get('version')}  ·  지식 DB 문서 {kd.get('documents')} · 청크 {kd.get('chunks')}  ·  LLM: {get_service().stats()['llm']}")
-    print(f"  참가사 화면(EXPO DESK)  http://127.0.0.1:{port}/desk/     ← 첫 화면(/ 로 열어도 여기로 이동)")
-    print(f"  관리자                  http://127.0.0.1:{port}/admin/")
-    print(f"  초기 프로토타입(v0.x)   http://127.0.0.1:{port}/legacy/")
+    base = os.environ.get("RENDER_EXTERNAL_URL") or f"http://127.0.0.1:{port}"
+    print(f"EXPO FLOW AI devserver v{st.get('version')}  ·  지식 DB 문서 {kd.get('documents')} · 청크 {kd.get('chunks')}  ·  LLM: {get_service().stats()['llm']}", flush=True)
+    print(f"  참가사 화면(EXPO DESK)  {base}/desk/     ← 첫 화면(/ 로 열어도 여기로 이동)")
+    print(f"  관리자                  {base}/admin/" + ("   (ADMIN_PASSWORD 필요)" if os.environ.get("ADMIN_PASSWORD") else ("   [경고] 공개 배포인데 ADMIN_PASSWORD 가 없어 관리자 화면이 열려 있습니다" if hosted else "")))
+    print(f"  초기 프로토타입(v0.x)   {base}/legacy/")
     n_orig = len(get_service().originals())
-    print(f"  원문 파일(PDF 등) 연결 {n_orig}건" + ("" if n_orig >= 20 else "  ← Library '원문 열기'를 쓰려면: python scripts\\link_originals.py  (Downloads의 OneDrive zip을 풀지 않고 찾아 연결)"))
-    print("  끄기: Ctrl + C")
-    if os.environ.get("NO_BROWSER") != "1":
+    print(f"  원문 파일(PDF 등) 연결 {n_orig}건" + ("" if n_orig >= 20 or hosted else "  ← Library '원문 열기'를 쓰려면: python scripts\\link_originals.py  (Downloads의 OneDrive zip을 풀지 않고 찾아 연결)"))
+    print("  끄기: Ctrl + C", flush=True)
+    if not hosted and os.environ.get("NO_BROWSER") != "1":
         try:
             import webbrowser
             webbrowser.open(f"http://127.0.0.1:{port}/desk/")
         except Exception:
             pass
-    serve(port).serve_forever()
+    serve(port, host).serve_forever()
 
 
 if __name__ == "__main__":
