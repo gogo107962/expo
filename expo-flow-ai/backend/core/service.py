@@ -521,6 +521,28 @@ class Service:
         self.store.set_todo(session, event_id, item_id, bool(done), (note or "")[:300] or None)
         return {"ok": True, "items": self.store.todos(session, event_id)}
 
+    # 내 일정: 사용자가 달력에 직접 넣은 일(세션별). 공식 마감·제출 상태와는 별개다.
+    def my_tasks(self, session, event_id):
+        self._event(event_id)
+        session = self._text(session, "session", 64)
+        return {"session": session, "event_id": event_id, "items": self.store.my_tasks(session, event_id)}
+
+    def add_my_task(self, session, event_id, date, title):
+        self._event(event_id)
+        session = self._text(session, "session", 64)
+        title = self._text(title, "title", 80)
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(date or "")):
+            raise BadRequest("date는 YYYY-MM-DD 형식이어야 합니다.", {"date": date})
+        new_id = self.store.add_my_task(session, event_id, date, title)
+        return {"ok": True, "id": new_id, "items": self.store.my_tasks(session, event_id)}
+
+    def delete_my_task(self, session, event_id, task_id):
+        self._event(event_id)
+        session = self._text(session, "session", 64)
+        if not self.store.delete_my_task(session, event_id, int(task_id)):
+            raise NotFound("일정이 없습니다.", {"id": task_id})
+        return {"ok": True, "items": self.store.my_tasks(session, event_id)}
+
     def feedback(self, log_id, feedback, note=None):
         if feedback not in ("ok", "wrong", "partial"):
             raise BadRequest("feedback는 ok / wrong / partial 중 하나여야 합니다.", {"feedback": feedback})
