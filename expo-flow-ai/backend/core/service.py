@@ -356,6 +356,36 @@ class Service:
                 latest[key] = {"run_id": r["run_id"], "at": r["at"], **sm}
         return sorted(latest.values(), key=lambda x: (x["event"] or "", x["set"] or ""))
 
+    def facts(self, event_id=None, q=None, kind=None, origin=None, limit=300):
+        """사실값(단가·마감·규격 등) 목록. 규칙 파일 값·팀 정형 속성·표 추출값을 한 표로. 충돌에 묶인 값은 conflict_id를 붙인다."""
+        if event_id:
+            self._event(event_id)
+        scopes = [event_id, "coex"] if event_id else None
+        sql = "SELECT f.*, (SELECT group_concat(conflict_id) FROM conflict_facts cf WHERE cf.fact_id=f.fact_id) AS conflict_ids FROM facts f"
+        where, args = [], []
+        if scopes:
+            where.append("f.event_scope IN (?,?)"); args += scopes
+        if kind:
+            where.append("f.kind=?"); args.append(self._text(kind, "kind", 20))
+        if origin:
+            where.append("f.origin=?"); args.append(self._text(origin, "origin", 30))
+        if q:
+            q = self._text(q, "검색어", 100)
+            for w in q.split():
+                where.append("(f.topic LIKE ? OR f.value_raw LIKE ? OR f.quote LIKE ? OR f.ref_title LIKE ?)"); args += [f"%{w}%"] * 4
+        if where:
+            sql += " WHERE " + " AND ".join(where)
+        sql += " ORDER BY f.event_scope, f.kind, f.topic, f.fact_id"
+        rows = self.db.q(sql, *args)
+        kinds = {}
+        origins = {}
+        for r in rows:
+            kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
+            origins[r["origin"]] = origins.get(r["origin"], 0) + 1
+        return {"total": len(rows), "kinds": kinds, "origins": origins,
+                "rows": [{k: r[k] for k in ("fact_id", "event_scope", "topic", "kind", "value_raw", "value_norm", "unit", "doc_id", "ref_title", "loc", "quote", "validation_status", "origin", "conflict_ids")}
+                         for r in rows[:int(limit)]]}
+
     # ----- 사무국 -----
     def questions(self, status=None):
         return self.store.list_questions(status)

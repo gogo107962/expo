@@ -737,6 +737,11 @@ class Build:
                          doc_id=s.get("doc_id") if s.get("doc_id") in self.doc_ids else None, ref_key=None, ref_title=s.get("title"),
                          loc=s.get("loc"), quote=s.get("quote"), validation_status="원문 인용 있음", origin="rules")
                 self.add("conflict_facts", conflict_id=cid, fact_id=fid)
+        for x in r.get("facts", []):   # 충돌이 아닌 코엑스 공통 단일 사실값(ExBox 요금·규격 등)
+            self.add("facts", fact_id=f"coex:{x['id']}", event_scope="coex", topic=x["topic"], kind=x["kind"], value_raw=x["value"],
+                     value_norm=x.get("value_norm"), unit=x.get("unit"), doc_id=x.get("doc_id") if x.get("doc_id") in self.doc_ids else None,
+                     ref_key=None, ref_title=next((d["title"] for d in self.rows["documents"] if d["doc_id"] == x.get("doc_id")), None),
+                     loc=str(x["loc"]) if x.get("loc") is not None else None, quote=x.get("quote"), validation_status="원문 인용 있음", origin="rules")
 
     # ------------------------------------------------------------ 10. forms
     def load_forms(self):

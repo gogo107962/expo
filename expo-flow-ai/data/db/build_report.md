@@ -1,4 +1,4 @@
-# expo.db 빌드 리포트 (2026-11-10 17:08:33)
+# expo.db 빌드 리포트 (2026-11-10 17:19:11)
 
 | 테이블 | 행 수 |
 |---|---|
@@ -8,7 +8,7 @@
 | conditions | 28 |
 | requirement_items | 38 |
 | evidence | 69 |
-| facts | 363 |
+| facts | 382 |
 | conflicts | 27 |
 | conflict_facts | 97 |
 | forms | 36 |
@@ -22,7 +22,7 @@
 사람 전사 청크: 128
 문서 출처별: {'coex_md': 13, 'manifest': 130, 'raw_json': 2, 'aisap_demo': 19, 'team_v13': 23, 'homepage_page': 34, 'homepage_post': 5}
 행사별 문서: {'coex': 40, 'sourcing2026': 144, 'sourcing2025': 25, 'foodweek2026': 3, 'aiot2026': 1, 'alltt2026': 1, 'cafeshow2026': 1, 'coffeexpo2026': 1, 'franchise86': 1, 'frieze2026': 1, 'illust2026': 1, 'incos': 1, 'interbattery': 1, 'kes2026': 1, 'khf': 1, 'kimes2027': 1, 'sibf2026': 1, 'siif2026': 1}
-사실값 출처별: {'rules': 98, 'team_v13': 185, 'structured': 34, 'rental_table': 46} (팀 정형 속성 190개 중 연락처·담당자 15개 제외)
+사실값 출처별: {'rules': 117, 'team_v13': 185, 'structured': 34, 'rental_table': 46} (팀 정형 속성 190개 중 연락처·담당자 15개 제외)
 
 ## 점검
 
@@ -33,7 +33,7 @@
 | 3 | 청크 없는 문서 | 경고 | 16개 ['sourcing2026-manual-09', 'sourcing2026-manual-10', 'sourcing2026-manual-11', 'sourcing2026-manual-14', 'sourcing2026-manual-15', 'sourcing2026-manual-16'] |
 | 4 | 코엑스 md → 청크 글자 보존율 ≥ 90% | 통과 | coex-construction-safety-training 101%; coex-eco-friendly-event-guide 102%; coex-emergency-manual 100%; coex-exbox-logistics-manual 100%; coex-exhibition-hall-users-guide 100%; coex-facility-operation-rules 106%; coex-floor-diagrams-2d 103%; coex-hall-rental-rates-2026 103%; coex-media-gate-manual 100%; coex-service-partner-manual 100%; coex-venue-guide-2025 100%; coex-water-supply-drainage-precautions 104%; seoul-mice-esg-guideline 105% |
 | 5 | 참조 무결성(superseded_by·event_scope·conflict_facts) | 통과 | superseded [], scope [], conflict_facts 0 |
-| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 66/66, facts 320/320 |
+| 6 | 근거·사실값 인용이 원문에 있음 | 통과 | evidence 66/66, facts 339/339 |
 | 7 | OCR 청크 검색 제외 | 통과 | 0개 |
 | 8 | 조건식 키가 conditions에 있음 | 통과 | 없는 키 0개 [] |
 | 9 | 검색 대상 중복 청크 | 경고 | 1개를 검색 제외 처리 [('sourcing2026-manual-50#005', 'sourcing2026-manual-50#004')] |

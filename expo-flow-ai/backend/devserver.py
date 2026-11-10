@@ -58,6 +58,7 @@ ROUTES = [
     ("GET", r"/api/forms", lambda s, g, q, b: s.forms(q.get("event_id"), q.get("item_id"))),
     ("GET", r"/api/stats", lambda s, g, q, b: s.stats()),
     ("GET", r"/api/eval", lambda s, g, q, b: s.eval_summary()),
+    ("GET", r"/api/facts", lambda s, g, q, b: s.facts(q.get("event_id"), q.get("q"), q.get("kind"), q.get("origin"), _int(q.get("limit") or "300", "limit"))),
     ("GET", r"/api/items", lambda s, g, q, b: s.items(q.get("event_id"))),
     ("GET", r"/api/conditions", lambda s, g, q, b: s.conditions(q.get("event_id"))),
     ("GET", r"/api/questions", lambda s, g, q, b: s.questions(q.get("status"))),

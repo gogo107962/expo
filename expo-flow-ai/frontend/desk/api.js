@@ -56,13 +56,15 @@
       else if (r.status !== '근거 있음') { hold = (r.answer || '').split('\n')[0]; holdKind = 'none'; steps.push(['답을 확정하지 않았어요', r.question_id ? '사무국 질문함 #' + r.question_id + '에 전달' : '보류']); }
       var answerText = r.answer || '';
       if (holdKind === 'none') answerText = answerText.split('\n').slice(1).join('\n').trim() || '행사별 규정이면 주최사 사무국에, 시설·현장 문의는 코엑스 홀매니저실에 확인해 주세요. 이 질문은 사무국 질문함에 전달됐어요.';
+      answerText = answerText.split('\n').map(function (ln) { return /^[•\-] /.test(ln) && ln.indexOf(' | ') > 0 ? ln.replace(/ \| /g, ' · ') : ln; }).join('\n'); /* 표 행 근거는 칸 구분을 ·로 */
       var body = API.esc(answerText).replace(/\[(\d+)\]/g, function (m, n) { return '[' + n + ']'; }).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
       var html = '<p>' + body + '</p>';
       if (r.conflicts && r.conflicts.length) {
         html += r.conflicts.map(function (c) {
           return '<div class="conf"><b>' + API.esc(c.topic || '') + '</b> · <span class="muted">' + API.esc(c.status || '사무국 확인 필요') + '</span><table class="conf-t"><thead><tr><th>값</th><th>출처</th><th>원문</th></tr></thead><tbody>'
             + (c.sources || []).map(function (s) { return '<tr><td><b>' + API.esc(s.value || '') + '</b></td><td>' + API.esc(s.title || s.doc_id || '') + (s.loc ? ' · ' + API.esc(String(s.loc)) : '') + '</td><td class="muted">' + API.esc((s.quote || '').slice(0, 80)) + '</td></tr>'; }).join('')
-            + '</tbody></table>' + (c.note ? '<div class="muted" style="font-size:12px">' + API.esc(c.note) + '</div>' : '') + '</div>';
+            + '</tbody></table>' + (c.note ? '<div class="muted" style="font-size:12px">' + API.esc(c.note) + '</div>' : '')
+            + (c.team_confirms ? '<div class="muted" style="font-size:12px">팀 수집본에서도 같은 값 ' + c.team_confirms + '건 확인(교차검증)</div>' : '') + '</div>';
         }).join('');
       }
       if (r.related_items && r.related_items.length) {

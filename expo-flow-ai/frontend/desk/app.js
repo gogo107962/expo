@@ -509,6 +509,7 @@
     var o = { category: LIB.category || null, q: LIB.q || null };
     Promise.all([LIB.summary ? Promise.resolve(LIB.summary) : EXPO_API.library(), EXPO_API.docs(o), EXPO_API.docsCoex(o)]).then(function (r) {
       LIB.summary = r[0]; var ids = {}; LIB.docs = r[1].concat(r[2]).filter(function (d) { if (ids[d.doc_id]) return false; ids[d.doc_id] = 1; return true; }); LIB.busy = false;
+      if (LIB.q) { LIB.docs = LIB.docs.map(function (d, i) { return [d.match ? 1 : 0, i, d]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }); } /* 제목·주제가 맞는 문서(행사·코엑스 모두)를 본문 검색 결과보다 앞에 */
       if (route() === 'library') { var had = document.activeElement && document.activeElement.id === 'lib-q'; render(); if (had) { var el = $('#lib-q'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } } }
     }).catch(function () { LIB.busy = false; LIB.docs = []; if (route() === 'library') render(); });
   }

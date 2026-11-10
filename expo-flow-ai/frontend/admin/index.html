@@ -31,7 +31,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px}pre{white-sp
 </head>
 <body>
 <header><b>EXPO FLOW AI · 관리자</b><span class="pill" id="h-status">연결 확인 중…</span><span class="muted" id="h-sub"></span>
-<nav><a href="#status" class="on">현황</a><a href="#upload">로우데이터</a><a href="#notice">공지</a><a href="#inbox">질문함</a><a href="#log">질문-답변 기록</a><a href="#eval">평가</a><a href="#docs">문서 목록</a><a href="/desk/" style="color:var(--accent)">참가사 화면 ↗</a></nav></header>
+<nav><a href="#status" class="on">현황</a><a href="#upload">로우데이터</a><a href="#notice">공지</a><a href="#inbox">질문함</a><a href="#log">질문-답변 기록</a><a href="#eval">평가</a><a href="#facts">사실값</a><a href="#docs">문서 목록</a><a href="/desk/" style="color:var(--accent)">참가사 화면 ↗</a></nav></header>
 <main>
 <div class="note">관리자 모드는 <b>사무국·팀 내부용</b>이에요. 여기서 올린 로우데이터는 서버가 바로 색인해 답변 근거로 쓰이지만 <b>지식 DB(expo.db)에 들어가지 않고 '미검수'로 표시</b>돼요. 정식 반영은 정제본을 저장소에 넣고 <span class="mono">python -m backend.pipeline.build_db</span>로 다시 빌드할 때예요. 로그인·권한 기능은 없으니 외부에 열지 마세요.</div>
 
@@ -52,6 +52,8 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px}pre{white-sp
 <section class="card" id="log"><div class="card-h"><h2>질문-답변 기록</h2><span class="muted" style="font-size:12.5px">정확도·시간 절감 측정 원자료(ask_log)</span></div><div class="card-b"><div class="grid" id="log-kpis"></div><table style="margin-top:12px"><thead><tr><th>시각</th><th>세션</th><th>질문</th><th>상태</th><th>근거</th><th>ms</th><th>평가</th></tr></thead><tbody id="log-list"></tbody></table></div></section>
 
 <section class="card" id="eval"><div class="card-h"><h2>평가 결과</h2><span class="muted" style="font-size:12.5px"><span class="mono">python -m backend.eval.run --event sourcing2026 --set dev</span> 결과(행사·세트별 최신)</span></div><div class="card-b"><table><thead><tr><th>행사</th><th>세트</th><th>문항</th><th>Recall@5</th><th>보류</th><th>충돌 안내</th><th>유형별</th><th>실행 시각</th></tr></thead><tbody id="e-list"></tbody></table></div></section>
+
+<section class="card" id="facts"><div class="card-h"><h2>사실값 (단가·마감·규격)</h2><input id="f-q" placeholder="주제·값·원문으로 거르기" style="max-width:240px"><select id="f-kind" style="max-width:120px"><option value="">종류 전체</option></select><select id="f-origin" style="max-width:150px"><option value="">출처 전체</option></select><span class="muted" id="f-count" style="font-size:12.5px"></span></div><div class="card-b"><div class="note" style="margin-bottom:10px">규칙 파일 값(rules) · 팀 정형 속성(team_v13, 같은 원문을 팀원이 따로 정리한 것 — 사용자 화면의 '출처별 값' 표에는 안 보이고 교차검증 수로만 집계) · 표 추출값(structured, rental_table). 충돌에 묶인 값은 충돌 ID가 붙어요. 모든 인용은 빌드 때 원문과 대조(점검 6).</div><table><thead><tr><th>주제</th><th>종류</th><th>값</th><th>출처 문서</th><th>원문 인용</th><th>검증</th><th>충돌</th></tr></thead><tbody id="f-list"></tbody></table></div></section>
 
 <section class="card" id="docs"><div class="card-h"><h2>문서 목록 (지식 DB)</h2><input id="d-q" placeholder="제목으로 거르기" style="max-width:260px"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="d-hidden" style="width:auto">검색 제외 문서도</label></div><div class="card-b"><table><thead><tr><th>문서</th><th>행사</th><th>종류</th><th>분류</th><th>청크</th><th>검증 상태</th><th>출처</th></tr></thead><tbody id="d-list"></tbody></table></div></section>
 </main>
@@ -111,6 +113,22 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px}pre{white-sp
       $('#e-list').innerHTML = L.length ? L.map(function (e) { return '<tr><td>' + esc(e.event) + '</td><td>' + esc(e.set) + '</td><td>' + e.n + '</td><td><b>' + esc(e.recall_hits) + '</b> (' + esc(e.recall_at_5) + ')</td><td>' + esc(e.abstain_ok) + '</td><td>' + esc(e.conflict_flagged || '-') + '</td><td class="muted" style="font-size:12px">' + esc(JSON.stringify(e.by_type || {})) + '</td><td class="mono">' + esc((e.at || '').slice(0, 16)) + '</td></tr>'; }).join('') : '<tr><td colspan="8" class="muted">평가 실행 기록이 없어요.</td></tr>';
     });
   }
+  var factsAll = { rows: [] };
+  function loadFacts() {
+    var qs = '?limit=400' + ($('#f-kind').value ? '&kind=' + encodeURIComponent($('#f-kind').value) : '') + ($('#f-origin').value ? '&origin=' + encodeURIComponent($('#f-origin').value) : '') + ($('#f-q').value.trim() ? '&q=' + encodeURIComponent($('#f-q').value.trim()) : '');
+    api.get('/api/facts' + qs).then(function (r) {
+      factsAll = r;
+      function fill(sel, obj, cur) { var el = $(sel); var first = el.options[0].outerHTML; el.innerHTML = first + Object.keys(obj).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(k) + ' (' + obj[k] + ')</option>'; }).join(''); }
+      if (!$('#f-kind').value && !$('#f-origin').value && !$('#f-q').value.trim()) { fill('#f-kind', r.kinds, ''); fill('#f-origin', r.origins, ''); }
+      $('#f-count').textContent = r.total + '건' + (r.rows.length < r.total ? ' 중 ' + r.rows.length + '건 표시' : '');
+      $('#f-list').innerHTML = r.rows.length ? r.rows.map(function (f) {
+        var st = f.validation_status || '', bad = /미확인|검토 전|검수/.test(st);
+        return '<tr><td><b>' + esc(f.topic) + '</b><div class="mono muted">' + esc(f.fact_id) + '</div></td><td>' + esc(f.kind) + '</td><td><b>' + esc(f.value_raw) + '</b>' + (f.unit ? ' <span class="muted">' + esc(f.unit) + '</span>' : '') + '</td><td class="muted" style="font-size:12px">' + esc(f.ref_title || f.doc_id || '-') + (f.loc ? ' · ' + esc(String(f.loc)) : '') + '</td><td class="muted" style="font-size:12px">' + esc((f.quote || '').slice(0, 90)) + '</td><td><span class="pill ' + (bad ? 'warn' : 'ok') + '" style="font-size:11px">' + esc(st.split(' · ')[0] || '-') + '</span></td><td class="mono" style="font-size:11px">' + esc((f.conflict_ids || '').split(',').map(function (c) { return c.replace(/^[^:]+:/, ''); }).join(' ')) + '</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="muted">해당하는 사실값이 없어요.</td></tr>';
+    });
+  }
+  $('#f-q').addEventListener('input', function () { clearTimeout(window._ft); window._ft = setTimeout(loadFacts, 300); });
+  $('#f-kind').addEventListener('change', loadFacts); $('#f-origin').addEventListener('change', loadFacts);
   function loadDocs() {
     api.get('/api/documents?include_hidden=' + ($('#d-hidden').checked ? '1' : '0')).then(function (L) { docsAll = L; paintDocs(); });
   }
@@ -123,7 +141,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px}pre{white-sp
     var t = ev.target.closest('[data-act],[data-rm],[data-qf],[data-draft],[data-approve],nav a'); if (!t) return;
     if (t.matches('nav a[href^="#"]')) { document.querySelectorAll('nav a').forEach(function (a) { a.classList.toggle('on', a === t); }); return; }
     var ds = t.dataset;
-    if (ds.act === 'refresh') { loadStatus(); loadUploads(); loadNotices(); loadInbox(); loadLog(); loadEval(); loadDocs(); }
+    if (ds.act === 'refresh') { loadStatus(); loadUploads(); loadNotices(); loadInbox(); loadLog(); loadEval(); loadFacts(); loadDocs(); }
     if (ds.act === 'upload') {
       var f = $('#u-file').files[0]; if (!f) { msg('#u-msg', '파일을 고르세요.', false); return; }
       var fd = new FormData(); fd.append('file', f); fd.append('title', $('#u-title').value || f.name); fd.append('event_id', $('#u-event').value); fd.append('event', $('#u-event').selectedOptions[0].textContent); fd.append('doc_type', $('#u-type').value); fd.append('source_url', $('#u-url').value);
@@ -138,7 +156,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px}pre{white-sp
     if (ds.approve) { api.post('/api/questions/' + ds.approve + '/approve', { answer: $('#qa-' + ds.approve).value, answered_by: $('#qb-' + ds.approve).value }).then(function () { loadInbox(); loadStatus(); }).catch(function (e) { alert(errText(e)); }); }
   });
   $('#d-q').addEventListener('input', paintDocs); $('#d-hidden').addEventListener('change', loadDocs);
-  loadStatus().then(function () { loadUploads(); loadNotices(); loadInbox(); loadLog(); loadEval(); loadDocs(); });
+  loadStatus().then(function () { loadUploads(); loadNotices(); loadInbox(); loadLog(); loadEval(); loadFacts(); loadDocs(); });
 })();
 </script>
 </body>

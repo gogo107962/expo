@@ -109,13 +109,59 @@ def tokenize(text: str, expand: bool = False) -> list:
     return tokens
 
 
+def _table_rows(text: str):
+    """마크다운 표는 행마다 한 '문장'으로 떼어 낸다(표 전체가 한 덩어리로 인용되는 것을 막음). 행 앞에 바로 위 소제목을 붙여
+    '반입(전시) | 120 cm 미만 | ~ 10kg | 7,900원' 처럼 맥락이 보이게 한다. 파이프(|)는 그대로 둔다 — 충돌 인용문 대조가 파이프 포함 원문으로 되기 때문.
+    색인 본문은 줄바꿈이 공백으로 눌려 있으므로('| a | b | | c | d |') 파이프 사이 공백도 행 경계로 본다."""
+    if "|" not in (text or ""):
+        return [], text or ""
+    lines = text.split("\n") if "\n" in text else re.split(r"(?<=\|)\s+(?=\|)", text)
+    rows, rest, ctx = [], [], None
+
+    def note_ctx(st):
+        nonlocal ctx
+        if st and not st.startswith("[") and (st.startswith(("#", "**", "■", "•", "●", "▶")) or len(st) <= 30):
+            ctx = re.sub(r"[*#■•●▶]+", "", st).split(" — ")[0].split("—")[0].split(":")[0].strip()[:24] or None
+
+    for ln in lines:
+        st = ln.strip()
+        if not st.startswith("|") and st.count("|") >= 2:   # 산문 뒤에 표 머리행이 붙은 경우: '소제목 | 가 | 나 |'
+            i = st.index("|")
+            rest.append(st[:i]); note_ctx(st[:i].strip()); st = st[i:]
+        if st.startswith("|"):
+            tail = ""
+            if not st.endswith("|") and st.count("|") >= 2:  # 마지막 행 뒤에 산문이 붙은 경우
+                j = st.rindex("|"); tail = st[j + 1:].strip(); st = st[:j + 1]
+            if not re.fullmatch(r"\|[\s\-:|]+\|", st):
+                cells = [c.strip() for c in st.strip("|").split("|")]
+                cur = []
+
+                def flush():
+                    if any(cur):
+                        row = " | ".join(c for c in cur if c)
+                        rows.append(f"{ctx} | {row}" if ctx else row)
+                    cur.clear()
+                for c in cells:
+                    if c and (len(c) > 40 or c.startswith("**") or c.endswith(("다.", "니다", "요."))):   # 표 사이에 낀 산문·소제목
+                        flush(); rest.append(c.replace("**", "")); note_ctx(c)
+                    else:
+                        cur.append(c)
+                flush()
+            if tail:
+                rest.append(tail); note_ctx(tail)
+            continue
+        rest.append(ln); note_ctx(st)
+    return rows, "\n".join(rest)
+
+
 def split_sentences(text: str) -> list:
+    rows, text = _table_rows(text)
     text = normalize(text)
     # '2026. 08. 28', '11. 4(수)' 같은 날짜의 점에서 문장이 끊기지 않게 붙여 둔다
     text = re.sub(r"(\d{4})\.\s+(\d{1,2})\.\s+(\d{1,2})", r"\1.\2.\3", text)
     text = re.sub(r"(?<!\d)(\d{1,2})\.\s+(\d{1,2})(?=\s?\()", r"\1.\2", text)
     parts = re.split(r"(?<=[.!?])\s+|(?<=다\.)\s*|\s(?=\d{1,2}\.\s?\[)|\s(?=※)|\s(?=\* )|\s(?=- )", text)
-    return [p.strip(" -*") for p in parts if p and len(p.strip()) > 3]
+    return [p.strip(" -*") for p in parts if p and len(p.strip()) > 3] + [normalize(r) for r in rows if len(r) > 3]
 
 
 _DATE_RANGE = re.compile(

@@ -3,12 +3,55 @@
 근거를 못 찾은 질문 → 질문함(open) → 사무국 답변·승인 → 승인 FAQ 문서로 색인되어 다음 답변에 쓰임.
 """
 import sqlite3
+import threading
 from datetime import datetime
 
 
+
+class _LockedConn:
+    """sqlite3 연결을 한 스레드씩만 쓰게 하는 얇은 감싸개(execute·commit만 직렬화, 나머지는 그대로 위임)."""
+
+    def __init__(self, con):
+        self._con = con
+        self._lock = threading.Lock()
+
+    def execute(self, *a, **k):
+        with self._lock:
+            cur = self._con.execute(*a, **k)
+            return _Rows(cur.fetchall(), cur.lastrowid, cur.rowcount)
+
+    def commit(self):
+        with self._lock:
+            self._con.commit()
+
+    def __getattr__(self, name):
+        return getattr(self._con, name)
+
+    def __setattr__(self, name, value):   # row_factory 같은 설정은 실제 연결에 건다
+        if name in ("_con", "_lock"):
+            object.__setattr__(self, name, value)
+        else:
+            setattr(self._con, name, value)
+
+
+class _Rows:
+    """execute 결과를 잠금 밖에서 읽도록 미리 당겨 둔 것(fetchone/fetchall/lastrowid/rowcount)."""
+
+    def __init__(self, rows, lastrowid, rowcount):
+        self._rows, self.lastrowid, self.rowcount = rows, lastrowid, rowcount
+
+    def fetchall(self):
+        return self._rows
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def __iter__(self):
+        return iter(self._rows)
+
 class Store:
     def __init__(self, path: str):
-        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.db = _LockedConn(sqlite3.connect(path, check_same_thread=False))   # 요청 스레드 여러 개가 같이 쓴다 → 실행 직렬화
         self.db.row_factory = sqlite3.Row
         self.db.execute("""CREATE TABLE IF NOT EXISTS questions(
             id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT, question TEXT, asked_at TEXT,

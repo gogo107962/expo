@@ -6,6 +6,7 @@
 import json
 import os
 import sqlite3
+import threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_PATH = os.path.join(ROOT, "data", "db", "expo.db")
@@ -26,13 +27,16 @@ class KnowledgeDB:
         if not os.path.exists(self.path):
             raise FileNotFoundError(f"{self.path} 가 없습니다. 먼저 `python -m backend.pipeline.build_db` 를 실행하세요.")
         self.con = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, check_same_thread=False)
+        self._lock = threading.Lock()   # 연결 하나를 여러 요청 스레드가 같이 쓴다(ThreadingHTTPServer·uvicorn) → 실행은 직렬화
         self.con.row_factory = sqlite3.Row
 
     def q(self, sql, *args):
-        return [dict(r) for r in self.con.execute(sql, args).fetchall()]
+        with self._lock:
+            return [dict(r) for r in self.con.execute(sql, args).fetchall()]
 
     def one(self, sql, *args):
-        r = self.con.execute(sql, args).fetchone()
+        with self._lock:
+            r = self.con.execute(sql, args).fetchone()
         return dict(r) if r else None
 
     # ---------- 문서·청크 ----------

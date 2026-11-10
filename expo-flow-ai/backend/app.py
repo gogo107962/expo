@@ -15,6 +15,7 @@ LLM 답변을 쓰려면 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY 환경변수를 
 import logging
 import os
 import time
+from typing import Optional
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -169,6 +170,12 @@ def stats():
 @app.get("/api/eval", tags=["공통"])
 def eval_summary():
     return svc.eval_summary()
+
+
+@app.get("/api/facts", tags=["지식"])
+def facts(event_id: Optional[str] = None, q: Optional[str] = None, kind: Optional[str] = None, origin: Optional[str] = None, limit: int = 300):
+    """사실값 목록(단가·마감·규격). origin: rules / team_v13 / structured / rental_table"""
+    return svc.facts(event_id, q, kind, origin, limit)
 
 
 # ---------- 참가기업 ----------
