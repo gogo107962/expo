@@ -45,6 +45,7 @@ HUMAN_PAGES = {
     "coex-service-partner-manual": {7},
     "coex-exbox-logistics-manual": set(range(1, 27)),   # 전 쪽 이미지 → Claude 그림 전사(2026-11-10), 팀 검수 필요
     "coex-floor-diagrams-2d": {1, 2, 3, 4},
+    "coex-emergency-manual": set(range(1, 25)),   # 본문이 그림 → Claude 그림 전사(2026-11-10), 팀 검수 필요
 }
 # 코엑스 md의 audience → 검색 필터 값 통일
 AUD_MAP = {"참가업체": "참가업체", "주최자": "주최자", "시공업체": "시공업체", "참관객": "참관객"}
@@ -278,9 +279,13 @@ class Build:
             is_table = text.count("|") > 6 and "---" in text
             pages = set(range(pf or 0, (pt or pf or 0) + 1)) if pf else set()
             is_ocr = "[OCR 전사" in hp
-            pieces.append({"heading_path": hp, "page_from": pf, "page_to": pt, "content": f"[{hp}]\n{text}" if hp else text,
-                           "content_type": "OCR" if is_ocr else ("표" if is_table else "본문"), "human": bool(pages & human),
-                           "review_status": "OCR 전사 · 검토 전(검색 제외)" if is_ocr else ("사람 검수 필요(그림 전사)" if pages & human else doc_status)})
+            is_nav = bool(re.search(r"\(간지\)|\d쪽 표지$|\d쪽 목차", hp))      # 간지·표지·목차 쪽: 제목만 있어 답이 될 수 없다 → 문서에는 두고 검색에서 뺀다
+            piece = {"heading_path": hp, "page_from": pf, "page_to": pt, "content": f"[{hp}]\n{text}" if hp else text,
+                     "content_type": "OCR" if is_ocr else ("표" if is_table else "본문"), "human": bool(pages & human),
+                     "review_status": "OCR 전사 · 검토 전(검색 제외)" if is_ocr else ("간지·표지·목차(검색 제외)" if is_nav else ("사람 검수 필요(그림 전사)" if pages & human else doc_status))}
+            if is_nav:
+                piece["searchable"] = 0
+            pieces.append(piece)
 
         for ln in lines:
             pm = re.match(r"\s*<!-- p\.(\d+) -->", ln)

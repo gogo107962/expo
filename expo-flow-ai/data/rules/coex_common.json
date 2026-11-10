@@ -390,7 +390,95 @@
    "doc_id": "coex-exhibition-hall-users-guide",
    "loc": 13,
    "quote": "| 무역센터 전기차 충전소 | ㈜포스코ICT | 1600-4047 | 코엑스 옥상 주차장 |"
+  },
+  {
+   "id": "contact_em_fire",
+   "topic": "화재 발생 시 신고 — 119 및 중앙관제 종합민원 및 방재실",
+   "kind": "연락처",
+   "value": "119 / 02) 6000-1111, 0119",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-emergency-manual",
+   "loc": 24,
+   "quote": "| 화재 발생 시 | 119 및 중앙관제 종합민원 및 방재실: 02) 6000-1111, 0119 |"
+  },
+  {
+   "id": "contact_em_blackout",
+   "topic": "정전 발생 시 — 중앙관제 종합민원",
+   "kind": "연락처",
+   "value": "02) 6000-1111",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-emergency-manual",
+   "loc": 24,
+   "quote": "| 정전 발생 시 | 중앙관제 종합민원: 02) 6000-1111 |"
+  },
+  {
+   "id": "contact_em_patient",
+   "topic": "응급환자 발생 시 — 119 및 코엑스 의무실",
+   "kind": "연락처",
+   "value": "119 / 02) 6000-1119",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-emergency-manual",
+   "loc": 24,
+   "quote": "| 응급환자 발생 시 | 119 및 코엑스 의무실: 02) 6000-1119 |"
+  },
+  {
+   "id": "contact_em_terror",
+   "topic": "테러 및 범죄 발생 시 신고 — 국가정보원 111, 119, 112",
+   "kind": "연락처",
+   "value": "111(국가정보원), 119, 112",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-emergency-manual",
+   "loc": 24,
+   "quote": "| 테러 및 범죄 발생 시 | 테러발생 신고: 111(국가정보원), 119, 112 |"
+  },
+  {
+   "id": "contact_em_safety",
+   "topic": "테러·범죄·비상 시 — 코엑스 안전상황실",
+   "kind": "연락처",
+   "value": "02) 6000-0112 / 0113",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-emergency-manual",
+   "loc": 24,
+   "quote": "| 테러 및 범죄 발생 시 | 코엑스 안전상황실: 02) 6000-0112 / 0113 |"
+  },
+  {
+   "id": "contact_em_gas",
+   "topic": "가스 사고 발생 시 — 가스 관리",
+   "kind": "연락처",
+   "value": "02) 6000-1232",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-emergency-manual",
+   "loc": 24,
+   "quote": "| 가스 사고 발생 시 | 가스 관리: 02) 6000-1232 |"
+  },
+  {
+   "id": "contact_em_gas_kgs",
+   "topic": "가스 사고 발생 시 — 한국가스안전공사 서울지역본부",
+   "kind": "연락처",
+   "value": "02) 3411-0019",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-emergency-manual",
+   "loc": 24,
+   "quote": "| 가스 사고 발생 시 | 한국가스안전공사 서울지역본부: 02) 3411-0019 |"
+  },
+  {
+   "id": "contact_em_any",
+   "topic": "모든 비상 상황·기타 상황 발생 시 — 홀매니저실",
+   "kind": "연락처",
+   "value": "02) 6000-1143, 1144, 1148",
+   "unit": null,
+   "value_norm": null,
+   "doc_id": "coex-emergency-manual",
+   "loc": 24,
+   "quote": "| 모든 상황 및 기타 상황 발생 시 | 홀매니저실: 02) 6000-1143, 1144, 1148 |"
   }
  ],
- "facts_note": "코엑스 공통 사실값(충돌 아닌 단일 값). 인용은 빌드 점검 6에서 정제본 원문과 대조. ExBox 요금은 2026-11-10 그림 전사본 기준 — 실제 청구액은 ExBox 주문 화면·요금표 조회가 기준. 연락처 12건(contact_*)은 전시장 이용 안내서 13쪽 '주요 서비스 연락처' 표의 부서·업체 대표번호만 — 담당자 개인 연락처는 넣지 않는다."
+ "facts_note": "코엑스 공통 사실값(충돌 아닌 단일 값). 인용은 빌드 점검 6에서 정제본 원문과 대조. ExBox 요금은 2026-11-10 그림 전사본 기준 — 실제 청구액은 ExBox 주문 화면·요금표 조회가 기준. 연락처 12건(contact_*)은 전시장 이용 안내서 13쪽 '주요 서비스 연락처' 표의 부서·업체 대표번호만 — 담당자 개인 연락처는 넣지 않는다. 비상연락망 8건(contact_em_*)은 비상 시 운영 매뉴얼 24쪽(그림 전사, 사람 검수 전)."
 }
