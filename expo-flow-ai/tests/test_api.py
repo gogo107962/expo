@@ -89,6 +89,34 @@ def test_ask_answer_first():
         assert e["cite"] >= 1 and e["sentence"].strip("… ")[:20]
 
 
+def test_evidence_is_verbatim():
+    """답에 근거로 붙는 문장·목록 줄·표 칸은 모두 근거 청크 원문에 그대로 있어야 한다(지어낸 문장 0). 화면 표시는 달라도 근거 문장은 원문 그대로."""
+    import re
+    from backend.core.text import normalize
+    nz = lambda t: re.sub(r"\s+", "", normalize(t)).lower()
+    qs = ["정전되면 어떻게 해야 해?", "응급환자가 생기면 어떻게 해?", "폭발물을 발견하면 어떻게 해야 하나요?", "소화기는 어떻게 써?", "의무실은 몇 시까지 해?",
+          "입장료는 얼마야?", "조립부스 참가비는 얼마야?", "출입증은 언제 어디서 받나요?", "24시간 전기는 kW당 얼마인가요?", "급배수 공사는 아무 업체나 해도 되나요?",
+          "부스에서 공유기를 써도 되나요?", "화물차량 주차 할인은 어떻게 받나요?", "스폰서십 골드 등급은 뭘 제공해?"]
+    n = 0
+    for q in qs:
+        st, r = call("POST", "/api/ask", {"question": q, "event_id": "sourcing2026"})
+        assert st == 200 and r["status"] != "확인 필요", (q, r["answer"][:80])
+        for e in r["evidence"]:
+            if not e.get("chunk_id"):
+                continue
+            st2, ch = call("GET", "/api/chunk?chunk_id=" + urllib.parse.quote(e["chunk_id"]))
+            src = nz(ch["content"])
+            for part in re.split(r"\s\|\s|…|\n", e["sentence"]):
+                if part.strip():
+                    n += 1
+                    assert nz(part) in src, (q, part[:60])
+    assert n >= 40
+    st, r = call("POST", "/api/ask", {"question": "정전되면 어떻게 해야 해?", "event_id": "sourcing2026"})
+    assert "홀매니저 — 정전발생 신고 (전기실)" in r["answer"] and r["citations"][0]["doc_id"] == "coex-emergency-manual"      # 담당별 행동 표가 통째로
+    st, r = call("POST", "/api/ask", {"question": "의무실은 몇 시까지 해?", "event_id": "sourcing2026"})
+    assert "10:00~18:30" in r["answer"].split("\n")[0]
+
+
 def test_llm_compose_guards():
     """LLM 경로(가짜 응답으로): 검사 통과 답만 쓰고, 근거에 없는 숫자·출처 번호 없음·'근거부족'이면 추출형으로 돌아간다. 규칙 답은 그대로 두고 덧붙임만."""
     from backend.core import llm

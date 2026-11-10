@@ -184,15 +184,18 @@ def _units_from_lines(raw):
     out, ctx, block, group = [], None, [], []
     prev_row = None
 
-    def add_list(lines):
-        keep, n = [], 0
-        for x in lines[:8]:                  # 들어가는 만큼만(최대 8줄·700자)
+    def add_list(lines, shown=None):
+        """lines = 원문 줄(표는 '칸 | 칸' 꼴 그대로), shown = 화면에 보일 꼴(표 행은 '칸 — 칸 · 칸'). 원문 줄을 근거 문장으로 남긴다."""
+        shown = shown or lines
+        keep, disp, n = [], [], 0
+        for x, d in list(zip(lines, shown))[:8]:      # 들어가는 만큼만(최대 8줄·700자)
             if n + len(x) > 700:
                 break
             keep.append(x)
+            disp.append(d)
             n += len(x)
         if ctx and len(keep) >= 2:
-            out.append({"text": "\n".join(keep), "kind": "list", "q": ctx, "ctx": ctx, "partial": len(keep) < len(lines)})
+            out.append({"text": "\n".join(keep), "shown": "\n".join(disp), "kind": "list", "q": ctx, "ctx": ctx, "partial": len(keep) < len(lines)})
 
     def flush_table():
         nonlocal prev_row
@@ -212,10 +215,10 @@ def _units_from_lines(raw):
                 out.append({"text": sent, "kind": "row", "prev": prev_row, "q": ctx or ""})
                 body = [c for c in cells if c and not re.fullmatch(r"\d{1,2}", c)]
                 if len(body) >= 2:
-                    rows.append(f"{body[0]} — " + " · ".join(body[1:]))
+                    rows.append((sent, f"{body[0]} — " + " · ".join(body[1:])))
             prev_row = sent
         if 2 <= len(rows) <= 8:              # 짧은 표(담당별 행동 요령 등)는 통째로도 한 단위
-            add_list(rows)
+            add_list([r[0] for r in rows], [r[1] for r in rows])
         block.clear()
 
     def flush_group():
@@ -398,7 +401,7 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
         if sibs:
             order = {id(u): i for i, u in enumerate(units_cache.get(id(top_c), []))}
             grp = sorted([cands[0]] + sibs, key=lambda x: order.get(id(x[1]), 0))
-            merged = dict(top_u, kind="list", groups=[(x[1]["ctx"], x[1]["text"]) for x in grp], text="\n".join(x[1]["text"] for x in grp))
+            merged = dict(top_u, kind="list", groups=[(x[1]["ctx"], x[1].get("shown") or x[1]["text"]) for x in grp], text="\n".join(x[1]["text"] for x in grp))
             for x in sibs:
                 cands.remove(x)
             cands[0] = (top_sc, merged, top_c)
@@ -497,7 +500,7 @@ def format_row(sentence, chunk, question, intent, prev=None):
 def render(unit, chunk, question, intent):
     s = unit["text"]
     if unit["kind"] == "list":
-        groups = unit.get("groups") or [(unit["ctx"], s)]
+        groups = unit.get("groups") or [(unit["ctx"], unit.get("shown") or s)]
         return "\n".join(g + "\n" + "\n".join("• " + ln for ln in t.split("\n")) for g, t in groups)
     if unit["kind"] == "sent" and unit.get("ctx") and unit.get("item") and len(s) <= 60 and unit["ctx"] not in s and not re.search(r"[가-힣A-Za-z)]\s?:\s", s):
         if True:
