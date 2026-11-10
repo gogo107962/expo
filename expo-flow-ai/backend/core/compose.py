@@ -37,7 +37,7 @@ INTENTS = [   # (이름, 질문 패턴, 답에 있어야 할 패턴) — 위에�
 ]
 
 _NOTE = re.compile(r"^\(참고\)|추론|대응 관계|보임\b|원본 확인|교정")          # 팀이 붙인 해설·추정 — 공식 문서 문장이 아니다
-_JUNK = re.compile(r"CONTENTS|목차|^\d+\s?Sourcing|sourcinginmarket\.co\.kr\s|^※?\s?출처")
+_JUNK = re.compile(r"CONTENTS|목차|^\d+\s?Sourcing|sourcinginmarket\.co\.kr\s|^※?\s?출처|^해당 페이지에서는|바로가기$|\d(\.\d)? ?MiB")
 _HEADER_CELL = {"번호", "구분", "비고", "내용", "항목", "품목", "단가", "단위", "수량", "금액", "제출기한", "제출서류", "담당", "연락처", "위치", "상세내용", "신청양식", "no", "no."}
 _COLLOQ = ("이랑", "랑", "하고", "한테", "보고", "이요", "인데", "는데", "이야", "야")
 

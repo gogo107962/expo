@@ -1160,15 +1160,79 @@
     $('#drawer').innerHTML = h; $('#drawer').hidden = false; $('#scrim').hidden = false;
   }
   /* [SERVER] 서버 근거 열기: /api/chunk 로 원문 청크를 가져와 보여준다 */
+  /* [SERVER] 근거 원문을 읽기 좋게: 표는 표로, 글머리표는 목록으로, 답에 쓴 문장은 형광 표시. marks = 답에 쓴 원문 문장들 */
+  function fmtChunk(text, marks) {
+    var lines = String(text || '').replace(/^\s*\[[^\]\n]{3,240}\]\s*/, '').split('\n');   /* 맨 앞 '[문서 · 절]' 맥락은 머리말과 겹친다 */
+    if (lines.length === 1 && lines[0].length > 200) lines = lines[0].replace(/\s([•◦■▶●])\s/g, '\n$1 ').replace(/(\|)\s+(?=\|)/g, '$1\n').split('\n'); /* 한 줄로 눌린 본문 */
+    marks = (marks || []).map(function (m) { return String(m || '').replace(/^…\s*|\s*…$/g, ''); }).filter(function (m) { return m.length > 3; });
+    var nz = function (t) { return String(t).replace(/\s+/g, ''); };
+    function mk(t) {
+      var h = esc(t), n = nz(t);
+      for (var i = 0; i < marks.length; i++) { var m = marks[i]; if (m.indexOf(' | ') >= 0) continue; if (n.indexOf(nz(m)) >= 0 || (n.length > 12 && nz(m).indexOf(n) >= 0)) return '<mark>' + h + '</mark>'; }
+      return h;
+    }
+    function rowHit(cells) {
+      var cs = cells.filter(function (c) { return c; }).map(nz); if (!cs.length) return false;
+      return marks.some(function (m) { if (m.indexOf(' | ') < 0) return false; var ps = m.split(' | ').map(nz); return cs.every(function (c) { return ps.indexOf(c) >= 0; }); });
+    }
+    var out = '', i = 0, li = [];
+    function flush() { if (li.length) { out += '<ul>' + li.join('') + '</ul>'; li = []; } }
+    while (i < lines.length) {
+      var ln = lines[i].trim();
+      if (!ln) { i++; continue; }
+      if (ln.charAt(0) === '|') {                                   /* 표 */
+        flush(); var rows = [], head = null;
+        while (i < lines.length && lines[i].trim().charAt(0) === '|') {
+          var r = lines[i].trim();
+          if (/^\|[\s\-:|]+\|?$/.test(r)) { if (rows.length && !head) head = rows.pop(); }
+          else rows.push(r.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }));
+          i++;
+        }
+        out += '<div class="dv-tw"><table class="dv-t">' + (head ? '<thead><tr>' + head.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead>' : '') + '<tbody>'
+          + rows.map(function (cs) { return '<tr' + (rowHit(cs) ? ' class="hit"' : '') + '>' + cs.map(function (c) { return '<td>' + esc(c).replace(/\s([•◦])\s/g, '<br>$1 ') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+        continue;
+      }
+      if (/^```/.test(ln)) { i++; continue; }
+      if (/^[•●▶\-\*]\s/.test(ln)) li.push('<li>' + mk(ln.replace(/^[•●▶\-\*]\s+/, '')) + '</li>');
+      else if (/^◦\s/.test(ln)) li.push('<li class="sub">' + mk(ln.replace(/^◦\s+/, '')) + '</li>');
+      else if (/^(#{1,4}\s|■|\*\*)/.test(ln) || (ln.length <= 22 && !/[.다요]$/.test(ln))) { flush(); out += '<h4>' + esc(ln.replace(/^#{1,4}\s+|^■\s*|\*\*/g, '')) + '</h4>'; }
+      else { flush(); out += '<p>' + mk(ln) + '</p>'; }
+      i++;
+    }
+    flush(); return out;
+  }
+  function reviewPills(rv) {
+    var ps = String(rv || '').split(' / ').map(function (x) { return x.trim(); }).filter(Boolean), diff = ps.filter(function (x) { return /문서 간 차이/.test(x); }), rest = ps.filter(function (x) { return !/문서 간 차이/.test(x); });
+    return { pills: rest.slice(0, 2).map(function (x) { return '<span class="pill ' + (/대조 완료|대조 일치|확인 완료/.test(x) ? 'ok' : '') + '">' + esc(x.length > 26 ? x.slice(0, 26) + '…' : x) + '</span>'; }).join('') + (diff.length ? '<span class="pill warn">문서 간 차이 ' + diff.length + '건</span>' : ''),
+             diff: diff.map(function (x) { return x.replace(/^문서 간 차이\(/, '').replace(/\)\s*·.*$/, ''); }) };
+  }
   function openSrvSrc(sv) {
-    var head = function (extra) {
-      return '<div class="drawer-h"><div><div class="row"><span class="pill acc">팀 DB</span>' + (sv.human ? '<span class="pill warn">사람 전사</span>' : '') + (sv.review ? '<span class="pill">' + esc(sv.review) + '</span>' : '') + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(sv.title || sv.doc_id) + '</h2><div class="muted" style="font-size:13px">' + esc(sv.heading || '') + (sv.page ? ' · ' + sv.page + '쪽' : '') + '</div>' + (srvOrigUrl(sv.doc_id, sv.page) ? '<div style="margin-top:8px">' + srvOrigLink(sv.doc_id, sv.page, '원문 PDF' + (sv.page ? ' ' + sv.page + '쪽' : '') + ' 열기 ↗') + '</div>' : '') + '</div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b">' + extra + '</div>';
+    var used = (sv.used || []).filter(function (u) { return u && u.t; });
+    var rp = reviewPills(sv.review);
+    var sub = [sv.heading && sv.heading !== sv.title ? sv.heading : '', sv.page ? sv.page + '쪽' : ''].filter(Boolean).join(' · ');
+    var head = function (extra, rp2) {
+      return '<div class="drawer-h"><div style="min-width:0"><div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill acc">팀 DB</span>' + (sv.human ? '<span class="pill warn">사람 전사</span>' : '') + (rp2 || rp).pills + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(sv.title || sv.doc_id) + '</h2>' + (sub ? '<div class="muted" style="font-size:13px">' + esc(sub) + '</div>' : '') + '</div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b">' + extra + '</div>';
     };
-    $('#drawer').innerHTML = head('<div class="quote">' + esc(sv.quote || '원문을 불러오는 중…') + '</div>'); $('#drawer').hidden = false; $('#scrim').hidden = false;
+    var usedBox = used.length ? '<section class="dv-used"><div class="dv-h">답에 쓰인 부분</div>' + used.map(function (u) { return '<blockquote>' + esc(String(u.t).replace(/ \| /g, ' · ')) + '</blockquote>'; }).join('') + '</section>'
+      : (sv.quote && !sv.chunk_id ? '<section class="dv-used"><div class="dv-h">근거 문장</div><blockquote>' + esc(sv.quote) + '</blockquote></section>' : '');
+    var links = function (c) {
+      var o = srvOrigUrl(sv.doc_id, sv.page), u = c && c.source_url && /^http/.test(c.source_url) ? String(c.source_url).split(/\s/)[0] : (sv.url && /^http/.test(sv.url) ? String(sv.url).split(/\s/)[0] : null);
+      return '<div class="row" style="gap:8px;flex-wrap:wrap">' + (o ? '<a class="btn sm" href="' + esc(o) + '" target="_blank" rel="noopener">원문 PDF' + (sv.page ? ' ' + sv.page + '쪽' : '') + ' 열기 ↗</a>' : '') + (u ? '<a class="btn sm ghost" href="' + esc(u) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '') + (sv.doc_id ? '<button class="btn sm ghost" data-srvdoc="' + esc(sv.doc_id) + '">이 문서 목차</button>' : '') + '</div>';
+    };
+    $('#drawer').innerHTML = head(usedBox + links(null) + (sv.chunk_id ? '<p class="muted" style="font-size:12.5px">원문을 불러오는 중…</p>' : '')); $('#drawer').hidden = false; $('#scrim').hidden = false;
     if (!sv.chunk_id) return;
     EXPO_API.chunk(sv.chunk_id).then(function (c) {
-      $('#drawer').innerHTML = head('<div class="quote">' + hl(c.content || '') + '</div><dl class="meta-grid"><dt>청크 ID</dt><dd class="mono">' + esc(c.chunk_id) + '</dd><dt>문서</dt><dd>' + esc(c.title || c.doc_id) + '</dd><dt>출처</dt><dd>' + (c.source_url && /^http/.test(c.source_url) ? '<a href="' + esc(String(c.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">' + esc(c.source_url) + '</a>' : esc(c.source_url || c.loc || '—')) + '</dd><dt>검증 상태</dt><dd>' + esc(c.review_status || c.doc_validation || '—') + '</dd>' + (c.content_type && c.content_type !== '본문' ? '<dt>내용 종류</dt><dd>' + esc(c.content_type) + '</dd>' : '') + '</dl>');
-    }).catch(function (e) { $('#drawer').innerHTML = head('<div class="quote">' + esc(sv.quote || '') + '</div><p class="muted">원문을 불러오지 못했어요: ' + esc(e.message) + '</p>'); });
+      var rp2 = reviewPills(c.review_status || sv.review || c.doc_validation);
+      var body = fmtChunk(c.content || '', used.map(function (u) { return u.s || u.t; }));
+      var long = (c.content || '').length > 350;
+      var full = used.length && long
+        ? '<details class="dv-full"><summary>이 절 원문 전체 보기 <span class="muted">' + (c.char_count || (c.content || '').length) + '자 · 답에 쓰인 곳은 노란색</span></summary><div class="dv">' + body + '</div></details>'
+        : '<section><div class="dv-h">' + (used.length ? '이 절 원문' : '원문') + '</div><div class="dv">' + body + '</div></section>';
+      var meta = '<dl class="meta-grid dv-meta">' + (rp2.diff.length ? '<dt>문서 간 차이</dt><dd>' + rp2.diff.map(esc).join('<br>') + '<div class="muted" style="font-size:12px">이 절의 값이 다른 공식 문서와 달라요 — 사무국 확인 필요</div></dd>' : '')
+        + (c.content_type && c.content_type !== '본문' ? '<dt>내용 종류</dt><dd>' + esc(c.content_type) + '</dd>' : '')
+        + '<dt>청크 ID</dt><dd class="mono muted">' + esc(c.chunk_id) + '</dd></dl>';
+      $('#drawer').innerHTML = head(usedBox + links(c) + full + meta, rp2);
+    }).catch(function (e) { $('#drawer').innerHTML = head(usedBox + links(null) + '<p class="muted">원문을 불러오지 못했어요: ' + esc(e.message) + '</p>'); });
   }
   /* [SERVER] 원문 파일 링크(data/originals, 서버가 /api/documents/<id>/file 로 보냄). PDF는 #page=N 으로 쪽 이동 */
   function srvOrigUrl(docId, page) {

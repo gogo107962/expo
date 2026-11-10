@@ -786,3 +786,21 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 .asst-main,.asst-list,.ctx{min-height:0}
 .thread{min-height:0;overscroll-behavior:contain;scroll-behavior:smooth}
 .asst-input{flex:none;border-top:1px solid var(--line);background:var(--bg)}
+
+/* [SERVER] 근거 서랍: 답에 쓰인 부분 먼저, 원문 전체는 접어서. 표는 표로 */
+.dv-h{font-size:12px;font-weight:700;color:var(--text-3);margin-bottom:6px}
+.dv-used blockquote{margin:0 0 8px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--accent-weak);border-radius:0 var(--r) var(--r) 0;font-size:14px;line-height:1.7;color:var(--text)}
+.dv{font-size:13.5px;line-height:1.75;color:var(--text)}
+.dv p{margin:0 0 8px} .dv h4{font-size:13.5px;margin:12px 0 6px} .dv h4:first-child{margin-top:0}
+.dv ul{margin:0 0 8px;padding-left:18px} .dv li{margin:2px 0} .dv li.sub{margin-left:14px;list-style:circle;color:var(--text-2)}
+.dv mark,.dv tr.hit td{background:#fff3bf;color:inherit} .dv mark{padding:1px 2px;border-radius:3px}
+:root[data-theme="dark"] .dv mark,:root[data-theme="dark"] .dv tr.hit td{background:#5c4a00}
+.dv-tw{overflow-x:auto;margin:0 0 10px;border:1px solid var(--line);border-radius:var(--r-sm)}
+.dv-t{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.55}
+.dv-t th,.dv-t td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dv-t th{background:var(--surface-2);font-weight:700;white-space:nowrap} .dv-t tr:last-child td{border-bottom:0}
+.dv-full{border:1px solid var(--line);border-radius:var(--r);padding:0 14px}
+.dv-full>summary{cursor:pointer;padding:11px 0;font-size:13px;font-weight:600}
+.dv-full[open]>summary{border-bottom:1px dashed var(--line);margin-bottom:12px}
+.dv-meta{padding-top:12px;border-top:1px solid var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dv mark,:root:not([data-theme="light"]) .dv tr.hit td{background:#5c4a00}}

@@ -47,9 +47,13 @@
     /* 서버 답변 → 데모 대화 형식 {steps, hold, html, cites:[{srv}], follow, log_id}
        status: 근거 있음 / 사무국 확인 필요(문서끼리 다름) / 확인 필요(근거 없음·범위 밖) */
     mapAnswer: function (r) {
+      /* 근거 카드에는 '답에 실제로 쓴 문장'을 함께 넘긴다(used) — 근거 서랍이 문서 전체 대신 그 부분을 먼저 보여준다 */
+      var usedBy = {};
+      (r.evidence || []).forEach(function (e) { if (e.chunk_id) (usedBy[e.chunk_id] = usedBy[e.chunk_id] || []).push({ t: e.display || e.sentence, s: e.sentence }); });
       var cites = (r.citations || []).map(function (c) {
+        var u = (c.chunk_id && usedBy[c.chunk_id]) || [];
         return { srv: { chunk_id: c.chunk_id, doc_id: c.doc_id, title: c.title, page: c.page, loc: c.loc, url: c.source_url, heading: c.heading_path,
-                        quote: (c.quote || c.text || '').slice(0, 300), review: c.review_status, human: c.human_transcribed } };
+                        quote: (u.length ? u[0].t : (c.quote || c.text || '')).replace(/ \| /g, ' · ').slice(0, 300), review: c.review_status, human: c.human_transcribed, used: u.slice(0, 4) } };
       });
       var steps = [['이 행사 공식 자료와 코엑스 규정을 검색했어요', '근거 ' + cites.length + '건 · ' + (r.elapsed_ms || 0) + 'ms']];
       var hold = null, holdKind = null;
@@ -98,7 +102,7 @@
         }).join('') + '</tbody></table></div>';
       }
       var applied = (r.applied_conditions || []).map(API.condLabel);
-      var follow = holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', '관련 서식은 뭐가 있어?'];
+      var follow = holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', 'Library 열기'];
       return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, srv: true, applied: applied };
     },
 
