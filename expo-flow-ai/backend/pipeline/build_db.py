@@ -227,13 +227,14 @@ class Build:
         """##/### 절 단위. <!-- p.N --> 또는 제목 안 (p.N)으로 쪽 추적. 표는 통째로."""
         human = HUMAN_PAGES.get(doc_id, set())
         pieces, h2, h3, cur, page, p_from = [], "", "", [], None, None
+        last_content_page = None
         lines = body.split("\n")
 
         def flush():
             text = "\n".join(cur).strip()
             if not text or re.fullmatch(r"(#+\s*)+", text):
                 return
-            pf, pt = p_from, page
+            pf, pt = p_from, (last_content_page if last_content_page is not None else page)   # 마지막 본문 줄이 있던 쪽까지
             hp = " > ".join(x for x in (h2, h3) if x)
             is_table = text.count("|") > 6 and "---" in text
             pages = set(range(pf or 0, (pt or pf or 0) + 1)) if pf else set()
@@ -253,6 +254,7 @@ class Build:
             if hm:
                 flush()
                 cur, p_from = [], page
+                last_content_page = None
                 title = hm.group(2).strip()
                 tm = re.search(r"\(p\.(\d+)\)\s*$", title)
                 if tm:
@@ -264,6 +266,8 @@ class Build:
                     h3 = title
                 continue
             cur.append(ln)
+            if ln.strip():
+                last_content_page = page
         flush()
         return pieces
 

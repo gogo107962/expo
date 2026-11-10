@@ -31,6 +31,8 @@
     judge: function (conditions, today) { return API.post('/api/judge', { event_id: API.event, conditions: conditions || {}, today: today || null }); },
     checklist: function (profile, today) { return API.post('/api/checklist', { event_id: API.event, profile: profile || {}, today: today || null }); },
     put: function (p, body) { return fetch(API.base + p, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
+    document: function (id) { return API.get('/api/documents/' + encodeURIComponent(id)); },
+    notices: function () { return API.get('/api/notices?event_id=' + API.event); },
     library: function () { return API.get('/api/library?event_id=' + API.event); },
     docs: function (opts) { var p = '/api/documents?event_id=' + API.event + (opts.category ? '&category=' + encodeURIComponent(opts.category) : '') + (opts.q ? '&q=' + encodeURIComponent(opts.q) : ''); return API.get(p).then(function (a) { return opts.category || opts.q ? a : a; }); },
     docsCoex: function (opts) { var p = '/api/documents?event_id=coex' + (opts.category ? '&category=' + encodeURIComponent(opts.category) : '') + (opts.q ? '&q=' + encodeURIComponent(opts.q) : ''); return API.get(p); },

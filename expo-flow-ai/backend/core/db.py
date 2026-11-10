@@ -48,7 +48,8 @@ class KnowledgeDB:
         for r in rows:
             for k in ("audience", "stage", "topics", "halls"):
                 r[k] = _j(r[k])
-            r["chunks"] = self.one("SELECT COUNT(*) n FROM chunks WHERE doc_id=?", r["doc_id"])["n"]
+            cnt = self.one("SELECT COUNT(*) n, COALESCE(SUM(searchable), 0) s FROM chunks WHERE doc_id=?", r["doc_id"])
+            r["chunks"], r["chunks_searchable"] = cnt["n"], cnt["s"]
         return rows
 
     def chunks_for_index(self):

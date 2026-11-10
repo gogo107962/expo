@@ -81,7 +81,7 @@
     return '<button class="cite' + (kb ? ' kb' : '') + '" data-src="' + esc(JSON.stringify(src)) + '"><b>' + (prefix || '근거') + '</b>' + esc(shortLabel(src)) + '</button>';
   }
   function shortLabel(src) {
-    if (src.srv) return (src.srv.title || src.srv.doc_id || '').replace(/\s*\(.*\)$/, '').slice(0, 28) + (src.srv.page ? ' p.' + src.srv.page : ''); /* [SERVER] */
+    if (src.srv) { var own = /^(coex|aisap)-/.test(src.srv.doc_id || '') ? '코엑스 · ' : ''; return own + (src.srv.title || src.srv.doc_id || '').replace(/\s*\(.*\)$/, '').replace(/^코엑스 /, '').slice(0, 26) + (src.srv.page ? ' p.' + src.srv.page : ''); } /* [SERVER] */
     if (!src.chunk) return src.label;
     var c = chunk(src.chunk); if (!c) return src.chunk;
     var d = docOf(c.doc);
@@ -303,6 +303,28 @@
   }
 
   /* ---------- 화면: 홈 ---------- */
+  var FLOWS_SRV = [ /* [SERVER] 소싱인마켓 2026 실제 질문 */
+    { t: '서류 점검', i: 'check', cards: [
+      { i: 'doc', t: '우리 부스에 필요한 서류만 판정', d: '부스 유형·전기·급배수·반입품 조건으로 필수 서류를 가립니다', go: 'check' },
+      { i: 'cal', t: '참가신청·잔금 마감 확인', d: '문서마다 다른 마감일은 고르지 않고 출처별로 보여줍니다', q: '일반 참가신청 마감일은 언제인가요?' },
+      { i: 'check', t: '독립부스 필수 서류', d: '부대시설 신청서·장치공사 신고서·자체시공 서류', q: '독립부스는 어떤 서류를 꼭 내야 하나요?' },
+      { i: 'doc', t: '출입증 수령', d: '언제 어디서 받는지', q: '출입증은 언제 어디서 받나요?' } ] },
+    { t: '규정 확인', i: 'book', cards: [
+      { i: 'plug', t: '전기·인터넷 비용', d: '부대시설 공식 단가(VAT 별도)', q: '24시간 전기는 kW당 얼마인가요?' },
+      { i: 'plug', t: '급배수 시공 규정', d: '코엑스 등록 협력업체만 시공', q: '급배수 공사는 아무 업체나 해도 되나요?' },
+      { i: 'ruler', t: '조립부스 높이', d: '홈페이지와 매뉴얼이 달라 확정하지 않습니다', q: '조립부스 높이는 얼마인가요?' },
+      { i: 'alert', t: '화재·정전 시 행동요령', d: '코엑스 비상 시 운영 매뉴얼', q: '전시장에서 화재가 나면 어디로 신고하나요?' } ] },
+    { t: '반입·주차', i: 'truck', cards: [
+      { i: 'truck', t: '화물차 무료주차 조건', d: '준비·철거 기간 1톤 이상 화물차 3시간', q: '화물차량 주차 할인은 어떻게 받나요?' },
+      { i: 'map', t: '화물출입구 규격', d: '전시장 반입 차량 높이 기준', q: '전시장 화물출입구 규격은 얼마인가요?' },
+      { i: 'truck', t: '철거 시간', d: '주요일정과 준비사항 표기가 다릅니다', q: '철거는 몇 시부터 할 수 있나요?' },
+      { i: 'book', t: '보세 전시품 처리', d: '해외 반입 전시품의 전시 후 처리', q: '보세통관으로 전시품을 들여오면 전시가 끝난 뒤 어떻게 처리하나요?' } ] },
+    { t: '현장 운영', i: 'phone', cards: [
+      { i: 'phone', t: '20시 이후 야간작업', d: '준비 기간 연장 작업 신청', q: '준비 기간에 20시 이후 야간작업을 하려면 어떻게 하나요?' },
+      { i: 'doc', t: '공유기 사용 가능 여부', d: '부스 내 무선 공유기 규정', q: '부스에서 공유기를 써도 되나요?' },
+      { i: 'building', t: '비상 연락처', d: '방재안전상황실·홀매니저', q: '비상 시 코엑스 방재안전상황실 전화번호는?' },
+      { i: 'check', t: '참관객 명단 제공', d: 'RF 시스템 신청 업체만', q: '참관객 명단(DB)을 받을 수 있나요?' } ] }
+  ];
   var FLOWS = [
     { t: '서류 점검', i: 'check', cards: [
       { i: 'check', t: '반려된 도면, 다시 내기 전에 점검', d: '반려 사유와 이용안내서 기준으로 수정본을 확인합니다', q: '도면 반려 사유 고치려면?' },
@@ -343,9 +365,10 @@
     var tasks = D.tasks.filter(function (t) { return !S.done[t.id]; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
     var total = D.tasks.length, doneN = total - tasks.length;
     var week = tasks.filter(function (t) { return days(t.due) <= 7; }).length;
-    var f = FLOWS[homeFlow];
+    var FL = (window.EXPO_API && EXPO_API.on) ? FLOWS_SRV : FLOWS; /* [SERVER] */
+    var f = FL[homeFlow] || FL[0];
     var h = '<section class="hero"><h1>' + esc(D.user.name) + '님, 개막까지 ' + dd + '일 남았어요.<br>무엇을 확인해 드릴까요?</h1>' + composerHtml('home-q', '진행할 업무를 문장으로 적어 주세요 · 예) 커피머신 쓰려면 뭘 신청해야 해?')
-      + '<div class="flows" role="tablist">' + FLOWS.map(function (x, i) { return '<button class="flow' + (i === homeFlow ? ' on' : '') + '" data-flow="' + i + '" role="tab" aria-selected="' + (i === homeFlow) + '">' + ic(x.i, ' width="15" height="15"') + x.t + '</button>'; }).join('') + '</div>'
+      + '<div class="flows" role="tablist">' + FL.map(function (x, i) { return '<button class="flow' + (i === homeFlow ? ' on' : '') + '" data-flow="' + i + '" role="tab" aria-selected="' + (i === homeFlow) + '">' + ic(x.i, ' width="15" height="15"') + x.t + '</button>'; }).join('') + '</div>'
       + '<div class="scen">' + f.cards.map(function (c) { return '<button data-q="' + esc(c.q || '') + '" data-go="' + (c.go || '') + '"><span class="ic">' + ic(c.i) + '</span><span><b>' + esc(c.t) + '</b><span>' + esc(c.d) + '</span></span></button>'; }).join('') + '</div></section>';
 
     h += '<section class="card"><div class="event"><div><div class="muted" style="font-size:12px">전시 개막까지</div><div class="dbig">D-' + dd + '</div><div class="muted tnum" style="font-size:12px">' + e.open.replace(/-/g, '.') + ' (수)</div></div>'
@@ -382,7 +405,7 @@
       + '<div class="verdict">' + ic('truck', ' width="18" height="18" style="color:var(--accent);flex:none;margin-top:2px"') + '<div><b>HB-7 시연 장비 높이를 화물출입구와 비교해 보세요</b><div class="t-desc">Hall C 북측 화물출입구 4개소는 모두 W 5.4m × H 5.0m입니다.</div><div style="margin-top:6px">' + cite({ chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }) + '</div></div></div>'
       ))
       + '</div></div><div class="card"><div class="card-h"><h2>공지 · 변경사항</h2><span class="muted" style="font-size:12px">최근 3건</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
-      + D.notices.map(function (n) { return '<div style="display:flex;gap:10px;align-items:flex-start"><span class="pill ' + (n.from === '코엑스' ? 'ok' : 'info') + '">' + n.from + '</span><div style="flex:1;min-width:0;font-size:13px">' + esc(n.title) + (n.src ? '<div style="margin-top:4px">' + cite(n.src) + '</div>' : '') + '</div><span class="muted tnum" style="font-size:12px">' + n.date + '</span></div>'; }).join('')
+      + ((window.EXPO_API && EXPO_API.on) ? (SRV.notices && SRV.notices.length ? SRV.notices.slice(0, 5).map(function (n) { return '<div style="display:flex;gap:10px;align-items:flex-start"><span class="pill info">' + esc(n.author || '사무국') + '</span><div style="flex:1;min-width:0;font-size:13px"><b>' + esc(n.title) + '</b><div class="t-desc">' + esc((n.body || '').slice(0, 90)) + '</div></div><span class="muted tnum" style="font-size:12px">' + esc((n.created_at || '').slice(5, 10).replace('-', '.')) + '</span></div>'; }).join('') : '<div class="muted" style="font-size:12.5px">등록된 사무국 공지가 없어요. 관리자 모드(/admin/)에서 올리면 여기와 답변 근거에 바로 반영돼요.</div>') : D.notices.map(function (n) { return '<div style="display:flex;gap:10px;align-items:flex-start"><span class="pill ' + (n.from === '코엑스' ? 'ok' : 'info') + '">' + n.from + '</span><div style="flex:1;min-width:0;font-size:13px">' + esc(n.title) + (n.src ? '<div style="margin-top:4px">' + cite(n.src) + '</div>' : '') + '</div><span class="muted tnum" style="font-size:12px">' + n.date + '</span></div>'; }).join(''))
       + '</div></div></div></section>';
     return h;
   };
@@ -490,7 +513,7 @@
     }).catch(function () { LIB.busy = false; LIB.docs = []; if (route() === 'library') render(); });
   }
   /* [SERVER] ② 조건별 필수 판정 + ① 제출 전 점검 — 서버 /api/judge, /api/checklist */
-  var SRV = { judge: null, check: null, busy: false, err: null };
+  var SRV = { judge: null, check: null, busy: false, err: null, notices: null };
   function srvCondInput(c) {
     var v = S.srvCond[c.cond_key];
     if (c.type === 'enum') return '<select data-scond="' + c.cond_key + '"><option value="">모름</option>' + (c.options || []).map(function (o) { return '<option' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
@@ -582,7 +605,8 @@
         + (LIB.busy ? '<p class="muted" style="font-size:12.5px">불러오는 중…</p>' : '')
         + '<div class="grid g-3">' + (LIB.docs || []).map(function (d) {
           var ext = d.source_url && /^http/.test(d.source_url);
-          return '<a class="doc" href="' + esc(ext ? d.source_url : '#library') + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span class="kind">' + esc(d.category || '') + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.match || d.validation_status || '') + (d.source_posted && d.source_posted !== '미확인' ? ' · ' + esc(d.source_posted) : '') + '</p>' + (ext ? '<span class="row"><span class="pill acc">원문 열기 ↗</span></span>' : '') + '</a>';
+          var vs = d.validation_status || '', vcls = /대조 완료|검수 완료/.test(vs) ? 'ok' : /2025|지난/.test(vs) ? 'n' : 'warn';
+          return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc(d.category || '') + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.match || '') + '</p><span class="row"><span class="pill ' + vcls + '">' + esc(vs.slice(0, 22) || '상태 미확인') + '</span>' + (ext ? '<span class="pill acc">원문 ↗</span>' : '') + '</span></button>';
         }).join('') + ((LIB.docs || []).length ? '' : '<p class="muted" style="font-size:12.5px">맞는 문서가 없어요.</p>') + '</div></section>';
     }
     if (libFilter === 'all' || libFilter === 'tel') h += grid('연락처', D.contacts.map(function (c) { return '<div class="doc"><span class="kind">TEL</span><b>' + esc(c.name) + '</b><p>' + esc(c.what) + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.tel) + '</span><button class="btn sm" data-copy="' + esc(c.tel) + '">복사</button></div></div>'; }).join(''));
@@ -953,6 +977,20 @@
     EXPO_API.chunk(sv.chunk_id).then(function (c) {
       $('#drawer').innerHTML = head('<div class="quote">' + hl(c.content || '') + '</div><dl class="meta-grid"><dt>청크 ID</dt><dd class="mono">' + esc(c.chunk_id) + '</dd><dt>문서</dt><dd>' + esc(c.title || c.doc_id) + '</dd><dt>출처</dt><dd>' + (c.source_url && /^http/.test(c.source_url) ? '<a href="' + esc(c.source_url) + '" target="_blank" rel="noopener">' + esc(c.source_url) + '</a>' : esc(c.source_url || c.loc || '—')) + '</dd><dt>검증 상태</dt><dd>' + esc(c.review_status || c.doc_validation || '—') + '</dd>' + (c.content_type && c.content_type !== '본문' ? '<dt>내용 종류</dt><dd>' + esc(c.content_type) + '</dd>' : '') + '</dl>');
     }).catch(function (e) { $('#drawer').innerHTML = head('<div class="quote">' + esc(sv.quote || '') + '</div><p class="muted">원문을 불러오지 못했어요: ' + esc(e.message) + '</p>'); });
+  }
+  /* [SERVER] Library 문서 열람: 머리말 + 절 목차, 절을 누르면 원문 청크 */
+  function openSrvDoc(id) {
+    $('#drawer').innerHTML = '<div class="drawer-h"><div><span class="pill acc">팀 DB</span><h2 style="font-size:17px;margin-top:8px">불러오는 중…</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'; $('#drawer').hidden = false; $('#scrim').hidden = false;
+    EXPO_API.document(id).then(function (r) {
+      var d = r.doc, ext = d.source_url && /^http/.test(d.source_url);
+      var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">팀 DB</span><span class="pill">' + esc(d.category || d.doc_type || '') + '</span><span class="pill ' + (/대조 완료/.test(d.validation_status || '') ? 'ok' : 'warn') + '">' + esc(d.validation_status || '') + '</span></div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2><div class="muted" style="font-size:12.5px">' + esc(d.event_scope === 'coex' ? '코엑스 공통' : ex().short) + ' · ' + esc(d.source_owner || '') + (d.source_version && d.source_version !== '미확인' ? ' · ' + esc(d.source_version) : '') + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b">'
+        + (ext ? '<a class="btn" href="' + esc(d.source_url) + '" target="_blank" rel="noopener">원문 열기 ↗</a>' : '<div class="muted" style="font-size:12.5px">원문 링크 없음' + (d.source_file ? ' · 파일: ' + esc(d.source_file) : '') + '</div>')
+        + (d.note ? '<div class="note" style="margin-top:8px;font-size:12.5px;color:var(--muted)">' + esc(d.note) + '</div>' : '')
+        + '<h3 style="font-size:13.5px;margin:14px 0 6px">목차 <span class="muted" style="font-weight:500">' + r.n_chunks + '절 · 검색 대상 ' + r.n_searchable + '</span></h3><div style="display:flex;flex-direction:column;gap:6px">'
+        + r.chunks.map(function (c) { return '<button class="src-card" style="text-align:left" data-src="' + esc(JSON.stringify({ srv: { chunk_id: c.chunk_id, doc_id: d.doc_id, title: d.title, page: c.page_from, heading: c.heading_path, quote: c.preview } })) + '"><div class="h">' + esc((c.heading_path || ('절 ' + c.seq)).replace(/^\[.*?\]\s*/, '')) + (c.page_from ? ' <span class="muted">p.' + c.page_from + (c.page_to && c.page_to !== c.page_from ? '–' + c.page_to : '') + '</span>' : '') + (c.content_type !== '본문' ? ' <span class="pill n">' + esc(c.content_type) + '</span>' : '') + (!c.searchable ? ' <span class="pill n">검색 제외</span>' : '') + '</div><div class="q">' + esc((c.preview || '').replace(/^\[.*?\]\n?/, '').slice(0, 120)) + '</div></button>'; }).join('')
+        + '</div></div>';
+      $('#drawer').innerHTML = h;
+    }).catch(function (e) { $('#drawer').querySelector('h2').textContent = '불러오지 못했어요: ' + e.message; });
   }
   function openDoc(id) {
     var d = docOf(id), cs = CH.filter(function (c) { return c.doc === id; });
@@ -1551,6 +1589,7 @@
     if (ds.cond) { S.cond[ds.cond] = ds.v === '1'; save(); render(); return; }
     if (ds.scond != null && ev.target.tagName === 'BUTTON') { S.srvCond[ds.scond] = ds.v === '' ? null : ds.v === '1'; save(); render(); return; } /* [SERVER] */
     if (ds.lcat != null) { LIB.category = ds.lcat; loadLib(); render(); return; } /* [SERVER] */
+    if (ds.srvdoc) { openSrvDoc(ds.srvdoc); return; } /* [SERVER] */
     if (ds.fb) { var fbm = activeChat(); EXPO_API.feedback(ds.log, ds.fb).then(function () { if (fbm && fbm.msgs[ds.mi]) { fbm.msgs[ds.mi].res.fb = ds.fb; save(); paintThreads(); } toast('평가를 기록했어요. 고마워요.'); }).catch(function () { toast('평가 기록에 실패했어요.'); }); return; } /* [SERVER] */
     if (ds.hall) { hallSel = ds.hall; MS.sel = MS.dest = null; MS.q = ''; soft(); return; }
     if (ds.lrole) { loginRole = ds.lrole; render(); return; }
@@ -1692,6 +1731,7 @@
       var hasLocal = Object.keys(S.srvCond).some(function (k) { return S.srvCond[k] != null && S.srvCond[k] !== ''; });
       (hasLocal ? Promise.resolve(null) : EXPO_API.profile().catch(function () { return null; })).then(function (p) {
         if (p && p.conditions && Object.keys(p.conditions).length) { S.srvCond = p.conditions; save(); }   // 서버에 저장된 조건 복원
+        EXPO_API.notices().then(function (n) { SRV.notices = n; if (route() === 'home') render(); }).catch(function () {});
         return Promise.all([EXPO_API.checklist(S.srvCond, D.today), EXPO_API.todos().catch(function () { return { items: {} }; })]);
       }).then(function (r) {
         SRV.check = r[0]; D.tasks = EXPO_API.mapTasks(r[0].items);

@@ -18,6 +18,13 @@ from .index import Index
 from .store import Store
 
 MAX_QUESTION_CHARS = 500
+
+
+def _jloads(v):
+    try:
+        return json.loads(v) if isinstance(v, str) else v
+    except ValueError:
+        return v
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -129,7 +136,8 @@ class Service:
         out = [{"doc_id": d["doc_id"], "title": d["title"], "short": d["title"], "event_id": d["event_scope"], "doc_type": d["doc_type"],
                 "audience": d["audience"], "topics": d.get("topics"), "source_url": d["source_url"], "source_posted": d["source_posted"], "version": d["source_version"],
                 "validation_status": d["validation_status"], "superseded_by": d["superseded_by"], "chunks": d["chunks"], "note": d["note"],
-                "hidden": bool(d["superseded_by"]) or (d["note"] or "").find("검색 제외") >= 0}
+                "chunks_searchable": d["chunks_searchable"],
+                "hidden": bool(d["superseded_by"]) or not d["chunks_searchable"]}   # 검색 대상 청크가 없으면 Library 기본 목록에서 숨김
                for d in rows]
         for d in self.index.docs.values():   # 업로드·공지·승인 FAQ
             out.append({"doc_id": d["doc_id"], "title": d["title"], "short": d.get("short", d["title"]), "event_id": d["event_id"],
@@ -157,6 +165,24 @@ class Service:
                         hit_title.append(m); ids.add(h["doc_id"])
             out = hit_title
         return out
+
+    def document(self, doc_id):
+        """문서 상세: 머리말 + 청크 목차(절·쪽·앞부분). Library에서 열람할 때 쓴다."""
+        d = self.db.one("SELECT * FROM documents WHERE doc_id=?", doc_id)
+        if d:
+            for k in ("audience", "stage", "topics", "halls"):
+                d[k] = _jloads(d[k])
+            chunks = self.db.q("SELECT chunk_id, seq, heading_path, page_from, page_to, content_type, review_status, searchable, substr(content, 1, 240) preview FROM chunks WHERE doc_id=? ORDER BY seq", doc_id)
+            d["category"] = self._lib_category({"doc_type": d["doc_type"], "title": d["title"], "event_id": d["event_scope"]})
+            return {"doc": d, "chunks": chunks, "n_chunks": len(chunks), "n_searchable": sum(1 for c in chunks if c["searchable"])}
+        u = self.index.docs.get(doc_id)
+        if not u:
+            raise NotFound("문서가 없습니다.", {"doc_id": doc_id})
+        return {"doc": {"doc_id": doc_id, "title": u["title"], "event_scope": u["event_id"], "doc_type": u.get("doc_type"), "source_url": u.get("source_url"),
+                        "validation_status": "미검수(사용자 입력)", "note": u.get("note")},
+                "chunks": [{"chunk_id": f"{doc_id}#{p['page']}", "seq": i + 1, "heading_path": None, "page_from": p["page"], "page_to": p["page"],
+                            "content_type": "본문", "review_status": "미검수", "searchable": 1, "preview": p["text"][:240]} for i, p in enumerate(u["pages"])],
+                "n_chunks": len(u["pages"]), "n_searchable": len(u["pages"])}
 
     def library_summary(self, event_id):
         """Library 탭 건수."""

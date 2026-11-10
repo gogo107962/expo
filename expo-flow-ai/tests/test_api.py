@@ -169,6 +169,12 @@ def test_profile():
     assert call("PUT", "/api/profile", {"session": "t1", "event_id": "sourcing2026", "conditions": {"booth": "x"}})[0] == 400
 
 
+def test_document_detail():
+    st, d = call("GET", "/api/documents/coex-emergency-manual")
+    assert st == 200 and d["n_chunks"] > 10 and d["doc"]["category"] and any(c["page_from"] == 4 for c in d["chunks"])
+    assert call("GET", "/api/documents/nope-doc")[0] == 404
+
+
 def test_todo():
     st, r = call("PUT", "/api/todo", {"session": "t1", "event_id": "sourcing2026", "item_id": "badge", "done": True})
     assert st == 200 and r["items"]["badge"]["done"] is True

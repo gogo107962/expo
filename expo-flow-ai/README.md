@@ -62,7 +62,7 @@ LLM 답변: `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`를 설정하면 근거�
 | | `GET /api/conflicts?event_id=` · `GET /api/forms?event_id=&item_id=` | 등록된 충돌(출처별 값) / 서식(기재 항목 초안 포함) |
 | 참가기업 | `POST /api/ask` `{question, event_id, include_archive?, session?, conditions?}` | ③ 근거 질의응답. `status`: 근거 있음 · 사무국 확인 필요(충돌) · 확인 필요(보류→질문함). `conditions`를 주면 부스 유형을 검색에 반영하고 질문이 가리키는 항목의 판정(`related_items`)과 적용 조건을 함께 돌려줌. `log_id`·`elapsed_ms` 포함 |
 | | `GET/PUT /api/profile` `{session, event_id, conditions}` · `GET/PUT /api/todo` `{session, event_id, item_id, done}` | 세션별 참가 조건 저장·복원 / 할 일 완료 표시 저장(EMS 상태 아님) |
-| | `GET /api/library?event_id=` · `GET /api/documents?event_id=&category=&q=` | Library 분류 건수 / 분류(공지·일정 · 신청 안내·서식 · 매뉴얼·규정·FAQ · 행사 정보 · 코엑스 시설·도면)·키워드 검색(제목·본문) |
+| | `GET /api/library?event_id=` · `GET /api/documents?event_id=&category=&q=` · `GET /api/documents/{doc_id}` | Library 분류 건수 / 분류(공지·일정 · 신청 안내·서식 · 매뉴얼·규정·FAQ · 행사 정보 · 코엑스 시설·도면)·키워드 검색(제목·본문) / 문서 상세(머리말 + 절 목차·쪽·검색 여부) |
 | | `POST /api/ask_log/{id}/feedback` `{feedback: ok|wrong|partial}` | 답변 평가 기록(정확도 집계용) |
 | | `GET /api/items?event_id=` · `GET /api/conditions?event_id=` | 제출 항목 전체(조건식·근거·마감) / 조건 정의(키·형식·선택지) |
 | | `POST /api/judge` `{event_id, conditions?, plan_text?, today?}` | ② 조건별 필수 판정. 모르는 조건은 `questions`로 되묻고 짐작하지 않음 |
@@ -98,7 +98,7 @@ scripts/       extract_form_fields.py · export_manual.py · export_homepage.py 
 tests/         test_api.py · test_rules.py · test_search.py
 ```
 
-**지식 DB(expo.db)**: 정제본·규칙·표를 SQLite 하나로 모은 결과물. "파일이 원본, DB는 결과물" — 빌드할 때마다 새로 만든다. 문서 198 · 청크 2,019(검색 대상 1,153) · 제출 항목 38 · 사실값 165 · 충돌 21(소싱 17 · 푸드위크 2 · 코엑스 2) · 서식 36(기재 항목 초안 24) · 평가 질문 74. 빌드 점검 11종(머리말·청크 길이·인용 원문 대조·조건식 키·중복·개인정보·홈페이지 1차/2차 수치 비교 등). 설명서: [`docs/DATABASE.md`](docs/DATABASE.md).
+**지식 DB(expo.db)**: 정제본·규칙·표를 SQLite 하나로 모은 결과물. "파일이 원본, DB는 결과물" — 빌드할 때마다 새로 만든다. 문서 225 · 청크 2,345(검색 대상 1,248) · 제출 항목 38 · 사실값 165 · 충돌 27(소싱 23 · 푸드위크 2 · 코엑스 2) · 서식 36(기재 항목 초안 24) · 평가 질문 74. 빌드 점검 11종(머리말·청크 길이·인용 원문 대조·조건식 키·중복·개인정보·홈페이지 1차/2차 수치 비교 등). 설명서: [`docs/DATABASE.md`](docs/DATABASE.md).
 
 ---
 
@@ -208,5 +208,6 @@ tests/         test_api.py · test_rules.py · test_search.py
 | 11.09 | **expo.db** 빌드 파이프라인(18개 표·점검 10종) · 백엔드 v0.2-db(규칙 엔진·판정 API·평가 스크립트) · 숫자 검수목록 167건 |
 | 11.09 | 소싱인마켓 평가 질문 30개 · 검색(불용어·어미·동의어)·보류(어절 문서빈도·다른 행사)·충돌 부착 개선 · 백엔드 v0.3(검증·오류 통일·필수 여부 충돌·서식 라벨·점검 11·API 테스트) |
 | 11.10 | 팀 논의 결정안 작성 · **v0.4**: ask_log, 데모 지식 71청크 적재, EXPO DESK Lite 서버 연결(`/desk/`), 행사 데이터 소싱인마켓 2026으로 통일 |
+| 11.10 | **v0.7** 데이터: 팀 수집본 v1.3 적재(EMS 4~15쪽 검색), 충돌 +6(27건), 코엑스 PDF 4종 초안(비상·공사안전·Venue Guide·ExBox), 전사 교차검증 시트. 화면: Library 문서 열람(목차→원문), 소싱인마켓 시나리오 카드 16개, 사무국 공지 서버 연동, 근거 태그에 코엑스/행사 구분 |
 | 11.10 | **v0.6** 관리자 모드 `/admin/`: 로우데이터(PDF·md·txt) 업로드·즉시 색인·빼기, 공지, 질문함 승인, 기록·평가·문서 목록 |
 | 11.10 | **v0.5** 최소 기능 보강: To-Do·참가 조건 서버 저장(세션별), Library 분류 6종·키워드 검색, 챗봇에 현재 조건 표시·조건 반영 답변(관련 항목 판정) |

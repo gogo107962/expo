@@ -131,6 +131,11 @@ def documents(event_id: str | None = None, q: str | None = None, category: str |
     return svc.documents(event_id, q, category, include_hidden)
 
 
+@app.get("/api/documents/{doc_id}", tags=["지식"])
+def document(doc_id: str):
+    return svc.document(doc_id)
+
+
 @app.get("/api/library", tags=["지식"])
 def library(event_id: str):
     return svc.library_summary(event_id)

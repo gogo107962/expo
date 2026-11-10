@@ -49,6 +49,7 @@ ROUTES = [
     ("GET", r"/api/event_info", lambda s, g, q, b: s.event_info(q.get("event_id"))),
     ("GET", r"/api/documents/uploads", lambda s, g, q, b: s.uploads()),
     ("DELETE", r"/api/documents/uploads/([^/]+)", lambda s, g, q, b: s.remove_upload(g[0])),
+    ("GET", r"/api/documents/([^/]+)", lambda s, g, q, b: s.document(g[0])),
     ("GET", r"/api/documents", lambda s, g, q, b: s.documents(q.get("event_id"), q.get("q"), q.get("category"), q.get("include_hidden") in ("1", "true"))),
     ("GET", r"/api/library", lambda s, g, q, b: s.library_summary(q.get("event_id"))),
     ("GET", r"/api/chunk", lambda s, g, q, b: s.chunk(q.get("chunk_id", ""))),
