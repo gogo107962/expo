@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from datetime import date
 
-from . import checklist, conflicts, qa, rules
+from . import checklist, conflicts, llm, qa, rules
 from .db import KnowledgeDB
 from .errors import BadRequest, NotFound
 from .index import Index
@@ -93,7 +93,7 @@ class Service:
         bi = self.db.build_info()
         return {"ok": True, "version": "0.9", "knowledge_db": {"built_at": bi.get("built_at"), "documents": int(bi.get("rows.documents") or 0), "chunks": int(bi.get("rows.chunks") or 0)},
                 "chunks_indexed": len(self.index.chunks), "events": sorted(self._events),
-                "llm": "on" if (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY")) else "off (추출형 답변)"}
+                "llm": f"on ({llm.model()})" if llm.enabled() else "off (추출형 답변)", "llm_status": llm.status()}
 
     # ----- 공통 -----
     def events(self):
@@ -290,8 +290,11 @@ class Service:
         if res["conflicts"] and res["status"] == "근거 있음":
             res["status"] = "사무국 확인 필요"
             res["answer"] += "\n\n⚠ 관련 항목의 값이 공식 문서마다 다릅니다. 임의로 고르지 않으니 아래 출처를 보고 사무국에 확인하세요."
+        ctx = res.pop("_ctx", [])
         if res["status"] != "확인 필요":
             self._structured_direct(res, question, event_id, ev, cond, topic_conf)
+            if llm.enabled() and ctx:
+                self._llm_compose(res, question, ev, ctx, applied)
         if res["status"] == "확인 필요" and record:
             res["question_id"] = self.store.add_question(event_id, question)
         res["elapsed_ms"] = int((time.time() - t0) * 1000)
@@ -391,6 +394,61 @@ class Service:
             res["direct_kind"] = "rule" if "※" in head else "fact" if head.startswith("공식 자료에 적힌") else "conflict"
         else:
             res["direct_kind"] = "quote" if res.get("direct") else None
+
+    def _llm_compose(self, res, question, ev, ctx, applied):
+        """LLM으로 답을 정리해 res["answer"]를 바꾼다. 검사(llm.check)에 걸리거나 오류면 추출형 답을 그대로 둔다.
+        - 규칙·사실값·출처별 값으로 만든 확정 답(rule/fact/conflict)이 있으면 그 답은 그대로 두고 '덧붙임'만 LLM이 쓴다.
+        - 그 밖에는 LLM이 근거로 답 전체를 쓴다. LLM이 '근거부족'이라고 하면 추출형 답(가장 가까운 내용)을 유지한다."""
+        kind = res.get("direct_kind")
+        answer0 = res["answer"]
+        warn = ""
+        if "\n\n⚠" in answer0:
+            answer0, warn = answer0.split("\n\n⚠", 1)
+            warn = "\n\n⚠" + warn
+        head = answer0.split("\n\n문서에서 찾은 관련 내용\n")[0] if kind in ("rule", "fact", "conflict") else None
+        conflicts = []
+        for c in res.get("conflicts") or []:
+            vals = [(sc.get("value"), (sc.get("title") or sc.get("doc_id") or "")[:30]) for sc in (c.get("sources") or []) if sc.get("origin") != "team_v13"]
+            if len({v for v, _ in vals}) >= 2:
+                conflicts.append({"topic": c.get("topic"), "values": vals[:6]})
+        ev_line = f"{ev.get('name') or ev.get('event_id')} ({ev.get('venue') or ''} {ev.get('period_start') or ''}~{ev.get('period_end') or ''})"
+        user = llm.build_user(question, ev_line, ctx, confirmed=head,
+                              conflicts=conflicts, conditions=applied, supplement=bool(head))
+        text = llm.call(user, max_tokens=350 if head else 700)
+        if text is None:
+            st = llm.status()
+            res["mode"] = "extractive" + (f" (LLM 미사용: {st['last_error']})" if st.get("last_error") else "")
+            return
+        text = llm.clean(text)
+        if text.replace(".", "").strip() == llm.NO_ANSWER or text.startswith(llm.NO_ANSWER):
+            res["mode"] = "extractive (LLM: 덧붙일 내용 없음)" if head else "extractive (LLM: 근거가 질문에 답하지 못함)"
+            if not head and res.get("direct"):      # 추출형이 '직접 답'이라 내놓은 문장도 LLM은 답이 아니라고 봤다 → 단정하지 않는 문구로 낮춘다
+                body = answer0.replace("\n\n함께 확인할 내용\n", "\n")
+                lines = [ln if ln.startswith("• ") else "• " + ln for ln in body.split("\n") if ln.strip()]
+                res["answer"] = "질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.\n" + "\n".join(lines) + warn
+                res["direct"], res["direct_kind"] = None, None
+            return
+        allowed = question + "\n" + ev_line + "\n" + (head or "") + "\n" + "\n".join(t for _, _, t in ctx) + "\n" + " ".join(
+            str(v) for c in conflicts for v, _ in c["values"])
+        ok, why = llm.check(text, allowed, max(n for n, _, _ in ctx))
+        if ok and conflicts and not head:
+            # 문서마다 다른 값을 LLM이 하나만 골라 단정하지 않았는지: 충돌 값 가운데 하나만 답에 나오면 버린다
+            for c in conflicts:
+                vs = {re.sub(r"\D", "", str(v))[:8] for v, _ in c["values"]} - {""}
+                hit = {v for v in vs if v and v in re.sub(r"\D", "", text)}
+                if len(vs) >= 2 and len(hit) == 1 and "확인" not in text:
+                    ok, why = False, f"문서마다 다른 값({c['topic']}) 중 하나만 단정"
+        if not ok:
+            llm.note_rejected()
+            res["mode"] = f"extractive (LLM 답변 폐기: {why})"
+            return
+        if head:
+            res["answer"] = head + "\n\n덧붙임\n" + text + warn
+        else:
+            res["answer"] = text + warn
+            res["direct"] = text.split("\n")[0]
+            res["direct_kind"] = "llm"
+        res["mode"] = "llm"
 
     @staticmethod
     def _eun(word):
@@ -717,7 +775,8 @@ class Service:
 
     def stats(self):
         s = self.index.stats()
-        s["llm"] = "on" if (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY")) else "off (추출형 답변)"
+        s["llm"] = f"on ({llm.model()})" if llm.enabled() else "off (추출형 답변)"
+        s["llm_status"] = llm.status()
         s["open_questions"] = len(self.store.list_questions("open"))
         s["knowledge_db"] = self.db.build_info()
         return s

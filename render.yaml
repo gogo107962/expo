@@ -1,7 +1,7 @@
 # Render 무료 배포 설정 (Blueprint). GitHub main 에 push 하면 자동으로 다시 배포된다.
 #   - 무료 플랜(plan: free): 0.1 CPU · 512MB. 15분쯤 아무도 안 쓰면 잠들고, 다음 접속 때 깨어나는 데 1분 안팎 걸린다.
 #   - 디스크는 임시: 재배포·재시작하면 To-Do·질문 기록·공지·업로드(expoflow.db, data/uploaded)가 처음 상태로 돌아간다.
-#   - 원문 PDF(data/originals)는 저장소에 없으므로 배포본 Library에는 '원문 파일' 버튼이 없다(출처 링크만).
+#   - 원문 파일 36건(data/originals)은 저장소에 있어 배포본 Library에서도 열린다.
 #   - 관리자 화면(/admin/)은 ADMIN_PASSWORD(자동 생성 — Render 대시보드 Environment 에서 확인)로 잠근다. 아이디는 아무거나.
 #     이 변수가 없으면 배포본에서는 관리자 기능이 꺼진다(403).
 #   - [과금 방지] 아래 `plan: free` 줄을 지우거나 바꾸지 말 것. plan 을 빼면 Render 기본값이 유료(0.5 CPU)다.
@@ -25,3 +25,6 @@ services:
         value: 0.0.0.0
       - key: ADMIN_PASSWORD
         generateValue: true
+      # LLM 답변(선택): 값은 저장소에 적지 않는다 — Render 대시보드 > Environment 에서 직접 넣는다. 비워 두면 추출형 답변만 쓴다.
+      - key: ANTHROPIC_API_KEY
+        sync: false

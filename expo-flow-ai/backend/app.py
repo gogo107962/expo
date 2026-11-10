@@ -6,7 +6,7 @@
     uvicorn backend.app:app --reload --port 8000
     → http://127.0.0.1:8000  (API 문서: /docs)
 
-LLM 답변을 쓰려면 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY 환경변수를 설정한다.
+LLM 답변을 쓰려면 ANTHROPIC_API_KEY 환경변수를 설정한다(backend/core/llm.py, docs/DEPLOY.md).
 키가 없으면 근거 문장을 그대로 보여주는 추출형 답변으로 동작한다.
 
 오류 응답은 모두 {"error": 메시지, "detail": 부가정보} JSON + HTTP 상태코드(400 입력 오류, 404 없음, 500 서버 오류).

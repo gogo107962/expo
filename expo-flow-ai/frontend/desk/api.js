@@ -79,6 +79,7 @@
         var ls = blk.split('\n').filter(function (x) { return x.trim(); });
         if (!ls.length) return;
         if (/^⚠/.test(ls[0])) { if (!hold) html += '<p class="muted" style="font-size:12.5px">' + API.esc(ls.join(' ')) + '</p>'; return; }
+        if (ls[0] === '덧붙임') { html += '<div class="ans-more"><div class="ans-more-h">덧붙임 <span class="tag">AI 정리</span></div>' + lines2html(ls.slice(1)) + '</div>'; return; }
         if (ls[0] === '함께 확인할 내용') { html += '<div class="ans-more"><div class="ans-more-h">함께 확인할 내용</div>' + lines2html(ls.slice(1)) + '</div>'; return; }
         if (ls[0] === '문서에서 찾은 관련 내용') { html += '<details class="ans-more"><summary class="ans-more-h">문서에서 찾은 관련 내용 ' + (ls.length - 1) + '건</summary>' + lines2html(ls.slice(1)) + '</details>'; return; }
         if (first && holdKind !== 'none') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }

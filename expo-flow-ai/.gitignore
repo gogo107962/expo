@@ -8,3 +8,7 @@ data/db/expo.db-wal
 data/db/expo.db-shm
 data/uploaded/_removed/*.json
 dist-demo/
+.env
+.env.*
+!.env.example
+data/eval/llm_review_*.csv

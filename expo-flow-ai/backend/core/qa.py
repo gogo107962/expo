@@ -1,15 +1,13 @@
 """근거 기반 업무 Q&A.
 
 1) 행사 필터를 걸어 관련 청크를 검색한다.
-2) 근거가 충분하면 답한다. LLM 키가 있으면 LLM이 근거만으로 답을 쓰고,
-   키가 없으면 근거 문장을 그대로 골라 보여준다(추출형).
+2) 근거가 충분하면 답한다. 여기서는 근거 문장을 골라 '답 먼저' 꼴로 만든다(추출형).
+   LLM 키가 있으면 service.ask가 이 근거로 LLM 정리를 덧입힌다(backend/core/llm.py).
 3) 근거가 부족하면 지어내지 않고 '확인 필요'로 답하고 사무국 질문함에 넣는다.
 4) 질문이 마감일 충돌 항목과 관련되면 경고를 붙인다.
 """
-import json
 import os
 import re
-import urllib.request
 
 from . import compose
 from .text import split_sentences, tokenize
@@ -148,42 +146,19 @@ def _cite(c):
             "review_status": c.get("review_status"), "source_url": c.get("source_url"), "quote": (c.get("text") or "")[:240]}
 
 
-def _llm_answer(question, chunks):
-    """LLM 키가 있을 때만 사용. 근거 밖 내용 금지, [번호]로 출처 표시."""
-    ctx = "\n\n".join(f"[{i + 1}] ({_label(c)})\n{c['text']}" for i, c in enumerate(chunks))
-    system = ("너는 전시 참가기업과 사무국을 돕는 업무지식 Assistant다. 아래 근거에 있는 내용만으로 한국어로 답하라. "
-              "문장마다 근거 번호를 [1]처럼 붙여라. 근거에 없는 내용은 추측하지 말고 '확인 필요'라고 써라. "
-              "근거끼리 날짜나 금액이 다르면 둘 다 출처와 함께 적고 '사무국 확인 필요'라고 써라.")
-    user = f"근거:\n{ctx}\n\n질문: {question}"
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        body = {"model": os.environ.get("LLM_MODEL", "claude-sonnet-4-5"), "max_tokens": 700, "system": system,
-                "messages": [{"role": "user", "content": user}]}
-        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
-                                     headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"],
-                                              "anthropic-version": "2023-06-01", "content-type": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = json.load(r)
-        return "".join(b.get("text", "") for b in data.get("content", []))
-    if os.environ.get("OPENAI_API_KEY"):
-        body = {"model": os.environ.get("LLM_MODEL", "gpt-4o-mini"),
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-        req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=json.dumps(body).encode(),
-                                     headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}",
-                                              "content-type": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = json.load(r)
-        return data["choices"][0]["message"]["content"]
-    return None
-
-
-def _foreign_numbers(text, chunks):
-    """LLM 답변 속 숫자(3자리 이상) 중 근거 청크 원문에 없는 것. 하나라도 있으면 답변을 버린다."""
-    src = re.sub(r"[\s,]", "", " ".join(c["text"] for c in chunks))
-    out = []
-    for n in set(re.findall(r"\d[\d,]{2,}", text)):
-        if n.replace(",", "") not in src and n not in ("[1]", "[2]", "[3]"):
-            out.append(n)
-    return out
+def _ctx(chunks, seen):
+    """LLM에 줄 근거: [(출처 번호, 라벨, 본문)] 번호 순. 같은 문서·쪽(=같은 번호)의 청크는 본문을 이어 붙인다."""
+    by = {}
+    for c in chunks:
+        key = (c["doc_id"], c["page"])
+        if key not in seen:
+            continue
+        n = seen[key]
+        ent = by.setdefault(n, {"label": _label(c), "ids": set(), "text": []})
+        if c["id"] not in ent["ids"]:
+            ent["ids"].add(c["id"])
+            ent["text"].append(c.get("text") or "")
+    return [(n, by[n]["label"], "\n".join(by[n]["text"])[:2600]) for n in sorted(by)]
 
 
 OPINION = ("추천", "어떤 게 좋", "뭐가 좋", "괜찮은", "제일 좋", "가장 좋", "어디가 좋")
@@ -238,16 +213,7 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         extra = next((h for h in hits[3:] if _NUM_WON.search(h["text"])), None)
         if extra:
             used = hits[:2] + [extra]
-    text, mode = None, "extractive"
-    try:
-        text = _llm_answer(question, used)
-        if text:
-            mode = "llm"
-            bad = _foreign_numbers(text, used)
-            if bad or "[" not in text:
-                text, mode = None, f"extractive (LLM 답변 폐기: {'근거에 없는 숫자 ' + ','.join(bad) if bad else '출처 번호 없음'})"
-    except Exception as e:  # 네트워크·키 오류 시 추출형으로 대체
-        text, mode = None, f"extractive (LLM 오류: {type(e).__name__})"
+    text, mode = None, "extractive"   # LLM 정리는 service.ask가 규칙·충돌 정보를 붙인 뒤에 한다(backend/core/llm.py)
 
     # 답 먼저: 질문 유형에 맞는 문장·표 행·FAQ 답을 맨 위에 올리고, 나머지는 '함께 볼 내용'으로 붙인다(문장은 원문 그대로).
     # 답 문장은 검색 상위 5개 청크에서 고르고, 출처 번호는 실제로 인용한 청크부터 매긴다
@@ -283,5 +249,6 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     status = "사무국 확인 필요" if related else "근거 있음"
     return {"status": status, "mode": mode, "answer": text, "evidence": evidence, "citations": citations,
             "direct": direct, "intent": intent,
+            "_ctx": _ctx([c for _, c, _ in picked] + used, seen),
             "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2),
                                             "pick_score": round(picked[0][2], 2) if picked else 0}}

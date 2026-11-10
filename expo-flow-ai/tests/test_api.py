@@ -79,6 +79,66 @@ def test_ask_answer_first():
         assert e["cite"] >= 1 and e["sentence"].strip("… ")[:20]
 
 
+def test_llm_compose_guards():
+    """LLM 경로(가짜 응답으로): 검사 통과 답만 쓰고, 근거에 없는 숫자·출처 번호 없음·'근거부족'이면 추출형으로 돌아간다. 규칙 답은 그대로 두고 덧붙임만."""
+    from backend.core import llm
+    real_call, had = llm.call, os.environ.get("ANTHROPIC_API_KEY")
+    os.environ["ANTHROPIC_API_KEY"] = "test-key-not-real"
+    seen = {}
+
+    def fake(text):
+        def f(user, max_tokens=700):
+            seen["user"] = user
+            return text
+        return f
+    q = {"question": "부스에서 공유기를 써도 되나요?", "event_id": "sourcing2026"}
+    try:
+        llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다. [1]\n유선 LAN을 신청해 사용하세요. [1]")
+        st, r = call("POST", "/api/ask", q)
+        assert r["mode"] == "llm" and r["direct_kind"] == "llm" and r["answer"].startswith("공유기는 전시장 안에서"), (r["mode"], r["answer"][:120])
+        assert "[근거]" in seen["user"] and "[질문] 부스에서 공유기를 써도 되나요?" in seen["user"] and "_ctx" not in r
+        llm.call = fake("공유기는 금지이며 위반 시 과태료 500,000원이 부과됩니다. [1]")          # 근거에 없는 숫자
+        st, r = call("POST", "/api/ask", q)
+        assert r["mode"].startswith("extractive (LLM 답변 폐기: 근거에 없는 숫자") and "500,000" not in r["answer"], r["mode"]
+        llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다.")                                # 출처 번호 없음
+        st, r = call("POST", "/api/ask", q)
+        assert "출처 번호 없음" in r["mode"] and "금지" in r["answer"]
+        llm.call = fake("공유기는 사용할 수 없습니다. [9]")                                          # 없는 출처 번호
+        st, r = call("POST", "/api/ask", q)
+        assert "없는 출처 번호" in r["mode"]
+        llm.call = fake("근거부족")
+        st, r = call("POST", "/api/ask", q)
+        assert "근거가 질문에 답하지 못함" in r["mode"] and r["direct_kind"] is None and r["answer"].startswith("질문에 딱 맞는 문장은 찾지 못했어요")
+        llm.call = fake(None)                                                                         # 호출 실패·한도
+        st, r = call("POST", "/api/ask", q)
+        assert r["mode"].startswith("extractive") and "금지" in r["answer"]
+        # 규칙으로 만든 확정 답은 그대로, LLM은 덧붙임만
+        llm.call = fake("독립부스는 전시면적만 제공되므로 장치업체를 직접 선정해야 합니다. [1]")
+        st, r = call("POST", "/api/ask", {"question": "독립부스는 어떤 서류를 꼭 내야 하나요?", "event_id": "sourcing2026"})
+        assert r["direct_kind"] == "rule" and r["answer"].startswith("독립부스 기준으로 꼭 내야 하는 항목은") and "\n\n덧붙임\n" in r["answer"] and r["mode"] == "llm", (r["mode"], r["answer"][-200:])
+        assert "[이미 사용자에게 보여준 확정 답]" in seen["user"]
+        # 문서마다 다른 값: 확정 답(출처별 값)이 맨 앞에 남고, LLM 프롬프트에 충돌 목록이 들어간다
+        llm.call = fake("참가신청은 EMS에서 합니다. [1]")
+        st, r = call("POST", "/api/ask", {"question": "일반 참가신청 마감일은 언제인가요?", "event_id": "sourcing2026"})
+        first = r["answer"].split("\n\n")[0]
+        assert "10.23" in first and "10.30" in first and "[문서마다 다른 값]" in seen["user"] and r["status"] == "사무국 확인 필요", first
+        # 보류 질문에는 LLM을 부르지 않는다
+        seen.clear()
+        st, r = call("POST", "/api/ask", {"question": "참가기업에게 점심 도시락이 제공되나요?", "event_id": "sourcing2026"})
+        assert r["status"] == "확인 필요" and not seen
+        # 검사기 단위 확인
+        assert llm.check("마감은 11월 24일 14시입니다. [1]", "출입증은 11월 24일 14시 이후 교부", 2)[0]
+        assert not llm.check("마감은 11월 25일입니다. [1]", "출입증은 11월 24일 14시 이후 교부", 2)[0]
+        assert llm.check("☎ 02-6000-1112로 문의하세요. [1]", "전시서비스팀 | 02-6000-1112, 1124", 1)[0]
+        assert not llm.check("# 제목\n내용 [1]", "내용", 1)[0]
+    finally:
+        llm.call = real_call
+        if had is None:
+            os.environ.pop("ANTHROPIC_API_KEY", None)
+        else:
+            os.environ["ANTHROPIC_API_KEY"] = had
+
+
 def test_ask_grounded_conflict_abstain():
     st, r = call("POST", "/api/ask", {"question": "유선 인터넷 1회선 비용은 얼마인가요?", "event_id": "sourcing2026"})
     assert st == 200 and r["status"] == "근거 있음" and r["citations"] and "150,000" in r["answer"]

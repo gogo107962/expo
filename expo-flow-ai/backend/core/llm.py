@@ -1,0 +1,201 @@
+"""LLM 답변 작성기 — 검색된 근거 안에서만 답을 쓰게 하고, 쓴 답을 다시 검사한다.
+
+역할 분담(중요):
+  - 무엇이 근거인지(검색), 답을 보류할지(근거 부족), 문서끼리 값이 다른지(충돌), 무엇이 필수인지(규칙)는 코드가 정한다.
+  - LLM은 그 근거를 읽고 '질문에 맞는 말로 정리'만 한다. 근거에 없는 숫자·날짜·전화번호가 답에 나오면 그 답을 버리고 추출형 답으로 돌아간다.
+
+켜는 법: 환경변수 ANTHROPIC_API_KEY (없으면 전부 꺼져 있고 추출형 답변만 쓴다).
+  LLM_MODEL        기본 claude-sonnet-5-5
+  LLM_DAILY_LIMIT  하루 호출 상한(기본 300) — 공개 배포본에서 크레딧이 한꺼번에 나가지 않게
+  LLM_TIMEOUT      초(기본 40)
+"""
+import hashlib
+import json
+import os
+import re
+import threading
+import time
+import urllib.error
+import urllib.request
+
+API_URL = "https://api.anthropic.com/v1/messages"
+DEFAULT_MODEL = "claude-sonnet-5-5"
+NO_ANSWER = "근거부족"
+
+_lock = threading.Lock()
+_usage = {"day": None, "calls": 0, "input_tokens": 0, "output_tokens": 0, "rejected": 0, "errors": 0, "last_error": None}
+_cache = {}
+
+SYSTEM = """너는 전시회 참가기업의 준비 업무를 돕는 'EXPO FLOW AI'의 답변 작성기다. 사용자는 전시 참가 실무자다.
+아래 [근거]에 있는 내용만으로 질문에 답한다. 너의 일은 근거를 읽고 질문에 맞게 정리하는 것이지, 새로운 사실을 보태는 것이 아니다.
+
+반드시 지킬 것
+1. 첫 문장에서 질문에 대한 결론을 바로 말한다. 인사말, "근거에 따르면" 같은 서두, 질문 되풀이는 쓰지 않는다.
+2. 근거에 없는 내용은 쓰지 않는다. 특히 숫자·날짜·시간·금액·전화번호·규격은 근거에 적힌 그대로 옮긴다. 계산하거나 환산하거나 추정하지 않는다.
+3. 사실을 말하는 문장 끝에는 그 내용이 나온 근거 번호를 [1]처럼 붙인다. 여러 근거면 [1][2]. 번호 없는 사실 문장은 쓰지 않는다.
+4. 근거가 질문에 답하지 못하면(주제는 비슷하지만 묻는 내용이 없으면) 다른 말 없이 정확히 "근거부족" 한 단어만 출력한다. 근거가 질문의 일부만 답하면 답할 수 있는 부분만 답하고, 나머지는 "공식 문서에서 확인하지 못했습니다"라고 쓴다.
+5. [문서마다 다른 값]에 나온 항목은 어느 값이 맞다고 고르지 않는다. 최신일 것 같다는 이유로도 고르지 않는다.
+6. 업체·제품을 추천하거나 순위를 매기지 않는다. 사용자가 서류를 이미 냈는지, 승인됐는지는 알 수 없으므로 그런 말은 하지 않는다.
+7. 근거에 "(참고)", "추론", "보임"처럼 수집한 사람이 붙인 해설이 섞여 있으면 공식 내용으로 옮기지 않는다.
+8. 근거의 표가 깨져 있거나 칸 대응이 불분명하면 짐작으로 맞추지 말고, 확실히 읽히는 값만 쓴다.
+
+쓰는 방식
+- 존댓말(~습니다, ~하세요). 2~5문장이 기본이다. 항목이 셋 이상이면 "• "로 시작하는 목록을 쓴다(각 항목 한 줄).
+- 누가(참가기업·시공업체·주최사), 언제까지, 어디에(EMS·사무국·홀매니저실 등) 해야 하는지가 근거에 있으면 빠뜨리지 않는다.
+- 마크다운 제목(#), 굵게(**), 표는 쓰지 않는다. 근거 문서 이름을 길게 인용하지 않는다(번호로 충분하다).
+"""
+
+
+def enabled():
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+
+
+def model():
+    return os.environ.get("LLM_MODEL", DEFAULT_MODEL)
+
+
+def _today():
+    return time.strftime("%Y-%m-%d")
+
+
+def status():
+    """관리자·health 표시용. 키 값은 절대 내보내지 않는다."""
+    with _lock:
+        if _usage["day"] != _today():
+            _usage.update(day=_today(), calls=0, input_tokens=0, output_tokens=0, rejected=0, errors=0)
+        return {"on": enabled(), "model": model() if enabled() else None, "calls_today": _usage["calls"], "daily_limit": daily_limit(),
+                "input_tokens_today": _usage["input_tokens"], "output_tokens_today": _usage["output_tokens"],
+                "rejected_today": _usage["rejected"], "errors_today": _usage["errors"], "last_error": _usage["last_error"]}
+
+
+def daily_limit():
+    try:
+        return int(os.environ.get("LLM_DAILY_LIMIT", "300"))
+    except ValueError:
+        return 300
+
+
+def note_rejected():
+    with _lock:
+        _usage["rejected"] += 1
+
+
+def build_user(question, event_name, sources, confirmed=None, conflicts=None, conditions=None, supplement=False):
+    """sources = [(번호, 라벨, 본문)], confirmed = 코드가 이미 만든 확정 답(규칙 판정·사실값·출처별 값), conflicts = [{'topic', 'values': [(값, 출처)…]}]"""
+    parts = [f"[행사] {event_name}"]
+    if conditions:
+        parts.append("[사용자가 입력한 참가 조건] " + ", ".join(f"{c['label']}={c['value']}" for c in conditions))
+    if conflicts:
+        lines = []
+        for c in conflicts:
+            lines.append(f"- {c['topic']}: " + " / ".join(f"{v}({src})" for v, src in c["values"]))
+        parts.append("[문서마다 다른 값] 아래 항목은 공식 문서끼리 값이 다르다. 하나를 고르지 말고, 이 항목을 말해야 하면 '문서마다 달라 사무국 확인이 필요하다'고만 써라.\n" + "\n".join(lines))
+    parts.append("[근거]\n" + "\n\n".join(f"[{n}] ({label})\n{text}" for n, label, text in sources))
+    if confirmed:
+        if supplement:
+            parts.append("[이미 사용자에게 보여준 확정 답] (규칙·검수값으로 만든 것. 이 내용을 반복하거나 바꾸지 마라)\n" + confirmed)
+            parts.append(f"[질문] {question}\n\n[할 일] 위 확정 답은 그대로 화면에 나간다. 너는 그 아래에 붙일 '덧붙임'만 쓴다: 근거에서 사용자가 이 질문과 관련해 "
+                         f"추가로 알아야 할 절차·주의사항·조건을 1~3문장으로. 확정 답과 겹치는 말, 확정 답과 다른 숫자·날짜는 쓰지 않는다. 덧붙일 것이 없으면 \"{NO_ANSWER}\"만 출력한다.")
+            return "\n\n".join(parts)
+        parts.append("[확정 정보] (규칙·검수값. 답의 결론은 이것과 어긋나면 안 된다)\n" + confirmed)
+    parts.append(f"[질문] {question}")
+    return "\n\n".join(parts)
+
+
+def call(user, max_tokens=700):
+    """Anthropic Messages API 호출 → 답 문자열. 키 없음·하루 상한·오류면 None(호출부가 추출형으로 돌아간다)."""
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        return None
+    ck = hashlib.sha256((model() + "\n" + user).encode()).hexdigest()
+    with _lock:
+        if _usage["day"] != _today():
+            _usage.update(day=_today(), calls=0, input_tokens=0, output_tokens=0, rejected=0, errors=0)
+        if ck in _cache:
+            return _cache[ck]
+        if _usage["calls"] >= daily_limit():
+            _usage["last_error"] = f"하루 호출 상한({daily_limit()}) 도달"
+            return None
+        _usage["calls"] += 1
+    body = {"model": model(), "max_tokens": max_tokens, "temperature": 0, "system": SYSTEM, "messages": [{"role": "user", "content": user}]}
+    req = urllib.request.Request(API_URL, data=json.dumps(body).encode(),
+                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "40"))) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        detail = ""
+        try:
+            detail = (json.load(e).get("error") or {}).get("message", "")[:160]
+        except Exception:  # noqa: BLE001
+            pass
+        with _lock:
+            _usage["errors"] += 1
+            _usage["last_error"] = f"HTTP {e.code} {detail}".strip()
+        return None
+    except Exception as e:  # noqa: BLE001 — 네트워크·시간 초과: 추출형으로 대체
+        with _lock:
+            _usage["errors"] += 1
+            _usage["last_error"] = type(e).__name__
+        return None
+    text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text").strip()
+    u = data.get("usage") or {}
+    with _lock:
+        _usage["input_tokens"] += int(u.get("input_tokens") or 0)
+        _usage["output_tokens"] += int(u.get("output_tokens") or 0)
+        if data.get("stop_reason") == "max_tokens":
+            _usage["last_error"] = "답이 길이 상한에서 잘림"
+            return None
+        if len(_cache) > 500:
+            _cache.clear()
+        _cache[ck] = text
+    return text
+
+
+_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _digit_runs(text):
+    return {m.group(0).replace(",", "").rstrip(".") for m in _NUM.finditer(text or "")}
+
+
+def check(answer, allowed_text, n_sources):
+    """LLM 답 검사 → (통과 여부, 이유). 하나라도 걸리면 답을 버린다.
+    1) 출처 번호가 하나 이상 있고, 없는 번호를 가리키지 않는다.
+    2) 답에 나온 숫자(두 자리 이상 — 날짜·시간·금액·전화·규격)는 모두 근거·확정 정보·질문 안에 있다.
+    3) 마크다운 제목·표 같은 형식 위반, 지나치게 긴 답이 아니다."""
+    if not answer or not answer.strip():
+        return False, "빈 답"
+    cites = [int(n) for n in re.findall(r"\[(\d{1,2})\]", answer)]
+    if not cites:
+        return False, "출처 번호 없음"
+    if any(n < 1 or n > n_sources for n in cites):
+        return False, "없는 출처 번호"
+    body = re.sub(r"\[\d{1,2}\]", " ", answer)
+    have = _digit_runs(allowed_text)
+    joined = re.sub(r"\D", "", allowed_text or "")
+    bad = []
+    for run in _digit_runs(body):
+        d = run.replace(".", "")
+        if len(d) < 2:
+            continue
+        if run in have or d in have:
+            continue
+        if len(d) >= 4 and d in joined:          # '02-6000-1112'가 '0260001112'로 붙어 나온 경우 등
+            continue
+        bad.append(run)
+    if bad:
+        return False, "근거에 없는 숫자 " + ", ".join(sorted(bad)[:5])
+    if len(answer) > 1400:
+        return False, "답이 너무 김"
+    if re.search(r"^#{1,6}\s|^\|.+\|$", answer, re.M):
+        return False, "형식 위반(제목·표)"
+    return True, ""
+
+
+def clean(answer):
+    """굵게 표시·남는 공백 정리, 글머리표를 '• '로 통일."""
+    t = (answer or "").replace("**", "")
+    t = re.sub(r"^[ \t]*[-*]\s+", "• ", t, flags=re.M)
+    t = re.sub(r"\n{3,}", "\n\n", t)
+    return t.strip()

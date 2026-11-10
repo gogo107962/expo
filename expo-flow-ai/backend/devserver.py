@@ -268,7 +268,21 @@ def serve(port, host="127.0.0.1"):
     return ThreadingHTTPServer((host, port), Handler)
 
 
+def load_dotenv():
+    """expo-flow-ai/.env (KEY=VALUE, 저장소에 올리지 않는 파일)를 읽어 환경변수로 넣는다 — 내 PC에서 LLM 키를 쓸 때. 이미 있는 변수는 덮지 않는다."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for ln in f:
+            ln = ln.strip()
+            if ln and not ln.startswith("#") and "=" in ln:
+                k, v = ln.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
 def main():
+    load_dotenv()
     port = int(os.environ.get("PORT", "8000"))
     host = os.environ.get("HOST") or ("0.0.0.0" if os.environ.get("RENDER") else "127.0.0.1")   # Render 에서는 자동으로 바깥에 연다
     hosted = is_hosted()
