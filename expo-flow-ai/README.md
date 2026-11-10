@@ -1,68 +1,71 @@
 # EXPO FLOW AI
 
-**코엑스 전시 참가기업을 위한 업무지식 AI Assistant** — KTcs 프로젝트형 일경험 「생성형 AI 기반 기업 업무지식 검색·활용 Assistant 구축」 (2026.10.12 ~ 12.06)
+**코엑스 전시 참가기업을 위한 공식 규정 기반 AI 업무지원·사전점검 Assistant** — KTcs 프로젝트형 일경험 「생성형 AI 기반 기업 업무지식 검색·활용 Assistant 구축」 (2026.10.12 ~ 12.06), 팀 AISAP(김형준·임서현·김하영·유승현)
 
-전시 통합 플랫폼 구조(챗봇 · 업무현황 Dashboard · 업무지식 Library) 위에, 공식 문서만 근거로 답하는 AI Assistant를 중심 기능으로 둔다. 시범 행사는 **소싱인마켓 2026**(2026.11.25~27, 코엑스 C홀).
+행사 공식 시스템(EMS)을 대체하지 않고 **보완**한다. 참가신청·제출·결제는 EMS에 맡기고, 우리는 공식 매뉴얼·FAQ·공지·코엑스 규정을 함께 검색해 **출처를 붙여 답하고, 조건별로 필요한 서류를 판정하고, 문서끼리 다른 값은 고르지 않고 사무국 확인으로 넘긴다.** 시범 행사는 **소싱인마켓 2026**(2026.11.25~27, 코엑스 C홀), 두 번째 행사는 푸드위크 2026.
 
-> 이 폴더(`expo-flow-ai/`)는 기존 프로토타입(저장소 루트의 `dist/`, `preview.cjs`)과 분리된 MVP·데이터 작업물이다. 기존 코드는 수정하지 않았다.
+> 이 폴더(`expo-flow-ai/`)는 기존 프로토타입(저장소 루트의 `dist/`, `preview.cjs`)과 분리된 MVP·데이터 작업물이다. 기존 코드는 수정하지 않았다. 작업 브랜치 `feature/ai-assistant-mvp`.
 
 ---
 
-## 1. 서비스 구조 (팀 보드 기준)
+## 1. 무엇을 하는 서비스인가 (현재 상태, 2026-11-10)
 
-| 메인 기능 | 내용 | 상태 |
+| 핵심 기능 | 내용 | 상태 |
 |---|---|---|
-| 1. 챗봇 (AI Assistant) | 공식 문서 근거 답변 + 출처(문서·쪽/문항) 표시, 근거 없으면 '확인 필요'로 보류하고 사무국 질문함에 전달, 문서 간 날짜 충돌 표시 | MVP 동작 |
-| 2. 업무현황 Dashboard | 참가 조건별 체크리스트(필수·조건부·선택), 마감 D-day, 예상 비용. 신청 전 / 신청 승인 후 단계 구분과 캘린더는 다음 단계 | 체크리스트 동작, 단계·캘린더 설계 중 |
-| 3. 업무지식 Library | 코엑스 자료(매뉴얼·신청서 양식·협력업체·전시홀 정보) + 주최사 자료(매뉴얼·신청서 양식·배치도·부스 정보·전시회 정보) | 데이터 수집 완료, 화면·API 구현 예정 |
+| ① 제출 전 점검 | 참가기업 조건으로 필요한 제출 항목·마감·참고 견적·관련 서식을 한 번에. 마감이 문서마다 다르면 D-day를 계산하지 않고 후보와 출처를 보여줌. 제출 상태는 항상 "제출 여부 확인 필요"(EMS 연동 없음) | 동작 (`POST /api/checklist`) |
+| ② 조건별 필수 판정 | 부스 유형·전기·급배수·반입품 등 조건 → 규칙(조건식)으로 필수 / 조건부 필수 / 선택 판정. 모르는 조건은 짐작하지 않고 **추가 질문**, 필수/선택 표기가 문서마다 다르면 **필수 여부 확인 필요** | 동작 (`POST /api/judge`, 소싱인마켓 18항목 · 푸드위크 20항목) |
+| ③ 근거 질의응답 | 공식 문서 검색(BM25) → 근거 문장과 출처(문서·쪽·청크). 근거 없음·다른 행사·다른 전시장·추천 질문은 **보류**하고 사무국 질문함에 전달. 등록된 충돌이 질문에 해당하면 **출처별 값 표 + 사무국 확인 필요** | 동작 (`POST /api/ask`, 추출형; LLM 키는 미결정) |
+| 사무국 흐름 | 질문함 → 답변 승인 → 승인 FAQ로 즉시 색인 → 다음 답변 근거. 공지 작성 즉시 색인, PDF 업로드 | 동작 |
+| 화면 | 팀원 데모 **EXPO DESK Lite**를 서버에 연결한 판(`frontend/desk/`) + 초기 프로토타입(`frontend/`) | 어시스턴트·사전 점검·대시보드·Library 연결 완료 |
 
-역할: 비로그인(행사 안내 + AI) → 로그인(시연용 역할 선택) → **참가기업**(AI 질문·체크리스트·공지) / **전시 주최·사무국**(질문함 → 답변 승인 시 FAQ로 즉시 색인, 공지 작성 시 즉시 색인, 문서 등록·충돌 확인). 관람객 기능은 범위 밖.
+**지키는 원칙**: 공식 문서에 없는 사실을 만들지 않는다 · 문서끼리 다르면 고르지 않고 '사무국 확인 필요' · 사람(조건)마다 다르면 되묻는다 · 신청·제출·결제·승인은 EMS 몫이고 그 상태를 안다고 말하지 않는다 · "자동 충돌 탐지"가 아니라 **사람이 등록한 출처별 값 비교와 확답 보류**라고 말한다.
 
 ![service flow](docs/service-flow.png)
-
-**지키는 원칙**: 공식 문서에 없는 사실을 만들지 않는다 · 문서끼리 다르면 고르지 않고 '사무국 확인 필요' · 신청·제출·결제는 행사 공식 시스템(EMS)에 맡기고 제출·승인 상태를 안다고 말하지 않는다.
 
 ---
 
 ## 2. 실행
 
-모든 명령은 `expo-flow-ai/` 폴더에서 실행한다.
+모든 명령은 `expo-flow-ai/` 폴더에서 실행한다. 파이썬 3.10+.
 
 ```bash
 git clone https://github.com/trewqyu/expo.git
 cd expo && git checkout feature/ai-assistant-mvp
 cd expo-flow-ai
-python -m backend.devserver
+python -m backend.pipeline.build_db      # 지식 DB(expo.db) 생성 — 처음 한 번, 자료·규칙을 바꾼 뒤마다
+python -m backend.devserver              # http://127.0.0.1:8000  (표준 라이브러리만 사용)
 ```
 
 | 방법 | 명령 | 비고 |
 |---|---|---|
-| 바로 실행 | `python -m backend.devserver` → http://127.0.0.1:8000 | 파이썬 3.10+ 표준 라이브러리만 사용 |
-| FastAPI | `pip install -r requirements.txt` 후 `uvicorn backend.app:app --reload` | 같은 로직·API |
-| 정적 데모 | `frontend/index.html`을 브라우저로 열기 | 서버 없이 미리 계산한 결과로 동작 |
-| **EXPO DESK 연결판** | 서버 실행 후 http://127.0.0.1:8000/desk/ | 팀원 데모(EXPO DESK Lite)를 팀 DB·서버에 연결한 화면. `frontend/desk/README.md` |
-| 평가 | `python -m backend.eval.run --event sourcing2026 --set dev --verbose` | 결과는 expo.db `eval_runs`에 기록 |
-| 테스트 | `python tests/test_api.py` · `python tests/test_rules.py` · `python tests/test_search.py` | test_api는 개발 서버를 임시 포트에 띄워 전 API를 실제 HTTP로 검사 |
+| 개발 서버 | `python -m backend.devserver` | 설치 없이 바로. `PORT`로 포트 변경 |
+| FastAPI | `pip install -r requirements.txt` → `uvicorn backend.app:app --reload` | 같은 로직·API, `/docs`에 스키마 |
+| **EXPO DESK 연결판** | 서버 실행 후 http://127.0.0.1:8000/desk/ | 팀원 데모(EXPO DESK Lite)를 팀 DB·서버에 연결한 화면 → [`frontend/desk/README.md`](frontend/desk/README.md) |
+| 초기 프로토타입 | http://127.0.0.1:8000/ 또는 `frontend/index.html` | 서버 없이 열면 미리 계산한 결과 |
+| 평가 | `python -m backend.eval.run --event sourcing2026 --set dev --verbose` | Recall@5·보류·충돌 안내. 결과는 expo.db `eval_runs` |
+| 테스트 | `python tests/test_api.py` · `python tests/test_rules.py` · `python tests/test_search.py` | test_api는 개발 서버를 임시 포트에 띄워 전 API를 실제 HTTP로 검사(8묶음) |
+| 서식 기재 항목 추출 | `python scripts/extract_form_fields.py <코엑스 원본 폴더>` | DOCX/XLSX 라벨 초안 → `_form_fields.json` |
 
-LLM 답변: `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`를 설정하면 근거만으로 답을 생성(`LLM_MODEL`로 모델 지정). 키가 없으면 근거 문장을 골라 보여주는 **추출형**으로 동작하며, 지금까지의 검증은 모두 추출형 기준이다.
+LLM 답변: `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`를 설정하면 근거만으로 답을 생성하고(`LLM_MODEL`로 모델 지정), 근거에 없는 숫자가 들어간 답은 버리고 추출형으로 되돌린다. 키가 없으면 근거 문장을 골라 보여주는 **추출형**으로 동작하며, 지금까지의 검증은 모두 추출형 기준이다. **키 사용 여부는 5주차에 결정(미결)**.
 
-### 2-1. API (v0.3)
+### 2-1. API (v0.4)
 
-로직·검증은 `backend/core/service.py`에 있고 `app.py`(FastAPI)와 `devserver.py`(표준 라이브러리)는 경로만 연결한다. 오류는 모두 `{"error": 메시지, "detail": 부가정보}` + 상태코드(400 입력 오류 · 404 없음 · 500 서버 오류). FastAPI로 띄우면 `/docs`에서 스키마를 볼 수 있다.
+로직·검증은 `backend/core/service.py`에 있고 `app.py`(FastAPI)와 `devserver.py`(표준 라이브러리)는 경로만 연결한다. 오류는 모두 `{"error": 메시지, "detail": 부가정보}` + 상태코드(400 입력 오류 · 404 없음 · 500 서버 오류).
 
 | 구분 | 메서드·경로 | 하는 일 |
 |---|---|---|
-| 공통 | `GET /api/health` | DB 빌드 시각·문서 수·LLM 사용 여부 |
+| 공통 | `GET /api/health` | DB 빌드 시각·문서·청크 수, LLM 사용 여부 |
 | | `GET /api/events` · `GET /api/event_info?event_id=` | 행사 목록 / 행사 개요·마감(단일 또는 후보+출처)·충돌 수 |
 | | `GET /api/stats` · `GET /api/eval` | 색인 통계 / 최근 평가 결과(행사·세트별) |
 | 지식 | `GET /api/documents?event_id=` · `GET /api/chunk?chunk_id=` · `GET /api/page?doc_id=&page=` | 문서 목록 / 청크 원문(출처 확인용) / 쪽 본문 |
 | | `GET /api/conflicts?event_id=` · `GET /api/forms?event_id=&item_id=` | 등록된 충돌(출처별 값) / 서식(기재 항목 초안 포함) |
-| 참가기업 | `POST /api/ask` `{question, event_id, include_archive?}` | ③ 근거 질의응답. `status`: 근거 있음 · 사무국 확인 필요(충돌) · 확인 필요(보류→질문함) |
+| 참가기업 | `POST /api/ask` `{question, event_id, include_archive?, session?}` | ③ 근거 질의응답. `status`: 근거 있음 · 사무국 확인 필요(충돌) · 확인 필요(보류→질문함). `log_id`·`elapsed_ms` 포함 |
+| | `POST /api/ask_log/{id}/feedback` `{feedback: ok|wrong|partial}` | 답변 평가 기록(정확도 집계용) |
 | | `GET /api/items?event_id=` · `GET /api/conditions?event_id=` | 제출 항목 전체(조건식·근거·마감) / 조건 정의(키·형식·선택지) |
-| | `POST /api/judge` `{event_id, conditions?, plan_text?, today?}` | ② 조건별 필수 판정. 모르는 조건은 `questions`로 되묻고 짐작하지 않음. 필수/선택 표기가 문서마다 다르면 "필수 여부 확인 필요" |
-| | `POST /api/checklist` `{event_id, profile, today?}` | ① 제출 전 점검 = 판정 + 마감(D-day 또는 충돌 후보) + 참고 견적 + 관련 서식. 제출 상태는 항상 "제출 여부 확인 필요" |
+| | `POST /api/judge` `{event_id, conditions?, plan_text?, today?}` | ② 조건별 필수 판정. 모르는 조건은 `questions`로 되묻고 짐작하지 않음 |
+| | `POST /api/checklist` `{event_id, profile, today?}` | ① 제출 전 점검 = 판정 + 마감 + 참고 견적 + 관련 서식 |
 | 사무국 | `GET /api/questions?status=` · `GET /api/questions/{id}/draft` · `POST /api/questions/{id}/approve` | 질문함 / 관련 근거 초안 / 승인 → 승인 FAQ로 즉시 색인 |
-| | `GET/POST /api/notices` · `POST /api/documents/upload` | 공지(즉시 색인) / PDF 업로드(텍스트 추출 가능한 것만, 20MB) |
+| | `GET/POST /api/notices` · `POST /api/documents/upload` · `GET /api/ask_log?event_id=` | 공지(즉시 색인) / PDF 업로드(20MB) / 질문-답변 기록·통계 |
 
 조건 값 형식: `bool`은 true/false(또는 "예"/"아니오"), `number`는 0 이상 숫자("3kW" 허용), `enum`은 선택지 중 하나. 틀리면 400과 함께 어떤 키가 왜 틀렸는지 돌려준다.
 
@@ -72,20 +75,27 @@ LLM 답변: `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`를 설정하면 근거�
 
 ```
 backend/
-  core/        text(정규화·토큰화·날짜) · index(청크·BM25·행사 필터) · qa(근거 판단·답변·보류)
-               conflicts(날짜 충돌) · checklist(조건별 체크리스트·비용) · store(질문함·FAQ·공지, SQLite) · service
-  pipeline/    업무지식 파이프라인(작성 중): loaders.py — 쪽 JSON / FAQ / 표 레코드 / PDF 로더
-  app.py       FastAPI 서버          devserver.py  표준 라이브러리 서버
-frontend/      index.html · app.js · style.css · demo-data.js(정적 데모용)
+  core/        service(로직·검증) · db(expo.db 읽기) · rules(조건식 파서·조건 추출·값 검증) · checklist(판정·점검·견적)
+               index(BM25·행사 필터·어절 문서빈도) · text(토큰화·불용어·동의어) · qa(근거 판단·답변·보류)
+               conflicts(업로드 문서 자동 후보) · store(질문함·FAQ·공지·ask_log, expoflow.db) · errors
+  pipeline/    build_db.py(정제본·규칙·표 → expo.db, 점검 11종) · schema.sql(18개 표)
+  eval/run.py  평가 실행(Recall@5·보류·충돌 안내, 유형별 집계)
+  app.py       FastAPI 서버          devserver.py  표준 라이브러리 서버(같은 경로표)
+frontend/
+  desk/        EXPO DESK Lite 서버 연결판 (api.js 어댑터, app.js의 [SERVER] 블록)
+  index.html…  초기 프로토타입
 data/
-  raw/         MVP에서 색인 중인 문서(코엑스 이용 안내서, 푸드위크 가이드)
-  rules/       행사별 체크리스트·충돌 감지 규칙
-  eval/        평가 질문(푸드위크 dev 30·holdout 14, 소싱인마켓 dev 20·holdout 10)
-  sources/     ★ 수집한 공식 자료 (아래 4장)
-docs/          서비스 흐름도(png/svg)
-scripts/       evaluate.py · build_demo.py · import_faq.py
-tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우미)
+  db/          expo.db(저장소 제외) · build_report.md · 숫자 검수목록 xlsx
+  rules/       행사별 제출 항목·조건·사실값·충돌 (sourcing2026 · foodweek2026 · coex_common)
+  eval/        평가 질문(푸드위크 dev 30·holdout 14, 소싱인마켓 dev 20·holdout 10) · 검토 시트
+  sources/     ★ 수집한 공식 자료 (4장) — coex/library(정제본 md·서식 라벨), coex/aisap(데모 지식), sourcing/…
+  processed/   원문 xlsx · 정제본 md (매뉴얼·홈페이지·팀즈 공유용)
+docs/          DATABASE.md(지식 DB 설명서) · DATA_COLLECTION.md · service-flow.png
+scripts/       extract_form_fields.py · export_manual.py · export_homepage.py · export_teams.py …
+tests/         test_api.py · test_rules.py · test_search.py
 ```
+
+**지식 DB(expo.db)**: 정제본·규칙·표를 SQLite 하나로 모은 결과물. "파일이 원본, DB는 결과물" — 빌드할 때마다 새로 만든다. 문서 198 · 청크 2,019(검색 대상 1,153) · 제출 항목 38 · 사실값 165 · 충돌 21(소싱 17 · 푸드위크 2 · 코엑스 2) · 서식 36(기재 항목 초안 24) · 평가 질문 74. 빌드 점검 11종(머리말·청크 길이·인용 원문 대조·조건식 키·중복·개인정보·홈페이지 1차/2차 수치 비교 등). 설명서: [`docs/DATABASE.md`](docs/DATABASE.md).
 
 ---
 
@@ -121,14 +131,6 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 
 **공식 홈페이지(sourcinginmarket.co.kr, 메뉴 구조) 산출물**: [`data/processed/homepage/`](data/processed/homepage/) — 원문 `소싱인마켓-2026-공식홈페이지_원문.xlsx`(메뉴 페이지 34 · 게시판 글 597 · 첨부 원문 · 디렉토리 401 · 파일목록), 정제본 `sourcing-in-market-2026-homepage.md`(메뉴 → 페이지 → 탭 → 첨부 내용 → 사진 속 글자, 게시판 5개, 부록 디렉토리·체험이벤트·미수집). 원본 첨부·사진 399개(약 370MB)는 저장소에 넣지 않고 `data/sources/sourcing/homepage/_originals_manifest.json`에 sha256 기록. 사진 사람 전사: `homepage/_human_transcriptions.json`, 파일 텍스트 추출(HWP·PDF·XLSX·OCR): `homepage/_extract_text.json`. 빌드: `python tools/extract_files.py <원본 폴더> <추출 json> <tessdata>` → `python scripts/export_homepage.py <출력> <추출 json> data/sources/sourcing/homepage/_human_transcriptions.json`
 
-**v0.4 (2026-11-10)**: 팀 논의 결정안(프로젝트 문서 `팀논의_결정안_20261110`) 구현 — ② 질문-답변 기록 `ask_log`(+피드백 API), ④ 데모 지식 71청크(코엑스 홀·CAD 도면) 적재(`data/sources/coex/aisap/`), ③⑤⑦⑧ EXPO DESK Lite를 `frontend/desk/`에 넣고 어시스턴트·사전 점검·대시보드·Library를 서버에 연결, 행사 데이터를 소싱인마켓 2026으로 통일.
-
-**백엔드 v0.3 (2026-11-09)**: 입력 검증·오류 형식 통일(`core/errors.py`), 새 API `/api/health` `/api/items` `/api/conditions` `/api/eval`, 필수/선택 표기 충돌(`level_conflict_id`) 판정 반영, 서식 기재 항목 초안(`forms.fields`, `scripts/extract_form_fields.py`), 빌드 점검 11(홈페이지 1차·2차 수집본 수치 비교), 전 API 통합 테스트 `tests/test_api.py`. 자세한 API 표는 2-1절.
-
-**백엔드 v0.2-db (2026-11-09)**: 서버가 `data/raw` 대신 `expo.db`를 읽는다(`core/db.py`). 새 모듈 `core/rules.py`(조건식 평가기·조건 추출), `core/checklist.py`(DB 기반 판정·점검). 새 API `POST /api/judge`, `GET /api/forms`, `GET /api/chunk`. 테스트 `python tests/test_rules.py`, 평가 `python -m backend.eval.run --event foodweek2026 --set dev [--baseline]` (수치는 5절). 사용자 데이터(질문함·공지·승인 FAQ)는 `expoflow.db`에 그대로.
-
-**지식 DB(expo.db)**: 정제본·규칙·표를 SQLite 하나로 모은 결과물. 문서 179 · 청크 1,948(검색 대상 1,154) · 제출 항목 38 · 사실값 159 · 충돌 18. 빌드: `python -m backend.pipeline.build_db` (스키마 `backend/pipeline/schema.sql`, 리포트 `data/db/build_report.md`). 설명서: [`docs/DATABASE.md`](docs/DATABASE.md). DB 파일은 저장소에 넣지 않는다.
-
 **팀즈 공유용 산출물**: [`data/processed/teams/원문/소싱인마켓-2026-참가기업-자료_원문.xlsx`](data/processed/teams/) · [`data/processed/teams/정제본/sourcing-in-market-2026.md`](data/processed/teams/) — 팀「업무지식 데이터 수집 및 RAG 데이터셋 구축 지침」 기준 원문(A)·정제(B)·보강(C) 분리. 빌드: `python -m backend.pipeline.build && python scripts/export_teams.py` (RAG 청크: `data/processed/chunks.jsonl`, 문서 목록: `master_manifest.json`, 품질 점검: `collection_report.md`)
 
 **수집 과정 상세(방법·도구·검증·실패 사유)**: [`docs/DATA_COLLECTION.md`](docs/DATA_COLLECTION.md) · 상세 현황: [`data/sources/INVENTORY.md`](data/sources/INVENTORY.md) · 첨부파일 처리 결과: `data/sources/sourcing/attachments/_index.json`
@@ -154,36 +156,41 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 
 ---
 
-## 5. 현재 MVP 검증 결과 (expo.db 색인, 추출형 답변, 2026-11-09)
+## 5. 현재 MVP 검증 결과 (expo.db 색인, 추출형 답변, 2026-11-10)
 
 `python -m backend.eval.run --event <event> --set dev|holdout --verbose`
 
 | 행사 | 세트 | Recall@5 | 근거 없음 보류 | 충돌 안내 | 주의 |
 |---|---|---|---|---|---|
 | 소싱인마켓 2026 | dev 20문항 (정상 13·충돌 3·근거없음 2·교란 1·역할 1) | 17/17 | 3/3 | 3/3 | 토큰화·보류 기준 조정에 사용 → 과대평가 |
-| 소싱인마켓 2026 | holdout 10문항 (정상 3·충돌 4·근거없음 1·교란 1·역할 1) | 8/8 | 2/2 | 4/4 | 이번 라운드의 실패 사례를 보고 고쳤으므로 '깨끗한' 검증이 아님 |
+| 소싱인마켓 2026 | holdout 10문항 (정상 3·충돌 4·근거없음 1·교란 1·역할 1) | 8/8 | 2/2 | 4/4 | 실패 사례를 보고 고쳤으므로 '깨끗한' 검증이 아님 |
 | 푸드위크 2026 | dev 30문항 | 26/26 | 4/4 | – | 개발 중 튜닝에 사용 |
 | 푸드위크 2026 | holdout 14문항 | 11/11 | 3/3 | – | 규칙 수정에 참고 |
 
-- 질문과 정답 근거(문서·쪽)는 Claude가 expo.db 본문을 보고 초안을 만든 것 → **김형준 검토 필요**. 검토 뒤 손대지 않은 새 holdout을 하나 더 만들어 최종 수치로 쓴다.
-- 충돌 안내 = 출처별 값이 다른 질문(참가신청 마감·잔금·입장료·조립부스 높이·철거 시간·부대시설 신청서 필수 여부 등)에 등록된 충돌 17건 중 해당 건이 붙었는지. "자동 탐지"가 아니라 **사람이 등록한 충돌을 질문에 맞게 붙이는 것**이다.
-- 교란 = 다른 행사(푸드위크) 단가를 소싱인마켓 선택 상태에서 물었을 때 소싱 단가로 답하지 않고 "다른 행사 자료에만 나옵니다"로 보류하는지.
-- 시간 절감 비교(사람이 문서를 뒤지는 시간 vs 어시스턴트)는 아직 측정하지 않았다.
-
----|---|---|
-| 개발용 30문항 | 근거 있는 질문 26/26, 근거 없는 질문 보류 4/4 | 개발 중 튜닝에 사용 → 과대평가 |
-| 검증용 14문항 | 12/14 | 규칙 수정에 참고했으므로 새 질문으로 재검증 필요 |
-
-소싱인마켓 데이터로 색인을 바꾼 뒤 평가 세트도 새로 만들어야 한다.
+- 질문과 정답 근거(문서·쪽)는 Claude가 expo.db 본문을 보고 초안을 만든 것 → **김형준 검토 필요**(`data/eval/소싱인마켓_평가질문_검토시트_20261109.xlsx`). 검토 뒤 손대지 않은 새 holdout을 만들어 **그것을 최종 수치**로 쓴다.
+- 충돌 안내 = 출처별 값이 다른 질문(참가신청 마감·잔금·입장료·조립부스 높이·철거 시간·부대시설 신청서 필수 여부 등)에 등록된 충돌 21건 중 해당 건이 붙었는지. "자동 탐지"가 아니라 **사람이 등록한 충돌을 질문에 맞게 붙이는 것**.
+- 교란 = 다른 행사(푸드위크)·다른 전시장(킨텍스) 질문을 소싱인마켓 선택 상태에서 했을 때 소싱 값으로 답하지 않고 보류하는지.
+- 정확도(사람 평가)와 시간 절감 비교는 **아직 측정 전**. 원자료는 `ask_log`(질문·답·status·근거·소요 ms·세션·피드백)에 쌓이도록 해 두었다.
 
 ---
 
 ## 6. 한계와 다음 단계
-- **다음 구현**: 수집 데이터를 `backend/pipeline`으로 정제·메타데이터(소유: 코엑스/주최사, 분류: 보드 9종)·색인 → Library API·화면, Dashboard 단계(신청 전/승인 후)·캘린더, 소싱인마켓 체크리스트 규칙.
-- 검색은 BM25(어절+2글자)와 도메인 동의어 사전. 임베딩·하이브리드 검색으로 바꿀 자리.
-- EMS 제출·승인 상태는 알 수 없음(연동 없음). 실시간 부스 현황도 불가.
-- 이미지로만 있는 정보(일부 가격표·지도·3D 부스)는 전사본으로만 존재.
-- 수집 자료의 AI 학습·재사용 권한은 별도 확인 필요.
+
+**한계**
+- EMS 제출·승인 상태는 알 수 없다(연동 없음). 모든 항목이 "제출 여부 확인 필요".
+- 검색은 BM25 + 동의어·불용어 사전. 임베딩은 Recall이 떨어지는 유형이 나올 때 붙인다(아직 불필요).
+- 이미지로만 있는 정보(가격표·지도·도면)는 사람 전사본 또는 AI 판독문으로만 존재 — 숫자 검수목록 167건, 서식 라벨 24건, 푸드위크 인용 20건은 사람 확인 전.
+- 실제 참가기업 불편 검증은 공개 자료 테스트에 머물러 있다. 시간 비교 실험이 유일한 정량 사용자 근거.
+- 수집 자료의 AI 학습·재사용 권한은 별도 확인 필요. 개인정보(담당자 연락처)는 넣지 않는다.
+
+**다음 단계** (팀 논의 결정안 `팀논의_결정안_20261110`)
+| 시기 | 할 일 | 담당 |
+|---|---|---|
+| 11/11 | 결정안 5(다를 때 답변 방식)·7(결재 흐름·EMS 역할)·8(소싱인마켓 시나리오) 회의 확정 | 전원 |
+| ~11/14 | 팀 규칙 파일 6건 대조, EMS 매뉴얼 부대시설 화면(5~8쪽) 전사, 평가 질문 검토 | 김하영·임서현·김형준 |
+| ~11/18 | 팀 PC에서 `uvicorn backend.app:app` + `/desk/` 확인, 데모 시나리오 카드·공지를 서버 값으로, AISAP lite 변경분 재적용 | 유승현·Claude |
+| 11/19~21 | 시간 비교 실험(문서 직접 검색 vs 어시스턴트, 5~8명) · 11/20 데모 리허설 | 김형준 |
+| 7주차 | 버퍼 · 서류 사전검증(D) 1종 · 보고서·발표 | 전원 |
 
 ---
 
@@ -191,7 +198,10 @@ tools/         save_browser_extract.py (브라우저 추출 결과 저장 도우
 | 날짜 | 내용 |
 |---|---|
 | 10.30 | 코엑스 안내서·푸드위크 가이드로 근거 기반 Q&A·체크리스트·충돌 감지·질문함 MVP |
-| 11.02 | 역할별 플랫폼 흐름(비로그인→참가기업/주최사)으로 재구성, 공지 즉시 색인, 디자인 개편(토스·애플 톤) |
-| 11.02 | 코엑스 개최 30개 행사 공식 FAQ 233문항 수집(엑셀) |
-| 11.02 | 시범 행사를 소싱인마켓 2026으로 확정, 보드 기준 데이터 전수 수집(매뉴얼 51p·홈페이지·코엑스 협력업체 705건) |
-| 11.02 | 첨부파일 22종 텍스트 추출·이미지 전사, 2025 노션 매뉴얼 23p, 배치도·디렉토리 재확인, 문서 간 차이 16건 정리 |
+| 11.02 | 역할별 플랫폼 흐름(비로그인→참가기업/주최사)으로 재구성, 공지 즉시 색인, 디자인 개편 |
+| 11.02 | 시범 행사를 소싱인마켓 2026으로 확정, 보드 기준 데이터 전수 수집(매뉴얼 51p·홈페이지·코엑스 협력업체 705건), 코엑스 30개 행사 FAQ 233문항 |
+| 11.02~03 | 첨부 22종 텍스트 추출·이미지 전사, 공식 홈페이지 2차 전수 수집(메뉴 34·게시글 597·첨부·디렉토리), 문서 간 차이 16건 정리 |
+| 11.05 | 코엑스 공통 자료 8종 정제본(팀 5 + 보강 3), 공통 머리말 v1, DB 구축 계획서·백엔드 계획서 |
+| 11.09 | **expo.db** 빌드 파이프라인(18개 표·점검 10종) · 백엔드 v0.2-db(규칙 엔진·판정 API·평가 스크립트) · 숫자 검수목록 167건 |
+| 11.09 | 소싱인마켓 평가 질문 30개 · 검색(불용어·어미·동의어)·보류(어절 문서빈도·다른 행사)·충돌 부착 개선 · 백엔드 v0.3(검증·오류 통일·필수 여부 충돌·서식 라벨·점검 11·API 테스트) |
+| 11.10 | 팀 논의 결정안 작성 · **v0.4**: ask_log, 데모 지식 71청크 적재, EXPO DESK Lite 서버 연결(`/desk/`), 행사 데이터 소싱인마켓 2026으로 통일 |
