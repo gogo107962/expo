@@ -79,6 +79,29 @@ class Store:
         return {r["item_id"]: {"done": bool(r["done"]), "note": r["note"], "updated_at": r["updated_at"]}
                 for r in self.db.execute("SELECT * FROM todo WHERE session=? AND event_id=?", (session, event_id))}
 
+    # ----- 내 일정(사용자가 달력에 직접 넣은 일): 세션별. 공식 일정·제출 항목과 섞지 않고 따로 둔다 -----
+    def _my_tasks_table(self):
+        self.db.execute("""CREATE TABLE IF NOT EXISTS my_tasks(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT, event_id TEXT, date TEXT, title TEXT, created_at TEXT)""")
+
+    def add_my_task(self, session, event_id, date, title):
+        self._my_tasks_table()
+        cur = self.db.execute("INSERT INTO my_tasks(session, event_id, date, title, created_at) VALUES(?,?,?,?,?)",
+                              (session, event_id, date, title, datetime.now().isoformat(timespec="seconds")))
+        self.db.commit()
+        return cur.lastrowid
+
+    def my_tasks(self, session, event_id):
+        self._my_tasks_table()
+        return [dict(r) for r in self.db.execute(
+            "SELECT id, date, title, created_at FROM my_tasks WHERE session=? AND event_id=? ORDER BY date, id", (session, event_id))]
+
+    def delete_my_task(self, session, event_id, task_id):
+        self._my_tasks_table()
+        cur = self.db.execute("DELETE FROM my_tasks WHERE id=? AND session=? AND event_id=?", (task_id, session, event_id))
+        self.db.commit()
+        return cur.rowcount > 0
+
     # ----- 참가 조건(프로필): 세션별. 판정 입력값을 서버에 남겨 다음 접속·다른 기기에서 복원 -----
     def set_profile(self, session, event_id, conditions):
         import json
