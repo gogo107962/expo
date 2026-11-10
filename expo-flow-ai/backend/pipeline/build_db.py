@@ -957,7 +957,9 @@ class Build:
         con.close()
 
     def report(self):
-        L = [f"# expo.db 빌드 리포트 ({self.built_at})", ""]
+        # 빌드 시각은 적지 않는다(expo.db build_info에 있음). 이 파일은 git에 올라가 있어서, 시각이 들어가면 빌드할 때마다
+        # 내용이 바뀌어 팀원의 git pull이 "local changes would be overwritten"으로 막힌다 → 같은 원본이면 같은 내용이 되게 한다.
+        L = ["# expo.db 빌드 리포트", "", "빌드 시각은 `expo.db`의 `build_info` 표(또는 `/api/health`)에서 확인.", ""]
         L.append("| 테이블 | 행 수 |")
         L.append("|---|---|")
         for t in ["events", "documents", "chunks", "conditions", "requirement_items", "evidence", "facts", "conflicts", "conflict_facts",
@@ -993,7 +995,7 @@ class Build:
         rep = self.report()
         if not self.check_only:
             self.write()
-            with open(os.path.join(DATA, "db", "build_report.md"), "w", encoding="utf-8") as f:
+            with open(os.path.join(DATA, "db", "build_report.md"), "w", encoding="utf-8", newline="\n") as f:
                 f.write(rep)
         return rep
 
