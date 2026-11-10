@@ -250,14 +250,30 @@ def add_notice(body: NoticeIn):
 
 @app.post("/api/documents/upload", tags=["사무국"])
 async def upload(file: UploadFile = File(...), title: str = Form(...), event_id: str = Form(...),
-                 event: str = Form(""), doc_type: str = Form("참가업체 매뉴얼")):
-    return svc.upload_pdf(file.filename, await file.read(), title, event_id, event or event_id, doc_type)
+                 event: str = Form(""), doc_type: str = Form("참가업체 매뉴얼"), source_url: str = Form("")):
+    return svc.upload_pdf(file.filename, await file.read(), title, event_id, event or event_id, doc_type, source_url or None)
+
+
+@app.get("/api/documents/uploads", tags=["사무국"])
+def uploads():
+    return svc.uploads()
+
+
+@app.delete("/api/documents/uploads/{doc_id}", tags=["사무국"])
+def remove_upload(doc_id: str):
+    return svc.remove_upload(doc_id)
 
 
 # ---------- 프런트 ----------
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(os.path.join(FRONT, "index.html"))
+
+
+@app.get("/admin", include_in_schema=False)
+@app.get("/admin/", include_in_schema=False)
+def admin():
+    return FileResponse(os.path.join(FRONT, "admin", "index.html"))
 
 
 @app.get("/desk", include_in_schema=False)

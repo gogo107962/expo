@@ -386,11 +386,17 @@ class Service:
         self.index.rebuild()
         self._conf_cache.clear()
 
-    def upload_pdf(self, filename, data: bytes, title, event_id, event_name, doc_type):
+    def upload_pdf(self, filename, data: bytes, title, event_id, event_name, doc_type, source_url=None):
+        """관리자 로우데이터 업로드. PDF는 쪽 단위, .md/.txt는 제목(#)·빈 줄 단위로 나눠 바로 색인한다(expo.db 아님 → 미검수 표시)."""
         self._event(event_id)
         title = self._text(title, "문서 제목", 200)
-        if not (filename or "").lower().endswith(".pdf") or not data[:5] == b"%PDF-":
-            raise BadRequest("PDF 파일만 업로드할 수 있습니다.", {"filename": filename})
+        low = (filename or "").lower()
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise BadRequest("파일이 너무 큽니다(20MB 이하).", {"bytes": len(data)})
+        if low.endswith((".md", ".txt", ".markdown")):
+            return self._upload_text(filename, data, title, event_id, event_name, doc_type, source_url)
+        if not low.endswith(".pdf") or not data[:5] == b"%PDF-":
+            raise BadRequest("PDF 또는 .md/.txt 파일만 업로드할 수 있습니다.", {"filename": filename})
         if len(data) > MAX_UPLOAD_BYTES:
             raise BadRequest("파일이 너무 큽니다(20MB 이하).", {"bytes": len(data)})
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
@@ -409,14 +415,60 @@ class Service:
             os.unlink(path)
         if not pages:
             raise BadRequest("텍스트를 추출할 수 없는 PDF입니다(이미지로만 된 문서는 OCR이 필요합니다).", {"skipped": skipped})
+        return self._save_upload(filename, title, event_id, event_name, doc_type, pages, skipped, source_url)
+
+    def _upload_text(self, filename, data, title, event_id, event_name, doc_type, source_url):
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            text = data.decode("cp949", "replace")
+        text = text.replace("\r\n", "\n")
+        # '#' 제목 단위로 자르고, 제목이 없으면 빈 줄 두 개 기준. 1,500자를 넘으면 더 쪼갠다.
+        parts = re.split(r"\n(?=#{1,3} )", text) if re.search(r"^#{1,3} ", text, re.M) else re.split(r"\n{2,}", text)
+        pages, buf = [], ""
+        for part in parts:
+            if len(buf) + len(part) > 1500 and buf:
+                pages.append(buf.strip()); buf = ""
+            buf += ("\n\n" if buf else "") + part
+        if buf.strip():
+            pages.append(buf.strip())
+        pages = [{"page": i + 1, "text": t} for i, t in enumerate(pages) if len(t.replace(" ", "")) > 20]
+        if not pages:
+            raise BadRequest("본문이 비어 있습니다.")
+        return self._save_upload(filename, title, event_id, event_name, doc_type, pages, [], source_url)
+
+    def _save_upload(self, filename, title, event_id, event_name, doc_type, pages, skipped, source_url):
         doc_id = re.sub(r"[^a-zA-Z0-9가-힣_-]+", "-", f"{event_id}-{title}")[:50] + "-" + uuid.uuid4().hex[:6]
         doc = {"doc_id": doc_id, "title": title, "event": event_name, "event_id": event_id, "year": 2026,
-               "doc_type": doc_type, "publisher": "업로드", "note": f"원본 파일: {filename} · 미검수", "pages": pages}
+               "doc_type": doc_type or "업로드 문서", "publisher": "업로드", "source_url": source_url or None,
+               "note": f"원본 파일: {filename} · 관리자 업로드 · 미검수(expo.db 아님)", "uploaded_at": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
+               "pages": pages}
+        os.makedirs(os.path.join(DATA, "uploaded"), exist_ok=True)
         with open(os.path.join(DATA, "uploaded", doc_id + ".json"), "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False)
         self.index.add_document(doc)
         self._conf_cache.pop(event_id, None)
         return {"ok": True, "doc_id": doc_id, "pages_indexed": len(pages), "pages_skipped": skipped}
+
+    def uploads(self):
+        """관리자가 올린 문서 목록(색인 중인 것)."""
+        return [{"doc_id": d["doc_id"], "title": d["title"], "event_id": d["event_id"], "doc_type": d.get("doc_type"), "pages": len(d["pages"]),
+                 "note": d.get("note"), "uploaded_at": d.get("uploaded_at"), "source_url": d.get("source_url")}
+                for d in self.index.docs.values() if d.get("publisher") == "업로드"]
+
+    def remove_upload(self, doc_id):
+        """업로드 문서 제거(파일을 지우지 않고 uploaded/_removed/ 로 옮긴다 → 복구 가능)."""
+        d = self.index.docs.get(doc_id)
+        if not d or d.get("publisher") != "업로드":
+            raise NotFound("업로드 문서가 아니거나 없습니다.", {"doc_id": doc_id})
+        src = os.path.join(DATA, "uploaded", doc_id + ".json")
+        dst_dir = os.path.join(DATA, "uploaded", "_removed")
+        os.makedirs(dst_dir, exist_ok=True)
+        if os.path.exists(src):
+            os.replace(src, os.path.join(dst_dir, doc_id + ".json"))
+        self.index.remove_document(doc_id)
+        self._conf_cache.clear()
+        return {"ok": True, "moved_to": "data/uploaded/_removed/"}
 
     def page(self, doc_id, page):
         title = self.index.docs.get(doc_id, {}).get("title")

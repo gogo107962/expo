@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXPO FLOW AI · 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f6f6fb;--card:#fff;--line:#e4e4ef;--text:#1b1b2b;--muted:#6b6b80;--accent:#5b5bd6;--accent-weak:#ecebff;--ok:#1f8a4c;--ok-weak:#e3f6ea;--warn:#b7791f;--warn-weak:#fff4d6;--bad:#c8312f;--bad-weak:#fde8e7;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root{--bg:#121219;--card:#1b1b25;--line:#2b2b3a;--text:#ececf3;--muted:#9a9ab0;--accent:#8d8df0;--accent-weak:#26264a;--ok-weak:#163826;--warn-weak:#3d2f10;--bad-weak:#3f1b1a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 "IBM Plex Sans KR",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header b{font-size:15px}.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--accent-weak);color:var(--accent);font-weight:600}
+.pill.ok{background:var(--ok-weak);color:var(--ok)}.pill.warn{background:var(--warn-weak);color:var(--warn)}.pill.bad{background:var(--bad-weak);color:var(--bad)}.pill.n{background:var(--line);color:var(--muted)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;font-weight:500}nav a.on,nav a:hover{background:var(--accent-weak);color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.card-h h2{margin:0;font-size:15px}.card-b{padding:14px 16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.kpi{padding:14px 16px}.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.5px}.kpi .l{color:var(--muted);font-size:12.5px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 4px}input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:inherit}textarea{min-height:90px}
+.btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.sm{padding:5px 10px;font-size:12.5px}.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono);font-size:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:9px;padding:8px 10px}
+.msg{padding:10px 12px;border-radius:9px;font-size:13px;margin-top:10px}.msg.ok{background:var(--ok-weak);color:var(--ok)}.msg.bad{background:var(--bad-weak);color:var(--bad)}
+details summary{cursor:pointer;color:var(--accent);font-size:12.5px}pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;background:var(--bg);padding:10px;border-radius:9px;max-height:260px;overflow:auto}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><b>EXPO FLOW AI · 관리자</b><span class="pill" id="h-status">연결 확인 중…</span><span class="muted" id="h-sub"></span>
+<nav><a href="#status" class="on">현황</a><a href="#upload">로우데이터</a><a href="#notice">공지</a><a href="#inbox">질문함</a><a href="#log">질문-답변 기록</a><a href="#eval">평가</a><a href="#docs">문서 목록</a><a href="/desk/" style="color:var(--accent)">참가사 화면 ↗</a></nav></header>
+<main>
+<div class="note">관리자 모드는 <b>사무국·팀 내부용</b>이에요. 여기서 올린 로우데이터는 서버가 바로 색인해 답변 근거로 쓰이지만 <b>지식 DB(expo.db)에 들어가지 않고 '미검수'로 표시</b>돼요. 정식 반영은 정제본을 저장소에 넣고 <span class="mono">python -m backend.pipeline.build_db</span>로 다시 빌드할 때예요. 로그인·권한 기능은 없으니 외부에 열지 마세요.</div>
+
+<section class="card" id="status"><div class="card-h"><h2>현황</h2><button class="btn sm" data-act="refresh">새로고침</button></div><div class="card-b"><div class="grid" id="kpis"></div><div class="row" style="margin-top:12px" id="events"></div></div></section>
+
+<section class="card" id="upload"><div class="card-h"><h2>로우데이터 올리기</h2><span class="pill n">PDF · .md · .txt</span></div><div class="card-b">
+<div class="grid"><div><label>행사</label><select id="u-event"></select><label>문서 종류</label><select id="u-type"><option>참가업체 매뉴얼</option><option>FAQ</option><option>공지</option><option>신청서 양식</option><option>규정</option><option>전시회 정보</option><option>기타</option></select></div>
+<div><label>문서 제목</label><input id="u-title" placeholder="예: 2026 소싱인마켓 추가 공지 (11/12)"><label>출처 URL (있으면)</label><input id="u-url" placeholder="https://"></div>
+<div><label>파일</label><input id="u-file" type="file" accept=".pdf,.md,.txt,.markdown"><div class="muted" style="font-size:12px;margin-top:6px">PDF는 쪽 단위, .md/.txt는 # 제목 단위로 잘라 색인. 그림만 있는 PDF 쪽은 건너뜀(OCR 없음). 20MB 이하.</div><div style="margin-top:10px"><button class="btn primary" data-act="upload">올리고 바로 색인</button></div></div></div>
+<div id="u-msg"></div>
+<h3 style="font-size:14px;margin:18px 0 8px">올린 문서 <span class="muted" id="u-count"></span></h3><table><thead><tr><th>제목</th><th>행사</th><th>종류</th><th>쪽/조각</th><th>올린 때</th><th></th></tr></thead><tbody id="u-list"></tbody></table></div></section>
+
+<section class="card" id="notice"><div class="card-h"><h2>공지 작성</h2><span class="pill n">즉시 색인</span></div><div class="card-b"><div class="grid"><div><label>행사</label><select id="n-event"></select><label>제목</label><input id="n-title"><label>작성자</label><input id="n-author" value="사무국"></div><div><label>본문</label><textarea id="n-body" placeholder="참가기업에게 알릴 내용. 날짜·금액은 공식 문서와 같게 적어 주세요."></textarea><div style="margin-top:8px"><button class="btn primary" data-act="notice">공지 올리기</button></div></div></div><div id="n-msg"></div>
+<h3 style="font-size:14px;margin:18px 0 8px">최근 공지</h3><table><thead><tr><th>날짜</th><th>행사</th><th>제목</th><th>본문</th></tr></thead><tbody id="n-list"></tbody></table></div></section>
+
+<section class="card" id="inbox"><div class="card-h"><h2>질문함</h2><span class="muted" style="font-size:12.5px">근거를 못 찾은 질문. 답을 승인하면 승인 FAQ로 바로 색인돼 다음 답변 근거가 돼요.</span></div><div class="card-b"><div class="row" style="margin-bottom:8px"><button class="btn sm" data-qf="open">대기</button><button class="btn sm" data-qf="approved">승인됨</button><button class="btn sm" data-qf="">전체</button></div><div id="q-list"></div></div></section>
+
+<section class="card" id="log"><div class="card-h"><h2>질문-답변 기록</h2><span class="muted" style="font-size:12.5px">정확도·시간 절감 측정 원자료(ask_log)</span></div><div class="card-b"><div class="grid" id="log-kpis"></div><table style="margin-top:12px"><thead><tr><th>시각</th><th>세션</th><th>질문</th><th>상태</th><th>근거</th><th>ms</th><th>평가</th></tr></thead><tbody id="log-list"></tbody></table></div></section>
+
+<section class="card" id="eval"><div class="card-h"><h2>평가 결과</h2><span class="muted" style="font-size:12.5px"><span class="mono">python -m backend.eval.run --event sourcing2026 --set dev</span> 결과(행사·세트별 최신)</span></div><div class="card-b"><table><thead><tr><th>행사</th><th>세트</th><th>문항</th><th>Recall@5</th><th>보류</th><th>충돌 안내</th><th>유형별</th><th>실행 시각</th></tr></thead><tbody id="e-list"></tbody></table></div></section>
+
+<section class="card" id="docs"><div class="card-h"><h2>문서 목록 (지식 DB)</h2><input id="d-q" placeholder="제목으로 거르기" style="max-width:260px"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="d-hidden" style="width:auto">검색 제외 문서도</label></div><div class="card-b"><table><thead><tr><th>문서</th><th>행사</th><th>종류</th><th>분류</th><th>청크</th><th>검증 상태</th><th>출처</th></tr></thead><tbody id="d-list"></tbody></table></div></section>
+</main>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function res(r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.detail = j.detail; throw e; } return j; }); }
+  var api = { get: function (p) { return fetch(p).then(res); }, post: function (p, b) { return fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then(res); },
+              del: function (p) { return fetch(p, { method: 'DELETE' }).then(res); }, form: function (p, fd) { return fetch(p, { method: 'POST', body: fd }).then(res); } };
+  var events = [], docsAll = [];
+  function msg(el, text, ok) { $(el).innerHTML = '<div class="msg ' + (ok ? 'ok' : 'bad') + '">' + esc(text) + '</div>'; }
+  function errText(e) { return e.message + (e.detail ? ' — ' + (typeof e.detail === 'string' ? e.detail : JSON.stringify(e.detail)) : ''); }
+
+  function loadStatus() {
+    return Promise.all([api.get('/api/health'), api.get('/api/stats'), api.get('/api/events')]).then(function (r) {
+      var h = r[0], s = r[1]; events = r[2];
+      $('#h-status').textContent = '서버 연결됨'; $('#h-status').className = 'pill ok';
+      $('#h-sub').textContent = 'expo.db 빌드 ' + (h.knowledge_db.built_at || '-') + ' · LLM ' + h.llm;
+      $('#kpis').innerHTML = [['문서(지식 DB)', h.knowledge_db.documents, '청크 ' + h.knowledge_db.chunks], ['색인 중 청크', h.chunks_indexed, '검색 대상 ' + (s.chunks_searchable || '-')], ['질문함 대기', s.open_questions, '승인하면 FAQ로 색인'], ['행사', events.length, '규칙 있음 ' + events.filter(function (e) { return e.has_checklist; }).length]]
+        .map(function (k) { return '<div class="card kpi"><div class="l">' + k[0] + '</div><div class="v">' + esc(k[1]) + '</div><div class="l">' + esc(k[2]) + '</div></div>'; }).join('');
+      $('#events').innerHTML = events.map(function (e) { return '<span class="pill ' + (e.has_checklist ? '' : 'n') + '">' + esc(e.name) + (e.has_checklist ? ' · 규칙' : '') + '</span>'; }).join('');
+      ['#u-event', '#n-event'].forEach(function (sel) { $(sel).innerHTML = events.map(function (e) { return '<option value="' + esc(e.event_id) + '"' + (e.event_id === 'sourcing2026' ? ' selected' : '') + '>' + esc(e.name) + '</option>'; }).join(''); });
+    }).catch(function (e) { $('#h-status').textContent = '서버 없음'; $('#h-status').className = 'pill bad'; $('#h-sub').textContent = e.message; });
+  }
+  function loadUploads() {
+    api.get('/api/documents/uploads').then(function (L) {
+      $('#u-count').textContent = L.length + '건';
+      $('#u-list').innerHTML = L.length ? L.map(function (d) { return '<tr><td><b>' + esc(d.title) + '</b><div class="mono muted">' + esc(d.doc_id) + '</div></td><td>' + esc(d.event_id) + '</td><td>' + esc(d.doc_type) + '</td><td>' + d.pages + '</td><td>' + esc((d.uploaded_at || '').replace('T', ' ')) + '</td><td><button class="btn sm danger" data-rm="' + esc(d.doc_id) + '">색인에서 빼기</button></td></tr>'; }).join('') : '<tr><td colspan="6" class="muted">올린 문서가 없어요.</td></tr>';
+    });
+  }
+  function loadNotices() {
+    api.get('/api/notices').then(function (L) {
+      $('#n-list').innerHTML = L.length ? L.slice(0, 20).map(function (n) { return '<tr><td class="mono">' + esc((n.created_at || '').slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(n.event_id) + '</td><td><b>' + esc(n.title) + '</b></td><td class="muted">' + esc((n.body || '').slice(0, 120)) + '</td></tr>'; }).join('') : '<tr><td colspan="4" class="muted">공지가 없어요.</td></tr>';
+    });
+  }
+  var qf = 'open';
+  function loadInbox() {
+    api.get('/api/questions' + (qf ? '?status=' + qf : '')).then(function (L) {
+      $('#q-list').innerHTML = L.length ? L.map(function (q) {
+        return '<div class="card" style="margin-bottom:10px"><div class="card-b"><div class="row"><span class="pill ' + (q.status === 'open' ? 'warn' : 'ok') + '">' + (q.status === 'open' ? '대기' : '승인됨') + '</span><b>' + esc(q.question) + '</b><span class="muted" style="font-size:12px">' + esc(q.event_id) + ' · ' + esc((q.asked_at || '').slice(0, 16).replace('T', ' ')) + (q.count > 1 ? ' · ' + q.count + '회' : '') + '</span></div>'
+          + (q.status === 'open' ? '<div id="qd-' + q.id + '" style="margin-top:8px"></div><div class="row" style="margin-top:8px"><button class="btn sm" data-draft="' + q.id + '">관련 근거 보기</button></div><label>답변(승인하면 FAQ로 색인)</label><textarea id="qa-' + q.id + '" placeholder="공식 문서를 확인한 답. 확인 못 한 내용은 적지 않기"></textarea><div class="row" style="margin-top:8px"><input id="qb-' + q.id + '" value="사무국" style="max-width:160px"><button class="btn primary sm" data-approve="' + q.id + '">승인</button></div>'
+          : '<div style="margin-top:8px">' + esc(q.answer) + '<div class="muted" style="font-size:12px">' + esc(q.answered_by) + ' · ' + esc((q.answered_at || '').slice(0, 16).replace('T', ' ')) + '</div></div>') + '</div></div>';
+      }).join('') : '<div class="muted">해당하는 질문이 없어요.</div>';
+    });
+  }
+  function loadLog() {
+    api.get('/api/ask_log?limit=100').then(function (r) {
+      var s = r.stats, fb = s.feedback || {};
+      $('#log-kpis').innerHTML = [['질문 수', s.count, '평균 ' + s.avg_elapsed_ms + 'ms'], ['근거 있음', (s.by_status || {})['근거 있음'] || 0, '사무국 확인 필요 ' + ((s.by_status || {})['사무국 확인 필요'] || 0)], ['보류(확인 필요)', (s.by_status || {})['확인 필요'] || 0, '질문함으로'], ['사용자 평가', (fb.ok || 0) + ' 맞음 / ' + (fb.wrong || 0) + ' 틀림', '부분 ' + (fb.partial || 0)]]
+        .map(function (k) { return '<div class="card kpi"><div class="l">' + k[0] + '</div><div class="v">' + esc(k[1]) + '</div><div class="l">' + esc(k[2]) + '</div></div>'; }).join('');
+      $('#log-list').innerHTML = r.rows.length ? r.rows.map(function (x) { return '<tr><td class="mono">' + esc((x.at || '').slice(5, 16).replace('T', ' ')) + '</td><td class="mono">' + esc(x.session || '') + '</td><td>' + esc(x.question) + '</td><td><span class="pill ' + (x.status === '근거 있음' ? 'ok' : x.status === '사무국 확인 필요' ? 'warn' : 'n') + '">' + esc(x.status) + '</span></td><td class="muted" style="font-size:12px">' + (x.citations || []).slice(0, 2).map(function (c) { return esc(c.doc_id) + (c.page ? ' p.' + c.page : ''); }).join('<br>') + '</td><td class="mono">' + x.elapsed_ms + '</td><td>' + (x.feedback ? '<span class="pill ' + (x.feedback === 'ok' ? 'ok' : 'bad') + '">' + esc(x.feedback) + '</span>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="muted">기록이 없어요.</td></tr>';
+    });
+  }
+  function loadEval() {
+    api.get('/api/eval').then(function (L) {
+      $('#e-list').innerHTML = L.length ? L.map(function (e) { return '<tr><td>' + esc(e.event) + '</td><td>' + esc(e.set) + '</td><td>' + e.n + '</td><td><b>' + esc(e.recall_hits) + '</b> (' + esc(e.recall_at_5) + ')</td><td>' + esc(e.abstain_ok) + '</td><td>' + esc(e.conflict_flagged || '-') + '</td><td class="muted" style="font-size:12px">' + esc(JSON.stringify(e.by_type || {})) + '</td><td class="mono">' + esc((e.at || '').slice(0, 16)) + '</td></tr>'; }).join('') : '<tr><td colspan="8" class="muted">평가 실행 기록이 없어요.</td></tr>';
+    });
+  }
+  function loadDocs() {
+    api.get('/api/documents?include_hidden=' + ($('#d-hidden').checked ? '1' : '0')).then(function (L) { docsAll = L; paintDocs(); });
+  }
+  function paintDocs() {
+    var q = $('#d-q').value.trim().toLowerCase(), L = docsAll.filter(function (d) { return !q || (d.title || '').toLowerCase().indexOf(q) >= 0; });
+    $('#d-list').innerHTML = L.slice(0, 300).map(function (d) { var ext = d.source_url && /^http/.test(d.source_url); return '<tr' + (d.hidden ? ' style="opacity:.55"' : '') + '><td><b>' + esc(d.title) + '</b><div class="mono muted">' + esc(d.doc_id) + '</div></td><td>' + esc(d.event_id) + '</td><td>' + esc(d.doc_type || '') + '</td><td>' + esc(d.category || '') + '</td><td>' + esc(d.chunks != null ? d.chunks : d.pages) + '</td><td class="muted" style="font-size:12px">' + esc(d.validation_status || '') + (d.hidden ? ' · 검색 제외' : '') + '</td><td>' + (ext ? '<a href="' + esc(d.source_url) + '" target="_blank" rel="noopener">원문 ↗</a>' : '<span class="muted">' + esc(d.source_url || '') + '</span>') + '</td></tr>'; }).join('') + (L.length > 300 ? '<tr><td colspan="7" class="muted">' + (L.length - 300) + '건 더 있음 — 제목으로 걸러 주세요.</td></tr>' : '');
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-act],[data-rm],[data-qf],[data-draft],[data-approve],nav a'); if (!t) return;
+    if (t.matches('nav a[href^="#"]')) { document.querySelectorAll('nav a').forEach(function (a) { a.classList.toggle('on', a === t); }); return; }
+    var ds = t.dataset;
+    if (ds.act === 'refresh') { loadStatus(); loadUploads(); loadNotices(); loadInbox(); loadLog(); loadEval(); loadDocs(); }
+    if (ds.act === 'upload') {
+      var f = $('#u-file').files[0]; if (!f) { msg('#u-msg', '파일을 고르세요.', false); return; }
+      var fd = new FormData(); fd.append('file', f); fd.append('title', $('#u-title').value || f.name); fd.append('event_id', $('#u-event').value); fd.append('event', $('#u-event').selectedOptions[0].textContent); fd.append('doc_type', $('#u-type').value); fd.append('source_url', $('#u-url').value);
+      t.disabled = true; msg('#u-msg', '올리는 중…', true);
+      api.form('/api/documents/upload', fd).then(function (r) { msg('#u-msg', '색인 완료: ' + r.pages_indexed + '조각' + (r.pages_skipped && r.pages_skipped.length ? ' (글자 없는 쪽 ' + r.pages_skipped.length + '개 건너뜀)' : '') + ' · ' + r.doc_id, true); $('#u-file').value = ''; loadUploads(); loadStatus(); })
+        .catch(function (e) { msg('#u-msg', errText(e), false); }).then(function () { t.disabled = false; });
+    }
+    if (ds.rm) { if (!confirm('이 문서를 색인에서 뺄까요? 파일은 data/uploaded/_removed/ 로 옮겨져 복구할 수 있어요.')) return; api.del('/api/documents/uploads/' + encodeURIComponent(ds.rm)).then(function () { loadUploads(); loadStatus(); }).catch(function (e) { alert(errText(e)); }); }
+    if (ds.act === 'notice') { api.post('/api/notices', { event_id: $('#n-event').value, title: $('#n-title').value, body: $('#n-body').value, author: $('#n-author').value }).then(function () { msg('#n-msg', '공지를 올리고 색인했어요.', true); $('#n-title').value = ''; $('#n-body').value = ''; loadNotices(); }).catch(function (e) { msg('#n-msg', errText(e), false); }); }
+    if (ds.qf != null) { qf = ds.qf; loadInbox(); }
+    if (ds.draft) { api.get('/api/questions/' + ds.draft + '/draft').then(function (d) { $('#qd-' + ds.draft).innerHTML = '<details open><summary>관련 근거 ' + (d.related || []).length + '건</summary>' + (d.related || []).map(function (r) { return '<div class="note" style="margin-top:6px"><b>' + esc(r.title || r.doc_id) + (r.page ? ' p.' + r.page : '') + '</b><br>' + esc((r.text || r.quote || '').slice(0, 300)) + '</div>'; }).join('') + (d.suggestion ? '<div class="note" style="margin-top:6px">초안: ' + esc(d.suggestion) + '</div>' : '') + '</details>'; }).catch(function (e) { alert(errText(e)); }); }
+    if (ds.approve) { api.post('/api/questions/' + ds.approve + '/approve', { answer: $('#qa-' + ds.approve).value, answered_by: $('#qb-' + ds.approve).value }).then(function () { loadInbox(); loadStatus(); }).catch(function (e) { alert(errText(e)); }); }
+  });
+  $('#d-q').addEventListener('input', paintDocs); $('#d-hidden').addEventListener('change', loadDocs);
+  loadStatus().then(function () { loadUploads(); loadNotices(); loadInbox(); loadLog(); loadEval(); loadDocs(); });
+})();
+</script>
+</body>
+</html>

@@ -179,13 +179,34 @@ def test_todo():
 
 
 def test_upload_rejects_non_pdf():
-    boundary = "XX"
+    boundary = "XX"  # .txt 는 이제 받으므로 .zip 으로 검사
     raw = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n테스트\r\n"
            f"--{boundary}\r\nContent-Disposition: form-data; name=\"event_id\"\r\n\r\nsourcing2026\r\n"
-           f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n"
+           f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nhello\r\n"
            f"--{boundary}--\r\n").encode()
     st, e = call("POST", "/api/documents/upload", raw=raw, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
     assert st == 400 and "PDF" in e["error"]
+
+
+def test_upload_text_and_remove():
+    boundary = "XX"
+    body = "# 셔틀버스 안내\n\n전시 기간 중 삼성역 5번 출구에서 셔틀버스를 10분 간격으로 운행합니다.\n\n## 운행 시간\n\n09:00~18:00 (테스트 문서)\n"
+    raw = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n테스트 셔틀 안내\r\n"
+           f"--{boundary}\r\nContent-Disposition: form-data; name=\"event_id\"\r\n\r\nsourcing2026\r\n"
+           f"--{boundary}\r\nContent-Disposition: form-data; name=\"doc_type\"\r\n\r\n공지\r\n"
+           f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"shuttle.md\"\r\nContent-Type: text/markdown\r\n\r\n{body}\r\n"
+           f"--{boundary}--\r\n").encode("utf-8")
+    st, r = call("POST", "/api/documents/upload", raw=raw, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    assert st == 200 and r["ok"] and r["pages_indexed"] >= 1
+    st, ups = call("GET", "/api/documents/uploads")
+    assert any(u["doc_id"] == r["doc_id"] for u in ups)
+    st, a = call("POST", "/api/ask", {"question": "셔틀버스 운행 시간은?", "event_id": "sourcing2026"})
+    assert any(c["doc_id"] == r["doc_id"] for c in a["citations"])
+    st, d = call("DELETE", "/api/documents/uploads/" + urllib.parse.quote(r["doc_id"]))
+    assert st == 200 and d["ok"]
+    assert call("DELETE", "/api/documents/uploads/" + urllib.parse.quote(r["doc_id"]))[0] == 404
+    st, a = call("POST", "/api/ask", {"question": "셔틀버스 운행 시간은?", "event_id": "sourcing2026"})
+    assert not any(c["doc_id"] == r["doc_id"] for c in a["citations"])
 
 
 def test_misc():

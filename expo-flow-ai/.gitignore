@@ -6,3 +6,4 @@ data/uploaded/*.json
 data/db/expo.db
 data/db/expo.db-wal
 data/db/expo.db-shm
+data/uploaded/_removed/*.json

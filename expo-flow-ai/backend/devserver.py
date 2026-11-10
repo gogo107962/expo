@@ -13,7 +13,7 @@ import traceback
 from email.parser import BytesParser
 from email.policy import default
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from .core.errors import ApiError, BadRequest, NotFound
 from .core.service import ROOT, Service
@@ -47,6 +47,8 @@ ROUTES = [
     ("GET", r"/api/health", lambda s, g, q, b: s.health()),
     ("GET", r"/api/events", lambda s, g, q, b: s.events()),
     ("GET", r"/api/event_info", lambda s, g, q, b: s.event_info(q.get("event_id"))),
+    ("GET", r"/api/documents/uploads", lambda s, g, q, b: s.uploads()),
+    ("DELETE", r"/api/documents/uploads/([^/]+)", lambda s, g, q, b: s.remove_upload(g[0])),
     ("GET", r"/api/documents", lambda s, g, q, b: s.documents(q.get("event_id"), q.get("q"), q.get("category"), q.get("include_hidden") in ("1", "true"))),
     ("GET", r"/api/library", lambda s, g, q, b: s.library_summary(q.get("event_id"))),
     ("GET", r"/api/chunk", lambda s, g, q, b: s.chunk(q.get("chunk_id", ""))),
@@ -93,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
     def _dispatch(self, method):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
-        p = u.path
+        p = unquote(u.path)
         try:
             if method == "POST" and p == "/api/documents/upload":
                 return self._upload()
@@ -131,6 +133,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self):
         self._dispatch("PUT")
 
+    def do_DELETE(self):
+        self._dispatch("DELETE")
+
     def _upload(self):
         ctype = self.headers.get("Content-Type", "")
         raw = b"Content-Type: " + ctype.encode() + b"\r\n\r\n" + self._body()
@@ -146,7 +151,7 @@ class Handler(BaseHTTPRequestHandler):
             raise BadRequest("파일이 없습니다.")
         return self._json(get_service().upload_pdf(file_name, file_data, fields.get("title", file_name),
                                                    fields.get("event_id", ""), fields.get("event", ""),
-                                                   fields.get("doc_type", "참가업체 매뉴얼")))
+                                                   fields.get("doc_type", "참가업체 매뉴얼"), fields.get("source_url") or None))
 
     def _static(self, p):
         if p in ("", "/"):

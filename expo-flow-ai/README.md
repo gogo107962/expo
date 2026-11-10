@@ -41,6 +41,7 @@ python -m backend.devserver              # http://127.0.0.1:8000  (표준 라이
 | 개발 서버 | `python -m backend.devserver` | 설치 없이 바로. `PORT`로 포트 변경 |
 | FastAPI | `pip install -r requirements.txt` → `uvicorn backend.app:app --reload` | 같은 로직·API, `/docs`에 스키마 |
 | **EXPO DESK 연결판** | 서버 실행 후 http://127.0.0.1:8000/desk/ | 팀원 데모(EXPO DESK Lite)를 팀 DB·서버에 연결한 화면 → [`frontend/desk/README.md`](frontend/desk/README.md) |
+| **관리자 모드** | http://127.0.0.1:8000/admin/ | 사무국·팀 내부용: 로우데이터(PDF·md·txt) 올려 즉시 색인, 공지 작성, 질문함 승인, 질문-답변 기록·평가 결과·문서 목록. 로그인 없음 — 외부에 열지 말 것 |
 | 초기 프로토타입 | http://127.0.0.1:8000/ 또는 `frontend/index.html` | 서버 없이 열면 미리 계산한 결과 |
 | 평가 | `python -m backend.eval.run --event sourcing2026 --set dev --verbose` | Recall@5·보류·충돌 안내. 결과는 expo.db `eval_runs` |
 | 테스트 | `python tests/test_api.py` · `python tests/test_rules.py` · `python tests/test_search.py` | test_api는 개발 서버를 임시 포트에 띄워 전 API를 실제 HTTP로 검사(8묶음) |
@@ -67,7 +68,7 @@ LLM 답변: `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`를 설정하면 근거�
 | | `POST /api/judge` `{event_id, conditions?, plan_text?, today?}` | ② 조건별 필수 판정. 모르는 조건은 `questions`로 되묻고 짐작하지 않음 |
 | | `POST /api/checklist` `{event_id, profile, today?}` | ① 제출 전 점검 = 판정 + 마감 + 참고 견적 + 관련 서식 |
 | 사무국 | `GET /api/questions?status=` · `GET /api/questions/{id}/draft` · `POST /api/questions/{id}/approve` | 질문함 / 관련 근거 초안 / 승인 → 승인 FAQ로 즉시 색인 |
-| | `GET/POST /api/notices` · `POST /api/documents/upload` · `GET /api/ask_log?event_id=` | 공지(즉시 색인) / PDF 업로드(20MB) / 질문-답변 기록·통계 |
+| | `GET/POST /api/notices` · `POST /api/documents/upload` · `GET /api/documents/uploads` · `DELETE /api/documents/uploads/{doc_id}` · `GET /api/ask_log?event_id=` | 공지(즉시 색인) / 로우데이터 업로드(PDF 쪽 단위·md/txt 제목 단위, 20MB, expo.db 아님·미검수 표시) / 업로드 목록 / 색인에서 빼기(파일은 `_removed/`로 이동) / 질문-답변 기록·통계 |
 
 조건 값 형식: `bool`은 true/false(또는 "예"/"아니오"), `number`는 0 이상 숫자("3kW" 허용), `enum`은 선택지 중 하나. 틀리면 400과 함께 어떤 키가 왜 틀렸는지 돌려준다.
 
@@ -207,4 +208,5 @@ tests/         test_api.py · test_rules.py · test_search.py
 | 11.09 | **expo.db** 빌드 파이프라인(18개 표·점검 10종) · 백엔드 v0.2-db(규칙 엔진·판정 API·평가 스크립트) · 숫자 검수목록 167건 |
 | 11.09 | 소싱인마켓 평가 질문 30개 · 검색(불용어·어미·동의어)·보류(어절 문서빈도·다른 행사)·충돌 부착 개선 · 백엔드 v0.3(검증·오류 통일·필수 여부 충돌·서식 라벨·점검 11·API 테스트) |
 | 11.10 | 팀 논의 결정안 작성 · **v0.4**: ask_log, 데모 지식 71청크 적재, EXPO DESK Lite 서버 연결(`/desk/`), 행사 데이터 소싱인마켓 2026으로 통일 |
+| 11.10 | **v0.6** 관리자 모드 `/admin/`: 로우데이터(PDF·md·txt) 업로드·즉시 색인·빼기, 공지, 질문함 승인, 기록·평가·문서 목록 |
 | 11.10 | **v0.5** 최소 기능 보강: To-Do·참가 조건 서버 저장(세션별), Library 분류 6종·키워드 검색, 챗봇에 현재 조건 표시·조건 반영 답변(관련 항목 판정) |
