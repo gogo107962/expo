@@ -208,6 +208,7 @@ tests/         test_api.py · test_rules.py · test_search.py
 | 11.09 | **expo.db** 빌드 파이프라인(18개 표·점검 10종) · 백엔드 v0.2-db(규칙 엔진·판정 API·평가 스크립트) · 숫자 검수목록 167건 |
 | 11.09 | 소싱인마켓 평가 질문 30개 · 검색(불용어·어미·동의어)·보류(어절 문서빈도·다른 행사)·충돌 부착 개선 · 백엔드 v0.3(검증·오류 통일·필수 여부 충돌·서식 라벨·점검 11·API 테스트) |
 | 11.10 | 팀 논의 결정안 작성 · **v0.4**: ask_log, 데모 지식 71청크 적재, EXPO DESK Lite 서버 연결(`/desk/`), 행사 데이터 소싱인마켓 2026으로 통일 |
+| 11.10 | **원문 파일을 저장소에 포함**: `data/originals/` 36건(117MB, PDF 33·docx 2·png 1)을 커밋 → `git pull`만으로 로컬·배포본 모두 Library '원문 PDF 열기'·쪽 이동 동작. 원문 파일은 스트리밍 전송, `robots.txt`·`X-Robots-Tag: noindex` 추가 |
 | 11.10 | **홀 도면 판독문 원본 대조**: AISAP 도면 판독 19청크(Hall A·B·C·D 2024 CAD 7쪽 + 2018 매뉴얼 C홀)를 원본 PDF 200dpi로 다시 그려 수치 대조 → 틀린 값 0, 플라츠 도면은 저해상도로 대조 불가. 기록 `data/sources/coex/aisap/_drawing_checks.json`, 상태 '도면 판독 · 원본 도면 대조 일치(사람 확인 전)'. Library 도면 문서에 도면 그림 표시, CAD PDF도 원문 연결(36건) |
 | 11.10 | **무료 배포 준비(Render)**: 루트 `render.yaml`(Free · main push 시 자동 배포) + `docs/DEPLOY.md`. `HOST`/`PORT` 환경변수, `ADMIN_PASSWORD`가 있으면 관리자 화면·관리 API에 HTTP Basic 인증(devserver·FastAPI 공통), 새로 clone한 상태에서 빌드→기동 확인(RSS 57MB) |
 | 11.10 | **첫 화면 = EXPO DESK**: `http://127.0.0.1:8000/` 을 열면 `/desk/`로 이동(전에는 초기 프로토타입이 떠서 '디자인 반영 안 됨'으로 보였음). 초기 프로토타입은 `frontend/legacy/`·`/legacy/`로 이동. 서버 시작 시 주소 안내 + 브라우저 자동 열기(`NO_BROWSER=1`로 끔), 정적 파일 `no-cache` |

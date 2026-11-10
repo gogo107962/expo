@@ -8,4 +8,3 @@ data/db/expo.db-wal
 data/db/expo.db-shm
 data/uploaded/_removed/*.json
 dist-demo/
-data/originals/

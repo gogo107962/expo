@@ -211,19 +211,32 @@ class Handler(BaseHTTPRequestHandler):
                                                    fields.get("doc_type", "참가업체 매뉴얼"), fields.get("source_url") or None))
 
     def _file(self, o):
-        """원문 파일을 그대로 보낸다(PDF·이미지는 브라우저 안에서 열림 → #page=N 으로 쪽 이동)."""
-        with open(o["path"], "rb") as f:
-            body = f.read()
+        """원문 파일을 그대로 보낸다(PDF·이미지는 브라우저 안에서 열림 → #page=N 으로 쪽 이동). 큰 파일도 메모리에 올리지 않고 흘려보낸다."""
+        import shutil
         from urllib.parse import quote
+        size = os.path.getsize(o["path"])
         self.send_response(200)
         self.send_header("Content-Type", o["mime"])
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(size))
         self.send_header("Content-Disposition", ("inline" if o["inline"] else "attachment") + "; filename*=UTF-8''" + quote(o["name"]))
         self.send_header("Cache-Control", "private, max-age=3600")
+        self.send_header("X-Robots-Tag", "noindex, nofollow")   # 검색엔진에 원문이 잡히지 않게
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            with open(o["path"], "rb") as f:
+                shutil.copyfileobj(f, self.wfile, 256 * 1024)
+        except (BrokenPipeError, ConnectionResetError):
+            pass   # 보는 사람이 창을 닫은 경우
 
     def _static(self, p):
+        if p == "/robots.txt":   # 팀 데모라 검색엔진 수집을 막는다
+            body = b"User-agent: *\nDisallow: /\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if p in ("", "/", "/index.html"):   # 첫 화면은 EXPO DESK 연결판. 초기 프로토타입(v0.x)은 /legacy/ 로 옮겼다.
             self.send_response(302)
             self.send_header("Location", "/desk/")

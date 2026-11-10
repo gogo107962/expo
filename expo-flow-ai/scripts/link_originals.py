@@ -5,7 +5,8 @@
 
 - expo.db documents.source_file(파일명)과 같은 이름의 파일을 폴더들에서 찾아 data/originals/<doc_id>.<ext> 로 복사하고
   data/originals/_index.json 에 {doc_id: {file, name, bytes, sha256}} 를 적는다.
-- data/originals/ 는 저장소에 넣지 않는다(.gitignore). 팀원마다 이 스크립트를 한 번 돌리면 된다. 서버는 _index.json 만 읽는다.
+- data/originals/ 는 2026-11-10부터 저장소에 들어 있다(36건, 배포본 Library에서도 원문이 열리게). 이 스크립트는 원문이 추가·교체됐을 때
+  다시 돌려 그 폴더를 갱신하는 용도다. 서버는 _index.json 만 읽는다.
 - 같은 이름이 여러 개면 '사본'이 아닌 것을 고르고, 그래도 여럿이면 첫 번째를 쓰고 경고한다.
 - 인자로 zip 파일을 줘도 되고, 폴더 안에 있는 zip(예: OneDrive_2026-11-10.zip)도 풀지 않고 그대로 뒤진다.
 - 인자를 안 주면 내 PC의 Downloads·Desktop·Documents 를 뒤진다.
