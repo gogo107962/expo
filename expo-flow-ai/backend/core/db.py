@@ -96,12 +96,17 @@ class KnowledgeDB:
         return int(f["value_norm"]) if f and f["value_norm"] else None
 
     # ---------- 충돌 ----------
-    def conflict(self, conflict_id):
+    def conflict(self, conflict_id, include_team=False):
+        """출처별 값 표. 팀 수집본(origin=team_v13)은 같은 원문을 다시 적은 것이라 사용자 표에는 넣지 않고(include_team=False),
+        교차검증 수(team_confirms)만 센다."""
         c = self.one("SELECT * FROM conflicts WHERE conflict_id=?", conflict_id)
         if c:
-            c["sources"] = self.q("""SELECT f.value_raw value, f.value_norm, f.doc_id, f.ref_title title, f.loc, f.quote
-                                     FROM conflict_facts cf JOIN facts f USING(fact_id) WHERE cf.conflict_id=? ORDER BY f.fact_id""", conflict_id)
+            rows = self.q("""SELECT f.value_raw value, f.value_norm, f.doc_id, f.ref_title title, f.loc, f.quote, f.origin
+                             FROM conflict_facts cf JOIN facts f USING(fact_id) WHERE cf.conflict_id=? ORDER BY f.fact_id""", conflict_id)
+            team = [r for r in rows if r["origin"] == "team_v13"]
+            c["sources"] = rows if include_team else [r for r in rows if r["origin"] != "team_v13"]
             c["values"] = sorted({s["value"] for s in c["sources"]})
+            c["team_confirms"] = len(team)
         return c
 
     def conflicts(self, event_scope, include_platform=True):

@@ -19,6 +19,7 @@
 - data/sources/events.json, records/coex_lease_forms.json, data/eval/*.json
 """
 import argparse
+import glob
 import datetime as dt
 import hashlib
 import json
@@ -42,6 +43,8 @@ HUMAN_PAGES = {
     "coex-exhibition-hall-users-guide": set(range(4, 9)) | set(range(14, 26)) | {35, 47, 48, 55, 62},
     "coex-media-gate-manual": set(range(3, 9)) | {10},
     "coex-service-partner-manual": {7},
+    "coex-exbox-logistics-manual": set(range(1, 27)),   # 전 쪽 이미지 → Claude 그림 전사(2026-11-10), 팀 검수 필요
+    "coex-floor-diagrams-2d": {1, 2, 3, 4},
 }
 # 코엑스 md의 audience → 검색 필터 값 통일
 AUD_MAP = {"참가업체": "참가업체", "주최자": "주최자", "시공업체": "시공업체", "참관객": "참관객"}
@@ -411,6 +414,91 @@ class Build:
                        "content": c["content"], "content_type": "본문", "searchable": searchable,
                        "review_status": c.get("validation_status") or "미확인"} for c in chs]
             self.add_chunks(doc_id, pieces, m.get("validation_status") or "미확인")
+
+
+    # 팀 수집본의 출처 간 불일치 C1~C17 → 우리 known_conflicts id (2026-11-10 대조, C14는 우리 본문에 없어 미연결)
+    TEAM_CONFLICT_MAP = {"C1": "apply_deadline", "C2": "balance_deadline", "C3": "facility_level", "C4": "facility_deadline",
+                         "C5": "teardown_time", "C6": "sign_indep", "C7": "entry_fee", "C8": "deposit_basis", "C9": "booth_height_assembly",
+                         "C10": "booth_height_premium", "C11": "pixel_type", "C12": "md_max", "C13": "directory_deadline",
+                         "C15": "parking_phone", "C16": "indep_construction_listed", "C17": "apply_deadline"}
+
+    def _team_line_quote(self, doc_id, sv, nv):
+        """OCR 원문 속성값(sv)과 같은 숫자·단어를 담은 청크 본문 행을 찾는다. 숫자 토큰(4자 이상 또는 날짜) 전부 + 한글 머리말이 있어야 한다."""
+        toks = set(re.findall(r"\d{4}-\d{2}-\d{2}|\d{4,}", sv))
+        if isinstance(nv, dict):
+            toks |= {str(v) for v in nv.values() if isinstance(v, (int, str)) and re.fullmatch(r"\d{4}-\d{2}-\d{2}|\d{4,}", str(v))}
+        head = re.sub(r"\s+", "", "".join(re.findall(r"[가-힣]+", sv)[:1]))
+        kor = [w for w in re.findall(r"[가-힣]+", squash(sv)) if len(w) >= 2]
+        if not toks and sum(map(len, kor)) < 6:
+            return None
+        for line in self.doc_text.get(doc_id, "").splitlines():
+            sq = squash(line).replace(",", "")
+            if not toks:
+                if all(w in sq for w in kor):
+                    return re.sub(r"^\|\s*\d+\s*\|\s*", "", line.strip()).strip("| ")[:120]
+                continue
+            if all(t in sq for t in toks) and (not head or head[:2] in sq):
+                line = re.sub(r"^\|\s*\d+\s*\|\s*", "", line.strip()).strip("| ")
+                return line[:120]
+        return None
+
+    def load_team_attributes(self):
+        """팀 수집본의 정형 속성(문서별/*_정형데이터.json, 200개)을 facts로 적재한다. 원문 인용(source_value)은 verify_quotes가
+        같은 팀 청크 본문과 대조한다. 담당자·협력업체 연락처 속성과 sim2026-contacts 문서는 개인정보 원칙에 따라 넣지 않는다."""
+        base = os.path.join(DATA, "sources", "sourcing", "team_v13", "문서별")
+        if not os.path.isdir(base):
+            return
+        n_total = n_skip = 0
+        for f in sorted(glob.glob(os.path.join(base, "*", "*_정형데이터.json"))):
+            d = J(self.src(f))
+            did = d.get("document_id")
+            doc_id = f"team-{did}"
+            if did == "sim2026-contacts" or doc_id not in self.doc_ids:
+                n_skip += len(d.get("attributes", []))
+                continue
+            for i, a in enumerate(d.get("attributes", []), 1):
+                n_total += 1
+                field = a.get("field") or ""
+                if re.search(r"연락처|문의처|담당자|전화|이메일", field):
+                    n_skip += 1
+                    continue
+                nv = a.get("normalized_value")
+                unit = a.get("unit") or ""
+                sv = str(a.get("source_value") or "")
+                if "KRW" in unit or re.search(r"원\b|원\)|원 \|", sv) and re.search(r"\d{1,3}(,\d{3})+", sv):
+                    kind = "금액"
+                elif re.search(r"\d{4}[.\-] ?\d{1,2}[.\-] ?\d{1,2}|\d{1,2}/\d{1,2}|기한|마감|기간|일정", field + sv):
+                    kind = "날짜"
+                elif re.search(r"규격|크기|높이|폭|사이즈|넓이|면적|하중|m\b|mm", field + unit):
+                    kind = "규격"
+                elif re.search(r"필수|대상|조건|서류|주체", field):
+                    kind = "조건"
+                else:
+                    kind = "수치" if isinstance(nv, (int, float)) else "기타"
+                tcid = a.get("conflict_id")
+                our = self.TEAM_CONFLICT_MAP.get(tcid) if tcid else None
+                if tcid == "C17":   # EMS 화면 신청 가능 기간은 신청서별로 다른 주제 → 참가신청·부대시설만 우리 충돌에 붙인다
+                    our = "apply_deadline" if "참가신청" in field else ("facility_deadline" if "부대시설" in field else None)
+                status = a.get("validation_status") or "미확인"
+                if tcid and not our:
+                    status += " · 우리 충돌 목록에 미연결"
+                fid = f"team:{did}:{i:02d}"
+                quote = sv
+                if squash(sv)[:60] not in squash(self.doc_text.get(doc_id, "")):
+                    # 이미지 OCR 원문(글자 사이 공백·오인식)을 그대로 적은 속성은 교정된 청크 본문의 같은 행을 인용으로 쓴다
+                    line = self._team_line_quote(doc_id, sv, nv)
+                    if line:
+                        quote = line
+                        status += " · 인용은 교정본 행"
+                self.add("facts", fact_id=fid, event_scope="sourcing2026", topic=field, kind=kind, value_raw=sv,
+                         value_norm=json.dumps(nv, ensure_ascii=False) if isinstance(nv, (dict, list)) else (str(nv) if nv is not None else None),
+                         unit=a.get("unit"), doc_id=doc_id, ref_key=None, ref_title=f"[팀 수집본 v1.3] {did}",
+                         loc=a.get("source_layer"), quote=quote, validation_status=status, origin="team_v13")
+                if our:
+                    cid = f"sourcing2026:{our}"
+                    if any(c["conflict_id"] == cid for c in self.rows["conflicts"]):
+                        self.add("conflict_facts", conflict_id=cid, fact_id=fid)
+        self.team_attr_stats = (n_total, n_skip)
 
     # ------------------------------------------------------------ 5. homepage
     def load_homepage(self):
@@ -869,7 +957,10 @@ class Build:
               f"내용 종류: {dict(Counter(x['content_type'] for x in ch))}",
               f"사람 전사 청크: {sum(1 for x in ch if x['human_transcribed'])}",
               f"문서 출처별: {dict(Counter(d['origin'] for d in self.rows['documents']))}",
-              f"행사별 문서: {dict(Counter(d['event_scope'] for d in self.rows['documents']))}", "", "## 점검", "", "| # | 점검 | 결과 | 내용 |", "|---|---|---|---|"]
+              f"행사별 문서: {dict(Counter(d['event_scope'] for d in self.rows['documents']))}",
+              f"사실값 출처별: {dict(Counter(f['origin'] for f in self.rows['facts']))}"
+              + (f" (팀 정형 속성 {self.team_attr_stats[0]}개 중 연락처·담당자 {self.team_attr_stats[1]}개 제외)" if getattr(self, 'team_attr_stats', None) else ""),
+              "", "## 점검", "", "| # | 점검 | 결과 | 내용 |", "|---|---|---|---|"]
         for no, name, res, det in self.checks:
             L.append(f"| {no} | {name} | {res} | {det} |")
         for x in self.warn0:
@@ -886,7 +977,7 @@ class Build:
 
     def run(self):
         self.load_events(); self.load_coex_md(); self.load_manifest(); self.load_raw(); self.load_aisap(); self.load_team_v13(); self.load_homepage()
-        self.load_rules(); self.load_structured(); self.load_rental_table(); self.load_coex_conflicts(); self.load_forms(); self.load_eval()
+        self.load_rules(); self.load_team_attributes(); self.load_structured(); self.load_rental_table(); self.load_coex_conflicts(); self.load_forms(); self.load_eval()
         self.verify_quotes(); self.run_checks()
         rep = self.report()
         if not self.check_only:
