@@ -45,7 +45,7 @@ python -m backend.devserver             # http://127.0.0.1:8000   (설치 없음
 
 ## 진행 기록과 다음 단계
 
-[`expo-flow-ai/README.md`](expo-flow-ai/README.md) 5~7절 참고. 5주차(11/9~15)는 화면 연결·평가 질문 검토, 6주차(11/16~22)는 11/20 데모와 시간 비교 실험, 7~8주차는 서류 사전검증 1종·보고서·발표.
+[`expo-flow-ai/README.md`](expo-flow-ai/README.md) 5~7절과 [`expo-flow-ai/docs/NEXT_STEPS.md`](expo-flow-ai/docs/NEXT_STEPS.md)(앞으로 할 작업, 담당·완료 기준) 참고. 5주차(11/9~15)는 화면 연결·평가 질문 검토, 6주차(11/16~22)는 11/20 데모와 시간 비교 실험, 7~8주차는 서류 사전검증 1종·보고서·발표.
 
 ## 브랜치
 
