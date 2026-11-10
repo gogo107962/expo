@@ -172,8 +172,18 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _static(self, p):
-        if p in ("", "/"):
-            p = "/index.html"
+        if p in ("", "/", "/index.html"):   # 첫 화면은 EXPO DESK 연결판. 초기 프로토타입(v0.x)은 /legacy/ 로 옮겼다.
+            self.send_response(302)
+            self.send_header("Location", "/desk/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if p in ("/desk", "/admin", "/legacy"):   # 끝에 / 가 없으면 상대 경로(app.js 등)가 깨진다
+            self.send_response(302)
+            self.send_header("Location", p + "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         path = os.path.normpath(os.path.join(FRONT, p.lstrip("/")))
         if os.path.isdir(path):
             path = os.path.join(path, "index.html")   # /desk/ → frontend/desk/index.html (EXPO DESK 연결판)
@@ -184,6 +194,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", (mimetypes.guess_type(path)[0] or "application/octet-stream") + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")   # 코드를 새로 받았는데 브라우저가 옛 app.js를 보여주는 일을 막는다
         self.end_headers()
         self.wfile.write(body)
 
@@ -194,7 +205,19 @@ def serve(port, host="127.0.0.1"):
 
 def main():
     port = int(os.environ.get("PORT", "8000"))
-    print(f"EXPO FLOW AI devserver → http://127.0.0.1:{port}  (LLM: {get_service().stats()['llm']})")
+    st = get_service().health()
+    kd = st.get("knowledge_db", {})
+    print(f"EXPO FLOW AI devserver v{st.get('version')}  ·  지식 DB 문서 {kd.get('documents')} · 청크 {kd.get('chunks')}  ·  LLM: {get_service().stats()['llm']}")
+    print(f"  참가사 화면(EXPO DESK)  http://127.0.0.1:{port}/desk/     ← 첫 화면(/ 로 열어도 여기로 이동)")
+    print(f"  관리자                  http://127.0.0.1:{port}/admin/")
+    print(f"  초기 프로토타입(v0.x)   http://127.0.0.1:{port}/legacy/")
+    print("  끄기: Ctrl + C")
+    if os.environ.get("NO_BROWSER") != "1":
+        try:
+            import webbrowser
+            webbrowser.open(f"http://127.0.0.1:{port}/desk/")
+        except Exception:
+            pass
     serve(port).serve_forever()
 
 

@@ -91,7 +91,7 @@ class Service:
 
     def health(self):
         bi = self.db.build_info()
-        return {"ok": True, "version": "0.3", "knowledge_db": {"built_at": bi.get("built_at"), "documents": int(bi.get("rows.documents") or 0), "chunks": int(bi.get("rows.chunks") or 0)},
+        return {"ok": True, "version": "0.9", "knowledge_db": {"built_at": bi.get("built_at"), "documents": int(bi.get("rows.documents") or 0), "chunks": int(bi.get("rows.chunks") or 0)},
                 "chunks_indexed": len(self.index.chunks), "events": sorted(self._events),
                 "llm": "on" if (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY")) else "off (추출형 답변)"}
 

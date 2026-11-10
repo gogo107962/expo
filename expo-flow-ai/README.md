@@ -42,7 +42,7 @@ python -m backend.devserver              # http://127.0.0.1:8000  (표준 라이
 | FastAPI | `pip install -r requirements.txt` → `uvicorn backend.app:app --reload` | 같은 로직·API, `/docs`에 스키마 |
 | **EXPO DESK 연결판** | 서버 실행 후 http://127.0.0.1:8000/desk/ | 팀원 데모(EXPO DESK Lite)를 팀 DB·서버에 연결한 화면 → [`frontend/desk/README.md`](frontend/desk/README.md) |
 | **관리자 모드** | http://127.0.0.1:8000/admin/ | 사무국·팀 내부용: 로우데이터(PDF·md·txt) 올려 즉시 색인, 공지 작성, 질문함 승인, 질문-답변 기록·평가 결과·문서 목록. 로그인 없음 — 외부에 열지 말 것 |
-| 초기 프로토타입 | http://127.0.0.1:8000/ 또는 `frontend/index.html` | 서버 없이 열면 미리 계산한 결과 |
+| 초기 프로토타입 | http://127.0.0.1:8000/legacy/ 또는 `frontend/legacy/index.html` | 서버 없이 열면 미리 계산한 결과. `http://127.0.0.1:8000/` 은 이제 `/desk/`로 이동 |
 | 평가 | `python -m backend.eval.run --event sourcing2026 --set dev --verbose` | Recall@5·보류·충돌 안내. 결과는 expo.db `eval_runs` |
 | 테스트 | `python tests/test_api.py` · `python tests/test_rules.py` · `python tests/test_search.py` | test_api는 개발 서버를 임시 포트에 띄워 전 API를 실제 HTTP로 검사(8묶음) |
 | 서식 기재 항목 추출 | `python scripts/extract_form_fields.py <코엑스 원본 폴더>` | DOCX/XLSX 라벨 초안 → `_form_fields.json` |
@@ -86,7 +86,7 @@ backend/
   app.py       FastAPI 서버          devserver.py  표준 라이브러리 서버(같은 경로표)
 frontend/
   desk/        EXPO DESK Lite 서버 연결판 (api.js 어댑터, app.js의 [SERVER] 블록)
-  index.html…  초기 프로토타입
+  legacy/      초기 프로토타입(v0.x) — 첫 화면(/)은 desk/ 로 이동
 data/
   db/          expo.db(저장소 제외) · build_report.md · 숫자 검수목록 xlsx
   rules/       행사별 제출 항목·조건·사실값·충돌 (sourcing2026 · foodweek2026 · coex_common)
@@ -208,6 +208,7 @@ tests/         test_api.py · test_rules.py · test_search.py
 | 11.09 | **expo.db** 빌드 파이프라인(18개 표·점검 10종) · 백엔드 v0.2-db(규칙 엔진·판정 API·평가 스크립트) · 숫자 검수목록 167건 |
 | 11.09 | 소싱인마켓 평가 질문 30개 · 검색(불용어·어미·동의어)·보류(어절 문서빈도·다른 행사)·충돌 부착 개선 · 백엔드 v0.3(검증·오류 통일·필수 여부 충돌·서식 라벨·점검 11·API 테스트) |
 | 11.10 | 팀 논의 결정안 작성 · **v0.4**: ask_log, 데모 지식 71청크 적재, EXPO DESK Lite 서버 연결(`/desk/`), 행사 데이터 소싱인마켓 2026으로 통일 |
+| 11.10 | **첫 화면 = EXPO DESK**: `http://127.0.0.1:8000/` 을 열면 `/desk/`로 이동(전에는 초기 프로토타입이 떠서 '디자인 반영 안 됨'으로 보였음). 초기 프로토타입은 `frontend/legacy/`·`/legacy/`로 이동. 서버 시작 시 주소 안내 + 브라우저 자동 열기(`NO_BROWSER=1`로 끔), 정적 파일 `no-cache` |
 | 11.10 | **원문 PDF 연결**: `scripts/link_originals.py`(파일명으로 매칭 → `data/originals/`, git 제외) + `/api/documents/{id}/file`. Library 문서 카드 '원문 파일' 배지, 열람 창 '원문 PDF 열기', 절·근거 청크마다 '원문 p.N ↗'(해당 쪽으로 이동). 지금 28건 연결(코엑스 PDF 10·소싱 첨부 PDF 15·서식 docx 2·도면 1). 첨부 추출본에 원본 파일명(source_file) 기록 |
 | 11.10 | **정적 데모** `scripts/build_static_demo.py`: 서버 없이 브라우저 안에서 백엔드가 도는 데모(`backend/inproc.py` + `frontend/desk/inproc.js`, Pyodide) → `dist-demo/`를 Artifact 링크로 공유. `docs/NEXT_STEPS.md`(앞으로 할 작업) 추가 |
 | 11.10 | **v0.9** 프런트 연결(현재 데이터 기준): `/api/facts`(사실값 조회) + 관리자 '사실값' 탭, 충돌 표에 팀 교차검증 수, Library 검색에서 제목 일치 문서 우선, 표 행을 문장 단위 근거로 분리('반입(전시) · 120cm 미만 · 7,900원'), ExBox 요금·규격·신청 기간 사실값 19건(coex_common), 동시 요청 시 SQLite 오류(bad parameter) 수정(연결 잠금) |

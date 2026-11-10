@@ -19,7 +19,7 @@ from typing import Optional
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -288,7 +288,14 @@ def remove_upload(doc_id: str):
 # ---------- 프런트 ----------
 @app.get("/", include_in_schema=False)
 def index():
-    return FileResponse(os.path.join(FRONT, "index.html"))
+    """첫 화면은 EXPO DESK 연결판. 초기 프로토타입(v0.x)은 /legacy/."""
+    return RedirectResponse("/desk/")
+
+
+@app.get("/legacy", include_in_schema=False)
+@app.get("/legacy/", include_in_schema=False)
+def legacy():
+    return FileResponse(os.path.join(FRONT, "legacy", "index.html"))
 
 
 @app.get("/admin", include_in_schema=False)

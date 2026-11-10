@@ -234,7 +234,9 @@ def test_misc():
     if linked:   # data/originals 가 연결된 환경이면 PDF가 inline으로 내려와야 한다
         with urllib.request.urlopen(BASE + "/api/documents/" + urllib.parse.quote(linked[0]["doc_id"]) + "/file", timeout=20) as r:
             assert r.status == 200 and r.headers.get("Content-Disposition", "").startswith(("inline", "attachment"))
-    with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 프런트 정적 파일
+    with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 첫 화면은 /desk/ 로 이동(EXPO DESK 연결판)
+        assert r.status == 200 and r.url.endswith("/desk/") and b"api.js" in r.read()
+    with urllib.request.urlopen(BASE + "/legacy/", timeout=10) as r:  # 초기 프로토타입 보존
         assert r.status == 200 and b"<html" in r.read().lower()
     with urllib.request.urlopen(BASE + "/desk/", timeout=10) as r:  # EXPO DESK 연결판(디렉터리 → index.html)
         assert r.status == 200 and b"api.js" in r.read()

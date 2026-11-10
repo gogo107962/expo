@@ -1,4 +1,4 @@
-"""서버 없이 도는 정적 데모용 데이터(frontend/demo-data.js)를 만든다.
+"""서버 없이 도는 정적 데모용 데이터(frontend/legacy/demo-data.js)를 만든다.
 
 - 추천 질문·평가 질문은 서버 엔진의 실제 답을 미리 계산해 넣는다.
 - 그 밖의 자유 질문은 브라우저의 간이 검색으로 처리한다(서버보다 단순).
@@ -52,7 +52,7 @@ def main():
     demo = {"events": s.events(), "documents": s.documents(), "stats": stats,
             "conflicts": {ev: s.conflicts(ev)}, "rules": s.rules, "answers": answers, "chunks": chunks,
             "df": dict(df), "avg": sum(len(c["toks"]) for c in chunks) / len(chunks), "pages": pages}
-    out = os.path.join(ROOT, "frontend", "demo-data.js")
+    out = os.path.join(ROOT, "frontend", "legacy", "demo-data.js")
     with open(out, "w", encoding="utf-8") as f:
         f.write("window.DEMO=" + json.dumps(demo, ensure_ascii=False) + ";")
     print("wrote", out, os.path.getsize(out) // 1024, "KB", len(answers), "answers")
