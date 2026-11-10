@@ -25,7 +25,7 @@ def main():
     html = open(os.path.join(DESK, "index.html"), encoding="utf-8").read()
     html = html.replace('<script src="api.js"></script>',
                         '<script>window.EXPO_INPROC = { bundle: "bundle.zip" };</script>\n<script src="bundle.js"></script>\n<script src="inproc.js"></script>\n<script src="api.js"></script>')
-    html = html.replace("<b>EXPO DESK Lite</b> · 필수 기능만 동작", "<b>EXPO DESK · 정적 데모</b> · 백엔드가 브라우저 안에서 동작(Pyodide) · 기록은 새로고침하면 사라짐")
+    html = html.replace("<b>EXPO DESK Lite v2</b> · 필수 기능만 동작", "<b>EXPO DESK · 정적 데모</b> · 백엔드가 브라우저 안에서 동작(Pyodide) · 기록은 새로고침하면 사라짐").replace("<b>EXPO DESK Lite</b> · 필수 기능만 동작", "<b>EXPO DESK · 정적 데모</b> · 백엔드가 브라우저 안에서 동작(Pyodide) · 기록은 새로고침하면 사라짐")
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     n = 0

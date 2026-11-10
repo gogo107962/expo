@@ -161,7 +161,7 @@ def split_sentences(text: str) -> list:
     text = re.sub(r"(\d{4})\.\s+(\d{1,2})\.\s+(\d{1,2})", r"\1.\2.\3", text)
     text = re.sub(r"(?<!\d)(\d{1,2})\.\s+(\d{1,2})(?=\s?\()", r"\1.\2", text)
     parts = re.split(r"(?<=[.!?])\s+|(?<=다\.)\s*|\s(?=\d{1,2}\.\s?\[)|\s(?=※)|\s(?=\* )|\s(?=- )", text)
-    return [p.strip(" -*") for p in parts if p and len(p.strip()) > 3] + [normalize(r) for r in rows if len(r) > 3]
+    return [p.strip(" -*•·●▶") for p in parts if p and len(p.strip()) > 3] + [normalize(r) for r in rows if len(r) > 3]
 
 
 _DATE_RANGE = re.compile(

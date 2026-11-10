@@ -710,3 +710,65 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 .conf-t th{font-weight:600;color:var(--muted)}
 .q-row select,.q-row input[type=number]{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card,transparent);color:inherit}
 .yn button:nth-child(3){opacity:.8}
+/* ---------- Lite v2 (2026-11-10) ---------- */
+/* 4. 사이드바 접기·펴기 (768px 이상) */
+.side-tg{display:grid}
+.side-tg svg{transition:transform var(--dur-2,.2s) var(--ease,ease)}
+.app.side-mini .side-tg svg{transform:scaleX(-1)}
+@media (max-width:767px){.side-tg{display:none}}
+@media (min-width:768px){
+  .app{transition:grid-template-columns var(--dur-2,.2s) var(--ease,ease)}
+  .app.side-mini{grid-template-columns:68px minmax(0,1fr)}
+  .app.side-mini .side{padding-left:10px;padding-right:10px;align-items:center}
+  .app.side-mini .ws{padding:8px;border:0;background:transparent}
+  .app.side-mini .ws-top>div:not(.logo),.app.side-mini .ws>.row,.app.side-mini .search,.app.side-mini .nav-h,.app.side-mini .nav a>span,.app.side-mini .nav a .tag,.app.side-mini .side-link>span,.app.side-mini .me>div:not(.avatar),.app.side-mini .mode{display:none}
+  .app.side-mini .nav{width:100%}
+  .app.side-mini .nav a,.app.side-mini .side-link{justify-content:center;padding:10px 0}
+  .app.side-mini .me{padding:6px 0;justify-content:center}
+}
+/* 3. 꺼진 기능으로 가던 카드: 링크만 해제 */
+.nolink{cursor:default}
+.nolink:hover{transform:none;box-shadow:none}
+/* 7. 긴 설명 접기 */
+.xp{display:flex;align-items:flex-start;gap:6px;border:0;background:transparent;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;width:100%}
+.xp .t-title{flex:1;min-width:0}
+.xp svg{flex:none;margin-top:3px;color:var(--text-3);transition:transform var(--dur-1,.15s) var(--ease,ease)}
+.xpbox.open .xp svg{transform:rotate(180deg)}
+.xpbox:not(.open) .xp-more{display:none}
+.xp-more{margin-top:4px;animation:fade-in var(--dur-2,.2s) var(--ease,ease)}
+.xp:hover .t-title{color:var(--accent-ink)}
+/* 5·6. 대화 기록: 이름 바꾸기 + 담당자 */
+.conv-row{display:flex;align-items:center;gap:2px;border-radius:var(--r-sm)}
+.conv-row .conv{flex:1;min-width:0}
+.conv-row.on{background:var(--surface-2)}
+.conv-row.on .conv{color:var(--text);font-weight:600}
+.conv-row .conv.on{background:transparent}
+.conv-own{border:0;background:var(--info-weak);color:var(--info);font-size:11px;font-weight:600;border-radius:999px;padding:2px 7px;flex:none;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-own:hover{filter:brightness(.95)}
+.conv-ed{border:0;background:transparent;color:var(--text-3);width:24px;height:24px;display:grid;place-items:center;border-radius:6px;flex:none;opacity:0}
+.conv-row:hover .conv-ed,.conv-ed:focus-visible{opacity:1}
+.conv-ed:hover{background:var(--surface-3);color:var(--text)}
+@media (hover:none){.conv-ed{opacity:1}}
+.conv-in{width:100%;border:1px solid var(--accent);border-radius:var(--r-sm);padding:7px 9px;font-size:13px;background:var(--surface);color:var(--text);outline:0}
+.own-list{display:flex;flex-direction:column;gap:6px}
+.own{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer}
+.own.on{border-color:var(--accent);background:var(--accent-weak)}
+.own input{position:absolute;opacity:0;pointer-events:none}
+.own:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.own-tx{display:flex;flex-direction:column;flex:1;min-width:0;font-size:13px}
+.own-tx span{color:var(--text-3);font-size:12px}
+.own-tel{border:0;background:transparent;color:var(--text-2);font-size:12px;padding:4px 6px;border-radius:6px}
+.own-tel:hover{background:var(--surface-3)}
+.navchips{margin-top:2px}
+/* 개발자 모드 · RAW 삽입 */
+.dev-link{border:1px dashed var(--line-2);background:transparent;color:var(--text-3);border-radius:var(--r-sm);padding:8px 10px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.dev-link:hover{color:var(--text);border-color:var(--accent)}
+@media (min-width:768px){.modal.raw-modal{width:min(640px,calc(100% - 32px))}}
+.raw-schema{font-size:12px;color:var(--text-2);line-height:1.9;background:var(--surface-2);border-radius:var(--r-sm);padding:8px 10px}
+.raw-schema code{font-family:var(--mono,ui-monospace,monospace);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11.5px}
+#raw-text{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;font-size:12px;background:var(--surface);color:var(--text);resize:vertical;min-height:140px}
+.raw-res ul{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--text-2);max-height:140px;overflow:auto}
+.raw-res li.e{color:var(--bad)}
+.raw-now{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);border-top:1px solid var(--line);padding-top:10px}
+.raw-seg{grid-template-columns:1fr 1fr}
+.help-row{display:flex;justify-content:flex-end}

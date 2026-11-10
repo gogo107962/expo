@@ -1,6 +1,6 @@
 # EXPO DESK (서버 연결판) — `frontend/desk/`
 
-팀원 데모 **EXPO DESK Lite**(https://github.com/leomessiisgod/AISAP `lite/`, 커밋 c3c6ce8, 2026-11-08)를 그대로 가져와
+팀원 데모 **EXPO DESK Lite**(https://github.com/leomessiisgod/AISAP `lite/`, 커밋 6cdb036, 2026-11-08)를 그대로 가져와
 EXPO FLOW AI 서버에 **최소 기능만** 연결한 판이다. 원본 파일은 `README_lite_original.md` 참고.
 
 ## 열기
@@ -27,4 +27,8 @@ python -m backend.devserver          # 또는 uvicorn backend.app:app
 - 서류 내용 검증(D)은 없다. ① 제출 전 점검은 마감·견적·서식까지.
 
 ## 원본과 맞추는 법
-유승현이 AISAP `lite/`를 고치면 `app.css`·`data/knowledge.js`·`img/`는 그대로 덮어쓰고, `app.js`는 `[SERVER]` 블록을 다시 붙인다(`git diff c3c6ce8 -- lite/app.js` 참고).
+유승현이 AISAP `lite/`를 고치면 `app.css`·`data/knowledge.js`·`img/`는 그대로 덮어쓰고, `app.js`는 `[SERVER]` 블록을 다시 붙인다(`git diff 6cdb036 -- lite/app.js` 참고).
+
+
+## 2026-11-10 · AISAP Lite v2(6cdb036) 재적용
+유승현 v2 변경 9건(챗봇 화면 이동·D-day 상단·준비 중 메뉴 제거·사이드바 접기·대화 이름 바꾸기·담당자·긴 설명 접기·달력 대시보드·공지는 종 아이콘) + 개발자 모드 RAW 삽입을 3-way 병합(base c3c6ce8)으로 가져오고 `[SERVER]` 블록을 다시 얹었다. 서버가 있으면: 홈 KPI·'AI가 먼저 찾은 것'은 점검 결과, 종 아이콘 공지는 사무국 공지(서버), 챗봇 답변에도 v2의 바로 가기 칩이 붙는다. 홈의 시나리오 카드 구역은 v2 결정(삭제)을 따랐고 `FLOWS_SRV`는 남겨 두었다.
