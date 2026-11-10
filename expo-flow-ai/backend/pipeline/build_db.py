@@ -217,12 +217,13 @@ class Build:
                          source_url=meta.get("source_url") or s.get("source_url", "미확인"),
                          source_posted=meta.get("source_posted") or s.get("source_posted", "미확인"),
                          source_version=meta.get("source_version") or meta.get("source_date", "미확인"),
-                         collected_at=meta.get("converted", "미확인"), validation_status="원문 대조 완료(팀원 변환)",
+                         collected_at=meta.get("converted", "미확인"), validation_status=meta.get("validation_status") or "원문 대조 완료(팀원 변환)",
                          cleaned_path=os.path.relpath(path, ROOT), raw_sha256=o["sha256"] if o else None,
                          origin="coex_md", note=meta.get("conversion_notes"))
-            self.add_chunks(doc_id, self._sections(body, doc_id), "원문 대조 완료")
+            vs = meta.get("validation_status") or "원문 대조 완료"
+            self.add_chunks(doc_id, self._sections(body, doc_id, vs), vs)
 
-    def _sections(self, body, doc_id):
+    def _sections(self, body, doc_id, doc_status="원문 대조 완료"):
         """##/### 절 단위. <!-- p.N --> 또는 제목 안 (p.N)으로 쪽 추적. 표는 통째로."""
         human = HUMAN_PAGES.get(doc_id, set())
         pieces, h2, h3, cur, page, p_from = [], "", "", [], None, None
@@ -236,9 +237,10 @@ class Build:
             hp = " > ".join(x for x in (h2, h3) if x)
             is_table = text.count("|") > 6 and "---" in text
             pages = set(range(pf or 0, (pt or pf or 0) + 1)) if pf else set()
+            is_ocr = "[OCR 전사" in hp
             pieces.append({"heading_path": hp, "page_from": pf, "page_to": pt, "content": f"[{hp}]\n{text}" if hp else text,
-                           "content_type": "표" if is_table else "본문", "human": bool(pages & human),
-                           "review_status": "사람 검수 필요(그림 전사)" if pages & human else "원문 대조 완료"})
+                           "content_type": "OCR" if is_ocr else ("표" if is_table else "본문"), "human": bool(pages & human),
+                           "review_status": "OCR 전사 · 검토 전(검색 제외)" if is_ocr else ("사람 검수 필요(그림 전사)" if pages & human else doc_status)})
 
         for ln in lines:
             pm = re.match(r"\s*<!-- p\.(\d+) -->", ln)
