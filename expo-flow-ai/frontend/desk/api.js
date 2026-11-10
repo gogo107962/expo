@@ -23,9 +23,21 @@
     post: function (p, body) { return fetch(API.base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
     _res: function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.detail = j.detail; e.status = r.status; throw e; } return j; }); },
 
-    ask: function (q) { return API.post('/api/ask', { question: q, event_id: API.event, session: API.session }); },
+    ask: function (q, conditions) {
+      var cond = {}; Object.keys(conditions || {}).forEach(function (k) { if (conditions[k] != null && conditions[k] !== '') cond[k] = conditions[k]; });
+      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null });
+    },
+    condLabel: function (a) { var v = a.value === true ? '예' : a.value === false ? '아니오' : a.value; return a.label + ' ' + v + (a.key === 'power_kw' ? 'kW' : ''); },
     judge: function (conditions, today) { return API.post('/api/judge', { event_id: API.event, conditions: conditions || {}, today: today || null }); },
     checklist: function (profile, today) { return API.post('/api/checklist', { event_id: API.event, profile: profile || {}, today: today || null }); },
+    put: function (p, body) { return fetch(API.base + p, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
+    library: function () { return API.get('/api/library?event_id=' + API.event); },
+    docs: function (opts) { var p = '/api/documents?event_id=' + API.event + (opts.category ? '&category=' + encodeURIComponent(opts.category) : '') + (opts.q ? '&q=' + encodeURIComponent(opts.q) : ''); return API.get(p).then(function (a) { return opts.category || opts.q ? a : a; }); },
+    docsCoex: function (opts) { var p = '/api/documents?event_id=coex' + (opts.category ? '&category=' + encodeURIComponent(opts.category) : '') + (opts.q ? '&q=' + encodeURIComponent(opts.q) : ''); return API.get(p); },
+    profile: function () { return API.get('/api/profile?session=' + encodeURIComponent(API.session) + '&event_id=' + API.event); },
+    setProfile: function (cond) { var c = {}; Object.keys(cond || {}).forEach(function (k) { if (cond[k] != null && cond[k] !== '') c[k] = cond[k]; }); return API.put('/api/profile', { session: API.session, event_id: API.event, conditions: c }); },
+    todos: function () { return API.get('/api/todo?session=' + encodeURIComponent(API.session) + '&event_id=' + API.event); },
+    setTodo: function (itemId, done) { return API.put('/api/todo', { session: API.session, event_id: API.event, item_id: itemId, done: !!done }); },
     chunk: function (id) { return API.get('/api/chunk?chunk_id=' + encodeURIComponent(id)); },
     feedback: function (logId, fb) { return API.post('/api/ask_log/' + logId + '/feedback', { feedback: fb }); },
 
@@ -51,8 +63,15 @@
             + '</tbody></table>' + (c.note ? '<div class="muted" style="font-size:12px">' + API.esc(c.note) + '</div>' : '') + '</div>';
         }).join('');
       }
+      if (r.related_items && r.related_items.length) {
+        html += '<div class="conf"><b>우리 조건으로 본 관련 항목</b><table class="conf-t"><tbody>' + r.related_items.map(function (i) {
+          var dl = i.deadline || {};
+          return '<tr><td><b>' + API.esc(i.name) + '</b><div class="muted" style="font-size:12px">' + API.esc(i.where || '') + '</div></td><td>' + API.esc(i.judgement) + '</td><td class="muted">' + API.esc(dl.candidates ? '마감 ' + dl.candidates.join(' / ') + ' · 사무국 확인' : (i.dday || '')) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      }
+      var applied = (r.applied_conditions || []).map(API.condLabel);
       var follow = holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', '관련 서식은 뭐가 있어?'];
-      return { steps: steps, hold: hold, holdKind: holdKind, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, srv: true };
+      return { steps: steps, hold: hold, holdKind: holdKind, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, srv: true, applied: applied };
     },
 
     /* 서버 점검 결과(items) → 데모 할 일 형식. 마감이 충돌이면 due를 비우고 badge로 표시한다(날짜를 고르지 않는다). */

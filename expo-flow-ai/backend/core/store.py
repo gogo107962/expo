@@ -21,6 +21,35 @@ class Store:
             answer TEXT, citations TEXT, conflicts TEXT, elapsed_ms INTEGER, session TEXT, feedback TEXT, note TEXT)""")
         self.db.commit()
 
+    # ----- 할 일(제출 항목) 완료 상태: 사용자(세션)별. EMS 제출 상태가 아니라 사용자가 스스로 표시한 것 -----
+    def set_todo(self, session, event_id, item_id, done, note=None):
+        self.db.execute("""CREATE TABLE IF NOT EXISTS todo(
+            session TEXT, event_id TEXT, item_id TEXT, done INTEGER, note TEXT, updated_at TEXT, PRIMARY KEY(session, event_id, item_id))""")
+        self.db.execute("INSERT INTO todo(session, event_id, item_id, done, note, updated_at) VALUES(?,?,?,?,?,?) "
+                        "ON CONFLICT(session, event_id, item_id) DO UPDATE SET done=excluded.done, note=COALESCE(excluded.note, todo.note), updated_at=excluded.updated_at",
+                        (session, event_id, item_id, 1 if done else 0, note, datetime.now().isoformat(timespec="seconds")))
+        self.db.commit()
+
+    def todos(self, session, event_id):
+        self.db.execute("""CREATE TABLE IF NOT EXISTS todo(
+            session TEXT, event_id TEXT, item_id TEXT, done INTEGER, note TEXT, updated_at TEXT, PRIMARY KEY(session, event_id, item_id))""")
+        return {r["item_id"]: {"done": bool(r["done"]), "note": r["note"], "updated_at": r["updated_at"]}
+                for r in self.db.execute("SELECT * FROM todo WHERE session=? AND event_id=?", (session, event_id))}
+
+    # ----- 참가 조건(프로필): 세션별. 판정 입력값을 서버에 남겨 다음 접속·다른 기기에서 복원 -----
+    def set_profile(self, session, event_id, conditions):
+        import json
+        self.db.execute("CREATE TABLE IF NOT EXISTS profile(session TEXT, event_id TEXT, conditions TEXT, updated_at TEXT, PRIMARY KEY(session, event_id))")
+        self.db.execute("INSERT INTO profile(session, event_id, conditions, updated_at) VALUES(?,?,?,?) ON CONFLICT(session, event_id) DO UPDATE SET conditions=excluded.conditions, updated_at=excluded.updated_at",
+                        (session, event_id, json.dumps(conditions, ensure_ascii=False), datetime.now().isoformat(timespec="seconds")))
+        self.db.commit()
+
+    def profile(self, session, event_id):
+        import json
+        self.db.execute("CREATE TABLE IF NOT EXISTS profile(session TEXT, event_id TEXT, conditions TEXT, updated_at TEXT, PRIMARY KEY(session, event_id))")
+        r = self.db.execute("SELECT conditions, updated_at FROM profile WHERE session=? AND event_id=?", (session, event_id)).fetchone()
+        return {"conditions": json.loads(r["conditions"]) if r else {}, "updated_at": r["updated_at"] if r else None}
+
     # ----- 질문-답변 기록 -----
     def log_ask(self, event_id, question, res, elapsed_ms, session=None):
         import json

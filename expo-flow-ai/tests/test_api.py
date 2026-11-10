@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -140,6 +141,41 @@ def test_ask_log_and_feedback():
     assert call("POST", "/api/ask_log/999999/feedback", {"feedback": "ok"})[0] == 404
     st, lg = call("GET", "/api/ask_log?event_id=sourcing2026&limit=5")
     assert st == 200 and lg["stats"]["count"] >= 1 and lg["rows"][0]["feedback"] == "ok" and lg["rows"][0]["session"] == "t1"
+
+
+def test_ask_with_conditions():
+    st, r = call("POST", "/api/ask", {"question": "부대시설 사용 신청서는 꼭 내야 하나요?", "event_id": "sourcing2026", "conditions": {"booth": "독립", "lan": True}})
+    assert st == 200 and [a["key"] for a in r["applied_conditions"]] == ["booth", "lan"]
+    assert any(i["id"] == "facility" and i["judgement"] == "필수 여부 확인 필요" for i in r["related_items"])
+    assert call("POST", "/api/ask", {"question": "출입증", "event_id": "sourcing2026", "conditions": {"booth": "대형"}})[0] == 400
+
+
+def test_library():
+    st, lib = call("GET", "/api/library?event_id=sourcing2026")
+    assert st == 200 and lib["categories"]["신청 안내·서식"] >= 5 and lib["categories"]["코엑스 시설·도면"] >= 15
+    st, docs = call("GET", "/api/documents?event_id=sourcing2026&category=" + urllib.parse.quote("공지·일정"))
+    assert st == 200 and docs and all(d["category"] == "공지·일정" for d in docs)
+    st, docs = call("GET", "/api/documents?event_id=sourcing2026&q=" + urllib.parse.quote("급배수"))
+    assert st == 200 and docs and any("급배수" in (d.get("match") or "") or "급배수" in d["title"] for d in docs)
+    st, docs = call("GET", "/api/documents?event_id=sourcing2026")
+    assert all(not d["hidden"] for d in docs)
+
+
+def test_profile():
+    st, r = call("PUT", "/api/profile", {"session": "t1", "event_id": "sourcing2026", "conditions": {"booth": "독립", "power_kw": "3"}})
+    assert st == 200 and r["conditions"] == {"booth": "독립", "power_kw": 3.0}
+    st, r = call("GET", "/api/profile?session=t1&event_id=sourcing2026")
+    assert st == 200 and r["conditions"]["booth"] == "독립" and r["updated_at"]
+    assert call("PUT", "/api/profile", {"session": "t1", "event_id": "sourcing2026", "conditions": {"booth": "x"}})[0] == 400
+
+
+def test_todo():
+    st, r = call("PUT", "/api/todo", {"session": "t1", "event_id": "sourcing2026", "item_id": "badge", "done": True})
+    assert st == 200 and r["items"]["badge"]["done"] is True
+    st, r = call("GET", "/api/todo?session=t1&event_id=sourcing2026")
+    assert st == 200 and r["items"]["badge"]["done"] is True and "EMS" in r["note"]
+    assert call("PUT", "/api/todo", {"session": "t1", "event_id": "sourcing2026", "item_id": "nope", "done": True})[0] == 404
+    assert call("GET", "/api/todo?session=&event_id=sourcing2026")[0] == 400
 
 
 def test_upload_rejects_non_pdf():

@@ -16,7 +16,7 @@
 | ② 조건별 필수 판정 | 부스 유형·전기·급배수·반입품 등 조건 → 규칙(조건식)으로 필수 / 조건부 필수 / 선택 판정. 모르는 조건은 짐작하지 않고 **추가 질문**, 필수/선택 표기가 문서마다 다르면 **필수 여부 확인 필요** | 동작 (`POST /api/judge`, 소싱인마켓 18항목 · 푸드위크 20항목) |
 | ③ 근거 질의응답 | 공식 문서 검색(BM25) → 근거 문장과 출처(문서·쪽·청크). 근거 없음·다른 행사·다른 전시장·추천 질문은 **보류**하고 사무국 질문함에 전달. 등록된 충돌이 질문에 해당하면 **출처별 값 표 + 사무국 확인 필요** | 동작 (`POST /api/ask`, 추출형; LLM 키는 미결정) |
 | 사무국 흐름 | 질문함 → 답변 승인 → 승인 FAQ로 즉시 색인 → 다음 답변 근거. 공지 작성 즉시 색인, PDF 업로드 | 동작 |
-| 화면 | 팀원 데모 **EXPO DESK Lite**를 서버에 연결한 판(`frontend/desk/`) + 초기 프로토타입(`frontend/`) | 어시스턴트·사전 점검·대시보드·Library 연결 완료 |
+| 화면 | 팀원 데모 **EXPO DESK Lite**를 서버에 연결한 판(`frontend/desk/`) + 초기 프로토타입(`frontend/`) | 어시스턴트(조건 반영)·사전 점검·대시보드(To-Do 서버 저장)·Library(분류·검색) 연결 완료 |
 
 **지키는 원칙**: 공식 문서에 없는 사실을 만들지 않는다 · 문서끼리 다르면 고르지 않고 '사무국 확인 필요' · 사람(조건)마다 다르면 되묻는다 · 신청·제출·결제·승인은 EMS 몫이고 그 상태를 안다고 말하지 않는다 · "자동 충돌 탐지"가 아니라 **사람이 등록한 출처별 값 비교와 확답 보류**라고 말한다.
 
@@ -59,7 +59,9 @@ LLM 답변: `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`를 설정하면 근거�
 | | `GET /api/stats` · `GET /api/eval` | 색인 통계 / 최근 평가 결과(행사·세트별) |
 | 지식 | `GET /api/documents?event_id=` · `GET /api/chunk?chunk_id=` · `GET /api/page?doc_id=&page=` | 문서 목록 / 청크 원문(출처 확인용) / 쪽 본문 |
 | | `GET /api/conflicts?event_id=` · `GET /api/forms?event_id=&item_id=` | 등록된 충돌(출처별 값) / 서식(기재 항목 초안 포함) |
-| 참가기업 | `POST /api/ask` `{question, event_id, include_archive?, session?}` | ③ 근거 질의응답. `status`: 근거 있음 · 사무국 확인 필요(충돌) · 확인 필요(보류→질문함). `log_id`·`elapsed_ms` 포함 |
+| 참가기업 | `POST /api/ask` `{question, event_id, include_archive?, session?, conditions?}` | ③ 근거 질의응답. `status`: 근거 있음 · 사무국 확인 필요(충돌) · 확인 필요(보류→질문함). `conditions`를 주면 부스 유형을 검색에 반영하고 질문이 가리키는 항목의 판정(`related_items`)과 적용 조건을 함께 돌려줌. `log_id`·`elapsed_ms` 포함 |
+| | `GET/PUT /api/profile` `{session, event_id, conditions}` · `GET/PUT /api/todo` `{session, event_id, item_id, done}` | 세션별 참가 조건 저장·복원 / 할 일 완료 표시 저장(EMS 상태 아님) |
+| | `GET /api/library?event_id=` · `GET /api/documents?event_id=&category=&q=` | Library 분류 건수 / 분류(공지·일정 · 신청 안내·서식 · 매뉴얼·규정·FAQ · 행사 정보 · 코엑스 시설·도면)·키워드 검색(제목·본문) |
 | | `POST /api/ask_log/{id}/feedback` `{feedback: ok|wrong|partial}` | 답변 평가 기록(정확도 집계용) |
 | | `GET /api/items?event_id=` · `GET /api/conditions?event_id=` | 제출 항목 전체(조건식·근거·마감) / 조건 정의(키·형식·선택지) |
 | | `POST /api/judge` `{event_id, conditions?, plan_text?, today?}` | ② 조건별 필수 판정. 모르는 조건은 `questions`로 되묻고 짐작하지 않음 |
@@ -205,3 +207,4 @@ tests/         test_api.py · test_rules.py · test_search.py
 | 11.09 | **expo.db** 빌드 파이프라인(18개 표·점검 10종) · 백엔드 v0.2-db(규칙 엔진·판정 API·평가 스크립트) · 숫자 검수목록 167건 |
 | 11.09 | 소싱인마켓 평가 질문 30개 · 검색(불용어·어미·동의어)·보류(어절 문서빈도·다른 행사)·충돌 부착 개선 · 백엔드 v0.3(검증·오류 통일·필수 여부 충돌·서식 라벨·점검 11·API 테스트) |
 | 11.10 | 팀 논의 결정안 작성 · **v0.4**: ask_log, 데모 지식 71청크 적재, EXPO DESK Lite 서버 연결(`/desk/`), 행사 데이터 소싱인마켓 2026으로 통일 |
+| 11.10 | **v0.5** 최소 기능 보강: To-Do·참가 조건 서버 저장(세션별), Library 분류 6종·키워드 검색, 챗봇에 현재 조건 표시·조건 반영 답변(관련 항목 판정) |

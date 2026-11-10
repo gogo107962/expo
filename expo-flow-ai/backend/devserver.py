@@ -47,7 +47,8 @@ ROUTES = [
     ("GET", r"/api/health", lambda s, g, q, b: s.health()),
     ("GET", r"/api/events", lambda s, g, q, b: s.events()),
     ("GET", r"/api/event_info", lambda s, g, q, b: s.event_info(q.get("event_id"))),
-    ("GET", r"/api/documents", lambda s, g, q, b: s.documents(q.get("event_id"))),
+    ("GET", r"/api/documents", lambda s, g, q, b: s.documents(q.get("event_id"), q.get("q"), q.get("category"), q.get("include_hidden") in ("1", "true"))),
+    ("GET", r"/api/library", lambda s, g, q, b: s.library_summary(q.get("event_id"))),
     ("GET", r"/api/chunk", lambda s, g, q, b: s.chunk(q.get("chunk_id", ""))),
     ("GET", r"/api/page", lambda s, g, q, b: s.page(q.get("doc_id"), _int(q.get("page"), "page"))),
     ("GET", r"/api/conflicts", lambda s, g, q, b: s.conflicts(q.get("event_id"))),
@@ -59,10 +60,14 @@ ROUTES = [
     ("GET", r"/api/questions", lambda s, g, q, b: s.questions(q.get("status"))),
     ("GET", r"/api/questions/(\d+)/draft", lambda s, g, q, b: s.draft_answer(int(g[0]))),
     ("GET", r"/api/notices", lambda s, g, q, b: s.notices(q.get("event_id"))),
-    ("POST", r"/api/ask", lambda s, g, q, b: (_need(b, "question", "event_id"), s.ask(b["question"], b["event_id"], include_archive=bool(b.get("include_archive")), session=b.get("session")))[1]),
+    ("POST", r"/api/ask", lambda s, g, q, b: (_need(b, "question", "event_id"), s.ask(b["question"], b["event_id"], include_archive=bool(b.get("include_archive")), session=b.get("session"), conditions=b.get("conditions")))[1]),
     ("POST", r"/api/ask_log/(\d+)/feedback", lambda s, g, q, b: (_need(b, "feedback"), s.feedback(int(g[0]), b["feedback"], b.get("note")))[1]),
     ("GET", r"/api/ask_log", lambda s, g, q, b: s.ask_log(q.get("event_id"), q.get("limit", 200))),
     ("POST", r"/api/judge", lambda s, g, q, b: (_need(b, "event_id"), s.judge(b["event_id"], b.get("conditions"), b.get("plan_text"), b.get("today")))[1]),
+    ("GET", r"/api/profile", lambda s, g, q, b: s.profile(q.get("session", ""), q.get("event_id"))),
+    ("PUT", r"/api/profile", lambda s, g, q, b: (_need(b, "session", "event_id"), s.set_profile(b["session"], b["event_id"], b.get("conditions") or {}))[1]),
+    ("GET", r"/api/todo", lambda s, g, q, b: s.todos(q.get("session", ""), q.get("event_id"))),
+    ("PUT", r"/api/todo", lambda s, g, q, b: (_need(b, "session", "event_id", "item_id", "done"), s.set_todo(b["session"], b["event_id"], b["item_id"], b["done"], b.get("note")))[1]),
     ("POST", r"/api/checklist", lambda s, g, q, b: (_need(b, "event_id"), s.checklist(b["event_id"], b.get("profile", {}), b.get("today")))[1]),
     ("POST", r"/api/notices", lambda s, g, q, b: (_need(b, "event_id", "title", "body"), s.add_notice(b["event_id"], b["title"], b["body"], b.get("author", "사무국")))[1]),
     ("POST", r"/api/questions/(\d+)/approve", lambda s, g, q, b: (_need(b, "answer"), s.approve(int(g[0]), b["answer"], b.get("answered_by", "사무국")))[1]),
@@ -93,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
             if method == "POST" and p == "/api/documents/upload":
                 return self._upload()
             body = {}
-            if method == "POST":
+            if method in ("POST", "PUT"):
                 try:
                     body = json.loads(self._body() or b"{}")
                 except json.JSONDecodeError:
@@ -122,6 +127,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self._dispatch("POST")
+
+    def do_PUT(self):
+        self._dispatch("PUT")
 
     def _upload(self):
         ctype = self.headers.get("Content-Type", "")

@@ -63,6 +63,21 @@ class AskIn(BaseModel):
     event_id: str
     include_archive: bool = Field(False, description="지난 회차·검색 제외 문서까지 포함")
     session: str | None = Field(None, description="화면이 만든 세션 식별자(실험 참가자 구분용, 개인정보 아님)")
+    conditions: dict | None = Field(None, description="참가 조건({조건키: 값}). 주면 부스 유형을 검색에 반영하고 관련 항목의 판정을 함께 돌려준다")
+
+
+class TodoIn(BaseModel):
+    session: str = Field(..., description="화면이 만든 세션 식별자")
+    event_id: str
+    item_id: str
+    done: bool
+    note: str | None = None
+
+
+class ProfileIn(BaseModel):
+    session: str
+    event_id: str
+    conditions: dict = Field(default_factory=dict)
 
 
 class FeedbackIn(BaseModel):
@@ -112,8 +127,13 @@ def event_info(event_id: str):
 
 
 @app.get("/api/documents", tags=["지식"])
-def documents(event_id: str | None = None):
-    return svc.documents(event_id)
+def documents(event_id: str | None = None, q: str | None = None, category: str | None = None, include_hidden: bool = False):
+    return svc.documents(event_id, q, category, include_hidden)
+
+
+@app.get("/api/library", tags=["지식"])
+def library(event_id: str):
+    return svc.library_summary(event_id)
 
 
 @app.get("/api/chunk", tags=["지식"])
@@ -149,7 +169,7 @@ def eval_summary():
 # ---------- 참가기업 ----------
 @app.post("/api/ask", tags=["참가기업"])
 def ask(body: AskIn):
-    return svc.ask(body.question, body.event_id, include_archive=body.include_archive, session=body.session)
+    return svc.ask(body.question, body.event_id, include_archive=body.include_archive, session=body.session, conditions=body.conditions)
 
 
 @app.post("/api/ask_log/{log_id}/feedback", tags=["참가기업"])
@@ -175,6 +195,26 @@ def conditions(event_id: str):
 @app.post("/api/judge", tags=["참가기업"])
 def judge(body: JudgeIn):
     return svc.judge(body.event_id, body.conditions, body.plan_text, body.today)
+
+
+@app.get("/api/profile", tags=["참가기업"])
+def profile(session: str, event_id: str):
+    return svc.profile(session, event_id)
+
+
+@app.put("/api/profile", tags=["참가기업"])
+def set_profile(body: ProfileIn):
+    return svc.set_profile(body.session, body.event_id, body.conditions)
+
+
+@app.get("/api/todo", tags=["참가기업"])
+def todos(session: str, event_id: str):
+    return svc.todos(session, event_id)
+
+
+@app.put("/api/todo", tags=["참가기업"])
+def set_todo(body: TodoIn):
+    return svc.set_todo(body.session, body.event_id, body.item_id, body.done, body.note)
 
 
 @app.post("/api/checklist", tags=["참가기업"])

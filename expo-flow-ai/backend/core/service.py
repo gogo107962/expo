@@ -103,19 +103,69 @@ class Service:
                         "documents": counts[e["event_id"]]})
         return out
 
-    def documents(self, event_id=None):
+    # Library 분류: 문서 종류(doc_type)·제목으로 6갈래. 원문 분류 체계는 바꾸지 않고 화면용 묶음만 붙인다.
+    LIB_CATEGORIES = ["공지·일정", "신청 안내·서식", "매뉴얼·규정·FAQ", "행사 정보", "코엑스 시설·도면", "기타"]
+
+    @staticmethod
+    def _lib_category(d):
+        t, title, scope = d.get("doc_type") or "", d.get("title") or "", d.get("event_id") or ""
+        if t in ("공지", "게시판") or any(k in title for k in ("일정", "사전등록일", "장치공사일", "전시일", "철거일", "공지")):
+            return "공지·일정"
+        if t in ("신청서 양식", "주의사항·확인서 양식") or any(k in title for k in ("신청", "신고", "서약")):
+            return "신청 안내·서식"
+        if t in ("매뉴얼", "규정", "전시장 규정", "안내서", "가이드", "가이드라인", "FAQ", "승인 FAQ", "요율표"):
+            return "매뉴얼·규정·FAQ"
+        if scope == "coex" and t in ("시설 안내", "도면", "전시홀 정보", "배치도"):
+            return "코엑스 시설·도면"
+        if t in ("전시회 정보", "부스 정보", "배치도", "협력업체", "전시홀 정보"):
+            return "행사 정보"
+        return "기타"
+
+    def documents(self, event_id=None, q=None, category=None, include_hidden=False):
+        """문서 목록. q=키워드(제목·주제·본문), category=Library 분류. 검색 제외 문서(superseded·겹침)는 include_hidden일 때만."""
         if event_id:
             self._event(event_id)
         rows = self.db.documents(event_id)
         out = [{"doc_id": d["doc_id"], "title": d["title"], "short": d["title"], "event_id": d["event_scope"], "doc_type": d["doc_type"],
-                "audience": d["audience"], "source_url": d["source_url"], "source_posted": d["source_posted"], "version": d["source_version"],
-                "validation_status": d["validation_status"], "superseded_by": d["superseded_by"], "chunks": d["chunks"], "note": d["note"]}
+                "audience": d["audience"], "topics": d.get("topics"), "source_url": d["source_url"], "source_posted": d["source_posted"], "version": d["source_version"],
+                "validation_status": d["validation_status"], "superseded_by": d["superseded_by"], "chunks": d["chunks"], "note": d["note"],
+                "hidden": bool(d["superseded_by"]) or (d["note"] or "").find("검색 제외") >= 0}
                for d in rows]
         for d in self.index.docs.values():   # 업로드·공지·승인 FAQ
             out.append({"doc_id": d["doc_id"], "title": d["title"], "short": d.get("short", d["title"]), "event_id": d["event_id"],
                         "doc_type": d.get("doc_type"), "pages": len(d["pages"]), "publisher": d.get("publisher"), "note": d.get("note"),
-                        "validation_status": "미검수(사용자 입력)"})
+                        "validation_status": "미검수(사용자 입력)", "hidden": False})
+        for d in out:
+            d["category"] = self._lib_category(d)
+        if not include_hidden:
+            out = [d for d in out if not d["hidden"]]
+        if category:
+            out = [d for d in out if d["category"] == category]
+        if q:
+            q = self._text(q, "검색어", 100)
+            words = [w for w in re.split(r"\s+", q.lower()) if w]
+            def _hay(d):
+                return (d["title"] + " " + " ".join(d.get("topics") or []) + " " + (d.get("doc_type") or "")).lower()
+            hit_title = [d for d in out if all(w in _hay(d) for w in words)]
+            ids = {d["doc_id"] for d in hit_title}
+            # 본문 검색: BM25 상위 청크의 문서를 뒤에 붙인다
+            for h in self.index.search(q, event_id=event_id or "sourcing2026", k=30):
+                if h["doc_id"] not in ids:
+                    m = next((d for d in out if d["doc_id"] == h["doc_id"]), None)
+                    if m:
+                        m = dict(m); m["match"] = "본문: " + h["text"][:120].replace("\n", " ")
+                        hit_title.append(m); ids.add(h["doc_id"])
+            out = hit_title
         return out
+
+    def library_summary(self, event_id):
+        """Library 탭 건수."""
+        docs = self.documents(event_id)
+        docs += [d for d in self.documents("coex") if d["doc_id"] not in {x["doc_id"] for x in docs}] if event_id != "coex" else []
+        counts = {c: 0 for c in self.LIB_CATEGORIES}
+        for d in docs:
+            counts[d["category"]] += 1
+        return {"event_id": event_id, "total": len(docs), "categories": counts}
 
     def conflicts(self, event_id):
         """DB에 확정된 충돌(사람이 정리) + 업로드·공지 문서에서 자동 탐지한 후보."""
@@ -128,13 +178,35 @@ class Service:
         return self._conf_cache[event_id]
 
     # ----- 참가기업 -----
-    def ask(self, question, event_id, record=True, include_archive=False, session=None):
+    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None):
+        """③ 근거 질의응답. conditions(참가 조건)가 오면 (1) 부스 유형을 검색어에 보태고 (2) 질문이 가리키는 제출 항목의
+        조건별 판정을 함께 돌려준다(applied_conditions·related_items). 조건이 없으면 조건 없이 답하고 그 사실을 표시한다."""
         import time
         t0 = time.time()
-        self._event(event_id)
+        ev = self._event(event_id)
         question = self._text(question, "질문", MAX_QUESTION_CHARS)
         topics = self.topics.get(event_id, [])
-        res = qa.answer(self.index, question, event_id, self.conflicts(event_id), topics, include_archive=include_archive)
+        cond = self._conditions(event_id, conditions) if conditions else {}
+        defs = {d["cond_key"]: d for d in self.db.conditions(event_id)} if ev["has_rules"] else {}
+        applied = [{"key": k, "label": defs[k]["label"] if k in defs else k, "value": v} for k, v in cond.items() if v is not None and v != ""]
+        search_q = question
+        if cond.get("booth") and str(cond["booth"]) not in question:
+            search_q = f"{cond['booth']}부스 {question}"   # 부스 유형별 규정이 먼저 걸리도록
+        res = qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive)
+        res["applied_conditions"] = applied
+        res["related_items"] = []
+        if ev["has_rules"] and cond:
+            from .text import word_tokens
+            qw = set(word_tokens(question))
+            j = checklist.judge(self.db, event_id, cond)
+            generic = {"신청", "신청서", "제출", "등록", "납부", "신고", "신고서", "사용", "확인서", "추가", "서류", "필수", "부스", "현장", "온라인", "기업", "제품"}
+            for it in j["items"]:
+                nw = [w for w in word_tokens(it["name"]) if len(w) >= 2]
+                hit = [w for w in nw if w in qw or any(x.startswith(w) or w.startswith(x) for x in qw if len(x) >= 2)]
+                distinct = [w for w in hit if w not in generic]
+                if distinct and (len(hit) >= 2 or len(nw) <= 2):   # 고유어(부대시설·출입증·잔금…)가 하나는 맞아야 관련 항목으로 본다
+                    res["related_items"].append({"id": it["id"], "name": it["name"], "judgement": it["judgement"], "dday": it["dday"],
+                                                 "deadline": it["deadline"], "where": it["where"], "role": it["role"]})
         # 충돌은 두 경로로만 붙인다 (검색된 청크 어딘가에 값이 있다는 이유만으로는 붙이지 않는다 — 모든 답이 '확인 필요'가 되는 것을 막음)
         #  1) 질문 자체가 충돌 주제를 가리킴 (예: '부대시설 사용 신청서 필수인가요' → facility_level)
         #  2) 답에 실제로 인용한 문장 안에 충돌 값(출처 인용문)이 들어 있음
@@ -159,6 +231,31 @@ class Service:
         if record:
             res["log_id"] = self.store.log_ask(event_id, question, res, res["elapsed_ms"], session)
         return res
+
+    def profile(self, session, event_id):
+        self._event(event_id)
+        return {"session": self._text(session, "session", 64), "event_id": event_id, **self.store.profile(session, event_id)}
+
+    def set_profile(self, session, event_id, conditions):
+        self._event(event_id, need_rules=True)
+        session = self._text(session, "session", 64)
+        clean = self._conditions(event_id, conditions)
+        self.store.set_profile(session, event_id, clean)
+        return {"ok": True, "conditions": clean}
+
+    def todos(self, session, event_id):
+        self._event(event_id)
+        session = self._text(session, "session", 64)
+        return {"session": session, "event_id": event_id, "items": self.store.todos(session, event_id),
+                "note": "사용자가 스스로 표시한 완료 상태. EMS 제출·승인 상태가 아니다."}
+
+    def set_todo(self, session, event_id, item_id, done, note=None):
+        self._event(event_id, need_rules=True)
+        session = self._text(session, "session", 64)
+        if not any(i["item_id"] == item_id for i in self.db.items(event_id)):
+            raise NotFound("제출 항목이 없습니다.", {"item_id": item_id})
+        self.store.set_todo(session, event_id, item_id, bool(done), (note or "")[:300] or None)
+        return {"ok": True, "items": self.store.todos(session, event_id)}
 
     def feedback(self, log_id, feedback, note=None):
         if feedback not in ("ok", "wrong", "partial"):
