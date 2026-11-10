@@ -2,7 +2,8 @@
    - 서버(backend/devserver.py 또는 backend/app.py)가 같은 주소에서 돌고 있으면 켜지고(EXPO_API.on = true),
      없으면 꺼져서 app.js의 준비 답변·데모 판정이 그대로 동작한다(GitHub Pages 공유 링크 유지).
    - 부르는 API는 5개 + 기록 2개: /api/ask, /api/judge, /api/checklist, /api/conditions, /api/documents, /api/chunk, /api/ask_log 피드백.
-   - 서버 응답 → 데모 화면 형식 변환(mapAnswer, mapTasks)은 여기서만 한다. app.js는 [SERVER] 표시한 곳에서 이 객체만 부른다. */
+   - 서버 응답 → 데모 화면 형식 변환(mapAnswer, mapTasks)은 여기서만 한다. app.js는 [SERVER] 표시한 곳에서 이 객체만 부른다.
+   - window.EXPO_FETCH 가 있으면(inproc.js: 브라우저 안 Pyodide 백엔드) fetch 대신 그것을 쓴다 — 정적 데모 링크용. */
 (function () {
   var API = {
     base: (window.EXPO_API_BASE || ''),   // 다른 주소의 서버를 쓰려면 index.html에서 window.EXPO_API_BASE = 'http://127.0.0.1:8000'
@@ -19,8 +20,8 @@
           API.documents = r[1]; return API; });
       }).catch(function () { API.on = false; return API; });
     },
-    get: function (p) { return fetch(API.base + p, { headers: { Accept: 'application/json' } }).then(API._res); },
-    post: function (p, body) { return fetch(API.base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
+    get: function (p) { return (window.EXPO_FETCH || fetch)(API.base + p, { headers: { Accept: 'application/json' } }).then(API._res); },
+    post: function (p, body) { return (window.EXPO_FETCH || fetch)(API.base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
     _res: function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.detail = j.detail; e.status = r.status; throw e; } return j; }); },
 
     ask: function (q, conditions) {
@@ -30,7 +31,7 @@
     condLabel: function (a) { var v = a.value === true ? '예' : a.value === false ? '아니오' : a.value; return a.label + ' ' + v + (a.key === 'power_kw' ? 'kW' : ''); },
     judge: function (conditions, today) { return API.post('/api/judge', { event_id: API.event, conditions: conditions || {}, today: today || null }); },
     checklist: function (profile, today) { return API.post('/api/checklist', { event_id: API.event, profile: profile || {}, today: today || null }); },
-    put: function (p, body) { return fetch(API.base + p, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
+    put: function (p, body) { return (window.EXPO_FETCH || fetch)(API.base + p, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
     document: function (id) { return API.get('/api/documents/' + encodeURIComponent(id)); },
     notices: function () { return API.get('/api/notices?event_id=' + API.event); },
     library: function () { return API.get('/api/library?event_id=' + API.event); },
