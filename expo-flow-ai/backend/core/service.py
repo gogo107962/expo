@@ -146,6 +146,10 @@ class Service:
                         "validation_status": "미검수(사용자 입력)", "hidden": False})
         for d in out:
             d["category"] = self._lib_category(d)
+            o = origs.get(d["doc_id"])
+            if o:   # Library 카드에서 바로 열 수 있게 파일명·확장자도 준다
+                d["original_name"] = o.get("name")
+                d["original_ext"] = os.path.splitext(o.get("file") or "")[1].lstrip(".").lower()
         if not include_hidden:
             out = [d for d in out if not d["hidden"]]
         if category:
