@@ -461,10 +461,7 @@
       + '<div class="ev-meta"><span>장소<b>코엑스 ' + esc(e.hall) + '</b></span><span>부스<b>' + esc(e.booth) + ' · ' + esc(e.boothSize) + '</b></span><span>설치<b class="tnum">' + e.install + '</b></span><span>전시<b class="tnum">' + e.show + '</b></span><span>철거<b class="tnum">' + e.teardown + '</b></span></div></div></div>'
       + '<div class="phases">' + e.phases.map(function (p) { return '<div class="phase ' + p.state + '"><i></i><b>' + p.name + '</b><span class="tnum">' + p.date + '</span></div>'; }).join('') + '</div></section>';
 
-    h += '<section class="hero"><h1>' + esc(D.user.name) + '님, 무엇을 확인해 드릴까요?</h1>' + composerHtml('home-q', '진행할 업무를 문장으로 적어 주세요 · 예) 커피머신 쓰려면 뭘 신청해야 해?')
-      + '<div class="flows" role="tablist">' + FLOWS.map(function (x, i) { return '<button class="flow' + (i === homeFlow ? ' on' : '') + '" data-flow="' + i + '" role="tab" aria-selected="' + (i === homeFlow) + '">' + ic(x.i, ' width="15" height="15"') + x.t + '</button>'; }).join('') + '</div>'
-      + '<div class="scen">' + f.cards.filter(function (c) { return !c.go || !liteOff(c.go); }).map(function (c) { return '<button data-q="' + esc(c.q || '') + '" data-go="' + (c.go || '') + '" title="' + esc(c.d) + '"><span class="ic">' + ic(c.i) + '</span><span><b>' + esc(c.t) + '</b></span></button>'; }).join('') + '</div></section>';
-
+    // 2026-11-10: 인사·AI 입력창·시나리오 카드 구역은 사용자 요청으로 삭제 (질문은 오른쪽 아래 AI 어시스턴트로)
     var rej = D.submissions.filter(function (s) { return S.sub[s.id] === 'rejected'; }).length;
     h += '<section class="grid g-4">'
       + kpi('#submissions', '필수 제출 서류', reqDone, '/ ' + reqs.length + ' 완료', (rej ? '<span style="color:var(--bad)">반려 ' + rej + '건</span>' : '마감 임박 1건'), reqDone / reqs.length)
@@ -1323,7 +1320,7 @@
 
   /* ---------- "?" 화면 안내 팝오버 ---------- */
   var HELP = {
-    home: { q: '대시보드에서 무엇을 보나요?', know: ['개막까지 남은 날과 준비 단계', '필수 서류·기술지원 신청 진행률', 'AI가 먼저 찾은 위험(반려 사유, 반입 규격)'], parts: ['전시 개막 D-day · 준비 단계', 'AI 입력창과 시나리오 카드', 'KPI 4개', '미완료 할 일 · AI가 찾은 것', '11월 달력'], warn: '공지·변경사항은 오른쪽 위 종 아이콘에 있어요.' },
+    home: { q: '대시보드에서 무엇을 보나요?', know: ['개막까지 남은 날과 준비 단계', '필수 서류·기술지원 신청 진행률', 'AI가 먼저 찾은 위험(반려 사유, 반입 규격)'], parts: ['전시 개막 D-day · 준비 단계', 'KPI 4개', '미완료 할 일 · AI가 찾은 것', '11월 달력'], warn: '공지·변경사항은 오른쪽 위 종 아이콘에 있어요.' },
     apply: { q: '신청 전에 무엇을 하나요?', know: ['신청 서류 체크리스트', '신청 마감 캘린더', '희망 홀의 도면 값'], parts: ['AI 입력창', '체크리스트', '마감 캘린더'] },
     schedule: { q: '세부 일정표는 어떻게 쓰나요?', know: ['담당자별 할 일과 마감', '항목을 누르면 세부 내용과 근거'], parts: ['체크리스트'], warn: '체크하면 대시보드 진행률에 바로 반영돼요. 달력은 대시보드에 있어요.' },
     submissions: { q: '제출·신청 관리에서 알 수 있는 것', know: ['서류마다 필수 여부와 제출처', '참가사 제출 → 주최사 검토 → 운영사 승인 단계', '반려·보류 사유'], parts: ['상태 탭(건수)', '요약 스트립', '서류 표'], warn: '조건부 서류는 AI 사전 점검 답에 따라 필수 여부가 바뀌어요.' },
@@ -1359,6 +1356,7 @@
     var h1 = c.querySelector('.page-h h1'), hero = c.querySelector('.hero');
     if (h1) h1.insertAdjacentHTML('beforeend', chip);
     else if (hero) hero.insertAdjacentHTML('afterbegin', '<div class="hero-help">' + chip + '</div>');
+    else if (c.firstElementChild && c.firstElementChild.classList.contains('card')) { c.firstElementChild.style.position = 'relative'; c.firstElementChild.insertAdjacentHTML('afterbegin', '<div class="hero-help">' + chip + '</div>'); }
   }
 
   /* ---------- 화면별 AI 넛지 (스크롤하면 문구가 바뀜) ---------- */
