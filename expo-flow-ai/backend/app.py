@@ -132,6 +132,15 @@ def documents(event_id: str | None = None, q: str | None = None, category: str |
     return svc.documents(event_id, q, category, include_hidden)
 
 
+@app.get("/api/documents/{doc_id}/file", tags=["지식"])
+def document_file(doc_id: str):
+    """원문 파일(data/originals, scripts/link_originals.py 로 연결). PDF·이미지는 inline → URL 뒤 #page=N 으로 쪽 이동."""
+    o = svc.original(doc_id)
+    from urllib.parse import quote
+    return FileResponse(o["path"], media_type=o["mime"],
+                        headers={"Content-Disposition": ("inline" if o["inline"] else "attachment") + "; filename*=UTF-8''" + quote(o["name"])})
+
+
 @app.get("/api/documents/{doc_id}", tags=["지식"])
 def document(doc_id: str):
     return svc.document(doc_id)

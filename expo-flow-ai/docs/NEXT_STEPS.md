@@ -30,7 +30,7 @@
 | 1-6 | 서식 기재 항목 24건 검토(`data/sources/coex/library/_form_fields.json`) → 서류 사전검증(D)에 쓸 서식 1종 선정 | 김하영 | ☐ | 선정 서식의 필수 항목·형식 규칙을 json에 표시 |
 | 1-7 | 푸드위크 인용 20건 원문 대조(`data/rules/foodweek2026.json`) | 김하영 | ☐ | `quote` 원문 확인 표시 |
 | 1-8 | LLM 사용 여부 결정(키 발급·비용·보고서 표기). 미사용 시 추출형 답변으로 발표 | 김형준 | ☐ | `.env` 또는 설정에 반영, README 4절 문구 확정 |
-| 1-9 | 팀 PC에서 `pip install -r requirements.txt` → `uvicorn backend.app:app --reload` + `/desk/`·`/admin/` 확인(샌드박스에서는 FastAPI 설치 불가로 compile만 검증함) | 유승현 | ☐ | 팀 PC에서 테스트 3종(`tests/test_api.py` 등) 통과 캡처 |
+| 1-9 | 팀 PC에서 `python scripts/link_originals.py <OneDrive 공유 폴더>`로 원문 28건 연결(Library '원문 PDF 열기'), `pip install -r requirements.txt` → `uvicorn backend.app:app --reload` + `/desk/`·`/admin/` 확인(샌드박스에서는 FastAPI 설치 불가로 compile만 검증함) | 유승현 | ☐ | 팀 PC에서 테스트 3종(`tests/test_api.py` 등) 통과 캡처 |
 | 1-10 | 유승현 AISAP lite 변경분(c3c6ce8 이후) `frontend/desk/`에 재적용 — `[SERVER]` 블록은 유지 | 유승현 | ☐ | 변경 전후 화면 비교, `frontend/desk/README.md` 갱신 |
 | 1-11 | 결재 흐름·EMS 역할 정리(코칭 7): 우리 상태 목록(미확인·사전검토·확인 요청·사무국 답변)과 참가사·주최사·운영사별로 바꿀 수 있는 상태, EMS 공식 접수·승인과의 경계를 1쪽 문서로 | 김형준 | ☐ | `docs/STATUS_FLOW.md` + 화면 라벨("사전 검토 상태이며 EMS 공식 접수·승인이 아님") 반영 |
 

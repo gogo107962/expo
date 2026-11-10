@@ -225,6 +225,15 @@ def test_misc():
     st, ev = call("GET", "/api/eval")
     assert st == 200 and isinstance(ev, list)
     assert call("GET", "/api/nothing")[0] == 404
+    st, fx = call("GET", "/api/facts?event_id=sourcing2026&q=%EC%A0%84%EA%B8%B0&limit=5")   # 사실값 조회
+    assert st == 200 and fx["total"] >= 5 and len(fx["rows"]) == 5 and "kinds" in fx
+    st, e = call("GET", "/api/documents/no-such-doc/file")   # 원문 파일: 없는 문서는 404 JSON
+    assert st == 404 and "원문" in e["error"]
+    st, docs = call("GET", "/api/documents?event_id=coex")
+    linked = [d for d in docs if d.get("original")]
+    if linked:   # data/originals 가 연결된 환경이면 PDF가 inline으로 내려와야 한다
+        with urllib.request.urlopen(BASE + "/api/documents/" + urllib.parse.quote(linked[0]["doc_id"]) + "/file", timeout=20) as r:
+            assert r.status == 200 and r.headers.get("Content-Disposition", "").startswith(("inline", "attachment"))
     with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 프런트 정적 파일
         assert r.status == 200 and b"<html" in r.read().lower()
     with urllib.request.urlopen(BASE + "/desk/", timeout=10) as r:  # EXPO DESK 연결판(디렉터리 → index.html)

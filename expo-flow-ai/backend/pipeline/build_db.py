@@ -304,11 +304,17 @@ class Build:
             if p:
                 self.raw_to_doc[p.replace("data/sources/", "")] = did
             aud = CAT_AUD.get(d["category"], ["참가업체"])
+            src_file = None   # 첨부 PDF·HWP 추출본(JSON)은 원본 파일명을 기록해 Library '원문 열기'(data/originals)와 잇는다
+            if p and "attachments" in p and p.endswith(".json") and os.path.exists(os.path.join(ROOT, p)):
+                try:
+                    src_file = J(os.path.join(ROOT, p)).get("name") or None
+                except Exception:
+                    src_file = None
             # 같은 원본을 두 번 정제한 문서: 기준본을 가리키고 검색에서 뺀다
             sup = {"coex-manual-hall-guide-2026": "coex-exhibition-hall-users-guide", "foodweek2026-manual-guide": "foodweek2026-guide"}.get(did)
             self.add_doc(doc_id=did, event_scope=scope, title=d["page_title"], source_owner=d["operator"], doc_type=d["category"],
                          audience=aud, stage=None, topics=[d["subcategory"]] if d.get("subcategory") else None,
-                         halls=[d["facility"]] if d.get("facility") else None, source_file=None,
+                         halls=[d["facility"]] if d.get("facility") else None, source_file=src_file,
                          source_url=d.get("source_url") or "미확인", source_version=d["version"], collected_at=d["collected_at"],
                          validation_status=d["validation_status"] if not sup else f"중복 정제본 — {sup}로 대체(검색 제외)", cleaned_path=None, raw_sha256=None, meta_auto=1,
                          superseded_by=sup, origin="manifest", note="; ".join(d.get("notes") or []) or None)

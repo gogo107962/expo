@@ -133,10 +133,11 @@ class Service:
         if event_id:
             self._event(event_id)
         rows = self.db.documents(event_id)
+        origs = self.originals()
         out = [{"doc_id": d["doc_id"], "title": d["title"], "short": d["title"], "event_id": d["event_scope"], "doc_type": d["doc_type"],
                 "audience": d["audience"], "topics": d.get("topics"), "source_url": d["source_url"], "source_posted": d["source_posted"], "version": d["source_version"],
                 "validation_status": d["validation_status"], "superseded_by": d["superseded_by"], "chunks": d["chunks"], "note": d["note"],
-                "chunks_searchable": d["chunks_searchable"],
+                "chunks_searchable": d["chunks_searchable"], "original": d["doc_id"] in origs,
                 "hidden": bool(d["superseded_by"]) or not d["chunks_searchable"]}   # 검색 대상 청크가 없으면 Library 기본 목록에서 숨김
                for d in rows]
         for d in self.index.docs.values():   # 업로드·공지·승인 FAQ
@@ -174,6 +175,11 @@ class Service:
                 d[k] = _jloads(d[k])
             chunks = self.db.q("SELECT chunk_id, seq, heading_path, page_from, page_to, content_type, review_status, searchable, substr(content, 1, 240) preview FROM chunks WHERE doc_id=? ORDER BY seq", doc_id)
             d["category"] = self._lib_category({"doc_type": d["doc_type"], "title": d["title"], "event_id": d["event_scope"]})
+            info = self.originals().get(doc_id)
+            if info:
+                d["original_url"] = f"/api/documents/{doc_id}/file"
+                d["original_name"] = info["name"]
+                d["original_inline"] = info["file"].lower().endswith((".pdf", ".png", ".jpg", ".jpeg"))
             return {"doc": d, "chunks": chunks, "n_chunks": len(chunks), "n_searchable": sum(1 for c in chunks if c["searchable"])}
         u = self.index.docs.get(doc_id)
         if not u:
@@ -183,6 +189,34 @@ class Service:
                 "chunks": [{"chunk_id": f"{doc_id}#{p['page']}", "seq": i + 1, "heading_path": None, "page_from": p["page"], "page_to": p["page"],
                             "content_type": "본문", "review_status": "미검수", "searchable": 1, "preview": p["text"][:240]} for i, p in enumerate(u["pages"])],
                 "n_chunks": len(u["pages"]), "n_searchable": len(u["pages"])}
+
+    # ----- 원문 파일(data/originals, 저장소 밖) -----
+    _orig_cache = (None, {})
+
+    def originals(self):
+        """scripts/link_originals.py 가 만든 _index.json {doc_id: {file, name, bytes, sha256}}. 파일이 바뀌면 다시 읽는다."""
+        path = os.path.join(DATA, "originals", "_index.json")
+        try:
+            mt = os.path.getmtime(path)
+        except OSError:
+            return {}
+        if self._orig_cache[0] != mt:
+            with open(path, encoding="utf-8") as f:
+                self._orig_cache = (mt, json.load(f))
+        return self._orig_cache[1]
+
+    def original(self, doc_id):
+        """원문 파일 경로·이름·MIME. 없으면 NotFound."""
+        info = self.originals().get(doc_id)
+        path = os.path.join(DATA, "originals", info["file"]) if info else None
+        if not info or not os.path.isfile(path):
+            raise NotFound("이 문서의 원문 파일이 서버에 없습니다. 팀 공유 폴더로 scripts/link_originals.py 를 실행하세요.", {"doc_id": doc_id})
+        ext = os.path.splitext(info["file"])[1].lower()
+        mime = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                ".hwp": "application/x-hwp", ".hwpx": "application/hwp+zip"}.get(ext, "application/octet-stream")
+        return {"path": path, "name": info["name"], "mime": mime, "bytes": info.get("bytes"), "inline": ext in (".pdf", ".png", ".jpg", ".jpeg")}
 
     def library_summary(self, event_id):
         """Library 탭 건수."""

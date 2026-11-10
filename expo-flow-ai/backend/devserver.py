@@ -101,6 +101,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if method == "POST" and p == "/api/documents/upload":
                 return self._upload()
+            fm = re.fullmatch(r"/api/documents/([^/]+)/file", p)
+            if method == "GET" and fm:
+                return self._file(get_service().original(fm.group(1)))
             body = {}
             if method in ("POST", "PUT"):
                 try:
@@ -154,6 +157,19 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(get_service().upload_pdf(file_name, file_data, fields.get("title", file_name),
                                                    fields.get("event_id", ""), fields.get("event", ""),
                                                    fields.get("doc_type", "참가업체 매뉴얼"), fields.get("source_url") or None))
+
+    def _file(self, o):
+        """원문 파일을 그대로 보낸다(PDF·이미지는 브라우저 안에서 열림 → #page=N 으로 쪽 이동)."""
+        with open(o["path"], "rb") as f:
+            body = f.read()
+        from urllib.parse import quote
+        self.send_response(200)
+        self.send_header("Content-Type", o["mime"])
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Disposition", ("inline" if o["inline"] else "attachment") + "; filename*=UTF-8''" + quote(o["name"]))
+        self.send_header("Cache-Control", "private, max-age=3600")
+        self.end_headers()
+        self.wfile.write(body)
 
     def _static(self, p):
         if p in ("", "/"):

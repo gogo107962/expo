@@ -208,6 +208,7 @@ tests/         test_api.py · test_rules.py · test_search.py
 | 11.09 | **expo.db** 빌드 파이프라인(18개 표·점검 10종) · 백엔드 v0.2-db(규칙 엔진·판정 API·평가 스크립트) · 숫자 검수목록 167건 |
 | 11.09 | 소싱인마켓 평가 질문 30개 · 검색(불용어·어미·동의어)·보류(어절 문서빈도·다른 행사)·충돌 부착 개선 · 백엔드 v0.3(검증·오류 통일·필수 여부 충돌·서식 라벨·점검 11·API 테스트) |
 | 11.10 | 팀 논의 결정안 작성 · **v0.4**: ask_log, 데모 지식 71청크 적재, EXPO DESK Lite 서버 연결(`/desk/`), 행사 데이터 소싱인마켓 2026으로 통일 |
+| 11.10 | **원문 PDF 연결**: `scripts/link_originals.py`(파일명으로 매칭 → `data/originals/`, git 제외) + `/api/documents/{id}/file`. Library 문서 카드 '원문 파일' 배지, 열람 창 '원문 PDF 열기', 절·근거 청크마다 '원문 p.N ↗'(해당 쪽으로 이동). 지금 28건 연결(코엑스 PDF 10·소싱 첨부 PDF 15·서식 docx 2·도면 1). 첨부 추출본에 원본 파일명(source_file) 기록 |
 | 11.10 | **정적 데모** `scripts/build_static_demo.py`: 서버 없이 브라우저 안에서 백엔드가 도는 데모(`backend/inproc.py` + `frontend/desk/inproc.js`, Pyodide) → `dist-demo/`를 Artifact 링크로 공유. `docs/NEXT_STEPS.md`(앞으로 할 작업) 추가 |
 | 11.10 | **v0.9** 프런트 연결(현재 데이터 기준): `/api/facts`(사실값 조회) + 관리자 '사실값' 탭, 충돌 표에 팀 교차검증 수, Library 검색에서 제목 일치 문서 우선, 표 행을 문장 단위 근거로 분리('반입(전시) · 120cm 미만 · 7,900원'), ExBox 요금·규격·신청 기간 사실값 19건(coex_common), 동시 요청 시 SQLite 오류(bad parameter) 수정(연결 잠금) |
 | 11.10 | **v0.8** 데이터 전처리 마무리: 코엑스 숫자 167건·소싱 전사 212건 원본 대조(틀린 값 0, 결과 xlsx), 팀 정형 속성 200개 → 사실값 185 적재(연락처 15 제외, 팀 불일치 C1~C17 연결, 사용자 표에는 미표시), ExBox 물류 매뉴얼 26쪽 그림 전사(검색 가능), 2D 위치 도면 4장 설명 문서 |
