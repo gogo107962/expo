@@ -10,6 +10,7 @@ KTcs 프로젝트형 일경험 「생성형 AI 기반 기업 업무지식 검색
 | 폴더 | 내용 | 상태 |
 |---|---|---|
 | [`expo-flow-ai/`](expo-flow-ai/) | **MVP 본체** — 수집 자료, 지식 DB 빌드, 백엔드(API), 평가, EXPO DESK 연결 화면. 자세한 설명은 [`expo-flow-ai/README.md`](expo-flow-ai/README.md) | 개발 중(주 작업 폴더) |
+| [`ui-demo/`](ui-demo/) | 유승현 EXPO DESK UI 데모 원본(전체 기능 v3 · `lite/` = Lite v2 · `lite-v1/`) — AISAP 저장소에서 옮겨 옴(PR #1). 서버 없이 도는 데모. `expo-flow-ai/frontend/desk/`는 이 `lite/`에 서버 연결(`[SERVER]`)을 얹은 판 | 디자인 원본(유승현) |
 | `dist/`, `preview.cjs` | 초기 프론트엔드 프로토타입(EXPO FLOW v0.2, 주최사·참가기업 포털 화면) | 보존(수정 안 함) |
 
 ## 바로 실행
