@@ -1079,7 +1079,7 @@
   function viewOrgHome() {
     var e = D.exhibitions.approved, L = D.exhibitorsList, late = L.filter(function (x) { return x.late; });
     var newInq = allInq().filter(function (q) { return inqSt(q) === 'new'; }).length, mine = reqAll().filter(function (r) { return r.from === 'org'; });
-    var h = '<section class="hero"><h1>' + esc(D.roles.organizer.name) + '님, 개막까지 ' + days(e.open) + '일 남았어요.<br>참가사 ' + L.length + '곳 중 무엇부터 챙길까요?</h1>' + composerHtml('home-q', '참가사 문의나 규정을 물어보세요 · 예) 천장 배너 하중 기준은?') + '</section>';
+    var h = ''; // 2026-11-10: 인사·AI 입력창 구역 삭제 (사용자 요청)
     h += '<section class="grid g-4">' + kpi('#org-exhibitors', '참가사', L.length, '곳', '독려 필요 ' + late.length + '곳', null)
       + kpi('#org-review', '서류 1차 검토', reqCount('org'), '건 대기', 'AI 의심 표시 1건', null, true)
       + kpi('#org-inbox', '새 문의', newInq, '건', 'AI 답변 초안 준비됨', null, true)
@@ -1169,7 +1169,7 @@
   }
   function viewOpHome() {
     var iss = D.issues.filter(function (i) { return issueSt(i) !== 'done'; }), esc2 = allInq().filter(function (q) { return inqSt(q) === 'escalated'; }).length;
-    var h = '<section class="hero"><h1>' + esc(D.roles.operator.name) + '님, 오늘 처리할 승인 ' + reqCount('op') + '건과<br>현장 이슈 ' + iss.length + '건이 있어요.</h1>' + composerHtml('home-q', '시설 규정이나 도면 값을 물어보세요 · 예) Hall C 화물출입구 크기는?') + '</section>';
+    var h = ''; // 2026-11-10: 인사·AI 입력창 구역 삭제 (사용자 요청)
     h += '<section class="grid g-4">' + kpi('#op-approvals', '운영사 승인 대기', reqCount('op'), '건', '참가사·주최사 신청', null)
       + kpi('#op-approvals', '주최사 검토 중', reqCount('org'), '건', '직권 처리 가능', null)
       + kpi('#op-issues', '현장 이슈', iss.length, '건 진행', '긴급 ' + iss.filter(function (i) { return i.lvl === 'high'; }).length + ' · 이관 문의 ' + esc2, null)
@@ -1356,6 +1356,7 @@
     var h1 = c.querySelector('.page-h h1'), hero = c.querySelector('.hero');
     if (h1) h1.insertAdjacentHTML('beforeend', chip);
     else if (hero) hero.insertAdjacentHTML('afterbegin', '<div class="hero-help">' + chip + '</div>');
+    else if (c.firstElementChild && !c.firstElementChild.classList.contains('card')) c.insertAdjacentHTML('afterbegin', '<div class="help-row">' + chip + '</div>');
     else if (c.firstElementChild && c.firstElementChild.classList.contains('card')) { c.firstElementChild.style.position = 'relative'; c.firstElementChild.insertAdjacentHTML('afterbegin', '<div class="hero-help">' + chip + '</div>'); }
   }
 

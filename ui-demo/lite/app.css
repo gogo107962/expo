@@ -763,3 +763,4 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 .raw-res li.e{color:var(--bad)}
 .raw-now{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);border-top:1px solid var(--line);padding-top:10px}
 .raw-seg{grid-template-columns:1fr 1fr}
+.help-row{display:flex;justify-content:flex-end}
