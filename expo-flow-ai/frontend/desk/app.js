@@ -442,7 +442,7 @@
     { t: '현장 운영', i: 'phone', cards: [
       { i: 'phone', t: '20시 이후 야간작업', d: '준비 기간 연장 작업 신청', q: '준비 기간에 20시 이후 야간작업을 하려면 어떻게 하나요?' },
       { i: 'doc', t: '공유기 사용 가능 여부', d: '부스 내 무선 공유기 규정', q: '부스에서 공유기를 써도 되나요?' },
-      { i: 'building', t: '비상 연락처', d: '방재안전상황실·홀매니저', q: '비상 시 코엑스 방재안전상황실 전화번호는?' },
+      { i: 'building', t: '비상 연락처', d: '안전상황실·홀매니저실', q: '비상 시 코엑스 안전상황실 전화번호는?' },
       { i: 'check', t: '참관객 명단 제공', d: 'RF 시스템 신청 업체만', q: '참관객 명단(DB)을 받을 수 있나요?' } ] }
   ];
   var FLOWS = [
@@ -664,7 +664,7 @@
 
   /* ---------- 화면: AI 사전 점검 (제출 전 점검 + 조건별 필수 판정) ---------- */
   /* [SERVER] Library: 분류·검색 상태 */
-  var LIB = { summary: null, category: '', q: '', docs: null, busy: false };
+  var LIB = { summary: null, category: '', q: '', docs: null, busy: false, contacts: null };
   function loadLib() {
     if (!(window.EXPO_API && EXPO_API.on)) return;
     LIB.busy = true;
@@ -789,7 +789,8 @@
     og.sort(function (a, b) { return (a.event_id === 'coex') - (b.event_id === 'coex') || /도면/.test(a.category || '') - /도면/.test(b.category || '') || (a.original_ext !== 'pdf') - (b.original_ext !== 'pdf') || String(a.title).localeCompare(String(b.title), 'ko'); });
     if (srvOn && libFilter === 'guide') libFilter = 'orig';
     var nGuide = srvOn ? 0 : D.guides.length;
-    var tabs = [['all', '전체', nGuide + kb.length + dw.length + contacts.length + rw.length + dbN]].concat(og.length ? [['orig', '원문 파일', og.length]] : []).concat(dbN ? [['db', '공식 문서', dbN]] : []).concat(srvOn ? [] : [['guide', '안내서·규정', D.guides.length]]).concat(kb.length ? [['web', 'COEX 웹 지식', kb.length]] : []).concat(dw.length ? [['dwg', '도면', dw.length]] : []).concat(contacts.length ? [['tel', '연락처', contacts.length]] : []).concat(rw.length ? [['raw', 'RAW 삽입', rw.length]] : []);
+    var srvC = srvOn && LIB.contacts && LIB.contacts.length ? LIB.contacts.filter(function (c) { return inSrc(c.event_scope); }) : null, nTel = srvC ? srvC.length : contacts.length;
+    var tabs = [['all', '전체', nGuide + kb.length + dw.length + nTel + rw.length + dbN]].concat(og.length ? [['orig', '원문 파일', og.length]] : []).concat(dbN ? [['db', '공식 문서', dbN]] : []).concat(srvOn ? [] : [['guide', '안내서·규정', D.guides.length]]).concat(kb.length ? [['web', 'COEX 웹 지식', kb.length]] : []).concat(dw.length ? [['dwg', '도면', dw.length]] : []).concat(nTel ? [['tel', '연락처', nTel]] : []).concat(rw.length ? [['raw', 'RAW 삽입', rw.length]] : []);
     if (!tabs.some(function (t) { return t[0] === libFilter; })) libFilter = 'all';
     var h = '<div class="page-h"><div><h1>Library</h1><p>AI 답변의 근거가 되는 공식 자료예요. 카드를 누르면 요약·본문·원문을 한 번에 볼 수 있어요.</p></div><span class="muted" style="font-size:12.5px">AISAP 정제 데이터셋 · 청크 ' + CH.length + '개</span></div>';
     h += '<div class="src-tabs" role="tablist" aria-label="출처">' + [['event', ex().short + ' 공식 자료', '주최사 매뉴얼·공지·FAQ'], ['coex', '코엑스 규정·안내', '이용안내서·시설 규정·도면·연락처'], ['all', '전체', '두 출처 모두']].map(function (s) { return '<button role="tab" data-lsrc="' + s[0] + '" aria-selected="' + (libSrc === s[0]) + '" class="' + (libSrc === s[0] ? 'on' : '') + '"><b>' + esc(s[1]) + '</b><small>' + s[2] + '</small></button>'; }).join('') + '</div>';
@@ -819,6 +820,13 @@
           return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc(d.category || '') + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.match || '') + '</p><span class="row"><span class="pill ' + vcls + '">' + esc(vs.slice(0, 22) || '상태 미확인') + '</span>' + (d.original ? '<span class="pill acc">원문 파일</span>' : ext ? '<span class="pill acc">출처 ↗</span>' : '') + '</span></button>';
         }).join('') + ((LIB.docs || []).filter(function (d) { return inSrc(d.event_id); }).length ? '' : '<p class="muted" style="font-size:12.5px">맞는 문서가 없어요.</p>') + '</div></section>';
     }
+    if (srvOn && LIB.contacts === null) { LIB.contacts = []; EXPO_API.contacts().then(function (rows) { LIB.contacts = rows; if (route() === 'library') render(); }).catch(function () {}); }
+    if (srvC) { /* [SERVER] 연락처: 팀 DB 사실값(공식 문서의 부서·업체 대표번호, 근거 문서로 이동). 문서마다 번호가 다른 항목은 값마다 따로 보여준다 */
+      if (srvC.length && (libFilter === 'all' || libFilter === 'tel')) h += grid('연락처 <span class="muted" style="font-weight:500;font-size:12.5px">공식 문서에 적힌 부서·업체 대표번호 ' + srvC.length + '건 · 담당자 개인 연락처는 넣지 않아요</span>', srvC.slice().sort(function (a, b) { return (a.event_scope === 'coex') - (b.event_scope === 'coex'); }).map(function (c) {
+        var tp = String(c.topic || '').split(' — '), src = { srv: { doc_id: c.doc_id, title: c.ref_title, page: c.loc, quote: c.quote } };
+        return '<div class="doc"><span class="kind">TEL · ' + esc(c.event_scope === 'coex' ? '코엑스 공통' : ex().short) + '</span><b>' + esc(tp[1] || tp[0]) + '</b><p>' + esc(tp[1] ? tp[0] : '') + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.value_raw) + '</span><button class="btn sm" data-copy="' + esc(c.value_raw) + '">복사</button>' + (c.conflict_ids ? '<span class="pill warn">문서마다 다름</span>' : '') + (c.doc_id ? '<button class="btn sm ghost" data-src="' + esc(JSON.stringify(src)) + '">근거</button>' : '') + '</div></div>';
+      }).join(''));
+    } else
     if (contacts.length && (libFilter === 'all' || libFilter === 'tel')) h += grid('연락처', contacts.map(function (c) { return '<div class="doc"><span class="kind">TEL</span><b>' + esc(c.name) + '</b><p>' + esc(c.what) + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.tel) + '</span><button class="btn sm" data-copy="' + esc(c.tel) + '">복사</button></div></div>'; }).join(''));
     return h;
   }

@@ -62,9 +62,19 @@ def test_documents_chunk_page():
 def test_ask_answer_first():
     """답 먼저: 연락처 표·규칙 판정·사실값으로 만든 직접 답이 맨 앞에 오고, 구어체 질문도 보류하지 않는다."""
     st, r = call("POST", "/api/ask", {"question": "전시장 대관 문의랑 계약에 대해서 궁금하면 어디에 전화해? 연락처 알려줘", "event_id": "sourcing2026"})
-    first = r["answer"].split("\n")[0]
+    first = r["answer"].split("\n\n")[0]
     assert st == 200 and r["status"] == "근거 있음" and "전시서비스팀" in first and "02-6000-1112" in first, r["answer"][:200]
-    assert r["direct_kind"] == "quote" and r["citations"][0]["doc_id"] == "coex-exhibition-hall-users-guide"
+    assert r["direct_kind"] == "fact" and any(c["doc_id"] == "coex-exhibition-hall-users-guide" for c in r["citations"])      # 연락처 사실값(이용 안내서 13쪽 표)
+    st, r = call("POST", "/api/ask", {"question": "주차 고객센터 전화번호 알려줘", "event_id": "sourcing2026"})
+    first = r["answer"].split("\n\n")[0]
+    assert r["direct_kind"] == "conflict" and "02-6005-7130" in first and "02-6002-7130" in first      # 문서마다 다른 번호는 둘 다
+    st, r = call("POST", "/api/ask", {"question": "입장료는 얼마야?", "event_id": "sourcing2026"})
+    first = r["answer"].split("\n\n")[0]
+    assert r["direct_kind"] == "conflict" and "10,000원" in first and "20,000원" in first
+    st, r = call("POST", "/api/ask", {"question": "조립부스 그래픽 제출은 언제까지야?", "event_id": "sourcing2026"})
+    assert "2026-11-11" in r["answer"].split("\n\n")[0] and "조립부스 기준" in r["answer"]                  # 부스 유형별 마감
+    st, r = call("POST", "/api/ask", {"question": "계약금은 언제까지 내야 해?", "event_id": "sourcing2026"})
+    assert "인보이스 발행일로부터 7일 이내" in r["answer"].split("\n\n")[0]                                # 날짜가 아닌 상대 기한
     st, r = call("POST", "/api/ask", {"question": "독립부스는 어떤 서류를 꼭 내야 하나요?", "event_id": "sourcing2026"})
     assert r["direct_kind"] == "rule" and "독립부스 장치공사 신고" in r["answer"] and "EMS" in r["answer"], r["answer"][:300]
     st, r = call("POST", "/api/ask", {"question": "출입증은 언제까지 신청해야 해?", "event_id": "sourcing2026"})
@@ -77,6 +87,34 @@ def test_ask_answer_first():
     assert r["status"] != "확인 필요" and "포함됩니다" in r["answer"].split("\n")[0]
     for e in r["evidence"]:      # 인용 문장은 근거 청크 원문에 실제로 있어야 한다(잘라 쓴 조각 포함)
         assert e["cite"] >= 1 and e["sentence"].strip("… ")[:20]
+
+
+def test_evidence_is_verbatim():
+    """답에 근거로 붙는 문장·목록 줄·표 칸은 모두 근거 청크 원문에 그대로 있어야 한다(지어낸 문장 0). 화면 표시는 달라도 근거 문장은 원문 그대로."""
+    import re
+    from backend.core.text import normalize
+    nz = lambda t: re.sub(r"\s+", "", normalize(t)).lower()
+    qs = ["정전되면 어떻게 해야 해?", "응급환자가 생기면 어떻게 해?", "폭발물을 발견하면 어떻게 해야 하나요?", "소화기는 어떻게 써?", "의무실은 몇 시까지 해?",
+          "입장료는 얼마야?", "조립부스 참가비는 얼마야?", "출입증은 언제 어디서 받나요?", "24시간 전기는 kW당 얼마인가요?", "급배수 공사는 아무 업체나 해도 되나요?",
+          "부스에서 공유기를 써도 되나요?", "화물차량 주차 할인은 어떻게 받나요?", "스폰서십 골드 등급은 뭘 제공해?"]
+    n = 0
+    for q in qs:
+        st, r = call("POST", "/api/ask", {"question": q, "event_id": "sourcing2026"})
+        assert st == 200 and r["status"] != "확인 필요", (q, r["answer"][:80])
+        for e in r["evidence"]:
+            if not e.get("chunk_id"):
+                continue
+            st2, ch = call("GET", "/api/chunk?chunk_id=" + urllib.parse.quote(e["chunk_id"]))
+            src = nz(ch["content"])
+            for part in re.split(r"\s\|\s|…|\n", e["sentence"]):
+                if part.strip():
+                    n += 1
+                    assert nz(part) in src, (q, part[:60])
+    assert n >= 40
+    st, r = call("POST", "/api/ask", {"question": "정전되면 어떻게 해야 해?", "event_id": "sourcing2026"})
+    assert "홀매니저 — 정전발생 신고 (전기실)" in r["answer"] and r["citations"][0]["doc_id"] == "coex-emergency-manual"      # 담당별 행동 표가 통째로
+    st, r = call("POST", "/api/ask", {"question": "의무실은 몇 시까지 해?", "event_id": "sourcing2026"})
+    assert "10:00~18:30" in r["answer"].split("\n")[0]
 
 
 def test_llm_compose_guards():

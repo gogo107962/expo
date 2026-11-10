@@ -15,7 +15,8 @@ from .text import split_sentences, tokenize
 STOP = {"어떻게", "무엇", "뭐", "되나요", "하나요", "있나요", "인가요", "알려", "주세요", "해야", "하나",
         "어디", "언제", "얼마", "까지", "우리", "저희", "회사", "제가", "어떤", "무슨", "어느", "무엇인가요", "가능한가요", "부스", "신청", "전시", "참가", "업체", "필요", "경우", "되는", "하는",
         # 구어체 질문에 붙는 말(문서에 없다고 해서 답을 보류할 이유가 아니다)
-        "궁금", "궁금해", "궁금한", "궁금한데", "아무", "아무나", "뭐가", "뭘", "뭐야", "그냥", "대해", "대해서", "알려줘", "알고", "싶어", "싶은데", "싶어요", "연락처", "전화", "전화번호", "번호"}
+        "궁금", "궁금해", "궁금한", "궁금한데", "아무", "아무나", "뭐가", "뭘", "뭐야", "그냥", "대해", "대해서", "알려줘", "알고", "싶어", "싶은데", "싶어요", "연락처", "전화", "전화번호", "번호",
+        "있어", "있어요", "있나", "있는지", "없어", "있음", "나요", "해요", "돼요", "써요", "뭐", "어떡해"}
 _COLLOQ_TAIL = ("이랑", "랑", "하고", "한테", "이요", "인데", "는데")   # '문의랑', '계약이랑' — 조사 사전에 없는 구어 꼬리
 
 MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "15.0"))        # 청크가 1,000자로 커져 점수대가 올라감(2026-11-09 재조정)
@@ -190,7 +191,10 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     coverage = _coverage(question, " ".join(h["text"] for h in hits[:2])) if hits else 0.0
     coverage1 = _coverage(question, top["text"]) if top else 0.0
     missing = _missing_terms(index, question, event_id)
-    grounded = bool(top) and top["score"] >= MIN_SCORE and coverage >= MIN_COVERAGE and coverage1 >= MIN_COVERAGE_TOP1 and not missing
+    # 핵심어가 하나뿐인 짧은 질문('AED는 어디 있어?')은 검색 점수 자체가 낮게 나온다 → 그 한 낱말이 1위 청크에 있으면 문턱을 절반으로
+    one_word = len(_content_words(question)) <= 1
+    min_score = MIN_SCORE * 0.5 if (one_word and coverage1 >= 1.0) else MIN_SCORE
+    grounded = bool(top) and top["score"] >= min_score and coverage >= MIN_COVERAGE and coverage1 >= MIN_COVERAGE_TOP1 and not missing
 
     if not grounded:
         other = [w for w, kind in missing if kind == "다른 행사"]
@@ -235,12 +239,14 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         direct = evidence[0]["display"]
     if text is None:
         if direct:
-            text = f"{direct} [{evidence[0]['cite']}]"
+            first, _, rest = direct.partition("\n")
+            text = f"{first} [{evidence[0]['cite']}]" + ("\n" + rest if rest else "")
             more = evidence[1:]
             if more:
-                text += "\n\n함께 확인할 내용\n" + "\n".join(f"• {e['display']} [{e['cite']}]" for e in more)
+                text += "\n\n함께 확인할 내용\n" + "\n".join(f"• {e['display'].replace(chr(10) + '• ', ' / ').replace(chr(10), ' ')} [{e['cite']}]" for e in more)
         elif evidence:
-            text = "질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.\n" + "\n".join(f"• {e['display']} [{e['cite']}]" for e in evidence)
+            text = "질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.\n" + "\n".join(
+                f"• {e['display'].replace(chr(10) + '• ', ' / ').replace(chr(10), ' ')} [{e['cite']}]" for e in evidence)
         else:
             text = "관련 문서는 찾았지만 질문에 답하는 문장을 고르지 못했어요. 아래 근거 문서를 열어 확인해 주세요."
         if related:

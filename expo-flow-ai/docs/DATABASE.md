@@ -112,6 +112,9 @@ python -m backend.pipeline.build_db --check   # DB를 쓰지 않고 점검만
 |---|---|
 | `condition_expr` | `always` / `hazardous` / `booth == '독립'` / `booth in ['조립','알파','프리미엄']` / `power_kw > 0`. 백엔드 `rules.py`가 직접 파싱(파이썬 eval 아님). 빌드 점검 8번이 모든 키가 `conditions`에 있는지 확인 |
 | `deadline_fact_id` | 마감일이 하나면 그 사실값 |
+| `deadline_rule` | 날짜가 아닌 상대 기한(예: '계약금 인보이스 발행일로부터 7일 이내', '작업 당일 16:00까지') |
+| `deadline_by_booth` | 부스 유형별 마감 `{"조립": fact_id, …}` — 시공사가 달라 날짜가 다른 항목(그래픽 제출) |
+| `deadline_note` | 마감에 대한 확인 메모('공식 문서에 기한 없음 — 확인한 문서 …', '공지 제목은 ~10/23, EMS 화면은 ~10/31') |
 | `deadline_conflict_id` | 마감일 후보가 여럿이면 충돌을 가리킴(참가신청·잔금). 이때 D-day는 계산하지 않고 후보를 모두 보여준다 |
 | `level_conflict_id` | 필수/선택 표기가 문서마다 다르면 충돌을 가리킴(소싱 부대시설 신청서·체험 이벤트, 푸드위크 장치공사 신고서·위험물 등 3종). 판정은 "필수 여부 확인 필요"로 나가고 후보·출처를 함께 보여준다. 규칙 파일 `known_conflicts[].kind == "필수 여부"`를 항목 id 접두 또는 `items` 목록으로 연결 |
 | `where_to_submit`, `submitter_role` | EMS 경로, 담당(참가기업/시공업체/사무국) |
@@ -123,7 +126,7 @@ python -m backend.pipeline.build_db --check   # DB를 쓰지 않고 점검만
 - **`partners`** 705 — 코엑스 서비스 협력업체(분류·회사·대표번호·홈페이지). **`halls`** 5 — 홀별 면적·수용 부스. **`directory`** 401 — e-소싱 참가업체(2025: 144, 2024: 257), 담당자 필드 없음.
 - **`eval_questions`** 74 — 푸드위크 dev 30 + holdout 14, 소싱인마켓 dev 20 + holdout 10(`qtype` 정상/충돌/근거없음/교란/역할, `conditions`에 기대 충돌 id). `gold_refs`는 [[문서, 쪽|null]].
 - **`eval_runs`·`eval_results`** — `python -m backend.eval.run`이 쓴다. 빌드는 이 두 표를 지우지 않는다.
-- **`build_info`**, **`build_sources`**(원본 68개 sha256), **`build_checks`**(점검 11종 결과).
+- **`build_info`**, **`build_sources`**(원본 68개 sha256), **`build_checks`**(점검 12종 결과).
 
 ## 6. 적재 규칙 (어떤 자료가 검색에 들어가나)
 
@@ -154,7 +157,10 @@ python -m backend.pipeline.build_db --check   # DB를 쓰지 않고 점검만
 
 모든 청크 본문 첫 줄에 `[문서·절 경로]`가 붙는다. 검색 토큰(기존 `text.py`: 조사 제거 + 2글자 조각)이 절 제목과도 맞도록 한 것이다.
 
-## 8. 빌드 점검 11종 (2026-11-09 결과)
+## 8. 빌드 점검 12종 (2026-11-09 결과 · 2026-11-10에 점검 10 확장·점검 12 추가)
+
+> 2026-11-10 추가: **점검 10** = 담당자(성명+직책) 줄의 이름·휴대폰·개인 이메일을 빌드 때 가리고 남은 것이 없는지(회사 전화 칸에 실린 휴대폰 번호는 유지 — 팀 결정 필요). **점검 12** = 깨진 표 교정(`data/sources/sourcing/corrections/table_fixes.json`)이 원문에 그대로 적용됐는지 — find가 원문에 없거나 find·replace의 숫자가 하나라도 다르면 실패.
+> 표 `forms`에 `duplicate_of`(같은 서식이 웹 목록·공유 파일 두 경로로 들어온 경우 대표 서식) 추가. 간지·표지·목차 쪽 청크는 `searchable=0`.
 
 | # | 점검 | 결과 | 내용 |
 |---|---|---|---|

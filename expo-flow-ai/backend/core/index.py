@@ -79,6 +79,7 @@ class Index:
                 "id": r["chunk_id"], "doc_id": r["doc_id"], "title": r["title"], "short": r["title"],
                 "event_id": r["event_scope"], "doc_type": r["doc_type"] or "", "page": r["page_from"], "page_to": r["page_to"],
                 "loc": r["loc"], "heading_path": r["heading_path"], "text": normalize(_strip_header(r["content"])),
+                "raw": _strip_header(r["content"]),      # 줄바꿈이 살아 있는 본문 — 답 문장 고르기(compose)가 줄·소제목·표 단위로 읽는다
                 "content_type": r["content_type"], "human_transcribed": bool(r["human_transcribed"]),
                 "review_status": r["review_status"], "searchable": bool(r["searchable"]), "source_url": r["source_url"],
                 "approved_by": None,

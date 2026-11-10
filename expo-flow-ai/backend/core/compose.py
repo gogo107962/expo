@@ -28,16 +28,17 @@ PLACE = re.compile(r"홀|층|로비|데스크|센터|사무국|EMS|마이페이�
 
 INTENTS = [   # (이름, 질문 패턴, 답에 있어야 할 패턴) — 위에서부터 먼저 맞는 것을 쓴다
     ("contact", re.compile(r"연락처|전화|번호|문의처|어디(?:에|로|다)?\s?(?:문의|연락|물어|신고)|담당\s?부서|누구(?:한테|에게)"), PHONE),
-    ("size", re.compile(r"높이|규격|크기|면적|하중|너비|폭|몇\s?(?:미터|m|kg|톤|kw)|용량"), SIZE),
+    ("size", re.compile(r"높이|규격|크기|면적|하중|너비|폭(?=[은이을도 ]|$)|몇\s?(?:미터|m|kg|톤|kw)|용량"), SIZE),
     ("price", re.compile(r"얼마|비용|가격|단가|금액|요금|수수료|할인|무료|유료"), MONEY),
     ("when", re.compile(r"언제|까지|마감|기한|며칠|몇\s?시|기간|날짜|일정|시간"), DATEISH),
     ("yesno", re.compile(r"되나|돼\??$|돼요|될까|가능|해도|써도|가져가도|들여와도|할 수 있|수 있나|되는지|안 되|금지"), YESNO),
     ("must", re.compile(r"필수|꼭|내야|제출해야|의무|반드시|뭘 내|무엇을 내|어떤 서류"), re.compile(r"필수|의무|반드시|제출|선택")),
     ("where", re.compile(r"어디|장소|위치"), PLACE),
+    ("how", re.compile(r"어떻게|어떡|방법|절차|요령|순서|하려면|해야 (하|돼|해)"), None),
 ]
 
 _NOTE = re.compile(r"^\(참고\)|추론|대응 관계|보임\b|원본 확인|교정")          # 팀이 붙인 해설·추정 — 공식 문서 문장이 아니다
-_JUNK = re.compile(r"CONTENTS|목차|^\d+\s?Sourcing|sourcinginmarket\.co\.kr\s|^※?\s?출처|^해당 페이지에서는|바로가기$|\d(\.\d)? ?MiB")
+_JUNK = re.compile(r"CONTENTS|목차|^\d+\s?Sourcing|sourcinginmarket\.co\.kr\s|^※?\s?출처|^해당 페이지에서는|바로가기$|\d(\.\d)? ?MiB|^\d{2} [^.]{4,30}$")
 _HEADER_CELL = {"번호", "구분", "비고", "내용", "항목", "품목", "단가", "단위", "수량", "금액", "제출기한", "제출서류", "담당", "연락처", "위치", "상세내용", "신청양식", "no", "no."}
 _COLLOQ = ("이랑", "랑", "하고", "한테", "보고", "이요", "인데", "는데", "이야", "야")
 
@@ -123,8 +124,23 @@ def _is_header_row(s):
     return len(cells) >= 2 and sum(c in _HEADER_CELL for c in cells) >= max(2, len(cells) - 1)
 
 
+_BULLET = re.compile(r"^\s*(?:[-•◦●▶■*]|\d{1,2}[.)]|[①-⑳]|[가-하]\.)\s+")
+
+
+def _heading_like(line):
+    """'의무실 운영시간', '연기를 피하는 방법'처럼 아래 줄들의 제목 구실을 하는 짧은 줄."""
+    t = re.sub(r"^#{1,6}\s+|\*\*|^■\s*", "", line).strip()
+    if not t or len(t) > 44 or _BULLET.match(line) or "|" in t:
+        return None
+    if re.search(r"(다|요|음|함|임)\.?$|[.!?]$|\d{2,}[-)]\s?\d{3}", t):
+        return None
+    return t
+
+
 def units(chunk):
-    """청크 → 답 후보 단위 [{'text', 'kind': 'sent'|'row'|'faq', 'after_q': bool}]. FAQ는 'Q. … A. …'의 A만 답으로 쓴다."""
+    """청크 → 답 후보 단위 [{'text', 'kind': 'sent'|'row'|'faq'|'list', 'q'(맥락), 'ctx'(바로 위 소제목)}].
+    줄바꿈이 살아 있는 본문(raw)이 있으면 줄·소제목·표 단위로 읽는다: 소제목 아래 목록은 통째로 한 단위('list')로도 내놓는다.
+    FAQ는 'Q. … A. …'의 A만 답으로 쓴다."""
     text = chunk.get("text") or ""
     out = []
     m = re.search(r"Q\.\s*(.{4,200}?\?)\s*A\.\s*(.+)", text, re.S)
@@ -137,6 +153,9 @@ def units(chunk):
             for a in ans[n:]:
                 out.append({"text": a, "kind": "sent", "q": q})
             return out
+    raw = chunk.get("raw")
+    if raw and raw.count("\n") >= 2:
+        return _units_from_lines(raw)
     prev_q, prev_row = None, None
     for s in split_sentences(text):
         if " | " in s and "|" in text:
@@ -158,6 +177,94 @@ def units(chunk):
             u["q"] = prev_q
             prev_q = None
         out.append(u)
+    return out
+
+
+def _units_from_lines(raw):
+    out, ctx, block, group = [], None, [], []
+    prev_row = None
+
+    def add_list(lines, shown=None):
+        """lines = 원문 줄(표는 '칸 | 칸' 꼴 그대로), shown = 화면에 보일 꼴(표 행은 '칸 — 칸 · 칸'). 원문 줄을 근거 문장으로 남긴다."""
+        shown = shown or lines
+        keep, disp, n = [], [], 0
+        for x, d in list(zip(lines, shown))[:8]:      # 들어가는 만큼만(최대 8줄·700자)
+            if n + len(x) > 700:
+                break
+            keep.append(x)
+            disp.append(d)
+            n += len(x)
+        if ctx and len(keep) >= 2:
+            out.append({"text": "\n".join(keep), "shown": "\n".join(disp), "kind": "list", "q": ctx, "ctx": ctx, "partial": len(keep) < len(lines)})
+
+    def flush_table():
+        nonlocal prev_row
+        if not block:
+            return
+        sep = re.compile(r"\|[\s\-:|]+\|?")
+        rows = []
+        for i, ln in enumerate(block):
+            if sep.fullmatch(ln):
+                continue
+            cells = [normalize(c) for c in ln.strip().strip("|").split("|")]
+            sent = " | ".join(c for c in cells if c)
+            if not sent:
+                continue
+            is_head = (i + 1 < len(block) and bool(sep.fullmatch(block[i + 1]))) or _is_header_row(sent)      # 구분선 바로 윗줄 = 머리행
+            if not is_head:
+                out.append({"text": sent, "kind": "row", "prev": prev_row, "q": ctx or ""})
+                body = [c for c in cells if c and not re.fullmatch(r"\d{1,2}", c)]
+                if len(body) >= 2:
+                    rows.append((sent, f"{body[0]} — " + " · ".join(body[1:])))
+            prev_row = sent
+        if 2 <= len(rows) <= 8:              # 짧은 표(담당별 행동 요령 등)는 통째로도 한 단위
+            add_list([r[0] for r in rows], [r[1] for r in rows])
+        block.clear()
+
+    def flush_group():
+        if len(group) >= 2:                  # 소제목 + 목록 2줄 이상 → 절차·요령 질문의 답 후보
+            add_list(list(group))
+        group.clear()
+
+    lines = raw.split("\n")
+
+    def next_is_list(i):
+        for nx in lines[i + 1:]:
+            t = nx.strip()
+            if t:
+                return bool(_BULLET.match(t)) or t.startswith("|")
+        return False
+
+    for i, line in enumerate(lines):
+        st = line.strip()
+        if not st or st.startswith("```"):
+            if not st:
+                flush_table()
+            continue
+        if st.startswith("|") or st.count(" | ") >= 2:
+            block.append(st)
+            continue
+        flush_table()
+        h = _heading_like(st)
+        if h and not (re.match(r"^(#{1,6}\s|■|\*\*)", st) or next_is_list(i)):
+            h = None                         # 표식도 없고 아래에 목록·표도 없으면 그냥 짧은 문장이다(소제목으로 붙이지 않는다)
+        if h:
+            flush_group()
+            ctx = h
+            prev_row = None
+            continue
+        body = _BULLET.sub("", st).strip()
+        is_item = bool(_BULLET.match(st))
+        for s in split_sentences(body) or [body]:
+            if s.endswith("?") or re.search(r"(나요|까요|습니까)\??$", s):
+                continue
+            out.append({"text": s, "kind": "sent", "q": ctx or "", "ctx": ctx, "item": is_item})
+        if is_item and len(body) > 3:
+            group.append(body)
+        elif not is_item:
+            flush_group()
+    flush_table()
+    flush_group()
     return out
 
 
@@ -230,9 +337,11 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
     for t in ranked[:2]:
         anchors |= _variants(t)
     cands = []
+    units_cache = {}
     for rank, c in enumerate(chunks):
         head = normalize((c.get("heading_path") or "") + " " + (c.get("title") or "")).replace(" ", "").lower()
-        for u in units(c):
+        units_cache[id(c)] = units(c)
+        for u in units_cache[id(c)]:
             s = u["text"]
             if len(s) > 170 and u["kind"] == "sent" and anchor:      # 한 줄로 눌린 긴 덩어리는 핵심어 둘레만 잘라 쓴다(원문 그대로의 일부)
                 w = focus(s, _variants(anchor))
@@ -245,7 +354,7 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
                 prev = ""                                    # 숫자가 있는 윗줄은 열 이름이 아니라 다른 자료 행이다
             cov = _cov(words, weights, hay) if words else 0.0
             cov_ctx = _cov(words, weights, hay + head + prev) if words else 0.0
-            score = cov + (0.8 if prev else 0.35) * (cov_ctx - cov)   # 소제목·문서 제목에만 있는 말은 약하게, 열 이름은 거의 그대로 인정
+            score = cov + (0.8 if (prev or u["kind"] == "list") else 0.35) * (cov_ctx - cov)   # 소제목·문서 제목에만 있는 말은 약하게, 열 이름·목록의 절 제목은 거의 그대로 인정
             if score <= 0:
                 continue
             if anchor and not any(v in hay + head + prev for v in anchors):
@@ -259,11 +368,15 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
                 score *= 0.7                                # 칸이 뒤섞여 한 줄이 된 표 행
             if intent in ("yesno", "must") and STRONG.search(s):
                 score *= 1.2
-            if u["kind"] == "faq" or u.get("q"):
+            if u["kind"] == "faq" or (u.get("q") and not u.get("ctx")):
                 score *= 1.15
+            if u["kind"] == "list":
+                score *= 1.3 if intent in ("how", "what", "must") else 0.6      # 절차·요령을 물으면 목록 전체, 값을 물으면 한 줄
+            elif intent == "how" and u["kind"] == "row":
+                score *= 0.8
             if len(s) < 12:
                 score *= 0.3
-            elif len(s) > 260:
+            elif len(s) > 260 and u["kind"] != "list":
                 score *= 0.6                                # 슬라이드가 한 줄로 눌린 덩어리
             if _NOTE.search(s):
                 score *= 0.25
@@ -281,6 +394,17 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
         if alt:
             cands.remove(alt)
             cands.insert(0, (max(alt[0], cands[0][0]), alt[1], alt[2]))
+    # 절차·요령 질문: 첫 답이 목록이면 같은 청크의 다른 목록(경우별 조치 등)을 이어 붙여 한 답으로 만든다
+    if cands and cands[0][1]["kind"] == "list" and intent in ("how", "what", "must"):
+        top_sc, top_u, top_c = cands[0]
+        sibs = [x for x in cands[1:] if x[1]["kind"] == "list" and x[2] is top_c and x[0] >= top_sc * 0.55][:2]
+        if sibs:
+            order = {id(u): i for i, u in enumerate(units_cache.get(id(top_c), []))}
+            grp = sorted([cands[0]] + sibs, key=lambda x: order.get(id(x[1]), 0))
+            merged = dict(top_u, kind="list", groups=[(x[1]["ctx"], x[1].get("shown") or x[1]["text"]) for x in grp], text="\n".join(x[1]["text"] for x in grp))
+            for x in sibs:
+                cands.remove(x)
+            cands[0] = (top_sc, merged, top_c)
     out, seen = [], set()
     for sc, u, c in cands:
         if out and sc < out[0][2] * 0.62:
@@ -289,6 +413,8 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
         if key in seen or any(key[:24] in k or k[:24] in key for k in seen):
             continue
         if out and anchor and not u.get("has_anchor"):      # '함께 볼 내용'은 핵심어가 문장 안에 있는 것만
+            continue
+        if out and out[0][0]["kind"] == "list" and u["text"] in out[0][0]["text"]:      # 첫 답(목록)에 이미 들어 있는 줄
             continue
         seen.add(key)
         out.append((u, c, sc))
@@ -373,6 +499,12 @@ def format_row(sentence, chunk, question, intent, prev=None):
 
 def render(unit, chunk, question, intent):
     s = unit["text"]
+    if unit["kind"] == "list":
+        groups = unit.get("groups") or [(unit["ctx"], unit.get("shown") or s)]
+        return "\n".join(g + "\n" + "\n".join("• " + ln for ln in t.split("\n")) for g, t in groups)
+    if unit["kind"] == "sent" and unit.get("ctx") and unit.get("item") and len(s) <= 60 and unit["ctx"] not in s and not re.search(r"[가-힣A-Za-z)]\s?:\s", s):
+        if True:
+            return f"{unit['ctx']} — {s}"      # 짧은 줄은 바로 위 소제목을 붙여야 뜻이 통한다('의무실 운영시간 — 매일 10:00~18:30')
     if unit["kind"] == "row":
         return format_row(s, chunk, question, intent, unit.get("prev"))
     if intent == "contact" and len(s) > 60:

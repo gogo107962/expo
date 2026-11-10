@@ -87,6 +87,8 @@ class KnowledgeDB:
             r["deadline"] = self.fact(r["deadline_fact_id"]) if r["deadline_fact_id"] else None
             r["deadline_conflict"] = self.conflict(r["deadline_conflict_id"]) if r["deadline_conflict_id"] else None
             r["level_conflict"] = self.conflict(r["level_conflict_id"]) if r.get("level_conflict_id") else None
+            bb = _j(r.get("deadline_by_booth")) if r.get("deadline_by_booth") else None
+            r["deadline_by_booth"] = {b: self.fact(fid) for b, fid in bb.items()} if isinstance(bb, dict) else None
         return rows
 
     def fact(self, fact_id):
@@ -150,8 +152,12 @@ class KnowledgeDB:
         return out
 
     # ---------- 서식·참고 ----------
-    def forms(self, event_scope=None):
-        rows = self.q("SELECT * FROM forms" + (" WHERE event_scope IN (?, 'coex')" if event_scope else "") + " ORDER BY event_scope, form_id",
+    def forms(self, event_scope=None, include_duplicates=False):
+        """서식 목록. 같은 서식이 두 경로로 수집된 중복(duplicate_of)은 기본으로 뺀다."""
+        where = [] if include_duplicates else ["duplicate_of IS NULL"]
+        if event_scope:
+            where.append("event_scope IN (?, 'coex')")
+        rows = self.q("SELECT * FROM forms" + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY event_scope, form_id",
                       *([event_scope] if event_scope else []))
         for r in rows:
             r["fields"] = _j(r["fields"])
