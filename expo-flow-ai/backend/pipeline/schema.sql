@@ -170,7 +170,8 @@ CREATE TABLE forms (
   file_sha256 TEXT,
   source_url  TEXT,
   posted      TEXT,
-  note        TEXT
+  note        TEXT,
+  duplicate_of TEXT                         -- 같은 서식이 두 경로(웹 목록·공유 파일)로 수집된 경우 대표 서식의 form_id. NULL이면 대표
 );
 
 -- 참고 표

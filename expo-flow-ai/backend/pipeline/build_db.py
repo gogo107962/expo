@@ -897,6 +897,35 @@ class Build:
                          file_name=None, file_sha256=None, source_url=row["source_url"], posted=None,
                          note="정제본 문서로 적재됨(documents 참조)" + (" · 기재 항목은 원문 '라벨:' 줄에서 자동 추출(검토 전)" if fields else ""))
 
+        self._dedupe_forms()
+
+    def _dedupe_forms(self):
+        """같은 서식이 '코엑스 BUSINESS 웹 목록'과 '팀 공유 파일' 두 경로로 들어온 것을 하나로 묶는다(지우지 않고 duplicate_of로 표시).
+        이름에서 공백·기호·숫자와 '양식/코엑스/전문전시장/작업신고' 같은 꾸밈말을 뺀 것이 같으면 같은 서식으로 본다.
+        대표 = 기재 항목·파일이 있는 쪽. 웹 목록의 URL·게시일은 대표에 옮겨 적는다."""
+        def key(name):
+            k = re.sub(r"[^가-힣A-Za-z]", "", name or "")
+            return re.sub(r"양식|코엑스|전문전시장|작업신고|서식", "", k)
+        groups = defaultdict(list)
+        for f in self.rows["forms"]:
+            f.setdefault("duplicate_of", None)
+            if f["event_scope"] == "coex":
+                groups[key(f["name"])].append(f)
+        self.form_dups = 0
+        for k, fs in groups.items():
+            if len(fs) < 2 or not k:
+                continue
+            fs.sort(key=lambda f: (0 if f.get("fields") else 1, 0 if f.get("file_sha256") else 1, f["form_id"]))
+            main = fs[0]
+            for d in fs[1:]:
+                d["duplicate_of"] = main["form_id"]
+                self.form_dups += 1
+                if not main.get("source_url") and d.get("source_url"):
+                    main["source_url"] = d["source_url"]
+                if not main.get("posted") and d.get("posted"):
+                    main["posted"] = d["posted"]
+            main["note"] = (main.get("note") or "") + f" · 같은 서식 {len(fs) - 1}건을 묶음(웹 목록·공유 파일)"
+
     # ------------------------------------------------------------ 11. eval
     def load_eval(self):
         files = [("dev", "questions.json"), ("holdout", "holdout.json")]
