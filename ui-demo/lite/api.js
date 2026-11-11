@@ -92,6 +92,8 @@
         if (ls[0] === '덧붙임') { html += '<div class="ans-more"><div class="ans-more-h">덧붙임 <span class="tag">AI 정리</span></div>' + lines2html(ls.slice(1)) + '</div>'; return; }
         if (ls[0] === '함께 확인할 내용') { html += '<div class="ans-more"><div class="ans-more-h">함께 확인할 내용</div>' + lines2html(ls.slice(1)) + '</div>'; return; }
         if (ls[0] === '문서에서 찾은 관련 내용') { html += '<details class="ans-more"><summary class="ans-more-h">문서에서 찾은 관련 내용 ' + (ls.length - 1) + '건</summary>' + lines2html(ls.slice(1)) + '</details>'; return; }
+        /* 구어체 질문 구제(서버 direct_kind = related): 답이라고 확정하지 않은 '관련 문서 내용' — 안내문은 작게, 내용은 목록으로 */
+        if (first && r.direct_kind === 'related') { html += '<p class="muted" style="font-size:12.5px">' + API.esc(ls[0]) + '</p><div class="ans-more"><div class="ans-more-h">관련 문서 내용 <span class="tag n">답 확정 아님</span></div>' + lines2html(ls.slice(1)) + '</div>'; first = false; return; }
         if (first && holdKind !== 'none') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }
         html += lines2html(ls); first = false;
       });
@@ -115,7 +117,7 @@
       }
       var applied = (r.applied_conditions || []).map(API.condLabel);
       var follow = holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', 'Library 열기'];
-      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, srv: true, applied: applied };
+      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, kind: r.direct_kind, srv: true, applied: applied };
     },
 
     /* 서버 점검 결과(items) → 데모 할 일 형식. 마감이 충돌이면 due를 비우고 badge로 표시한다(날짜를 고르지 않는다). */

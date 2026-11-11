@@ -305,7 +305,10 @@ class Service:
             res["answer"] += "\n\n⚠ 관련 항목의 값이 공식 문서마다 다릅니다. 임의로 고르지 않으니 아래 출처를 보고 사무국에 확인하세요."
         ctx = res.pop("_ctx", [])
         if res["status"] != "확인 필요":
-            self._structured_direct(res, question, event_id, ev, cond, topic_conf)
+            if res.get("tier") != "relaxed":      # 구어체 구제(느슨한 판정)로 찾은 것은 '관련 문서 내용'으로만 보여준다 — 규칙·사실값 머리말을 붙이지 않는다
+                self._structured_direct(res, question, event_id, ev, cond, topic_conf)
+            else:
+                res["direct_kind"] = "related"
             if llm.enabled() and ctx:
                 self._llm_compose(res, question, ev, ctx, applied)
         if res["status"] == "확인 필요" and record:

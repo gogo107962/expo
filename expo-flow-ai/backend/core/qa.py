@@ -9,8 +9,8 @@
 import os
 import re
 
-from . import compose
-from .text import split_sentences, tokenize
+from . import compose, glossary
+from .text import SYNONYMS, split_sentences, tokenize
 
 STOP = {"어떻게", "무엇", "뭐", "되나요", "하나요", "있나요", "인가요", "알려", "주세요", "해야", "하나",
         "어디", "언제", "얼마", "까지", "우리", "저희", "회사", "제가", "어떤", "무슨", "어느", "무엇인가요", "가능한가요", "부스", "신청", "전시", "참가", "업체", "필요", "경우", "되는", "하는",
@@ -22,11 +22,18 @@ _COLLOQ_TAIL = ("이랑", "랑", "하고", "한테", "이요", "인데", "는데
 MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "15.0"))        # 청크가 1,000자로 커져 점수대가 올라감(2026-11-09 재조정)
 MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))  # 상위 2개 청크 기준
 DIRECT_MIN = float(os.environ.get("QA_DIRECT_MIN", "0.5"))   # 이 점수 미만이면 '직접 답'이라 하지 않고 '가장 가까운 내용'으로 보여준다
+RELAXED = os.environ.get("QA_RELAXED", "on").lower() not in ("off", "0", "false", "no")   # 구어체 질문 구제(느슨한 판정) — 임베딩이 켜져 있을 때만 동작
+SEM_CONFIRM_RANK = int(os.environ.get("QA_SEM_CONFIRM_RANK", "200"))   # 느슨한 판정으로 고른 청크가 임베딩 순위에서 이보다 뒤면 보류(검색 대상 약 1,000개 중)
 NEAR_MIN_SEM = float(os.environ.get("QA_NEAR_MIN_SEM", "0.83"))   # 보류한 질문에 '참고로 볼 만한 문서'를 붙이는 코사인 문턱(표시용)
 MIN_COVERAGE_TOP1 = float(os.environ.get("QA_MIN_COVERAGE_TOP1", "0.4"))  # 1위 청크만으로도 핵심어 40%는 있어야 답한다
 
 
-def _content_words(q):
+_JOSA1 = set("은는이가을를에의도와과로만")
+
+
+def _content_words(q, known=None):
+    """질문의 핵심어(주로 명사). known(낱말)→문서에 있는가 를 주면, 문서에 없는 낱말 중 서술어("깔아", "맡겨도")·부사("갑자기")·
+    한 글자 명사+조사("불에", "돈이")는 핵심어에서 뺀다 — 이런 말이 문서에 없다고 답을 보류할 이유는 아니다."""
     words = [w for w in re.findall(r"[가-힣a-zA-Z0-9]+", q)]
     out = []
     for w in words:
@@ -34,26 +41,44 @@ def _content_words(q):
             if len(w) > len(tail) + 1 and w.endswith(tail):
                 w = w[: -len(tail)]
                 break
-        if w in STOP:
+        if w in STOP or (known and w in glossary.FUNCTION_WORDS):
             continue
+        if known:
+            noun = glossary.hada_noun(w, known)        # '등록하는' → '등록'
+            if noun:
+                w = noun
         t = tokenize(w)
-        if t and t[0] not in STOP and len(t[0]) >= 2:
-            out.append(t[0])
+        if not (t and t[0] not in STOP and len(t[0]) >= 2):
+            continue
+        base = t[0]
+        if known and base in glossary.FUNCTION_WORDS:
+            continue
+        if known:
+            if glossary.is_alias(w) or glossary.is_alias(base):
+                continue                               # 구어 낱말("명찰")은 그것이 가리키는 문서 용어("출입증")로 대신 센다(_coverage의 groups)
+            if not known(base) and not SYNONYMS.get(base) and not SYNONYMS.get(w):
+                if glossary.is_predicate(w) or (len(w) == 2 and w[1] in _JOSA1 and w[0] in glossary.ONE_CHAR_NOUNS):
+                    continue                           # '불이'·'돈을' = 한 글자 명사 + 조사(아래 _missing_terms가 따로 본다). '주가'·'대가'는 명사 하나로 남긴다
+        out.append(base)
     return out
 
 
-def _coverage(question, text):
-    cw = _content_words(question)
-    if not cw:
+def _coverage(question, text, known=None, groups=()):
+    """핵심어 중 본문에 있는 비율. groups = 구어 표현이 가리키는 문서 용어 묶음(glossary.groups) — 묶음 하나를 핵심어 하나로 세고,
+    묶음 안의 용어 중 하나라도 본문에 있으면 맞은 것으로 본다(맞는 문서면 있고, 엉뚱한 문서면 없어서 점수가 내려간다)."""
+    cw = _content_words(question, known)
+    total = len(cw) + len(groups)
+    if not total:
         return 0.0
     tt = set(tokenize(text, expand=False))
-    hit = 0
-    for w in cw:
+
+    def has(w):
         syn = set(tokenize(w, expand=True))
         bigrams = {w[i:i + 2] for i in range(len(w) - 1)} or {w}
-        if w in tt or (syn & tt) or (len(bigrams & tt) >= max(1, len(bigrams) // 2)):
-            hit += 1
-    return hit / len(cw)
+        return w in tt or bool(syn & tt) or (len(bigrams & tt) >= max(1, len(bigrams) // 2))
+
+    hit = sum(1 for w in cw if has(w)) + sum(1 for g in groups if any(has(t) for t in g))
+    return hit / total
 
 
 _VERBISH = ("는", "은", "던", "요", "까", "나", "도", "면", "고", "서", "게", "지", "니", "려", "데", "해", "줘", "죠", "어", "야", "돼", "됨", "됐", "함")
@@ -65,14 +90,23 @@ def _ends_with_rieul(w):
     return "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 == 8
 
 
-def _missing_terms(index, question, event_id=None):
+def _missing_terms(index, question, event_id=None, relaxed=False):
     """질문의 핵심 명사 중 (선택한 행사 + 코엑스 공통) 문서에 어절로 한 번도 나오지 않는 단어.
     - '점심'처럼 어디에도 없는 단어 → ('점심', None)
     - '푸드위크'처럼 다른 행사 자료에만 있는 단어 → ('푸드위크', '다른 행사')
     이런 단어가 있으면 비슷한 단어만 걸린 것이므로 답하지 않는다.
     어절 단위로 세므로 '비자'가 '소비자'의 조각으로 잡히지 않는다."""
     missing = []
-    for w in _content_words(question):
+    if relaxed:
+        # 한 글자 명사 + 조사('밥은', '술을'): 핵심어 계산에서는 빠지지만, 문서에도 없고 사전에도 없는 말이면 '없는 주제'다
+        sp = glossary.spans(question)
+        for m in re.finditer(r"(?<![가-힣])([가-힣])(은|는|이|가|을|를|도|만|이랑|랑)(?![가-힣])", question):
+            x = m.group(1)
+            if x not in glossary.ONE_CHAR_NOUNS or SYNONYMS.get(x) or glossary.is_alias(x) or any(a <= m.start() < b for a, b in sp):
+                continue
+            if not index.word_df(x, event_id):
+                missing.append((x, None))
+    for w in _content_words(question, index.word_df if relaxed else None):
         if w.endswith(_VERBISH) or len(w) < 2 or _ends_with_rieul(w):
             continue
         own = index.word_df(w, event_id, include_platform=False) if event_id else index.word_df(w)
@@ -181,9 +215,25 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         return {"status": "확인 필요", "mode": "none",
                 "answer": f"'{venue}'은(는) 이 서비스가 담고 있는 코엑스 행사·코엑스 전시장 규정 범위 밖입니다. 해당 전시장 또는 그 행사 사무국 자료를 확인하세요.",
                 "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "다른 전시장"}, "candidates": []}
-    # 검색은 두 번: (1) 키워드(BM25)만 — '답할 근거가 있는가'는 이것으로만 판정한다. (2) 하이브리드(BM25 + 임베딩) — 답에 쓸 청크 순서.
-    # 임베딩 유사도는 답이 없는 질문에서도 높게 나와(실측: 보류해야 할 질문 0.77~0.88, 답할 질문 0.80~0.94로 겹침) 보류 판정에는 쓰지 않는다.
-    # → 임베딩을 켜도 '답한다/보류한다'는 켜기 전과 똑같고, 달라지는 것은 어느 청크를 먼저 보여주느냐뿐이다.
+    # 판정은 두 단계다.
+    #  엄격(strict): 키워드(BM25) 검색 결과에 질문의 모든 핵심어(서술어 포함)를 맞춰 본다 — 2026-11-10까지의 판정 그대로. 통과하면 '직접 답'을 만든다.
+    #  느슨(relaxed): 엄격에서 떨어진 구어체 질문 구제. 구어 사전으로 문서 용어를 잇고(glossary), 문서에 없는 서술어·부사는 핵심어에서 뺀 뒤 다시 본다.
+    #    통과해도 '직접 답'이라고 하지 않고 '관련 문서 내용'으로만 보여준다(추출형은 말이 다른 질문에서 엉뚱한 문장을 고르는 일이 잦다 — 2026-11-11 실측).
+    #    임베딩이 켜져 있을 때만 쓰고, 고른 청크가 임베딩 순위에서 너무 멀면(SEM_CONFIRM_RANK) 보류한다.
+    # 임베딩 유사도 값 자체는 답이 없는 질문에서도 높게 나와(0.77~0.88 vs 0.80~0.94) 판정 문턱으로 쓰지 않는다.
+    def gate(lex, relaxed):
+        top = lex[0] if lex else None
+        known = index.word_df if relaxed else None
+        extra = glossary.groups(question) if relaxed else []
+        cov = _coverage(question, " ".join(h["text"] for h in lex[:2]), known, extra) if lex else 0.0
+        cov1 = _coverage(question, top["text"], known, extra) if top else 0.0
+        miss = _missing_terms(index, question, event_id, relaxed)
+        # 핵심어가 하나뿐인 짧은 질문('AED는 어디 있어?')은 검색 점수 자체가 낮게 나온다 → 그 한 낱말이 1위 청크에 있으면 문턱을 절반으로
+        one_word = len(set(_content_words(question, known))) + len(extra) <= 1
+        min_score = MIN_SCORE * 0.5 if (one_word and cov1 >= 1.0) else MIN_SCORE
+        ok = bool(top) and top["score"] >= min_score and cov >= MIN_COVERAGE and cov1 >= MIN_COVERAGE_TOP1 and not miss
+        return ok, cov, cov1, miss
+
     lex = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=False)
     hits = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=hybrid)
     retrieval = hits[0].get("retrieval", "bm25") if hits else "bm25"
@@ -195,16 +245,20 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         if any(a in question for a in t["aliases"]):
             related.extend(c for c in conflicts if c["topic"] == t["name"])
 
+    grounded, coverage, coverage1, missing = gate(lex, False)
     top = lex[0] if lex else None
-    coverage = _coverage(question, " ".join(h["text"] for h in lex[:2])) if lex else 0.0
-    coverage1 = _coverage(question, top["text"]) if top else 0.0
-    missing = _missing_terms(index, question, event_id)
-    # 핵심어가 하나뿐인 짧은 질문('AED는 어디 있어?')은 검색 점수 자체가 낮게 나온다 → 그 한 낱말이 1위 청크에 있으면 문턱을 절반으로
-    one_word = len(_content_words(question)) <= 1
-    min_score = MIN_SCORE * 0.5 if (one_word and coverage1 >= 1.0) else MIN_SCORE
-    grounded = bool(top) and top["score"] >= min_score and coverage >= MIN_COVERAGE and coverage1 >= MIN_COVERAGE_TOP1 and not missing
+    tier = "strict" if grounded else None
+    if not grounded and retrieval == "hybrid" and RELAXED:
+        lex2 = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=False, expand=True)
+        ok2, cov2, cov12, miss2 = gate(lex2, True)
+        missing = miss2          # 보류 안내문에는 서술어("깔아")가 아니라 진짜 없는 명사만 보여준다
+        if ok2:
+            grounded, coverage, coverage1, tier = True, cov2, cov12, "relaxed"
+            top = lex2[0]
+            hits = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=hybrid, expand=True)
 
-    if not grounded:
+    def hold(reason=None):
+        """보류 답(근거 부족): 지어내지 않고 사무국 질문함으로."""
         other = [w for w, kind in missing if kind == "다른 행사"]
         none_ = [w for w, kind in missing if kind is None]
         why = ""
@@ -217,12 +271,16 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
                           + ". 추측해서 답하지 않고 사무국 질문함에 전달합니다.",
                 "evidence": [], "citations": [], "conflicts": related,
                 "debug": {"top_score": top["score"] if top else 0, "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "missing": missing,
-                          "retrieval": retrieval},
+                          "retrieval": retrieval, "tier": tier, "held_because": reason},
                 # 답은 아니지만 가장 가까운 문서(화면에 '참고로 볼 문서'로만 보여준다). 다른 행사 낱말이 낀 질문에는 붙이지 않는다(이 행사 문서를 답처럼 보이게 하지 않으려고).
                 "candidates": [] if other else [_cite(h) | {"score": h["score"]} | ({"sem": h["sem"]} if "sem" in h else {}) for h in hits[:3]],
                 # 화면에 '참고로 볼 만한 문서'로 보여줄 것: 임베딩 검색일 때만, 질문과 뜻이 어느 정도 가까운 것만(날씨·주식 같은 무관한 질문에 문서를 들이밀지 않으려고).
                 # 0.83은 표시용 문턱일 뿐 정답 판정이 아니다(무관한 질문 0.77~0.82, 말만 바꾼 질문 0.80~0.89로 겹친다).
                 "near": [] if other else [_cite(h) | {"sem": h["sem"]} for h in hits[:3] if h.get("sem", 0) >= NEAR_MIN_SEM]}
+
+
+    if not grounded:
+        return hold()
 
     used = hits[:3]
     # 수치를 묻는데 상위 3개에 수치 문장이 없으면, 4~5위 중 수치가 있는 청크(가격표 등)를 끌어올린다
@@ -235,7 +293,8 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     # 답 먼저: 질문 유형에 맞는 문장·표 행·FAQ 답을 맨 위에 올리고, 나머지는 '함께 볼 내용'으로 붙인다(문장은 원문 그대로).
     # 답 문장은 검색 상위 5개 청크에서 고르고, 출처 번호는 실제로 인용한 청크부터 매긴다
     pool = used + [h for h in hits[:5] if h not in used]
-    intent, picked = compose.pick(question, pool, index, event_id)
+    q_pick = question + (" " + " ".join(glossary.expand(question)) if tier == "relaxed" else "")   # 느슨 단계: 문서 용어를 붙여 관련 문장을 고른다
+    intent, picked = compose.pick(q_pick, pool, index, event_id)
     citations, seen = [], {}
     for c in [c for _, c, _ in picked] + used:
         key = (c["doc_id"], c["page"])
@@ -246,9 +305,13 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     def num(c):
         return seen.get((c["doc_id"], c["page"]), 1)
 
+    first_chunk = picked[0][1] if picked else (used[0] if used else None)
+    sem = index.semantic_rank(question, first_chunk["id"], event_id) if (tier == "relaxed" and first_chunk) else None
+    if tier == "relaxed" and (sem is None or sem[0] > SEM_CONFIRM_RANK):
+        return hold("키워드로 찾은 청크를 임베딩이 확인해 주지 않음" + (f" (의미 순위 {sem[0]})" if sem else ""))
     evidence = [{"sentence": u["text"], "display": compose.render(u, c, question, intent), "cite": num(c), **_cite(c)} for u, c, _ in picked]
     direct = None
-    if picked and picked[0][2] >= DIRECT_MIN:
+    if picked and picked[0][2] >= DIRECT_MIN and tier != "relaxed":      # 느슨한 판정에서는 '직접 답'이라고 하지 않는다
         direct = evidence[0]["display"]
     if text is None:
         if direct:
@@ -258,7 +321,8 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
             if more:
                 text += "\n\n함께 확인할 내용\n" + "\n".join(f"• {e['display'].replace(chr(10) + '• ', ' / ').replace(chr(10), ' ')} [{e['cite']}]" for e in more)
         elif evidence:
-            text = "질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.\n" + "\n".join(
+            text = ("문서와 표현이 달라 딱 맞는 문장을 확정하지 못했어요. 관련된 공식 문서 내용은 아래와 같아요 — 정확한 내용은 근거 문서를 열어 확인해 주세요.\n"
+                    if tier == "relaxed" else "질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.\n") + "\n".join(
                 f"• {e['display'].replace(chr(10) + '• ', ' / ').replace(chr(10), ' ')} [{e['cite']}]" for e in evidence)
         else:
             text = "관련 문서는 찾았지만 질문에 답하는 문장을 고르지 못했어요. 아래 근거 문서를 열어 확인해 주세요."
@@ -267,7 +331,7 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
 
     status = "사무국 확인 필요" if related else "근거 있음"
     return {"status": status, "mode": mode, "answer": text, "evidence": evidence, "citations": citations,
-            "direct": direct, "intent": intent,
+            "direct": direct, "intent": intent, "tier": tier,
             "_ctx": _ctx([c for _, c, _ in picked] + used, seen),
-            "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "retrieval": retrieval,
+            "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "retrieval": retrieval, "tier": tier, "sem_rank": sem[0] if sem else None, "sem_cos": sem[1] if sem else None,
                                             "pick_score": round(picked[0][2], 2) if picked else 0}}

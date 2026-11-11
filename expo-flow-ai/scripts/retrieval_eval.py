@@ -30,7 +30,7 @@ def load_sets(db):
     pdir = os.path.join(ROOT, "data", "eval", "paraphrase")
     for fn in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
         for s in json.load(open(os.path.join(pdir, fn), encoding="utf-8"))["sets"]:
-            sets.append((f"{s['event_id']} 말바꿈", s["event_id"], s["items"]))
+            sets.append((f"{s['event_id'][:8]} {'홀드아웃' if 'holdout' in fn else '말바꿈'}", s["event_id"], s["items"]))
     return sets
 
 

@@ -116,7 +116,8 @@ def test_hybrid_search_fusion_and_fallback():
 
 
 def test_hybrid_does_not_change_abstain_decision():
-    """임베딩이 켜져도 '답한다/보류한다'는 키워드 판정 그대로다. 달라지는 것은 순서와 '참고로 볼 만한 문서'뿐."""
+    """임베딩 유사도만으로는 보류가 풀리지 않는다(사전에 없는 말로 바꿔 물은 질문·무관한 질문은 임베딩이 켜져도 보류).
+    보류한 질문에는 뜻이 가까운 문서를 '참고로 볼 만한 문서'로만 붙인다. (사전으로 이어지는 구어 질문은 test_relaxed_tier_related_content)"""
     try:
         import numpy  # noqa: F401
     except ImportError:
@@ -178,6 +179,72 @@ def test_embed_load_guards():
         else:
             os.environ["EMBED_MODEL_DIR"] = saved[3]
         embed.reset()
+
+
+# ---------- 구어 사전·질문 정규화·느슨한 판정 (2026-11-11) ----------
+def test_glossary_predicates_and_groups():
+    from backend.core import glossary as g
+    for w in "맡겨도 깔아 깎아 피워도 올리는 끌어오는 바뀌었는데 쓰러졌을 들여온 챙겨 돌려받나요 지으려는데 뜯는 무거운 몰라요 꽂아서 틀어도".split():
+        assert g.is_predicate(w), w
+    for w in "날씨 주식 드론 비자 도시락 점심 알바생 강아지 택시 유니폼 월급 주가 명찰 랜선 가스통 초대권 거래처 외주 대표님".split():
+        assert not g.is_predicate(w), w
+    assert g.groups("목에 거는 명찰은 언제 받아요?") == [["출입증"]]
+    assert ["철거"] in g.groups("마지막 날 부스 뜯는 건 몇 시부터 가능해요?")
+    assert ["정전"] in g.groups("갑자기 전시장 불이 다 꺼지면 어떻게 해요?")
+    assert g.groups("출입증은 언제 어디서 받나요?") == []            # 문서 낱말 그대로인 질문은 건드리지 않는다
+    from backend.core.text import SYNONYMS
+    assert "가스통" not in SYNONYMS and "랜선" not in SYNONYMS         # 사전은 예전 동의어 표에 섞지 않는다(엄격한 판정은 예전 그대로)
+
+
+def test_glossary_terms_exist_in_documents():
+    """사전의 문서 용어(terms)는 실제 문서에 나오는 낱말이어야 한다 — 없는 낱말로 이어 주면 검색이 헛돈다."""
+    try:
+        from backend.core.db import KnowledgeDB
+        from backend.core.index import Index
+        db = KnowledgeDB()
+    except FileNotFoundError:
+        print("skip test_glossary_terms_exist_in_documents (expo.db 없음)"); return
+    from backend.core import glossary as g
+    idx = Index(); idx.add_db_chunks(db.chunks_for_index()); idx.rebuild()
+    bad = [(t, e["terms"]) for e in g.ENTRIES for t in e["terms"] if not idx._df.get((tokenize(t) or [t])[0], 0)]
+    assert not bad, bad
+
+
+def test_relaxed_tier_related_content():
+    """구어체 질문: 엄격 판정에서는 보류, 임베딩이 켜져 있으면 사전으로 이어 '관련 문서 내용'으로 보여준다(직접 답이라고 하지 않는다).
+    임베딩이 꺼져 있거나, 임베딩이 그 청크를 멀다고 하면 보류 그대로."""
+    try:
+        import numpy  # noqa: F401
+    except ImportError:
+        print("skip test_relaxed_tier_related_content (numpy 없음)"); return
+    from backend.core import embed, qa
+    from backend.core.index import passage_text
+    idx = _toy_index()
+    key = {c["doc_id"]: embed.key(passage_text(c)) for c in idx.chunks}
+    vec = {key["d-badge"]: [1, 0, 0], key["d-power"]: [0, 1, 0], key["d-night"]: [0, 0, 1], key["d-other"]: [0.6, 0.6, 0.5]}
+    q = "이름표는 어디서 받아요?"                    # '이름표'는 문서에 없다 → 사전: 출입증
+    off = "드론은 어디서 받아요?"                    # 사전에도 문서에도 없는 명사
+    restore = _fake_embeddings(vec, {q: [1, 0, 0], off: [1, 0, 0]})
+    saved_min, qa.MIN_SCORE = qa.MIN_SCORE, 3.0     # 문서 4개짜리 색인이라 검색 점수가 작다
+    try:
+        assert qa.answer(idx, q, "ev", hybrid=False)["status"] == "확인 필요"        # 임베딩 없이는 예전 그대로 보류
+        r = qa.answer(idx, q, "ev", hybrid=True)
+        assert r["status"] == "근거 있음" and r["tier"] == "relaxed" and r["direct"] is None
+        assert r["citations"][0]["doc_id"] == "d-badge" and "확정하지 못했어요" in r["answer"] and "출입증" in r["answer"]
+        r = qa.answer(idx, off, "ev", hybrid=True)
+        assert r["status"] == "확인 필요" and ("드론", None) in r["debug"]["missing"]
+        strict = qa.answer(idx, "출입증은 어디서 받나요?", "ev", hybrid=True)
+        assert strict["tier"] == "strict" and strict["direct"]                        # 문서 낱말 그대로인 질문은 예전처럼 직접 답
+        # 임베딩이 그 청크를 가리키지 않으면(의미 순위가 멀면) 보류
+        saved_rank, qa.SEM_CONFIRM_RANK = qa.SEM_CONFIRM_RANK, 0
+        try:
+            r = qa.answer(idx, q, "ev", hybrid=True)
+            assert r["status"] == "확인 필요" and "임베딩" in (r["debug"].get("held_because") or "")
+        finally:
+            qa.SEM_CONFIRM_RANK = saved_rank
+    finally:
+        qa.MIN_SCORE = saved_min
+        restore()
 
 
 if __name__ == "__main__":

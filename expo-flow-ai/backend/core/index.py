@@ -10,7 +10,7 @@ import os
 import threading
 from collections import Counter, defaultdict
 
-from . import embed
+from . import embed, glossary
 from .text import word_tokens, normalize, split_sentences, tokenize
 
 CHUNK_CHARS = 350
@@ -199,11 +199,16 @@ class Index:
 
     # ---------- 검색 ----------
     def search(self, query: str, event_id: str = None, k: int = 5, include_platform: bool = True,
-               include_archive: bool = False, content_types: set = None, hybrid: bool = None) -> list:
+               include_archive: bool = False, content_types: set = None, hybrid: bool = None, expand: bool = False) -> list:
         """상위 k개 청크. 각 항목의 score = BM25 점수(키워드가 하나도 안 걸리면 0), sem = 질문과의 코사인(임베딩을 쓸 때만),
-        retrieval = 'hybrid' | 'bm25'. hybrid=None이면 임베딩을 쓸 수 있을 때 자동으로 켠다."""
+        retrieval = 'hybrid' | 'bm25'. hybrid=None이면 임베딩을 쓸 수 있을 때 자동으로 켠다.
+        expand=True면 구어 표현 사전(glossary)의 여러-낱말 표현도 문서 용어로 바꿔 검색어에 보탠다(구어체 질문 구제용 — 기본은 끔)."""
         base = tokenize(query)
         q = tokenize(query, expand=True)
+        for term in (glossary.expand(query) if expand else []):   # expand=True: 여러 낱말에 걸친 구어 표현("불이 다 꺼지면")이 가리키는 문서 용어("정전")를 검색어에 보탠다
+            t = tokenize(term)
+            q.extend(t)
+            base = base + t                           # 동의어(절반 무게)와 달리 온전한 무게로
         if not self.chunks:
             return []
         qtf = Counter(q)
@@ -269,6 +274,20 @@ class Index:
             item["retrieval"] = mode
             out.append(item)
         return out
+
+    def semantic_rank(self, query: str, chunk_id: str, event_id: str = None, include_platform: bool = True):
+        """이 청크가 질문과 뜻으로 몇 번째로 가까운가 → (순위, 코사인). 임베딩을 못 쓰거나 벡터가 없는 청크면 None.
+        키워드로 찾은 청크를 임베딩이 '맞다'고 확인해 주는지 볼 때 쓴다(qa의 느슨한 판정)."""
+        allowed = ({event_id} | ({PLATFORM_EVENT} if include_platform else set())) if event_id else None
+        eligible = [i for i, c in enumerate(self.chunks) if c.get("searchable", True) and (allowed is None or c["event_id"] in allowed)]
+        sims = self._semantic(query, eligible)
+        if not sims:
+            return None
+        me = next((i for i in eligible if self.chunks[i]["id"] == chunk_id), None)
+        if me is None or me not in sims:
+            return None
+        v = sims[me]
+        return 1 + sum(1 for x in sims.values() if x > v), round(float(v), 4)
 
     def _semantic(self, query, eligible):
         """질문과 각 청크의 코사인 {청크 번호: 값}. 임베딩을 못 쓰면 None(→ BM25만)."""
