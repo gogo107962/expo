@@ -313,6 +313,13 @@ class Service:
                     res["answer"] = qa.related_lead(question) + "\n" + rest
                     res["tier"] = "relaxed"
                     self._related_structured(res, question, event_id, ev, cond)
+                elif res.get("direct_kind") == "quote" and glossary.expand(question):
+                    # 문서 문장을 직접 답으로 골랐지만, 사전이 이어 준 용어("나머지 참가비" → 잔금)로 보면 검수된 규칙·사실값이 있는 경우:
+                    # 검색 순위에 따라 달라지는 문장보다 검수된 값을 앞에 둔다(배포본 실측: 이 질문에 조기신청·일반신청 마감 문장이 직접 답으로 나갔다).
+                    alt = {**res, "conflicts": list(res["conflicts"]), "answer": qa.related_lead(question) + "\n" + res["answer"], "tier": "relaxed"}
+                    self._related_structured(alt, question, event_id, ev, cond)
+                    if alt.get("related_head") in ("rule", "fact"):
+                        res.clear(); res.update(alt)
             else:
                 self._related_structured(res, question, event_id, ev, cond)
             if llm.enabled() and ctx:

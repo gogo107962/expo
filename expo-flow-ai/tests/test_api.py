@@ -137,6 +137,34 @@ def test_past_deadline_note_and_memo_filter():
     assert compose._MARK.sub("", "기업명 또는 사업자번호로 조회 (원본 화면 확인)") == "기업명 또는 사업자번호로 조회"
 
 
+def test_colloquial_question_prefers_verified_rule_over_quote():
+    """구어 질문("나머지 참가비" → 잔금)에서 주제가 다른 문장이 직접 답으로 뽑혀도, 검수된 규칙 값이 있으면 그것을 앞에 둔다.
+    (배포본에서 검색 순위가 달라져 '조기신청·일반신청 마감' 문장이 답으로 나간 일을 재현)"""
+    svc = devserver.svc
+    q = "나머지 참가비는 며칠까지 입금하면 돼요?"
+    faq = [c for c in svc.index.chunks if c.get("event_id") == "sourcing2026" and "참가 안내 페이지를 참고해 주세요" in c["text"] and c.get("searchable", True)]
+    assert faq, "FAQ 청크가 있어야 재현할 수 있다"
+    orig = svc.index.search
+
+    def patched(query, *a, **k):
+        hits = orig(query, *a, **k)
+        if query.startswith(q) and hits and not k.get("expand"):
+            ids = {h["id"] for h in hits}
+            hits = hits[:1] + [dict(c, score=hits[0]["score"] * 0.9) for c in faq if c["id"] not in ids][:1] + hits[1:]
+        return hits
+
+    svc.index.search = patched
+    try:
+        r = svc.ask(q, "sourcing2026", record=False)
+    finally:
+        svc.index.search = orig
+    assert r["status"] != "확인 필요"
+    head = r["answer"].split("\n\n문서에서 찾은 관련 내용")[0]
+    assert "잔금" in head and "10.23" in head and "10.30" in head, head       # 검수된 잔금 규칙(문서마다 다른 마감)이 머리에
+    assert "8월 7일" not in head                                              # 조기신청 마감이 답 머리에 오지 않는다
+    assert r["direct_kind"] == "related" and r["direct"] is None             # '확정 답'으로 내지 않는다
+
+
 def test_llm_compose_guards():
     """LLM 경로(가짜 응답으로): 검사 통과 답만 쓰고, 근거에 없는 숫자·출처 번호 없음·'근거부족'이면 추출형으로 돌아간다. 규칙 답은 그대로 두고 덧붙임만."""
     from backend.core import llm
