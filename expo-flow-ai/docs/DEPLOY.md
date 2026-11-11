@@ -85,6 +85,8 @@ Render 대시보드 → 서비스 → **Environment**에서 확인·변경한다
 
 - **확인**: `https://expo-flow-ai.onrender.com/api/health` → `"search": "hybrid (키워드 + 임베딩)"`이면 켜진 것. `"bm25 …"`이면 꺼져 있거나 못 쓰는 상태이고 이유가 `embeddings.error`에 나온다(그래도 서비스는 키워드 검색으로 정상 동작).
 - **끄기**: Render 대시보드 → `expo-flow-ai` → **Environment** → `EMBEDDINGS` 값을 `off`로 바꾸고 저장(자동 재배포). 사이트가 자주 멈추거나 느리면 먼저 이것부터 끈다.
+- **로컬과 답이 조금 다를 수 있다**: 배포 서버의 CPU가 개발 PC와 달라 임베딩 값이 조금 다르다(`/api/health` → `embeddings.probe_cos` 0.9943). 평가 110문항 중 1문항이 로컬과 다르게 나온다. 배포본 수치가 필요하면 배포 사이트에 직접 질문을 보내 잰다([`EMBEDDING.md`](EMBEDDING.md) "배포본 실측").
+- 빌드 때 문서 벡터를 서버에서 전부 다시 만드는 옵션(`EMBED_REBUILD_BELOW=0.9995`)은 **켜지 않는다**: 빌드가 약 19분 걸리고 효과가 없었다.
 - 메모리: 모델을 올리면 서버 전체가 약 290MB를 쓴다(로컬 실측, 무료 한도 512MB). 여유가 모자라면 서버가 스스로 임베딩을 끈다.
 
 ## 무료 플랜의 한계 (알고 쓰기)
