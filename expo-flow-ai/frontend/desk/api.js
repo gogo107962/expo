@@ -26,7 +26,7 @@
 
     ask: function (q, conditions) {
       var cond = {}; Object.keys(conditions || {}).forEach(function (k) { if (conditions[k] != null && conditions[k] !== '') cond[k] = conditions[k]; });
-      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null });
+      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null, today: (window.DEMO || {}).today || null });
     },
     condLabel: function (a) { var v = a.value === true ? '예' : a.value === false ? '아니오' : a.value; return a.label + ' ' + v + (a.key === 'power_kw' ? 'kW' : ''); },
     judge: function (conditions, today) { return API.post('/api/judge', { event_id: API.event, conditions: conditions || {}, today: today || null }); },

@@ -64,7 +64,7 @@ ROUTES = [
     ("GET", r"/api/questions", lambda s, g, q, b: s.questions(q.get("status"))),
     ("GET", r"/api/questions/(\d+)/draft", lambda s, g, q, b: s.draft_answer(int(g[0]))),
     ("GET", r"/api/notices", lambda s, g, q, b: s.notices(q.get("event_id"))),
-    ("POST", r"/api/ask", lambda s, g, q, b: (_need(b, "question", "event_id"), s.ask(b["question"], b["event_id"], include_archive=bool(b.get("include_archive")), session=b.get("session"), conditions=b.get("conditions")))[1]),
+    ("POST", r"/api/ask", lambda s, g, q, b: (_need(b, "question", "event_id"), s.ask(b["question"], b["event_id"], include_archive=bool(b.get("include_archive")), session=b.get("session"), conditions=b.get("conditions"), today=b.get("today")))[1]),
     ("POST", r"/api/ask_log/(\d+)/feedback", lambda s, g, q, b: (_need(b, "feedback"), s.feedback(int(g[0]), b["feedback"], b.get("note")))[1]),
     ("GET", r"/api/ask_log", lambda s, g, q, b: s.ask_log(q.get("event_id"), q.get("limit", 200))),
     ("POST", r"/api/judge", lambda s, g, q, b: (_need(b, "event_id"), s.judge(b["event_id"], b.get("conditions"), b.get("plan_text"), b.get("today")))[1]),

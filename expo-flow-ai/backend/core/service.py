@@ -255,7 +255,7 @@ class Service:
         return self._conf_cache[event_id]
 
     # ----- 참가기업 -----
-    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None):
+    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None, today=None):
         """③ 근거 질의응답. conditions(참가 조건)가 오면 (1) 부스 유형을 검색어에 보태고 (2) 질문이 가리키는 제출 항목의
         조건별 판정을 함께 돌려준다(applied_conditions·related_items). 조건이 없으면 조건 없이 답하고 그 사실을 표시한다."""
         import time
@@ -317,6 +317,8 @@ class Service:
                 self._related_structured(res, question, event_id, ev, cond)
             if llm.enabled() and ctx:
                 self._llm_compose(res, question, ev, ctx, applied)
+        if res["status"] != "확인 필요":
+            self._mark_past_dates(res, question, ev, self._today(today))
         if res["status"] == "확인 필요" and record:
             res["question_id"] = self.store.add_question(event_id, question)
         res["elapsed_ms"] = int((time.time() - t0) * 1000)
@@ -445,6 +447,44 @@ class Service:
             res["direct_kind"] = "fact" if head.startswith("공식 자료에 적힌") else "rule" if "※" in head else "conflict"
         else:
             res["direct_kind"] = "quote" if res.get("direct") else None
+
+    _DEADLINE_Q = re.compile(r"마감|기한|까지|납부|제출 ?기간|신청 ?기간")
+    _DATE_PATS = [re.compile(r"(?<!\d)(20\d\d)\s?[-./]\s?(\d{1,2})\s?[-./]\s?(\d{1,2})(?!\d)"),          # 2026-10-23, 2026. 10. 30.
+                  re.compile(r"(?<!\d)()(\d{1,2})월\s?(\d{1,2})일"),                                    # 10월 23일
+                  re.compile(r"(?<![\d.\-/])()(\d{1,2})[./](\d{1,2})(?![\d./]|\s?(?:m|M|㎡|kw|kW|KW|%|원|만|배|점|톤|t\b))")]   # 10.23, 10/31
+
+    def _mark_past_dates(self, res, question, ev, today):
+        """마감·기한을 묻는 질문의 답 머리에 기준일보다 앞선 날짜가 있으면 '이미 지난 날짜'라고 덧붙인다.
+        기준일 = 화면이 보낸 today(데모 화면 기준일) 없으면 오늘. 기간의 시작일('2026-02-13 ~')은 세지 않는다. 날짜 값은 바꾸지 않는다."""
+        ans = res.get("answer") or ""
+        head = re.split(r"\n\n(?:함께 확인할 내용|문서에서 찾은 관련 내용|덧붙임|⚠)", ans)[0]
+        if not (self._DEADLINE_Q.search(question) or "마감" in head):
+            return
+        ref = date.fromisoformat(today) if today else date.today()
+        try:
+            year = int(str(ev.get("period_start") or ev.get("year") or ref.year)[:4])
+        except ValueError:
+            year = ref.year
+        past, spans = [], []
+        for pat in self._DATE_PATS:
+            for m in pat.finditer(head):
+                if any(a <= m.start() < b for a, b in spans):
+                    continue
+                spans.append(m.span())
+                if re.match(r"\s*[)\]]?\s*(?:\([^)]{1,4}\))?\s*(?:\d{1,2}:\d{2})?\s*[~∼-]\s*\d", head[m.end():m.end() + 16]):
+                    continue                              # 기간의 시작일
+                try:
+                    d = date(int(m.group(1) or year), int(m.group(2)), int(m.group(3)))
+                except ValueError:
+                    continue
+                label = f"{d.month}월 {d.day}일"
+                if d < ref and label not in past:
+                    past.append(label)
+        if not past:
+            return
+        note = f"\n※ 기준일({ref.month}월 {ref.day}일)로 보면 {', '.join(past)}은 이미 지난 날짜예요. 지금도 접수·수정이 되는지는 사무국에 확인하세요."
+        res["answer"] = head + note + ans[len(head):]
+        res["past_dates"] = past
 
     def _related_structured(self, res, question, event_id, ev, cond):
         """구어체 질문(느슨한 판정): 사전이 이어 준 문서 용어를 붙인 질문으로 규칙 판정·검수된 사실값·'문서마다 다른 값'을 찾아 관련 내용 맨 위에 올린다.

@@ -77,6 +77,7 @@ class AskIn(BaseModel):
     include_archive: bool = Field(False, description="지난 회차·검색 제외 문서까지 포함")
     session: str | None = Field(None, description="화면이 만든 세션 식별자(실험 참가자 구분용, 개인정보 아님)")
     conditions: dict | None = Field(None, description="참가 조건({조건키: 값}). 주면 부스 유형을 검색에 반영하고 관련 항목의 판정을 함께 돌려준다")
+    today: str | None = Field(None, description="기준일(YYYY-MM-DD). 마감 답에 '이미 지난 날짜' 표시를 붙일 때 쓴다. 없으면 서버의 오늘")
 
 
 class TodoIn(BaseModel):
@@ -209,7 +210,7 @@ def facts(event_id: Optional[str] = None, q: Optional[str] = None, kind: Optiona
 # ---------- 참가기업 ----------
 @app.post("/api/ask", tags=["참가기업"])
 def ask(body: AskIn):
-    return svc.ask(body.question, body.event_id, include_archive=body.include_archive, session=body.session, conditions=body.conditions)
+    return svc.ask(body.question, body.event_id, include_archive=body.include_archive, session=body.session, conditions=body.conditions, today=body.today)
 
 
 @app.post("/api/ask_log/{log_id}/feedback", tags=["참가기업"])

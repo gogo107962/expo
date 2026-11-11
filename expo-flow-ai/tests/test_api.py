@@ -117,6 +117,26 @@ def test_evidence_is_verbatim():
     assert "10:00~18:30" in r["answer"].split("\n")[0]
 
 
+def test_past_deadline_note_and_memo_filter():
+    """마감을 묻는 답에 기준일보다 앞선 날짜가 있으면 '이미 지난 날짜'라고 덧붙인다(값은 그대로). 수집자 메모는 답 문장이 되지 않는다."""
+    q = {"question": "잔금은 언제까지 납부해야 하나요?", "event_id": "sourcing2026"}
+    st, r = call("POST", "/api/ask", {**q, "today": "2026-11-05"})
+    assert st == 200 and "10월 23일" in r["past_dates"] and "기준일(11월 5일)" in r["answer"] and "10.23 / 10.30" in r["answer"]
+    st, r = call("POST", "/api/ask", {**q, "today": "2026-10-01"})
+    assert st == 200 and not r.get("past_dates") and "이미 지난 날짜" not in r["answer"]
+    st, r = call("POST", "/api/ask", {"question": "조립부스 높이는 얼마인가요?", "event_id": "sourcing2026", "today": "2026-11-05"})
+    assert st == 200 and not r.get("past_dates")                       # 2.44m·3.5m를 날짜로 읽지 않는다
+    st, r = call("POST", "/api/ask", {"question": "관람객 사전등록 기간은 언제인가요?", "event_id": "sourcing2026", "today": "2026-11-05"})
+    assert st == 200 and not r.get("past_dates")                       # 기간(8.3~11.24)의 시작일은 지난 마감이 아니다
+    st, r = call("POST", "/api/ask", {**q, "today": "어제"})
+    assert st == 400
+    from backend.core import compose
+    for memo in ("[검증 메모] C1 면적 2,572m² — 값이 다름.", "세부도면 확인 필요.", "이 문서는 개정 전 내용을 인용한 것으로 추정.", "표의 C1 2,572와 다르다."):
+        assert compose._MEMO.search(memo), memo
+    assert not compose._MEMO.search("출입증은 11월 24일 14시 이후 출입증 발급대에서 교부할 예정입니다.")
+    assert compose._MARK.sub("", "기업명 또는 사업자번호로 조회 (원본 화면 확인)") == "기업명 또는 사업자번호로 조회"
+
+
 def test_llm_compose_guards():
     """LLM 경로(가짜 응답으로): 검사 통과 답만 쓰고, 근거에 없는 숫자·출처 번호 없음·'근거부족'이면 추출형으로 돌아간다. 규칙 답은 그대로 두고 덧붙임만."""
     from backend.core import llm

@@ -38,6 +38,9 @@ INTENTS = [   # (이름, 질문 패턴, 답에 있어야 할 패턴) — 위에�
 ]
 
 _NOTE = re.compile(r"^\(참고\)|추론|대응 관계|보임\b|원본 확인|교정")          # 팀이 붙인 해설·추정 — 공식 문서 문장이 아니다
+# 수집·검수하면서 본문에 적어 둔 메모: 공식 문서 문장이 아니므로 답 후보에서 아예 뺀다(문서에는 남아 있고 Library에서 보인다)
+_MEMO = re.compile(r"\[검증 메모\]|원문 유지\.?$|확인 필요\.$|것으로 보임|으로 추정|로 추정|값이 다름|표기 오류 의심|불일치\)|렌더 ?라벨|답변 시 임의로|의미가 원문에 없음|구조 오류|[와과] 다르다\.?$|[와과] 불일치")
+_MARK = re.compile(r"\s*\((?:원본 화면 확인|로고|렌더 라벨|이미지)\)")                 # 전사하면서 붙인 표식 — 화면에 보일 때는 뗀다(근거 문장은 원문 그대로 둔다)
 _JUNK = re.compile(r"CONTENTS|목차|^\d+\s?Sourcing|sourcinginmarket\.co\.kr\s|^※?\s?출처|^해당 페이지에서는|바로가기$|\d(\.\d)? ?[KM]iB|^\d{2} [^.]{4,30}$"
                    r"|\.(?:hwp|hwpx|pdf|xlsx|docx|pptx|mp4|zip|png|jpg)\s*$"                       # 첨부파일 이름 줄
                    r"|한눈에 볼 수 있어요|(?:참고|체크|준비|확인|준수)해 ?주세요!\s*$|바로가기 클릭")      # 쪽 머리의 안내 문구
@@ -380,6 +383,8 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
                 score *= 1.2
             if u["kind"] == "faq" or (u.get("q") and not u.get("ctx")):
                 score *= 1.15
+                # FAQ 답이 여러 문장이면 모두 같은 질문(q)을 맥락으로 달고 있어 점수가 같아진다 → 문장 자체에 질문 낱말이 있는 쪽을 앞세운다
+                score += 0.2 * (_cov(words, weights, normalize(s).replace(" ", "").lower()) if words else 0.0)
             if u["kind"] == "list":
                 ctxn = normalize(u.get("ctx") or "").replace(" ", "").lower()
                 if anchor and not any(v in ctxn for v in anchors):
@@ -393,6 +398,8 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
                 score *= 0.35                               # '코엑스 작업신고서(아래 양식 참고)' 같은 이름표 줄은 답이 아니다
             elif len(s) > 260 and u["kind"] != "list":
                 score *= 0.6                                # 슬라이드가 한 줄로 눌린 덩어리
+            if _MEMO.search(s):
+                continue
             if _NOTE.search(s):
                 score *= 0.25
             if _JUNK.search(s):
@@ -513,6 +520,10 @@ def format_row(sentence, chunk, question, intent, prev=None):
 
 
 def render(unit, chunk, question, intent):
+    return _MARK.sub("", _render(unit, chunk, question, intent))
+
+
+def _render(unit, chunk, question, intent):
     s = unit["text"]
     if unit["kind"] == "list":
         groups = unit.get("groups") or [(unit["ctx"], unit.get("shown") or s)]
