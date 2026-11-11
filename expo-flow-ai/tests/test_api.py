@@ -302,6 +302,20 @@ def test_todo():
     assert call("GET", "/api/todo?session=&event_id=sourcing2026")[0] == 400
 
 
+def test_my_tasks():
+    st, r = call("POST", "/api/my_tasks", {"session": "t2", "event_id": "sourcing2026", "date": "2026-11-20", "title": "부스 그래픽 시안 확인"})
+    assert st == 200 and r["id"] and any(t["title"] == "부스 그래픽 시안 확인" for t in r["items"])
+    tid = r["id"]
+    st, r = call("GET", "/api/my_tasks?session=t2&event_id=sourcing2026")
+    assert st == 200 and [t["date"] for t in r["items"]] == ["2026-11-20"]
+    assert call("GET", "/api/my_tasks?session=other&event_id=sourcing2026")[1]["items"] == []   # 세션별로 나뉜다
+    assert call("POST", "/api/my_tasks", {"session": "t2", "event_id": "sourcing2026", "date": "11/20", "title": "x"})[0] == 400
+    assert call("POST", "/api/my_tasks", {"session": "t2", "event_id": "sourcing2026", "date": "2026-11-20", "title": " "})[0] == 400
+    assert call("DELETE", f"/api/my_tasks/{tid}?session=other&event_id=sourcing2026")[0] == 404   # 남의 일정은 못 지운다
+    st, r = call("DELETE", f"/api/my_tasks/{tid}?session=t2&event_id=sourcing2026")
+    assert st == 200 and r["items"] == []
+
+
 def test_upload_rejects_non_pdf():
     boundary = "XX"  # .txt 는 이제 받으므로 .zip 으로 검사
     raw = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n테스트\r\n"

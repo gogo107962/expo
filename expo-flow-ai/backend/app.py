@@ -98,6 +98,13 @@ class FeedbackIn(BaseModel):
     note: str | None = None
 
 
+class MyTaskIn(BaseModel):
+    session: str = Field(..., description="화면이 만든 세션 식별자")
+    event_id: str
+    date: str = Field(..., description="YYYY-MM-DD")
+    title: str = Field(..., description="80자 이하")
+
+
 class JudgeIn(BaseModel):
     event_id: str
     conditions: dict | None = Field(None, description="{조건키: 값}. 값 형식은 GET /api/conditions 참고. 모르는 값은 null")
@@ -238,6 +245,22 @@ def profile(session: str, event_id: str):
 @app.put("/api/profile", tags=["참가기업"])
 def set_profile(body: ProfileIn):
     return svc.set_profile(body.session, body.event_id, body.conditions)
+
+
+@app.get("/api/my_tasks", tags=["참가기업"])
+def my_tasks(session: str, event_id: str):
+    """사용자가 달력에 직접 넣은 일(세션별). 공식 마감·제출 상태와 별개."""
+    return svc.my_tasks(session, event_id)
+
+
+@app.post("/api/my_tasks", tags=["참가기업"])
+def add_my_task(body: MyTaskIn):
+    return svc.add_my_task(body.session, body.event_id, body.date, body.title)
+
+
+@app.delete("/api/my_tasks/{task_id}", tags=["참가기업"])
+def delete_my_task(task_id: int, session: str, event_id: str):
+    return svc.delete_my_task(session, event_id, task_id)
 
 
 @app.get("/api/todo", tags=["참가기업"])
