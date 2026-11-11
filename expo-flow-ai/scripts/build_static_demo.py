@@ -2,7 +2,7 @@
 
     python scripts/build_static_demo.py            # → dist-demo/ (index.html, app.js, api.js, inproc.js, bundle.zip, img/, data/)
 
-bundle.zip 에는 backend/*.py, data/db/expo.db, data/rules/*.json, data/uploaded/*.json(있으면)만 들어간다(원본 PDF·정제본은 제외).
+bundle.zip 에는 backend/*.py, data/db/expo.db, data/rules/*.json, data/glossary/*.json, data/uploaded/*.json(있으면)만 들어간다(원본 PDF·정제본은 제외).
 dist-demo/ 는 빌드 산출물이라 저장소에 넣지 않는다(.gitignore). 공유는 Artifact·GitHub Pages·아무 정적 호스팅이면 된다.
 """
 import os
@@ -40,6 +40,11 @@ def main():
         for fn in os.listdir(os.path.join(ROOT, "data", "rules")):
             if fn.endswith(".json"):
                 z.write(os.path.join(ROOT, "data", "rules", fn), "data/rules/" + fn); n += 1
+        gl = os.path.join(ROOT, "data", "glossary")      # 구어 사전: 없으면 정적 데모에서 구어체 질문 처리가 빠진다(11/11 밤까지 빠져 있었다)
+        if os.path.isdir(gl):
+            for fn in os.listdir(gl):
+                if fn.endswith(".json"):
+                    z.write(os.path.join(gl, fn), "data/glossary/" + fn); n += 1
         up = os.path.join(ROOT, "data", "uploaded")
         if os.path.isdir(up):
             for fn in os.listdir(up):
