@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from datetime import date
 
-from . import checklist, conflicts, llm, qa, rules
+from . import checklist, conflicts, embed, llm, qa, rules
 from .db import KnowledgeDB
 from .errors import BadRequest, NotFound
 from .index import Index
@@ -55,6 +55,9 @@ class Service:
                 self.topics[r["event_id"]] = r.get("topics", [])
         self._conf_cache = {}
         self._events = {e["event_id"]: e for e in self.db.events()}
+        if embed.default_on():      # 임베딩을 켠 서버: 첫 질문이 느리지 않게 모델을 뒤에서 미리 올린다(실패하면 키워드 검색으로 계속)
+            import threading
+            threading.Thread(target=lambda: self.index.search("전시 준비", hybrid=None), daemon=True).start()
 
     # ----- 검증 도우미 -----
     def _event(self, event_id, need_rules=False):
@@ -93,7 +96,17 @@ class Service:
         bi = self.db.build_info()
         return {"ok": True, "version": "0.9", "knowledge_db": {"built_at": bi.get("built_at"), "documents": int(bi.get("rows.documents") or 0), "chunks": int(bi.get("rows.chunks") or 0)},
                 "chunks_indexed": len(self.index.chunks), "events": sorted(self._events),
-                "llm": f"on ({llm.model()})" if llm.enabled() else "off (추출형 답변)", "llm_status": llm.status()}
+                "llm": f"on ({llm.model()})" if llm.enabled() else "off (추출형 답변)", "llm_status": llm.status(),
+                "search": self._search_mode(), "embeddings": embed.status()}
+
+    def _search_mode(self):
+        """지금 질문 검색에 쓰는 방식(화면·health 표시용)."""
+        if not embed.default_on():
+            return "bm25 (키워드)"
+        st = embed.status()
+        if st["error"] or not st["model_files"]:
+            return "bm25 (키워드) — 임베딩 켜짐 설정이지만 쓸 수 없음: " + (st["error"] or "모델 파일 없음")
+        return "hybrid (키워드 + 임베딩)" if self.index.hybrid_ready() else "bm25 (키워드) — 벡터 저장소 없음"
 
     # ----- 공통 -----
     def events(self):
@@ -826,6 +839,8 @@ class Service:
         s = self.index.stats()
         s["llm"] = f"on ({llm.model()})" if llm.enabled() else "off (추출형 답변)"
         s["llm_status"] = llm.status()
+        s["search"] = self._search_mode()
+        s["embeddings"] = embed.status()
         s["open_questions"] = len(self.store.list_questions("open"))
         s["knowledge_db"] = self.db.build_info()
         return s

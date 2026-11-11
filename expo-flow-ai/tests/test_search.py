@@ -38,6 +38,148 @@ def test_conflicts_for_question():
     assert not ids
 
 
+# ---------- 임베딩·하이브리드 검색 (2026-11-11) ----------
+def test_unigram_tokenizer_small_vocab():
+    """순수 파이썬 Unigram 토크나이저: 점수 합이 가장 큰 나누기, 없는 글자는 <unk> 하나로, <s>…</s> 틀."""
+    import tempfile
+    from backend.core.unigram import UnigramTokenizer
+    rows = [("<s>", 0), ("<pad>", 0), ("</s>", 0), ("<unk>", 0), ("▁", -3.0), ("▁전시", -2.0), ("▁전", -4.0), ("시", -4.0), ("장", -3.0), ("▁부스", -2.5), ("는", -1.5), ("▁a", -2.0), ("b", -2.2)]
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "vocab.tsv")
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            for piece, score in rows:
+                f.write(f"{piece}\t{score!r}\n")
+        t = UnigramTokenizer(path)
+    assert t.encode("전시장") == [0, 5, 8, 2]                 # '▁전시'+'장'(-5.0) 이 '▁전'+'시'+'장'(-11.0)보다 낫다
+    assert t.encode("부스는  ab") == [0, 9, 10, 11, 12, 2]     # 공백 여러 개는 하나로
+    assert t.encode("전시장 ※※") == [0, 5, 8, 4, 3, 2]        # 어휘에 없는 글자 둘 → <unk> 하나
+    assert t.encode("<s> 전시장")[:2] == [0, 4]                # 본문의 '<s>' 글자열은 특수 토큰으로 읽지 않는다
+    assert len(t.encode("전시장 " * 400, 32)) == 32 and t.encode("전시장 " * 400, 32)[-1] == 2
+
+
+def _fake_embeddings(vectors, query_vecs):
+    """모델 없이 하이브리드 경로를 시험: 청크 벡터와 질문 벡터를 손으로 정해 넣는다. 되돌리는 함수를 돌려준다."""
+    import numpy as np
+    from backend.core import embed
+    saved = (embed.store, embed.query_vector, embed.available)
+    def full(v):                                # 3차원으로 적은 벡터를 모델 차원(384)으로 늘리고 길이 1로
+        a = np.zeros(embed.DIM, dtype=np.float32)
+        a[:len(v)] = v
+        return a / np.linalg.norm(a)
+    table = {k: full(v) for k, v in vectors.items()}
+    embed.store = lambda: table
+    embed.query_vector = lambda text: (full(query_vecs[text]) if text in query_vecs else None)
+    embed.available = lambda: True
+
+    def restore():
+        embed.store, embed.query_vector, embed.available = saved
+    return restore
+
+
+def _toy_index():
+    from backend.core.index import Index
+    idx = Index()
+    docs = [("d-badge", "출입증 안내", "출입증은 행사 전날 발급대에서 받습니다. 출입증 신청은 온라인으로 합니다."),
+            ("d-power", "전기 안내", "전기 신청은 부대시설 신청서로 합니다. 전기 요금은 킬로와트 단위로 계산합니다."),
+            ("d-night", "작업 시간 안내", "야간작업은 사무국에 사전 승인을 받아야 합니다."),
+            ("d-other", "주차 안내", "화물차량은 지정 구역에 주차합니다.")]
+    for doc_id, title, text in docs:
+        idx.add_document({"doc_id": doc_id, "title": title, "event_id": "ev", "pages": [{"page": 1, "text": text}]}, rebuild=False)
+    idx.rebuild()
+    return idx
+
+
+def test_hybrid_search_fusion_and_fallback():
+    try:
+        import numpy  # noqa: F401
+    except ImportError:
+        print("skip test_hybrid_search_fusion_and_fallback (numpy 없음)"); return
+    from backend.core import embed
+    from backend.core.index import passage_text
+    idx = _toy_index()
+    key = {c["doc_id"]: embed.key(passage_text(c)) for c in idx.chunks}
+    vec = {key["d-badge"]: [1, 0, 0], key["d-power"]: [0, 1, 0], key["d-night"]: [0, 0, 1], key["d-other"]: [0.6, 0.6, 0.5]}
+    q_para = "밤늦게까지 일하고 싶으면 어떻게 해요?"          # 문서 낱말과 겹치지 않는 질문: 뜻은 d-night
+    q_lex = "출입증은 어디서 받나요?"
+    restore = _fake_embeddings(vec, {q_para: [0, 0.1, 0.99], q_lex: [0, 0, 1]})   # q_lex는 의미 순위가 일부러 틀리게(d-night)
+    try:
+        assert not [h for h in idx.search(q_para, event_id="ev", hybrid=False) if h["doc_id"] == "d-night"]     # 키워드로는 못 찾는다
+        hy = idx.search(q_para, event_id="ev", hybrid=True)
+        assert hy[0]["doc_id"] == "d-night" and hy[0]["retrieval"] == "hybrid" and hy[0]["score"] == 0 and hy[0]["sem"] > 0.9
+        hy = idx.search(q_lex, event_id="ev", k=1, hybrid=True)
+        assert [h["doc_id"] for h in hy] == ["d-badge"]            # 의미 순위가 틀려도 키워드 1위는 결과에 남는다(BM25_KEEP)
+        plain = idx.search("모르는 질문 문장", event_id="ev", hybrid=True)     # 질문 벡터를 못 만들면 키워드 검색으로
+        assert all(h["retrieval"] == "bm25" and "sem" not in h for h in plain)
+        assert idx.search(q_lex, event_id="ev")[0]["retrieval"] == "bm25"     # 기본값: EMBEDDINGS=on 이 아니면 자동으로 켜지지 않는다
+    finally:
+        restore()
+
+
+def test_hybrid_does_not_change_abstain_decision():
+    """임베딩이 켜져도 '답한다/보류한다'는 키워드 판정 그대로다. 달라지는 것은 순서와 '참고로 볼 만한 문서'뿐."""
+    try:
+        import numpy  # noqa: F401
+    except ImportError:
+        print("skip test_hybrid_does_not_change_abstain_decision (numpy 없음)"); return
+    from backend.core import embed, qa
+    from backend.core.index import passage_text
+    idx = _toy_index()
+    key = {c["doc_id"]: embed.key(passage_text(c)) for c in idx.chunks}
+    vec = {key["d-badge"]: [1, 0, 0], key["d-power"]: [0, 1, 0], key["d-night"]: [0, 0, 1], key["d-other"]: [0.6, 0.6, 0.5]}
+    q_para, q_off, q_lex = "밤늦게까지 일하고 싶으면 어떻게 해요?", "오늘 날씨 어때요?", "출입증은 어디서 받나요?"
+    restore = _fake_embeddings(vec, {q_para: [0, 0.1, 0.99], q_off: [0.5, 0.5, 0.5], q_lex: [1, 0, 0]})
+    try:
+        for q in (q_para, q_off, q_lex):
+            a, b = qa.answer(idx, q, "ev", hybrid=False), qa.answer(idx, q, "ev", hybrid=True)
+            assert a["status"] == b["status"], q
+        r = qa.answer(idx, q_para, "ev", hybrid=True)
+        assert r["status"] == "확인 필요" and [c["doc_id"] for c in r["near"]] == ["d-night"]     # 보류하되, 뜻이 가까운 문서는 알려준다
+        assert qa.answer(idx, q_para, "ev", hybrid=False)["near"] == []                          # 임베딩이 없으면 붙이지 않는다
+        assert qa.answer(idx, q_off, "ev", hybrid=True)["status"] == "확인 필요"
+    finally:
+        restore()
+
+
+def test_real_model_tokens_and_similarity():
+    """모델 파일이 있을 때만: 토큰 id가 기준 구현(HuggingFace tokenizers, 2026-11-10 대조)과 같고, 뜻이 가까운 글이 더 높게 나온다."""
+    from backend.core import embed
+    if not embed.available():
+        print("skip test_real_model_tokens_and_similarity (모델 파일 또는 onnxruntime 없음)"); return
+    e = embed.Embedder()
+    assert e.tok.encode("query: 아무 업체나 급배수 공사를 해도 되나요?") == [0, 41, 1294, 12, 64385, 97771, 3497, 67448, 15170, 2280, 9045, 61775, 124412, 24141, 88901, 32, 2]
+    q = e.encode(["전시장에서 물 쓰는 공사는 누가 하나요?"], kind="query")[0]
+    p = e.encode(["급배수 공사는 지정 협력업체가 시공한다.", "주차 요금은 시간당 계산한다."])
+    assert abs(float((q * q).sum()) - 1.0) < 1e-4 and float(p[0] @ q) > float(p[1] @ q)
+    long = e.encode(["부스 시공 안내 " * 400])          # 512토큰을 넘는 글도 창을 나눠 한 벡터로
+    assert long.shape == (1, embed.DIM) and abs(float((long[0] ** 2).sum()) - 1.0) < 1e-4
+
+
+def test_embed_load_guards():
+    """모델을 올리기 전 안전장치: 메모리 여유가 모자라거나 지난번에 올리다 죽은 표시가 있으면 올리지 않고 키워드 검색으로 남는다."""
+    import tempfile
+    from backend.core import embed
+    saved = (embed.available, embed._free_mb, embed.Embedder, os.environ.get("EMBED_MODEL_DIR"))
+
+    def boom():
+        raise AssertionError("모델을 올리면 안 되는 상황")
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            os.environ["EMBED_MODEL_DIR"] = d
+            embed.available, embed.Embedder = (lambda: True), boom
+            embed.reset(); embed._free_mb = lambda: 120
+            assert embed.get() is None and "메모리 여유 120MB" in embed.status()["error"]
+            embed.reset(); embed._free_mb = lambda: None
+            open(embed._marker(), "w").close()
+            assert embed.get() is None and "멈춘 기록" in embed.status()["error"]
+    finally:
+        embed.available, embed._free_mb, embed.Embedder = saved[:3]
+        if saved[3] is None:
+            os.environ.pop("EMBED_MODEL_DIR", None)
+        else:
+            os.environ["EMBED_MODEL_DIR"] = saved[3]
+        embed.reset()
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -14,7 +14,8 @@ services:
     region: singapore
     branch: main
     rootDir: expo-flow-ai
-    buildCommand: pip install -r requirements.txt && python -m backend.pipeline.build_db
+    # build_embeddings: 임베딩 모델(118MB)을 Hugging Face 공식 저장소에서 받아 sha256을 확인한다. 실패해도 빌드는 계속된다(그때는 키워드 검색만).
+    buildCommand: pip install -r requirements.txt && python -m backend.pipeline.build_db && python -m backend.pipeline.build_embeddings
     startCommand: python -m backend.devserver
     healthCheckPath: /api/health
     autoDeployTrigger: commit
@@ -25,6 +26,11 @@ services:
         value: 0.0.0.0
       - key: ADMIN_PASSWORD
         generateValue: true
+      # 임베딩 검색(키워드 + 의미): on 이면 켠다. 모델을 올리면 메모리를 약 290MB 쓴다(무료 512MB 안, 로컬 실측). 문제가 생기면 off 로 바꾸면 키워드 검색으로 돌아간다.
+      - key: EMBEDDINGS
+        value: "on"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
       # LLM 답변(선택): 값은 저장소에 적지 않는다 — Render 대시보드 > Environment 에서 직접 넣는다. 비워 두면 추출형 답변만 쓴다.
       - key: ANTHROPIC_API_KEY
         sync: false

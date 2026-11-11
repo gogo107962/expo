@@ -186,8 +186,32 @@ def _self_check(e):
     return round(cos, 4)
 
 
+NEED_MB = int(os.environ.get("EMBED_NEED_MB", "300"))     # 모델을 올리는 순간 더 필요한 메모리(실측 최대 약 +295MB)에 여유를 둔 값
+
+
+def _free_mb():
+    """컨테이너 메모리 한도까지 남은 MB(cgroup). 알 수 없으면 None."""
+    for lim, cur in (("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory.current"),
+                     ("/sys/fs/cgroup/memory/memory.limit_in_bytes", "/sys/fs/cgroup/memory/memory.usage_in_bytes")):
+        try:
+            with open(lim) as f:
+                a = f.read().strip()
+            with open(cur) as f:
+                b = f.read().strip()
+            if a.isdigit() and int(a) < (1 << 50):
+                return (int(a) - int(b)) // (1 << 20)
+        except OSError:
+            continue
+    return None
+
+
+def _marker():
+    return os.path.join(model_dir(), ".loading")
+
+
 def get():
-    """Embedder를 한 번만 만든다. 못 만들면 None(이유는 status()에)."""
+    """Embedder를 한 번만 만든다. 못 만들면 None(이유는 status()에) — 그때는 키워드 검색으로 계속 돈다.
+    서버를 죽이지 않기 위한 안전장치 둘: (1) 메모리 한도까지 여유가 모자라면 올리지 않는다. (2) 지난번에 모델을 올리다 프로세스가 죽었으면(표시 파일이 남아 있음) 다시 시도하지 않는다."""
     if _state["embedder"] is not None or _state["error"]:
         return _state["embedder"]
     with _lock:
@@ -195,27 +219,47 @@ def get():
             if not available():
                 _state["error"] = "꺼져 있거나 모델 파일·라이브러리가 없음"
                 return None
+            free = _free_mb()
+            if free is not None and free < NEED_MB:
+                _state["error"] = f"메모리 여유 {free}MB < 필요한 {NEED_MB}MB — 임베딩 끔"
+                return None
+            if os.path.exists(_marker()):
+                _state["error"] = "지난번에 모델을 올리다 서버가 멈춘 기록이 있어 임베딩을 끔(다시 켜려면 재배포하거나 data/models/…/.loading 삭제)"
+                return None
             try:
+                with open(_marker(), "w") as f:
+                    f.write("loading")
                 e = Embedder()
                 cos = _self_check(e)
+                os.remove(_marker())
                 _state["probe_cos"] = cos
                 if cos is not None and cos < PROBE_MIN:
                     _state["error"] = f"저장된 벡터와 이 서버가 만든 벡터가 다름(코사인 {cos}) — 임베딩 끔"
                     return None
                 _state["embedder"] = e
-            except Exception as e:  # noqa: BLE001 — 메모리 부족·파일 손상 등: 키워드 검색으로 계속 돈다
+            except Exception as e:  # noqa: BLE001 — 파일 손상 등: 키워드 검색으로 계속 돈다
                 _state["error"] = f"{type(e).__name__}: {str(e)[:120]}"
+                try:
+                    os.remove(_marker())
+                except OSError:
+                    pass
     return _state["embedder"]
+
+
+def note_error(e):
+    """검색 중 임베딩 쪽에서 난 오류를 남긴다(검색은 키워드로 계속). status()의 last_search_error로 보인다."""
+    _state["last_search_error"] = f"{type(e).__name__}: {str(e)[:120]}"
 
 
 def reset():
     """테스트용: 상태·캐시를 처음으로."""
-    _state.update(embedder=None, error=None, probe_cos=None)
+    _state.update(embedder=None, error=None, probe_cos=None, last_search_error=None)
     _store.update(loaded=False, vecs={}, meta={})
     _qcache.clear()
 
 
 def status():
-    on = available()
-    return {"on": on, "model": MODEL_NAME if on else None, "loaded": _state["embedder"] is not None, "error": _state["error"],
-            "model_files": files_present(), "vectors": len(_store["vecs"]) if _store["loaded"] else None, "probe_cos": _state.get("probe_cos")}
+    on = default_on() and available()
+    return {"on": on, "can_run": available(), "model": MODEL_NAME if on else None, "loaded": _state["embedder"] is not None, "error": _state["error"],
+            "model_files": files_present(), "vectors": len(_store["vecs"]) if _store["loaded"] else None, "probe_cos": _state.get("probe_cos"),
+            "free_mb": _free_mb(), "last_search_error": _state.get("last_search_error")}

@@ -22,6 +22,7 @@ _COLLOQ_TAIL = ("이랑", "랑", "하고", "한테", "이요", "인데", "는데
 MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "15.0"))        # 청크가 1,000자로 커져 점수대가 올라감(2026-11-09 재조정)
 MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))  # 상위 2개 청크 기준
 DIRECT_MIN = float(os.environ.get("QA_DIRECT_MIN", "0.5"))   # 이 점수 미만이면 '직접 답'이라 하지 않고 '가장 가까운 내용'으로 보여준다
+NEAR_MIN_SEM = float(os.environ.get("QA_NEAR_MIN_SEM", "0.83"))   # 보류한 질문에 '참고로 볼 만한 문서'를 붙이는 코사인 문턱(표시용)
 MIN_COVERAGE_TOP1 = float(os.environ.get("QA_MIN_COVERAGE_TOP1", "0.4"))  # 1위 청크만으로도 핵심어 40%는 있어야 답한다
 
 
@@ -180,15 +181,22 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         return {"status": "확인 필요", "mode": "none",
                 "answer": f"'{venue}'은(는) 이 서비스가 담고 있는 코엑스 행사·코엑스 전시장 규정 범위 밖입니다. 해당 전시장 또는 그 행사 사무국 자료를 확인하세요.",
                 "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "다른 전시장"}, "candidates": []}
+    # 검색은 두 번: (1) 키워드(BM25)만 — '답할 근거가 있는가'는 이것으로만 판정한다. (2) 하이브리드(BM25 + 임베딩) — 답에 쓸 청크 순서.
+    # 임베딩 유사도는 답이 없는 질문에서도 높게 나와(실측: 보류해야 할 질문 0.77~0.88, 답할 질문 0.80~0.94로 겹침) 보류 판정에는 쓰지 않는다.
+    # → 임베딩을 켜도 '답한다/보류한다'는 켜기 전과 똑같고, 달라지는 것은 어느 청크를 먼저 보여주느냐뿐이다.
+    lex = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=False)
     hits = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=hybrid)
+    retrieval = hits[0].get("retrieval", "bm25") if hits else "bm25"
+    if retrieval != "hybrid":
+        hits = lex
     conflicts = conflicts or []
     related = []
     for t in topics or []:
         if any(a in question for a in t["aliases"]):
             related.extend(c for c in conflicts if c["topic"] == t["name"])
 
-    top = hits[0] if hits else None
-    coverage = _coverage(question, " ".join(h["text"] for h in hits[:2])) if hits else 0.0
+    top = lex[0] if lex else None
+    coverage = _coverage(question, " ".join(h["text"] for h in lex[:2])) if lex else 0.0
     coverage1 = _coverage(question, top["text"]) if top else 0.0
     missing = _missing_terms(index, question, event_id)
     # 핵심어가 하나뿐인 짧은 질문('AED는 어디 있어?')은 검색 점수 자체가 낮게 나온다 → 그 한 낱말이 1위 청크에 있으면 문턱을 절반으로
@@ -208,8 +216,13 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
                 "answer": "등록된 공식 문서에서 이 질문의 근거를 찾지 못했습니다" + why
                           + ". 추측해서 답하지 않고 사무국 질문함에 전달합니다.",
                 "evidence": [], "citations": [], "conflicts": related,
-                "debug": {"top_score": top["score"] if top else 0, "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "missing": missing},
-                "candidates": [_cite(h) | {"score": h["score"]} for h in hits[:3]]}
+                "debug": {"top_score": top["score"] if top else 0, "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "missing": missing,
+                          "retrieval": retrieval},
+                # 답은 아니지만 가장 가까운 문서(화면에 '참고로 볼 문서'로만 보여준다). 다른 행사 낱말이 낀 질문에는 붙이지 않는다(이 행사 문서를 답처럼 보이게 하지 않으려고).
+                "candidates": [] if other else [_cite(h) | {"score": h["score"]} | ({"sem": h["sem"]} if "sem" in h else {}) for h in hits[:3]],
+                # 화면에 '참고로 볼 만한 문서'로 보여줄 것: 임베딩 검색일 때만, 질문과 뜻이 어느 정도 가까운 것만(날씨·주식 같은 무관한 질문에 문서를 들이밀지 않으려고).
+                # 0.83은 표시용 문턱일 뿐 정답 판정이 아니다(무관한 질문 0.77~0.82, 말만 바꾼 질문 0.80~0.89로 겹친다).
+                "near": [] if other else [_cite(h) | {"sem": h["sem"]} for h in hits[:3] if h.get("sem", 0) >= NEAR_MIN_SEM]}
 
     used = hits[:3]
     # 수치를 묻는데 상위 3개에 수치 문장이 없으면, 4~5위 중 수치가 있는 청크(가격표 등)를 끌어올린다
@@ -256,5 +269,5 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     return {"status": status, "mode": mode, "answer": text, "evidence": evidence, "citations": citations,
             "direct": direct, "intent": intent,
             "_ctx": _ctx([c for _, c, _ in picked] + used, seen),
-            "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2),
+            "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "retrieval": retrieval,
                                             "pick_score": round(picked[0][2], 2) if picked else 0}}

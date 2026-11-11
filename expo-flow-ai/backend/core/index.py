@@ -17,9 +17,12 @@ CHUNK_CHARS = 350
 PLATFORM_EVENT = "coex"  # 코엑스 전시장 공통 규정: 모든 코엑스 행사에 적용
 
 # 하이브리드 검색(키워드 BM25 + 의미 임베딩): 두 순위를 RRF(1/(K+순위))로 합친다. 임베딩을 못 쓰면 BM25만.
+# 아래 값은 2026-11-11에 평가 6세트(기존 4 + 말 바꾼 질문 2, 답 요구 질문 115개)로 비교해 고른 것 — 표는 docs/EMBEDDING.md
 RRF_K = int(os.environ.get("HYBRID_RRF_K", "60"))
-SEM_WEIGHT = float(os.environ.get("HYBRID_SEM_WEIGHT", "1.0"))     # 의미 순위의 무게(키워드 = 1.0)
+SEM_WEIGHT = float(os.environ.get("HYBRID_SEM_WEIGHT", "0.7"))     # 의미 순위의 무게(키워드 = 1.0). 1.0 이상이면 기존 질문의 1위 정답이 줄었다
 SEM_POOL = int(os.environ.get("HYBRID_SEM_POOL", "50"))            # 의미 순위는 위에서 이만큼만 본다
+SEM_EVENT_BOOST = float(os.environ.get("HYBRID_SEM_EVENT_BOOST", "0.05"))   # 의미 순위를 매길 때 선택한 행사 문서의 코사인에 더하는 값(공통 규정보다 행사 문서 우선)
+BM25_KEEP = int(os.environ.get("HYBRID_BM25_KEEP", "1"))           # 키워드 1위는 합친 결과(k개) 안에 반드시 남긴다
 
 
 def passage_text(c: dict) -> str:
@@ -245,9 +248,16 @@ class Index:
             fused = defaultdict(float)
             for r, (_, i) in enumerate(scored[:200]):
                 fused[i] += 1.0 / (RRF_K + r + 1)
-            for r, (i, _) in enumerate(sorted(sims.items(), key=lambda x: -x[1])[:SEM_POOL]):
+            sem_rank = sorted(((i, v + (SEM_EVENT_BOOST if event_id and self.chunks[i]["event_id"] == event_id else 0.0)) for i, v in sims.items()),
+                              key=lambda x: -x[1])[:SEM_POOL]
+            for r, (i, _) in enumerate(sem_rank):
                 fused[i] += SEM_WEIGHT / (RRF_K + r + 1)
-            order = [i for i, _ in sorted(fused.items(), key=lambda x: (-x[1], -bm25.get(x[0], 0.0)))[:k]]
+            ranked = [i for i, _ in sorted(fused.items(), key=lambda x: (-x[1], -bm25.get(x[0], 0.0)))]
+            order = ranked[:k]
+            keep = [i for _, i in scored[:BM25_KEEP] if i not in order]      # 키워드 1위가 밀려났으면 맨 끝 자리와 바꾼다(순서는 합친 순위대로)
+            if keep and k > len(keep):
+                pos = {i: n for n, i in enumerate(ranked)}
+                order = sorted(order[:k - len(keep)] + keep, key=lambda i: pos[i])
             mode = "hybrid"
         out = []
         for i in order:
@@ -273,7 +283,8 @@ class Index:
                 return None
             sims = mat[idx] @ qv
             return dict(zip(idx.tolist(), sims.tolist()))
-        except Exception:  # noqa: BLE001 — 임베딩 쪽 오류로 검색이 멈추면 안 된다
+        except Exception as e:  # noqa: BLE001 — 임베딩 쪽 오류로 검색이 멈추면 안 된다
+            embed.note_error(e)
             return None
 
     def page_text(self, doc_id: str, page: int) -> str:

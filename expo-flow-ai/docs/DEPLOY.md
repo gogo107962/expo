@@ -26,7 +26,7 @@ Blueprint 메뉴가 안 보이거나 결제 수단을 요구하면 **수동 설�
 | Branch | `main` |
 | Root Directory | `expo-flow-ai` |
 | Runtime | Python 3 |
-| Build Command | `pip install -r requirements.txt && python -m backend.pipeline.build_db` |
+| Build Command | `pip install -r requirements.txt && python -m backend.pipeline.build_db && python -m backend.pipeline.build_embeddings` |
 | Start Command | `python -m backend.devserver` |
 | Instance Type | **Free** |
 | Environment Variables | 없음(비워 둠). 관리자 화면을 쓰려면 나중에 `ADMIN_PASSWORD` 추가 |
@@ -78,6 +78,14 @@ Render 대시보드 → 서비스 → **Environment**에서 확인·변경한다
 - 사용자가 입력한 질문과 검색된 공식 문서 일부가 Anthropic API로 전송된다(보고서 '한계'에 적을 것). 개인정보를 질문에 넣지 않도록 안내한다.
 
 **켠 뒤 점검** — `python scripts/llm_eval.py` : 평가 74문항을 LLM 경로로 돌려 검사 통과·탈락 수와 비용을 찍고, 사람이 읽어 볼 `data/eval/llm_review_*.csv` 를 만든다. 답이 맞는지는 사람이 근거와 대조해 판정한다.
+
+## 임베딩 검색 (키워드 + 의미)
+
+`render.yaml`에 `EMBEDDINGS=on`이 들어 있어 배포본은 하이브리드 검색으로 돈다. 빌드 때 임베딩 모델(118MB)을 Hugging Face 공식 주소에서 받는다(무료, 결제 없음). 자세한 내용과 측정값은 [`EMBEDDING.md`](EMBEDDING.md).
+
+- **확인**: `https://expo-flow-ai.onrender.com/api/health` → `"search": "hybrid (키워드 + 임베딩)"`이면 켜진 것. `"bm25 …"`이면 꺼져 있거나 못 쓰는 상태이고 이유가 `embeddings.error`에 나온다(그래도 서비스는 키워드 검색으로 정상 동작).
+- **끄기**: Render 대시보드 → `expo-flow-ai` → **Environment** → `EMBEDDINGS` 값을 `off`로 바꾸고 저장(자동 재배포). 사이트가 자주 멈추거나 느리면 먼저 이것부터 끈다.
+- 메모리: 모델을 올리면 서버 전체가 약 290MB를 쓴다(로컬 실측, 무료 한도 512MB). 여유가 모자라면 서버가 스스로 임베딩을 끈다.
 
 ## 무료 플랜의 한계 (알고 쓰기)
 

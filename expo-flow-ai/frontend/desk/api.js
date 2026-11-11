@@ -59,7 +59,13 @@
         return { srv: { chunk_id: c.chunk_id, doc_id: c.doc_id, title: c.title, page: c.page, loc: c.loc, url: c.source_url, heading: c.heading_path,
                         quote: (u.length ? u[0].t : (c.quote || c.text || '')).replace(/ \| /g, ' · ').slice(0, 300), review: c.review_status, human: c.human_transcribed, used: u.slice(0, 4) } };
       });
-      var steps = [['이 행사 공식 자료와 코엑스 규정을 검색했어요', '근거 ' + cites.length + '건 · ' + (r.elapsed_ms || 0) + 'ms']];
+      /* 답을 보류한 경우: 서버가 뜻이 가까운 문서(near — 임베딩 검색일 때만)를 주면 근거가 아니라 '참고로 볼 문서'로만 보여준다 */
+      var near = (r.status !== '근거 있음' && r.status !== '사무국 확인 필요' && !cites.length) ? (r.near || []).slice(0, 3) : [];
+      if (near.length) cites = near.map(function (c) {
+        return { srv: { chunk_id: c.chunk_id, doc_id: c.doc_id, title: c.title, page: c.page, loc: c.loc, url: c.source_url, heading: c.heading_path,
+                        quote: (c.quote || '').replace(/ \| /g, ' · ').slice(0, 300), review: c.review_status, human: c.human_transcribed, used: [] } };
+      });
+      var steps = [['이 행사 공식 자료와 코엑스 규정을 검색했어요', (near.length ? '가까운 문서 ' : '근거 ') + cites.length + '건 · ' + (r.elapsed_ms || 0) + 'ms']];
       var hold = null, holdKind = null;
       if (r.status === '사무국 확인 필요') { hold = '공식 문서마다 값이 달라 확정하지 않았어요. 출처별 값을 보고 사무국에 확인하세요.'; holdKind = 'conflict'; steps.push(['등록된 출처별 값 차이를 붙였어요', (r.conflicts || []).length + '건']); }
       else if (r.status !== '근거 있음') { hold = (r.answer || '').split('\n')[0]; holdKind = 'none'; steps.push(['답을 확정하지 않았어요', r.question_id ? '사무국 질문함 #' + r.question_id + '에 전달' : '보류']); }
@@ -90,6 +96,7 @@
         html += lines2html(ls); first = false;
       });
       if (!html) html = '<p></p>';
+      if (near.length) html += '<div class="ans-more"><div class="ans-more-h">참고로 볼 만한 문서 <span class="tag">답은 아니에요</span></div><p class="muted" style="font-size:12.5px">질문과 가장 가까운 공식 문서 ' + near.length + '건이에요. 여기에 답이 있다고 확인한 것은 아니니, 아래 카드를 눌러 직접 읽어 보세요.</p></div>';
       var holdAfter = holdKind === 'conflict' && !headConflict;   /* 답은 나왔고, 인용 문서에 '문서마다 다른 값'이 섞여 있는 경우 → 안내는 답 아래에 */
       if (holdAfter) hold = '이 답과 관련된 항목 중 공식 문서마다 값이 다른 것이 있어요. 아래 표를 보고 사무국에 확인하세요.';
       if (r.conflicts && r.conflicts.length) {

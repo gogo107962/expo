@@ -29,14 +29,14 @@
 | E | 대표 연락처 23건 | `data/rules/coex_common.json`·`sourcing2026.json`의 `facts`(kind=연락처) | 이용 안내서 13쪽·비상연락망 24쪽·사무국 대표번호. 번호 재확인 |
 | F | LLM 답변 품질 | `python scripts/llm_eval.py` → `data/eval/llm_review_*.csv` | 키를 넣은 뒤 74문항 답을 사람이 읽고 판정(맞음/틀림/부분) |
 
-## 0-2. 임베딩(의미 검색) — 작업 중, 아직 꺼져 있음 (11/10 밤 기준)
+## 0-2. 임베딩(의미 검색) — 11/11 반영, 사람이 확인할 것
 
-배포본(main)에는 **반영하지 않았다**. `feature/ai-assistant-mvp` 브랜치에만 있고, 기본값은 꺼짐(`EMBEDDINGS=on`일 때만 동작)이라 지금 서비스는 그대로 키워드 검색(BM25)이다.
+키워드 + 임베딩 하이브리드 검색을 넣었다(`EMBEDDINGS=on`, 배포 설정에 포함). 구성·측정값·한계는 [`EMBEDDING.md`](EMBEDDING.md).
 
-- 된 것: 모델 실행(`backend/core/embed.py`, multilingual-e5-small ONNX 8비트) · 순수 파이썬 토크나이저(`unigram.py`) · 청크 벡터 1,280개(`data/embeddings/`, 0.93MB) · 벡터 빌드(`python -m backend.pipeline.build_embeddings`) · 하이브리드 검색 코드(`index.py`, RRF) · 비교 평가(`python scripts/retrieval_eval.py`) · 말 바꾼 질문 세트 70개(`data/eval/paraphrase/`, Claude 초안)
-- **첫 측정 결과(좋지 않음)**: 키워드 순위와 의미 순위를 1:1로 합치면 기존 평가가 오히려 떨어진다 — 소싱 dev R@1 13/17 → 10/17, R@5 17/17 → 16/17, 푸드위크 dev R@5 26/26 → 23/26. 말 바꾼 질문은 둘 다 낮다(소싱 R@5 10/29 → 10/29, 푸드위크 8/24 → 10/24). 즉 지금 방식 그대로는 켜면 안 된다.
-- 다음에 할 것: ① 결합 방식 비교(의미 가중치 낮추기, BM25 상위 후보만 의미 점수로 재정렬, 행사 문서 우선) → 기존 평가를 떨어뜨리지 않는 설정이 있는지 확인 ② 없으면 임베딩은 'BM25가 못 찾을 때만 쓰는 보조'로 한정하거나 넣지 않기로 결정 ③ 켜기로 하면 보류(근거 없음) 판정이 약해지지 않는지 확인 → requirements.txt(onnxruntime·numpy)·render.yaml 반영 → 배포본 메모리 확인(실측: 모델 올린 뒤 약 +156MB, 올리는 순간 +243MB — 무료 512MB 안)
-- 모델 파일(118MB)은 저장소에 없다(`data/models/`는 .gitignore). 원본은 형준 PC 바탕화면에 있고, 빌드 스크립트가 Hugging Face 공식 주소에서 받아 sha256을 확인한다.
+- [ ] **배포본 확인**: `/api/health`의 `search`가 `hybrid (키워드 + 임베딩)`인지, `embeddings.error`가 비어 있는지. (11/11에 Claude는 배포 주소에 접속할 수 없어 확인하지 못했다)
+- [ ] 말 바꾼 질문 세트 70개(`data/eval/paraphrase/paraphrase_20261110.json`) 질문·정답 검토 — Claude 초안.
+- [ ] 보류한 질문에 붙는 "참고로 볼 만한 문서"를 화면에서 보고 유지할지 결정(답 없는 질문에도 절반쯤 관련 없는 문서가 붙는다).
+- [ ] LLM 키를 넣은 뒤: 보류된 말 바꾼 질문을 임베딩이 찾은 문서와 함께 LLM에 넘기는 경로를 만들지 결정(지금은 임베딩이 문서를 찾아도 대부분 보류한다 — 53개 중 43개).
 
 ## 1. 이번 주 (11/11 ~ 11/15, 5주차) — 확정·검수
 
