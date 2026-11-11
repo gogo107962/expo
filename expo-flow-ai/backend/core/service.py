@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from datetime import date
 
-from . import checklist, conflicts, embed, llm, qa, rules
+from . import checklist, conflicts, embed, glossary, llm, qa, rules
 from .db import KnowledgeDB
 from .errors import BadRequest, NotFound
 from .index import Index
@@ -307,6 +307,12 @@ class Service:
         if res["status"] != "확인 필요":
             if res.get("tier") != "relaxed":
                 self._structured_direct(res, question, event_id, ev, cond, topic_conf)
+                if res.get("direct_kind") is None and glossary.expand(question):
+                    # 키워드 판정은 통과했지만 '딱 맞는 문장'도, 규칙·사실값 머리말도 못 만든 경우: 사전이 이어 준 문서 용어로 다시 찾아 '관련 문서 내용'으로 낸다
+                    lead0, _, rest = res["answer"].partition("\n")
+                    res["answer"] = qa.related_lead(question) + "\n" + rest
+                    res["tier"] = "relaxed"
+                    self._related_structured(res, question, event_id, ev, cond)
             else:
                 self._related_structured(res, question, event_id, ev, cond)
             if llm.enabled() and ctx:
@@ -322,6 +328,7 @@ class Service:
     _LIST_Q = re.compile(r"(어떤|무슨|뭐|뭘|무엇).{0,14}(서류|신청서|제출|내야|준비)|(서류|제출 ?항목|신청서)[가-힣 ]{0,10}(뭐|뭘|무엇|어떤|목록|알려)|필수 ?(서류|제출)|뭘 내")
     _SUBMIT_Q = re.compile(r"신청|제출|마감|기한|내야|필수|납부|등록|언제까지")
     _RECEIVE_Q = re.compile(r"받|수령|교부|배포|찾")
+    _CONF_GENERIC = {"마감", "기한", "일반", "시간", "여부", "기간", "신청", "제출", "수정", "필수", "등록", "표기", "명칭", "제공"}   # 충돌 주제 이름에서 주제를 가르지 못하는 말
     _GENERIC = {"신청", "신청서", "제출", "등록", "납부", "신고", "신고서", "사용", "확인서", "추가", "서류", "필수", "부스", "현장", "온라인", "기업", "제품"}
 
     def _structured_direct(self, res, question, event_id, ev, cond, topic_conflicts):
@@ -402,11 +409,16 @@ class Service:
         kinds = {"when": ("날짜", "시간"), "price": ("금액",), "size": ("사양", "수치"), "must": ("필수 여부",), "contact": ("연락처",)}.get(intent, ())
         topic_conflicts = [c for c in topic_conflicts if c.get("kind") in kinds]     # 질문이 묻는 종류(날짜·금액·규격…)의 값이 다를 때만 맨 앞에 올린다
         # 추출형이 첫 줄로 고른 문장 안에 '문서마다 다른 값'이 들어 있으면(예: 입장료 10,000 vs 20,000) 그 값을 단정하지 않고 출처별 값을 먼저 보여준다
+        # 단, 그 '다른 값'의 주제가 질문과 닿아 있을 때만(주제의 고유어가 질문에 있음) — '조기신청 마감' 질문에 '일반 참가신청 마감' 차이를,
+        # '세금계산서' 질문에 '잔금 납부 마감' 차이를 답 머리로 올리지 않는다(그런 차이는 아래 출처별 값 표와 경고문으로만 붙는다).
         dtxt = re.sub(r"\D", "", res.get("direct") or "")
+        qw_c = set(word_tokens(question))
         for c in res.get("conflicts") or []:
             if c.get("kind") in kinds and c not in topic_conflicts and dtxt:
                 vals = {re.sub(r"\D", "", str(sc.get("value") or "")) for sc in c.get("sources") or []}
-                if any(len(v) >= 3 and v in dtxt for v in vals):
+                tw = [w for w in word_tokens(c["topic"].replace("(", " ").replace(")", " ")) if w not in self._CONF_GENERIC and len(w) >= 2]
+                on_topic = any(w in qw_c or any(x.startswith(w) or w.startswith(x) for x in qw_c if len(x) >= 2) for w in tw)
+                if on_topic and any(len(v) >= 3 and v in dtxt for v in vals):
                     topic_conflicts.append(c)
         if head is None and intent == "price" and not topic_conflicts:
             head = self._fact_direct(question, event_id, cite)
@@ -437,7 +449,6 @@ class Service:
     def _related_structured(self, res, question, event_id, ev, cond):
         """구어체 질문(느슨한 판정): 사전이 이어 준 문서 용어를 붙인 질문으로 규칙 판정·검수된 사실값·'문서마다 다른 값'을 찾아 관련 내용 맨 위에 올린다.
         값 자체는 검수된 것이지만 '질문을 그 주제로 이해한 것'은 추정이므로 화면에는 계속 '관련 문서 내용 · 답 확정 아님'으로 나간다."""
-        from . import glossary
         q2 = question + " " + " ".join(glossary.expand(question))
         lead, _, body = res["answer"].partition("\n")
         warn = ""

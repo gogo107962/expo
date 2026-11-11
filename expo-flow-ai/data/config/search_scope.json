@@ -1,0 +1,12 @@
+{
+ "note": "기본 검색에서 빼는 문서(Library·문서 목록·원문 열기에는 그대로 남는다). 2026-11-11 Claude 점검: 소싱인마켓 질문 110개에서 한 번도 정답 근거가 되지 않았고 검색 대상의 36%를 차지하던 대용량 문서들. 되돌리려면 해당 줄을 지우고 DB를 다시 만든다(python -m backend.pipeline.build_db && python -m backend.pipeline.build_embeddings). 사람 검토 전.",
+ "archive": [
+  {"doc_id": "seoul-mice-esg-guideline", "reason": "행사 주최자용 ESG 운영 가이드라인(98청크) — 참가기업 준비 질문의 근거가 아니고 '식사·간판' 같은 낱말에 걸려 끼어듦"},
+  {"doc_id": "coex-table-cooperative-firms", "reason": "협력업체 명단(업체명·전화) — 협력업체 탭(partners 표 705건)에서 조회. 글 검색에서는 업체 이름이 낱말에 걸림"},
+  {"doc_id": "sourcing2026-att-coex-designated-firms-2026", "reason": "지정등록업체 명단(업체명·전화) — 협력업체 탭에서 조회. 표 깨짐·휴대폰 번호가 이 문서에 몰려 있음"},
+  {"doc_id": "coex-venue-guide-2025", "reason": "시설 홍보 안내서(영문 병기, 원문 대조 전) — 홀 규격·편의시설은 코엑스 홀 문서와 이용 안내서에 있음"},
+  {"doc_id": "sourcing2026-att-result-report-2025", "reason": "2025 결과보고서(지난 회차 실적) — 올해 준비 규정과 섞이지 않게"},
+  {"doc_id": "sourcing2026-att-brochure-2026-en", "reason": "영문 브로슈어 — 국문 브로슈어와 같은 내용"},
+  {"doc_id": "hp2026-product-directories", "reason": "참가사 제품 소개글(디렉토리 목록) — 준비 규정이 아님"}
+ ]
+}

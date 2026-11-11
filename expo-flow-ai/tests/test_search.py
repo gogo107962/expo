@@ -236,12 +236,12 @@ def test_relaxed_tier_related_content():
         strict = qa.answer(idx, "출입증은 어디서 받나요?", "ev", hybrid=True)
         assert strict["tier"] == "strict" and strict["direct"]                        # 문서 낱말 그대로인 질문은 예전처럼 직접 답
         # 임베딩이 그 청크를 가리키지 않으면(의미 순위가 멀면) 보류
-        saved_rank, qa.SEM_CONFIRM_RANK = qa.SEM_CONFIRM_RANK, 0
+        saved_rank, qa.SEM_CONFIRM_FRAC = qa.SEM_CONFIRM_FRAC, 0.0
         try:
             r = qa.answer(idx, q, "ev", hybrid=True)
             assert r["status"] == "확인 필요" and "임베딩" in (r["debug"].get("held_because") or "")
         finally:
-            qa.SEM_CONFIRM_RANK = saved_rank
+            qa.SEM_CONFIRM_FRAC = saved_rank
     finally:
         qa.MIN_SCORE = saved_min
         restore()

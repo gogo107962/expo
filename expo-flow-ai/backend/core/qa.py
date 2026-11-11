@@ -23,7 +23,7 @@ MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "15.0"))        # 청크가 1,0
 MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))  # 상위 2개 청크 기준
 DIRECT_MIN = float(os.environ.get("QA_DIRECT_MIN", "0.5"))   # 이 점수 미만이면 '직접 답'이라 하지 않고 '가장 가까운 내용'으로 보여준다
 RELAXED = os.environ.get("QA_RELAXED", "on").lower() not in ("off", "0", "false", "no")   # 구어체 질문 구제(느슨한 판정) — 임베딩이 켜져 있을 때만 동작
-SEM_CONFIRM_RANK = int(os.environ.get("QA_SEM_CONFIRM_RANK", "600"))   # 느슨한 판정으로 고른 청크가 임베딩 순위에서 이보다 뒤면 보류(검색 대상 약 1,000개 중)
+SEM_CONFIRM_FRAC = float(os.environ.get("QA_SEM_CONFIRM_FRAC", "0.5"))   # 느슨한 판정으로 고른 청크가 임베딩 순위에서 아래쪽 절반이면 보류(뜻이 먼 청크를 키워드만 보고 내놓지 않게)
 NEAR_MIN_SEM = float(os.environ.get("QA_NEAR_MIN_SEM", "0.83"))   # 보류한 질문에 '참고로 볼 만한 문서'를 붙이는 코사인 문턱(표시용)
 MIN_COVERAGE_TOP1 = float(os.environ.get("QA_MIN_COVERAGE_TOP1", "0.4"))  # 1위 청크만으로도 핵심어 40%는 있어야 답한다
 
@@ -233,7 +233,7 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     #  엄격(strict): 키워드(BM25) 검색 결과에 질문의 모든 핵심어(서술어 포함)를 맞춰 본다 — 2026-11-10까지의 판정 그대로. 통과하면 '직접 답'을 만든다.
     #  느슨(relaxed): 엄격에서 떨어진 구어체 질문 구제. 구어 사전으로 문서 용어를 잇고(glossary), 문서에 없는 서술어·부사는 핵심어에서 뺀 뒤 다시 본다.
     #    통과해도 '직접 답'이라고 하지 않고 '관련 문서 내용'으로만 보여준다(추출형은 말이 다른 질문에서 엉뚱한 문장을 고르는 일이 잦다 — 2026-11-11 실측).
-    #    임베딩이 켜져 있을 때만 쓰고, 고른 청크가 임베딩 순위에서 너무 멀면(SEM_CONFIRM_RANK) 보류한다.
+    #    임베딩이 켜져 있을 때만 쓰고, 고른 청크가 임베딩 순위에서 아래쪽 절반이면(SEM_CONFIRM_FRAC) 보류한다.
     # 임베딩 유사도 값 자체는 답이 없는 질문에서도 높게 나와(0.77~0.88 vs 0.80~0.94) 판정 문턱으로 쓰지 않는다.
     def gate(lex, relaxed):
         top = lex[0] if lex else None
@@ -321,7 +321,7 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
 
     first_chunk = picked[0][1] if picked else (used[0] if used else None)
     sem = index.semantic_rank(question, first_chunk["id"], event_id) if (tier == "relaxed" and first_chunk) else None
-    if tier == "relaxed" and (sem is None or sem[0] > SEM_CONFIRM_RANK):
+    if tier == "relaxed" and (sem is None or sem[0] > SEM_CONFIRM_FRAC * sem[2]):
         return hold("키워드로 찾은 청크를 임베딩이 확인해 주지 않음" + (f" (의미 순위 {sem[0]})" if sem else ""))
     evidence = [{"sentence": u["text"], "display": compose.render(u, c, question, intent), "cite": num(c), **_cite(c)} for u, c, _ in picked]
     direct = None

@@ -1038,6 +1038,22 @@ class Build:
             else:
                 seen[k] = x["chunk_id"]
         c.append((9, "검색 대상 중복 청크", "통과" if not dup else "경고", f"{len(dup)}개를 검색 제외 처리 {dup[:3]}"))
+        # 13 기본 검색 범위: data/config/search_scope.json 에 적힌 문서는 검색에서 뺀다(문서·청크는 그대로 남아 Library에서 열린다)
+        scope_f = os.path.join(DATA, "config", "search_scope.json")
+        archived = {}
+        if os.path.exists(scope_f):
+            scope = J(self.src(scope_f))
+            reasons = {a["doc_id"]: a["reason"] for a in scope.get("archive", [])}
+            for x in chunks:
+                if x["doc_id"] in reasons and x["searchable"]:
+                    x["searchable"] = 0
+                    archived[x["doc_id"]] = archived.get(x["doc_id"], 0) + 1
+            for d in self.rows["documents"]:
+                if d["doc_id"] in archived:
+                    d["note"] = ((d.get("note") or "") + " · " if d.get("note") else "") + "기본 검색 제외(search_scope.json): " + reasons[d["doc_id"]]
+            unknown = sorted(set(reasons) - {d["doc_id"] for d in self.rows["documents"]})
+            c.append((13, "기본 검색 범위(search_scope.json)", "통과" if not unknown else "경고",
+                      f"{len(archived)}개 문서 {sum(archived.values())}청크를 검색 제외" + (f" · 없는 문서 ID {unknown}" if unknown else "")))
         # 10 개인정보 패턴(담당자 휴대폰·이메일)
         pii = [x["chunk_id"] for x in chunks if re.search(r"01[016789]-?\d{3,4}-?\d{4}", x["content"]) and x["doc_id"].startswith("hp2026-board")]
         person = [x["chunk_id"] for x in chunks if x["searchable"] and _PERSON.search(x["content"]) and (_MOBILE.search(x["content"]) or any(

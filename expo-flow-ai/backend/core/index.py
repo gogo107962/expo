@@ -276,7 +276,7 @@ class Index:
         return out
 
     def semantic_rank(self, query: str, chunk_id: str, event_id: str = None, include_platform: bool = True):
-        """이 청크가 질문과 뜻으로 몇 번째로 가까운가 → (순위, 코사인). 임베딩을 못 쓰거나 벡터가 없는 청크면 None.
+        """이 청크가 질문과 뜻으로 몇 번째로 가까운가 → (순위, 코사인, 견준 청크 수). 임베딩을 못 쓰거나 벡터가 없는 청크면 None.
         키워드로 찾은 청크를 임베딩이 '맞다'고 확인해 주는지 볼 때 쓴다(qa의 느슨한 판정)."""
         allowed = ({event_id} | ({PLATFORM_EVENT} if include_platform else set())) if event_id else None
         eligible = [i for i, c in enumerate(self.chunks) if c.get("searchable", True) and (allowed is None or c["event_id"] in allowed)]
@@ -287,7 +287,7 @@ class Index:
         if me is None or me not in sims:
             return None
         v = sims[me]
-        return 1 + sum(1 for x in sims.values() if x > v), round(float(v), 4)
+        return 1 + sum(1 for x in sims.values() if x > v), round(float(v), 4), len(sims)
 
     def _semantic(self, query, eligible):
         """질문과 각 청크의 코사인 {청크 번호: 값}. 임베딩을 못 쓰면 None(→ BM25만)."""
