@@ -15,7 +15,7 @@
 |---|---|
 | 모델 | `intfloat/multilingual-e5-small` (MIT, 384차원) — ONNX 8비트 양자화본 118MB. 외부 API 호출 없이 서버 안에서 돈다(비용 0) |
 | 실행 | `onnxruntime`(CPU) + 순수 파이썬 토크나이저(`backend/core/unigram.py`). HuggingFace `tokenizers`는 메모리를 280MB 써서 쓰지 않았다 |
-| 벡터 | 검색 대상 청크 1,280개 → `data/embeddings/multilingual-e5-small-qint8.npz` (0.93MB, 저장소에 포함). 키 = 임베딩한 글의 sha1이라 글이 바뀐 청크만 다시 만든다 |
+| 벡터 | 검색 대상 청크 899개(11/11 밤 검색 범위 정리 뒤. 처음 넣을 때는 1,280개) → `data/embeddings/multilingual-e5-small-qint8.npz` (0.93MB, 저장소에 포함). 키 = 임베딩한 글의 sha1이라 글이 바뀐 청크만 다시 만든다 |
 | 결합 | RRF(순위 결합): 키워드 순위 1.0 + 의미 순위 0.7. 의미 순위에서는 선택한 행사 문서에 +0.05. 키워드 1위는 항상 결과에 남긴다 (`backend/core/index.py`) |
 | 켜기 | 환경변수 `EMBEDDINGS=on`. 없으면 꺼져 있고 키워드 검색만 쓴다 |
 | 모델 파일 | 저장소에 없다(`data/models/`는 .gitignore). `python -m backend.pipeline.build_embeddings`가 Hugging Face 공식 주소에서 받아 sha256을 확인한다 |

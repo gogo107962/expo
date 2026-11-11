@@ -126,7 +126,7 @@ python -m backend.pipeline.build_db --check   # DB를 쓰지 않고 점검만
 - **`partners`** 705 — 코엑스 서비스 협력업체(분류·회사·대표번호·홈페이지). **`halls`** 5 — 홀별 면적·수용 부스. **`directory`** 401 — e-소싱 참가업체(2025: 144, 2024: 257), 담당자 필드 없음.
 - **`eval_questions`** 74 — 푸드위크 dev 30 + holdout 14, 소싱인마켓 dev 20 + holdout 10(`qtype` 정상/충돌/근거없음/교란/역할, `conditions`에 기대 충돌 id). `gold_refs`는 [[문서, 쪽|null]].
 - **`eval_runs`·`eval_results`** — `python -m backend.eval.run`이 쓴다. 빌드는 이 두 표를 지우지 않는다.
-- **`build_info`**, **`build_sources`**(원본 68개 sha256), **`build_checks`**(점검 12종 결과).
+- **`build_info`**, **`build_sources`**(원본 68개 sha256), **`build_checks`**(점검 13종 결과).
 
 ## 6. 적재 규칙 (어떤 자료가 검색에 들어가나)
 
@@ -159,6 +159,8 @@ python -m backend.pipeline.build_db --check   # DB를 쓰지 않고 점검만
 
 ## 8. 빌드 점검 12종 (2026-11-09 결과 · 2026-11-10에 점검 10 확장·점검 12 추가)
 
+> 2026-11-11 추가: **점검 13** = 기본 검색 범위. `data/config/search_scope.json`에 적힌 문서(대용량 7종)의 청크를 검색에서 뺀다(문서·청크는 남아 Library에서 열림). 없는 문서 ID가 적혀 있으면 경고.
+>
 > 2026-11-10 추가: **점검 10** = 담당자(성명+직책) 줄의 이름·휴대폰·개인 이메일을 빌드 때 가리고 남은 것이 없는지(회사 전화 칸에 실린 휴대폰 번호는 유지 — 팀 결정 필요). **점검 12** = 깨진 표 교정(`data/sources/sourcing/corrections/table_fixes.json`)이 원문에 그대로 적용됐는지 — find가 원문에 없거나 find·replace의 숫자가 하나라도 다르면 실패.
 > 표 `forms`에 `duplicate_of`(같은 서식이 웹 목록·공유 파일 두 경로로 들어온 경우 대표 서식) 추가. 간지·표지·목차 쪽 청크는 `searchable=0`.
 
