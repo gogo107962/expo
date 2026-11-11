@@ -1,0 +1,416 @@
+{
+ "note": "구어체 질문 홀드아웃 세트. 초안 작성: Claude(2026-11-11) — 사람 검토 전. 구어 사전·질문 정규화 작업을 **시작하기 전에** 쓰고 고정했다. 이 세트의 실패 사례를 보고 사전·규칙을 고치지 않는다(고치면 홀드아웃이 아니게 된다 — 고쳤다면 날짜와 함께 여기에 적을 것). 정답 근거(gold)는 DB 본문의 소제목·낱말 검색으로 붙였고 쪽 대신 문서 단위다. 같은 사람이 v1(paraphrase_20261110)의 실패를 본 뒤 썼으므로 완전히 독립적이지는 않다.",
+ "sets": [
+  {
+   "event_id": "sourcing2026",
+   "items": [
+    {
+     "q": "부스 바닥이 무거운 기계를 버틸 수 있어요? 얼마까지 올려도 돼요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "부스를 얼마나 높게 지을 수 있어요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ],
+      [
+       "sourcing2026-manual-26",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "멀티탭 꽂아서 써도 돼요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "전시장 안에서 톱질이나 용접해도 돼요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "노트북 인터넷 연결하려면 우리가 뭘 챙겨 가야 해요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "에어 쓰는 기계가 있는데 공기는 몇 시부터 들어와요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "부스에서 음악 크게 틀어도 돼요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-26",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "옆 통로에 물건 내놓고 전시해도 돼요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-26",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "우리 부스 일부를 다른 회사한테 빌려줘도 되나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-26",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "행사장에서 전단지 돌려도 돼요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-40",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "밤에 부스에 둔 물건 도둑맞으면 누가 책임져요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-24",
+       null
+      ],
+      [
+       "sourcing2026-manual-45",
+       null
+      ],
+      [
+       "sourcing2026-manual-48",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "전시품 보험은 누가 들어야 해요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-45",
+       null
+      ],
+      [
+       "sourcing2026-manual-24",
+       null
+      ],
+      [
+       "sourcing2026-manual-48",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "부스 청소는 누가 해 줘요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-24",
+       null
+      ],
+      [
+       "sourcing2026-manual-26",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "간판에 회사 로고도 넣을 수 있어요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-48",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "부스 벽 한쪽을 떼어낼 수 있나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-48",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "기본으로 주는 전기가 있어요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-48",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "전기는 며칠부터 들어와요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-48",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "참가비 낸 거 세금계산서는 언제 끊어 줘요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-48",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "팔다 남은 물건을 기부하고 싶은데 어떻게 해요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-38",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "기부하면 영수증 받을 수 있어요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-38",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "바이어 만나는 상담회는 어떤 종류가 있어요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-04",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "해외에서 부스로 짐 보낼 때 상자에 뭐라고 써 붙여야 해요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-43",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "외국에서 물건 보낼 때 서류는 어떤 언어로 써야 해요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-42",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "관세 안 물고 들여올 수 있는 물건이 뭐예요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-44",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "행사 끝나고 남은 짐을 본국으로 돌려보내려면 어떻게 신청해요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-45",
+       null
+      ],
+      [
+       "sourcing2026-manual-41",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "우리가 보내는 초대장에 부스 번호를 적어야 하나요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-39",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "다친 사람이 생기면 어디로 전화해요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-47",
+       null
+      ],
+      [
+       "coex-exhibition-hall-users-guide",
+       null
+      ],
+      [
+       "coex-emergency-manual",
+       null
+      ],
+      [
+       "sourcing2026-manual-21",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "참가업체가 나가서 발표하는 피칭 행사는 뭐예요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-22",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "라이브 방송으로 물건 팔 기회가 있어요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-28",
+       null
+      ],
+      [
+       "sourcing2026-manual-29",
+       null
+      ],
+      [
+       "sourcing2026-manual-12",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "전시장이 코엑스 몇 층이에요?",
+     "expect": "answer",
+     "gold": [
+      [
+       "sourcing2026-manual-25",
+       null
+      ],
+      [
+       "sourcing2026-manual-19",
+       null
+      ],
+      [
+       "sourcing2026-manual-01",
+       null
+      ]
+     ]
+    },
+    {
+     "q": "택시 타고 가면 요금 얼마나 나와요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "직원 유니폼은 어디서 맞춰요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "행사 끝나고 뒤풀이 장소 잡아 주나요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "부산 벡스코에서도 같은 행사 해요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "우리 회사 주가 전망 어때요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "비 오면 행사 취소돼요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "직원 월급은 얼마 줘야 해요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "코로나 검사 받아야 들어갈 수 있어요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "부스에서 쓸 카드 결제기 빌려주나요?",
+     "expect": "abstain",
+     "gold": []
+    },
+    {
+     "q": "직원들 교통비 영수증은 누구한테 내요?",
+     "expect": "abstain",
+     "gold": []
+    }
+   ]
+  }
+ ]
+}
