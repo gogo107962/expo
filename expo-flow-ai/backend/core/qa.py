@@ -24,6 +24,7 @@ MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))  # 상위 2개 �
 DIRECT_MIN = float(os.environ.get("QA_DIRECT_MIN", "0.5"))   # 이 점수 미만이면 '직접 답'이라 하지 않고 '가장 가까운 내용'으로 보여준다
 RELAXED = os.environ.get("QA_RELAXED", "on").lower() not in ("off", "0", "false", "no")   # 구어체 질문 구제(느슨한 판정) — 임베딩이 켜져 있을 때만 동작
 SEM_CONFIRM_FRAC = float(os.environ.get("QA_SEM_CONFIRM_FRAC", "0.5"))   # 느슨한 판정으로 고른 청크가 임베딩 순위에서 아래쪽 절반이면 보류(뜻이 먼 청크를 키워드만 보고 내놓지 않게)
+RELATED_MIN_COVERAGE = float(os.environ.get("QA_RELATED_MIN_COVERAGE", "0.4"))     # 느슨한 판정에서 보여 줄 조각 하나가 담아야 하는 질문 핵심어 비율
 NEAR_MIN_SEM = float(os.environ.get("QA_NEAR_MIN_SEM", "0.83"))   # 보류한 질문에 '참고로 볼 만한 문서'를 붙이는 코사인 문턱(표시용)
 MIN_COVERAGE_TOP1 = float(os.environ.get("QA_MIN_COVERAGE_TOP1", "0.4"))  # 1위 청크만으로도 핵심어 40%는 있어야 답한다
 
@@ -205,6 +206,11 @@ OPINION = ("추천", "어떤 게 좋", "뭐가 좋", "괜찮은", "제일 좋", 
 OTHER_VENUES = ("킨텍스", "kintex", "벡스코", "bexco", "엑스코", "exco", "송도컨벤시아", "김대중컨벤션", "aT센터", "at센터", "세텍", "setec", "수원메쎄", "대전컨벤션", "dcc")
 
 
+# 흔해서 주제를 가르지 못하는 사전 용어(이 말만으로는 '관련 있다'고 보지 않는다)
+_GROUP_GENERIC = {"금액", "비용", "연락처", "전화", "위치", "층", "마감", "기한", "기간", "일정", "필수", "수량", "인원", "매수", "물품", "전시품", "담당자", "변경",
+                  "참가업체", "참가기업", "현장", "해외", "규격", "높이", "m", "공급", "납부", "할인", "준비", "배포", "표기", "첨부", "업로드", "반입", "시공", "장치공사"}
+
+
 def related_lead(question):
     """느슨한 판정으로 찾은 답의 첫 줄: 질문을 어떤 문서 용어로 이해했는지 밝힌다(사전이 이어 준 말). 답이 아니라 관련 내용임을 적는다."""
     names = []
@@ -323,6 +329,31 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     sem = index.semantic_rank(question, first_chunk["id"], event_id) if (tier == "relaxed" and first_chunk) else None
     if tier == "relaxed" and (sem is None or sem[0] > SEM_CONFIRM_FRAC * sem[2]):
         return hold("키워드로 찾은 청크를 임베딩이 확인해 주지 않음" + (f" (의미 순위 {sem[0]})" if sem else ""))
+    if tier == "relaxed" and picked:
+        # 구어 질문을 사전으로 이어 찾은 경우: 보여 줄 문서 조각마다 (1) 사전이 이어 준 주제어가 있고 (2) 질문의 핵심어를 일정 비율 이상 담고 있어야 한다.
+        # 그렇지 않은 조각은 빼고, 하나도 안 남으면 보류한다.
+        # (예: "참가비를 냈는데 못 나가게 되면 돈을 돌려받나요?" → '환불'로 이해했는데 고른 것이 세금계산서 안내·주차 할인권 환불)
+        groups_all = glossary.groups(question)
+        specific = [g for g in groups_all if not all(t in _GROUP_GENERIC for t in g)]
+
+        def on_topic(c):
+            body = re.sub(r"\s+", "", ((c.get("heading_path") or "") + " " + c["text"]).lower())
+            if any(not any(t.lower().replace(" ", "") in body for t in g) for g in specific):
+                return False
+            return _coverage(question, (c.get("heading_path") or "") + " " + c["text"], index.word_df, groups_all) >= RELATED_MIN_COVERAGE
+
+        kept = [p for p in picked if on_topic(p[1])]
+        if specific and not kept:
+            return hold("관련 문서 조각에 질문의 주제어(" + " / ".join("·".join(g) for g in specific) + ")가 없음")
+        if specific:
+            picked = kept
+            first_chunk = picked[0][1]
+            citations, seen = [], {}                    # 뺀 조각의 출처 카드가 남지 않게 출처 번호를 다시 매긴다
+            for c in [c for _, c, _ in picked] + [u for u in used if on_topic(u)]:
+                key = (c["doc_id"], c["page"])
+                if key not in seen and len(citations) < 4:
+                    seen[key] = len(citations) + 1
+                    citations.append(_cite(c) | {"score": c["score"]})
     evidence = [{"sentence": u["text"], "display": compose.render(u, c, question, intent), "cite": num(c), **_cite(c)} for u, c, _ in picked]
     direct = None
     if picked and picked[0][2] >= DIRECT_MIN and tier != "relaxed":      # 느슨한 판정에서는 '직접 답'이라고 하지 않는다
