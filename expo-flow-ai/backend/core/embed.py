@@ -262,4 +262,13 @@ def status():
     on = default_on() and available()
     return {"on": on, "can_run": available(), "model": MODEL_NAME if on else None, "loaded": _state["embedder"] is not None, "error": _state["error"],
             "model_files": files_present(), "vectors": len(_store["vecs"]) if _store["loaded"] else None, "probe_cos": _state.get("probe_cos"),
-            "free_mb": _free_mb(), "last_search_error": _state.get("last_search_error")}
+            "free_mb": _free_mb(), "last_search_error": _state.get("last_search_error"),
+            "vectors_built_at": (_store["meta"] or {}).get("built_at") if _store["loaded"] else None, "runtime": _ort_version()}
+
+
+def _ort_version():
+    try:
+        import onnxruntime
+        return "onnxruntime " + onnxruntime.__version__
+    except Exception:  # noqa: BLE001
+        return None

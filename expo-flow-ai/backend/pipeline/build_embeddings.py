@@ -29,6 +29,11 @@ FILES = {   # 이름: (sha256, 바이트) — 2026-11-10에 받은 파일 기준
 }
 
 
+# 8비트 양자화 모델은 CPU 명령어 종류(VNNI 유무)에 따라 값이 조금 달라진다(실측: 로컬↔Render 코사인 0.9943).
+# 질문 벡터는 서버가 그때그때 만들므로, 문서 벡터도 같은 서버에서 만든 것이어야 순위가 어긋나지 않는다 → 조금이라도 다르면 전부 다시 만든다.
+REBUILD_BELOW = 0.9995
+
+
 def _sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -115,8 +120,8 @@ def main(check=False, download=True):
     old = (embed._store["meta"] or {}).get("probes")
     if old and have:
         cos = float(min((probes * np.array(old, dtype=np.float32)).sum(1)))
-        if cos < embed.PROBE_MIN:      # 이 PC가 만드는 벡터가 저장된 것과 다르다 → 섞지 않고 전부 다시 만든다
-            print(f"  저장된 벡터와 이 PC의 벡터가 다름(코사인 {cos:.4f}) → 전부 다시 만듦")
+        if cos < REBUILD_BELOW:        # 이 PC가 만드는 벡터가 저장된 것과 다르다 → 섞지 않고 전부 다시 만든다
+            print(f"  저장된 벡터와 이 PC의 벡터가 다름(코사인 {cos:.4f}) → 전부 다시 만듦(질문 벡터와 문서 벡터를 같은 CPU로 맞춤)")
             have, todo = {}, list(want)
     t = time.time()
     for s in range(0, len(todo), 32):
