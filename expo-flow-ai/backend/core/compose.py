@@ -38,7 +38,10 @@ INTENTS = [   # (이름, 질문 패턴, 답에 있어야 할 패턴) — 위에�
 ]
 
 _NOTE = re.compile(r"^\(참고\)|추론|대응 관계|보임\b|원본 확인|교정")          # 팀이 붙인 해설·추정 — 공식 문서 문장이 아니다
-_JUNK = re.compile(r"CONTENTS|목차|^\d+\s?Sourcing|sourcinginmarket\.co\.kr\s|^※?\s?출처|^해당 페이지에서는|바로가기$|\d(\.\d)? ?MiB|^\d{2} [^.]{4,30}$")
+_JUNK = re.compile(r"CONTENTS|목차|^\d+\s?Sourcing|sourcinginmarket\.co\.kr\s|^※?\s?출처|^해당 페이지에서는|바로가기$|\d(\.\d)? ?[KM]iB|^\d{2} [^.]{4,30}$"
+                   r"|\.(?:hwp|hwpx|pdf|xlsx|docx|pptx|mp4|zip|png|jpg)\s*$"                       # 첨부파일 이름 줄
+                   r"|한눈에 볼 수 있어요|(?:참고|체크|준비|확인|준수)해 ?주세요!\s*$|바로가기 클릭")      # 쪽 머리의 안내 문구
+_LABEL = re.compile(r"(다|요|음|함|임|오|니다|세요|시오|됨|있음|없음)[.!]?\s*$|\d|:|—")              # 이 가운데 아무것도 없는 짧은 줄 = 제목·이름표
 _HEADER_CELL = {"번호", "구분", "비고", "내용", "항목", "품목", "단가", "단위", "수량", "금액", "제출기한", "제출서류", "담당", "연락처", "위치", "상세내용", "신청양식", "no", "no."}
 _COLLOQ = ("이랑", "랑", "하고", "한테", "보고", "이요", "인데", "는데", "이야", "야")
 
@@ -131,6 +134,8 @@ def _heading_like(line):
     """'의무실 운영시간', '연기를 피하는 방법'처럼 아래 줄들의 제목 구실을 하는 짧은 줄."""
     t = re.sub(r"^#{1,6}\s+|\*\*|^■\s*", "", line).strip()
     if not t or len(t) > 44 or _BULLET.match(line) or "|" in t:
+        return None
+    if t[0] in "(（※*[":                    # '(소화전 설치 기준 참조)', '※ …' 는 덧붙인 말이지 아래 내용의 제목이 아니다
         return None
     if re.search(r"(다|요|음|함|임)\.?$|[.!?]$|\d{2,}[-)]\s?\d{3}", t):
         return None
@@ -248,6 +253,10 @@ def _units_from_lines(raw):
         h = _heading_like(st)
         if h and not (re.match(r"^(#{1,6}\s|■|\*\*)", st) or next_is_list(i)):
             h = None                         # 표식도 없고 아래에 목록·표도 없으면 그냥 짧은 문장이다(소제목으로 붙이지 않는다)
+        if not h and st.startswith("■"):     # '■ 1. 허용 면적', '■ 가. 전시품 보호': 매뉴얼의 절 제목(글머리표가 아니다)
+            t = re.sub(r"^■\s*(?:\d{1,2}|[가-하])[.)]\s*|^■\s*", "", st).strip()
+            if 1 < len(t) <= 44 and not re.search(r"(다|요|음|함|임)\.?$|[.!?]$", t) and "|" not in t:
+                h = t
         if h:
             flush_group()
             ctx = h
@@ -256,6 +265,7 @@ def _units_from_lines(raw):
         body = _BULLET.sub("", st).strip()
         is_item = bool(_BULLET.match(st))
         for s in split_sentences(body) or [body]:
+            s = re.sub(r"(?<=[가-힣)\]”\"]) (?:\d{1,2}|[가나다라마바사아자차카타파하])\.$", "", s)      # 한 줄로 눌린 번호 목록의 다음 항목 번호('… 배부 2.')를 뗀다
             if s.endswith("?") or re.search(r"(나요|까요|습니까)\??$", s):
                 continue
             out.append({"text": s, "kind": "sent", "q": ctx or "", "ctx": ctx, "item": is_item})
@@ -371,11 +381,16 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
             if u["kind"] == "faq" or (u.get("q") and not u.get("ctx")):
                 score *= 1.15
             if u["kind"] == "list":
+                ctxn = normalize(u.get("ctx") or "").replace(" ", "").lower()
+                if anchor and not any(v in ctxn for v in anchors):
+                    continue                                 # 목록을 통째로 답하려면 그 제목이 질문의 핵심어를 담고 있어야 한다('380볼트' 질문에 '제21조 천장' 목록 금지)
                 score *= 1.3 if intent in ("how", "what", "must") else 0.6      # 절차·요령을 물으면 목록 전체, 값을 물으면 한 줄
             elif intent == "how" and u["kind"] == "row":
                 score *= 0.8
             if len(s) < 12:
                 score *= 0.3
+            elif u["kind"] == "sent" and len(s) <= 40 and not _LABEL.search(s):
+                score *= 0.35                               # '코엑스 작업신고서(아래 양식 참고)' 같은 이름표 줄은 답이 아니다
             elif len(s) > 260 and u["kind"] != "list":
                 score *= 0.6                                # 슬라이드가 한 줄로 눌린 덩어리
             if _NOTE.search(s):

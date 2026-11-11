@@ -23,7 +23,7 @@ MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "15.0"))        # 청크가 1,0
 MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))  # 상위 2개 청크 기준
 DIRECT_MIN = float(os.environ.get("QA_DIRECT_MIN", "0.5"))   # 이 점수 미만이면 '직접 답'이라 하지 않고 '가장 가까운 내용'으로 보여준다
 RELAXED = os.environ.get("QA_RELAXED", "on").lower() not in ("off", "0", "false", "no")   # 구어체 질문 구제(느슨한 판정) — 임베딩이 켜져 있을 때만 동작
-SEM_CONFIRM_RANK = int(os.environ.get("QA_SEM_CONFIRM_RANK", "200"))   # 느슨한 판정으로 고른 청크가 임베딩 순위에서 이보다 뒤면 보류(검색 대상 약 1,000개 중)
+SEM_CONFIRM_RANK = int(os.environ.get("QA_SEM_CONFIRM_RANK", "600"))   # 느슨한 판정으로 고른 청크가 임베딩 순위에서 이보다 뒤면 보류(검색 대상 약 1,000개 중)
 NEAR_MIN_SEM = float(os.environ.get("QA_NEAR_MIN_SEM", "0.83"))   # 보류한 질문에 '참고로 볼 만한 문서'를 붙이는 코사인 문턱(표시용)
 MIN_COVERAGE_TOP1 = float(os.environ.get("QA_MIN_COVERAGE_TOP1", "0.4"))  # 1위 청크만으로도 핵심어 40%는 있어야 답한다
 
@@ -34,9 +34,12 @@ _JOSA1 = set("은는이가을를에의도와과로만")
 def _content_words(q, known=None):
     """질문의 핵심어(주로 명사). known(낱말)→문서에 있는가 를 주면, 문서에 없는 낱말 중 서술어("깔아", "맡겨도")·부사("갑자기")·
     한 글자 명사+조사("불에", "돈이")는 핵심어에서 뺀다 — 이런 말이 문서에 없다고 답을 보류할 이유는 아니다."""
-    words = [w for w in re.findall(r"[가-힣a-zA-Z0-9]+", q)]
+    sp = glossary.spans(q) if known else []
     out = []
-    for w in words:
+    for m in re.finditer(r"[가-힣a-zA-Z0-9]+", q):
+        w = m.group(0)
+        if any(a <= m.start() < b for a, b in sp):
+            continue                                   # "밤새", "외국에서 들여온"처럼 사전의 여러-낱말 표현에 걸린 말은 문서 용어로 대신 센다
         for tail in _COLLOQ_TAIL:
             if len(w) > len(tail) + 1 and w.endswith(tail):
                 w = w[: -len(tail)]
@@ -202,6 +205,17 @@ OPINION = ("추천", "어떤 게 좋", "뭐가 좋", "괜찮은", "제일 좋", 
 OTHER_VENUES = ("킨텍스", "kintex", "벡스코", "bexco", "엑스코", "exco", "송도컨벤시아", "김대중컨벤션", "aT센터", "at센터", "세텍", "setec", "수원메쎄", "대전컨벤션", "dcc")
 
 
+def related_lead(question):
+    """느슨한 판정으로 찾은 답의 첫 줄: 질문을 어떤 문서 용어로 이해했는지 밝힌다(사전이 이어 준 말). 답이 아니라 관련 내용임을 적는다."""
+    names = []
+    for g in glossary.groups(question):
+        t = next((x for x in g if re.search(r"[가-힣]", x)), g[0])
+        if t not in names:
+            names.append(t)
+    how = f"질문을 ‘{' · '.join(names[:4])}’(으)로 이해하고 찾았어요. " if names else ""
+    return how + "문서와 표현이 달라 확정 답은 아니에요 — 관련된 공식 문서 내용이니 근거 문서를 함께 확인해 주세요."
+
+
 def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False, hybrid=None):
     if any(w in question for w in OPINION):
         # 공식 문서는 업체·제품을 추천하지 않는다. 판단을 대신하지 않고 목록으로 안내한다.
@@ -293,7 +307,7 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     # 답 먼저: 질문 유형에 맞는 문장·표 행·FAQ 답을 맨 위에 올리고, 나머지는 '함께 볼 내용'으로 붙인다(문장은 원문 그대로).
     # 답 문장은 검색 상위 5개 청크에서 고르고, 출처 번호는 실제로 인용한 청크부터 매긴다
     pool = used + [h for h in hits[:5] if h not in used]
-    q_pick = question + (" " + " ".join(glossary.expand(question)) if tier == "relaxed" else "")   # 느슨 단계: 문서 용어를 붙여 관련 문장을 고른다
+    q_pick = question + (" " + " ".join(glossary.expand(question)) if glossary.expand(question) else "")   # 구어 표현이 가리키는 문서 용어를 붙여 문장을 고른다
     intent, picked = compose.pick(q_pick, pool, index, event_id)
     citations, seen = [], {}
     for c in [c for _, c, _ in picked] + used:
@@ -321,7 +335,7 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
             if more:
                 text += "\n\n함께 확인할 내용\n" + "\n".join(f"• {e['display'].replace(chr(10) + '• ', ' / ').replace(chr(10), ' ')} [{e['cite']}]" for e in more)
         elif evidence:
-            text = ("문서와 표현이 달라 딱 맞는 문장을 확정하지 못했어요. 관련된 공식 문서 내용은 아래와 같아요 — 정확한 내용은 근거 문서를 열어 확인해 주세요.\n"
+            text = (related_lead(question) + "\n"
                     if tier == "relaxed" else "질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.\n") + "\n".join(
                 f"• {e['display'].replace(chr(10) + '• ', ' / ').replace(chr(10), ' ')} [{e['cite']}]" for e in evidence)
         else:

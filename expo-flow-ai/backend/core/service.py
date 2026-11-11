@@ -305,10 +305,10 @@ class Service:
             res["answer"] += "\n\n⚠ 관련 항목의 값이 공식 문서마다 다릅니다. 임의로 고르지 않으니 아래 출처를 보고 사무국에 확인하세요."
         ctx = res.pop("_ctx", [])
         if res["status"] != "확인 필요":
-            if res.get("tier") != "relaxed":      # 구어체 구제(느슨한 판정)로 찾은 것은 '관련 문서 내용'으로만 보여준다 — 규칙·사실값 머리말을 붙이지 않는다
+            if res.get("tier") != "relaxed":
                 self._structured_direct(res, question, event_id, ev, cond, topic_conf)
             else:
-                res["direct_kind"] = "related"
+                self._related_structured(res, question, event_id, ev, cond)
             if llm.enabled() and ctx:
                 self._llm_compose(res, question, ev, ctx, applied)
         if res["status"] == "확인 필요" and record:
@@ -433,6 +433,31 @@ class Service:
             res["direct_kind"] = "fact" if head.startswith("공식 자료에 적힌") else "rule" if "※" in head else "conflict"
         else:
             res["direct_kind"] = "quote" if res.get("direct") else None
+
+    def _related_structured(self, res, question, event_id, ev, cond):
+        """구어체 질문(느슨한 판정): 사전이 이어 준 문서 용어를 붙인 질문으로 규칙 판정·검수된 사실값·'문서마다 다른 값'을 찾아 관련 내용 맨 위에 올린다.
+        값 자체는 검수된 것이지만 '질문을 그 주제로 이해한 것'은 추정이므로 화면에는 계속 '관련 문서 내용 · 답 확정 아님'으로 나간다."""
+        from . import glossary
+        q2 = question + " " + " ".join(glossary.expand(question))
+        lead, _, body = res["answer"].partition("\n")
+        warn = ""
+        if "\n\n⚠" in body:
+            body, warn = body.split("\n\n⚠", 1)
+            warn = "\n\n⚠" + warn
+        topic_conf = list(self.db.conflicts_for_question(event_id, q2))
+        seen = {c.get("conflict_id") for c in res.get("conflicts", [])}
+        for c in topic_conf:
+            if c["conflict_id"] not in seen:
+                res["conflicts"].append({**c, "origin": "DB(검수됨)"})
+        tmp = {**res, "answer": "", "direct": None, "citations": res["citations"], "conflicts": res["conflicts"]}
+        self._structured_direct(tmp, q2, event_id, ev, cond, topic_conf)
+        head = tmp["answer"].split("\n\n문서에서 찾은 관련 내용\n")[0].strip() if tmp.get("direct_kind") in ("rule", "fact", "conflict") else ""
+        if head:
+            res["answer"] = lead + "\n" + head + ("\n\n문서에서 찾은 관련 내용\n" + body.strip() if body.strip() else "") + ("" if "문서마다 다르게" in head else warn)
+            res["related_head"] = tmp["direct_kind"]
+            if res["conflicts"] and res["status"] == "근거 있음":
+                res["status"] = "사무국 확인 필요"
+        res["direct"], res["direct_kind"] = None, "related"
 
     def _llm_compose(self, res, question, ev, ctx, applied):
         """LLM으로 답을 정리해 res["answer"]를 바꾼다. 검사(llm.check)에 걸리거나 오류면 추출형 답을 그대로 둔다.

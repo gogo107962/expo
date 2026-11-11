@@ -230,7 +230,7 @@ def test_relaxed_tier_related_content():
         assert qa.answer(idx, q, "ev", hybrid=False)["status"] == "확인 필요"        # 임베딩 없이는 예전 그대로 보류
         r = qa.answer(idx, q, "ev", hybrid=True)
         assert r["status"] == "근거 있음" and r["tier"] == "relaxed" and r["direct"] is None
-        assert r["citations"][0]["doc_id"] == "d-badge" and "확정하지 못했어요" in r["answer"] and "출입증" in r["answer"]
+        assert r["citations"][0]["doc_id"] == "d-badge" and "확정 답은 아니에요" in r["answer"] and "‘출입증’" in r["answer"]
         r = qa.answer(idx, off, "ev", hybrid=True)
         assert r["status"] == "확인 필요" and ("드론", None) in r["debug"]["missing"]
         strict = qa.answer(idx, "출입증은 어디서 받나요?", "ev", hybrid=True)
