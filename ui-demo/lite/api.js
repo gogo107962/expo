@@ -68,6 +68,7 @@
       var steps = [['이 행사 공식 자료와 코엑스 규정을 검색했어요', (near.length ? '가까운 문서 ' : '근거 ') + cites.length + '건 · ' + (r.elapsed_ms || 0) + 'ms']];
       var hold = null, holdKind = null;
       if (r.status === '사무국 확인 필요') { hold = '공식 문서마다 값이 달라 확정하지 않았어요. 출처별 값을 보고 사무국에 확인하세요.'; holdKind = 'conflict'; steps.push(['등록된 출처별 값 차이를 붙였어요', (r.conflicts || []).length + '건']); }
+      else if (r.mode === 'chat') { steps = null; }   /* 인사·사용법 안내: 검색하지 않았으므로 진행 단계·보류 표시 없이 말만 */
       else if (r.status !== '근거 있음') { hold = (r.answer || '').split('\n')[0]; holdKind = 'none'; steps.push(['답을 확정하지 않았어요', r.question_id ? '사무국 질문함 #' + r.question_id + '에 전달' : '보류']); }
       var answerText = r.answer || '';
       if (holdKind === 'none') answerText = answerText.split('\n').slice(1).join('\n').trim() || '행사별 규정이면 주최사 사무국에, 시설·현장 문의는 코엑스 홀매니저실에 확인해 주세요. 이 질문은 사무국 질문함에 전달됐어요.';
@@ -94,7 +95,7 @@
         if (ls[0] === '문서에서 찾은 관련 내용') { html += '<details class="ans-more"><summary class="ans-more-h">문서에서 찾은 관련 내용 ' + (ls.length - 1) + '건</summary>' + lines2html(ls.slice(1)) + '</details>'; return; }
         /* 구어체 질문 구제(서버 direct_kind = related): 답이라고 확정하지 않은 '관련 문서 내용' — 안내문은 작게, 내용은 목록으로 */
         if (first && r.direct_kind === 'related') { html += '<p class="muted" style="font-size:12.5px">' + API.esc(ls[0]) + '</p><div class="ans-more"><div class="ans-more-h">관련 문서 내용 <span class="tag n">답 확정 아님</span></div>' + lines2html(ls.slice(1)) + '</div>'; first = false; return; }
-        if (first && holdKind !== 'none') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }
+        if (first && holdKind !== 'none' && r.mode !== 'chat') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }
         html += lines2html(ls); first = false;
       });
       if (!html) html = '<p></p>';
@@ -116,8 +117,8 @@
         }).join('') + '</tbody></table></div>';
       }
       var applied = (r.applied_conditions || []).map(API.condLabel);
-      var follow = holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', 'Library 열기'];
-      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, kind: r.direct_kind, srv: true, applied: applied };
+      var follow = r.mode === 'chat' ? (r.suggestions || []) : holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', 'Library 열기'];   /* 안내 답에는 예시 질문을 버튼으로 */
+      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, kind: r.direct_kind, srv: true, applied: applied, tone: !!r.style };
     },
 
     /* 서버 점검 결과(items) → 데모 할 일 형식. 마감이 충돌이면 due를 비우고 badge로 표시한다(날짜를 고르지 않는다). */

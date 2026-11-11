@@ -220,14 +220,14 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     if any(w in question for w in OPINION):
         # 공식 문서는 업체·제품을 추천하지 않는다. 판단을 대신하지 않고 목록으로 안내한다.
         return {"status": "확인 필요", "mode": "none",
-                "answer": "공식 문서는 특정 업체나 방법을 추천하지 않습니다. 코엑스 등록 서비스협력업체 목록(협력업체 탭)에서 분야별 업체를 확인하시고, "
-                          "선택은 참가기업이 직접 하셔야 합니다.",
+                "answer": "공식 문서는 특정 업체나 방법을 추천하지 않아요. 코엑스 등록 서비스협력업체 목록(협력업체 탭)에서 분야별 업체를 확인하시고, "
+                          "선택은 참가기업이 직접 하셔야 해요.",
                 "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "추천·의견 질문"}, "candidates": []}
     low = question.lower()
     venue = next((v for v in OTHER_VENUES if v.lower() in low), None)
     if venue and event_id != "none":
         return {"status": "확인 필요", "mode": "none",
-                "answer": f"'{venue}'은(는) 이 서비스가 담고 있는 코엑스 행사·코엑스 전시장 규정 범위 밖입니다. 해당 전시장 또는 그 행사 사무국 자료를 확인하세요.",
+                "answer": f"'{venue}'은(는) 제가 가진 자료(코엑스 행사·코엑스 전시장 규정) 범위 밖이에요. 해당 전시장이나 그 행사 사무국 자료를 확인해 주세요.",
                 "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "다른 전시장"}, "candidates": []}
     # 판정은 두 단계다.
     #  엄격(strict): 키워드(BM25) 검색 결과에 질문의 모든 핵심어(서술어 포함)를 맞춰 본다 — 2026-11-10까지의 판정 그대로. 통과하면 '직접 답'을 만든다.
@@ -281,8 +281,8 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         if other:
             why += f" ('{', '.join(other)}'은(는) 선택한 행사 자료가 아니라 다른 행사 자료에만 나옵니다 — 행사 선택을 확인해 주세요)"
         return {"status": "확인 필요", "mode": "none",
-                "answer": "등록된 공식 문서에서 이 질문의 근거를 찾지 못했습니다" + why
-                          + ". 추측해서 답하지 않고 사무국 질문함에 전달합니다.",
+                "answer": "이 내용은 등록된 공식 문서에서 찾지 못했어요" + why
+                          + ". 추측해서 답하지 않고, 질문을 사무국 질문함에 전달해 둘게요.",
                 "evidence": [], "citations": [], "conflicts": related,
                 "debug": {"top_score": top["score"] if top else 0, "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "missing": missing,
                           "retrieval": retrieval, "tier": tier, "held_because": reason},

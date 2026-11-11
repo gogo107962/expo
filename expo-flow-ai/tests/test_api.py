@@ -84,7 +84,8 @@ def test_ask_answer_first():
     st, r = call("POST", "/api/ask", {"question": "일반 참가신청 마감일은 언제인가요?", "event_id": "sourcing2026"})
     assert "10.23" in r["answer"].split("\n\n")[0] and "10.30" in r["answer"].split("\n\n")[0]      # 하나를 고르지 않고 둘 다
     st, r = call("POST", "/api/ask", {"question": "조립부스에 뭐가 포함돼?", "event_id": "sourcing2026"})
-    assert r["status"] != "확인 필요" and "포함됩니다" in r["answer"].split("\n")[0]
+    assert r["status"] != "확인 필요" and "포함돼요" in r["answer"].split("\n")[0]                    # 답 글은 구어체(문장 끝 어미만 바꿈)
+    assert any("포함됩니다" in e["sentence"] for e in r["evidence"]) and r["style"].startswith("구어체")     # 근거 원문은 그대로
     for e in r["evidence"]:      # 인용 문장은 근거 청크 원문에 실제로 있어야 한다(잘라 쓴 조각 포함)
         assert e["cite"] >= 1 and e["sentence"].strip("… ")[:20]
 
@@ -165,6 +166,45 @@ def test_colloquial_question_prefers_verified_rule_over_quote():
     assert r["direct_kind"] == "related" and r["direct"] is None             # '확정 답'으로 내지 않는다
 
 
+def test_talk_tone_and_smalltalk():
+    """말투: 문장 끝 어미만 해요체로 바꾸고 숫자·낱말은 그대로. 인사·사용법은 문서를 찾지 않고 안내한다."""
+    from backend.core import talk
+    pairs = [("출입증은 11월 24일 14시 이후 출입증 발급대에서 교부할 예정입니다. [1]", "출입증은 11월 24일 14시 이후 출입증 발급대에서 교부할 예정이에요. [1]"),
+             ("공유기는 전시장 내에서 사용이 금지됩니다.", "공유기는 전시장 내에서 사용이 금지돼요."),
+             ("그중 1개 업체를 선정하시기 바랍니다.", "그중 1개 업체를 선정해 주세요."),
+             ("꼭 내야 하는 항목은 7가지입니다.", "꼭 내야 하는 항목은 7가지예요."),
+             ("총 150,000원입니다 (VAT 별도).", "총 150,000원이에요 (VAT 별도)."),
+             ("부스 위치가 보입니다.", "부스 위치가 보여요."), ("행사 홍보입니다.", "행사 홍보예요."),
+             ("전시회는 11월 25일에 열립니다.", "전시회는 11월 25일에 열려요."), ("신청할 수 없습니다.", "신청할 수 없어요."),
+             ("사용하지 마십시오.", "사용하지 마세요."), ("업체를 만듭니다.", "업체를 만들어요."),
+             ("가격은 다릅니다.", "가격은 달라요."), ("절차가 어렵습니다.", "절차가 어렵습니다."), ("길이가 깁니다.", "길이가 깁니다."), ("안내드리겠습니다.", "안내드리겠습니다."),     # 목록에 없는 활용은 건드리지 않는다
+             ("합니다만 예외가 있습니다.", "합니다만 예외가 있어요."), ("• 홀매니저 — 정전발생 신고 (전기실)", "• 홀매니저 — 정전발생 신고 (전기실)")]
+    for src, want in pairs:
+        assert talk.to_haeyo(src) == want, (src, talk.to_haeyo(src))
+    import re
+    long = "계약금(총 부스비의 30%)는 신청서 접수 후 7일 이내, 잔금 70%는 10월 30일까지 납부해야 합니다. 02-6000-1112로 문의하시기 바랍니다."
+    assert re.findall(r"\d+", talk.to_haeyo(long)) == re.findall(r"\d+", long)                                   # 숫자는 그대로
+    for q in ["안녕", "안녕하세요!", "고마워요~", "넵", "네 알겠습니다", "뭘 물어볼 수 있어?", "넌 누구야?", "사용법 알려줘", "ㅋㅋㅋ"]:
+        assert talk.smalltalk(q), q
+    for q in ["오늘 서울 날씨 어때요?", "주식은 어떻게 사요?", "출입증은 어떻게 써요?", "독립부스가 뭐야?", "소화기는 어떻게 써?", "안녕하세요, 출입증은 언제 받나요?", "네 출입증은요?"]:
+        assert talk.smalltalk(q) is None, q                                                                     # 진짜 질문은 잡담으로 보지 않는다
+    assert talk.strip_greeting("안녕하세요, 출입증은 언제 받나요?") == "출입증은 언제 받나요?" and talk.strip_greeting("안녕") == "안녕"
+
+    svc = devserver.svc
+    before = len(svc.questions())
+    r = svc.ask("안녕", "sourcing2026")
+    assert r["status"] == "안내" and r["mode"] == "chat" and not r["citations"] and not r["conflicts"] and "AI 어시스턴트" in r["answer"]
+    assert len(svc.questions()) == before                                                                       # 사무국 질문함에 넣지 않는다
+    for q in r["suggestions"]:                                                                                  # 예시 질문은 실제로 답이 나와야 한다
+        assert svc.ask(q, "sourcing2026", record=False)["status"] != "확인 필요", q
+    for q in talk.EXAMPLES["sourcing2026"]:
+        assert svc.ask(q, "sourcing2026", record=False)["status"] != "확인 필요", q
+    r = svc.ask("안녕하세요, 출입증은 언제 어디서 받나요?", "sourcing2026", record=False)                           # 인사가 붙어도 평소처럼 답한다
+    assert r["status"] == "근거 있음" and "발급대" in r["answer"].split("\n")[0] and "예정이에요" in r["answer"]
+    r = svc.ask("24시간 전기는 kW당 얼마인가요?", "sourcing2026", record=False)                                   # 표 한 줄이 답이면 안내 한 줄을 앞에
+    assert r["answer"].startswith("공식 문서에는 이렇게 적혀 있어요.\n• ") and "80,000" in r["answer"].split("\n\n")[0]
+
+
 def test_llm_compose_guards():
     """LLM 경로(가짜 응답으로): 검사 통과 답만 쓰고, 근거에 없는 숫자·출처 번호 없음·'근거부족'이면 추출형으로 돌아간다. 규칙 답은 그대로 두고 덧붙임만."""
     from backend.core import llm
@@ -235,7 +275,7 @@ def test_ask_grounded_conflict_abstain():
     st, r = call("POST", "/api/ask", {"question": "푸드위크 전기 단가는 얼마인가요?", "event_id": "sourcing2026"})
     assert r["status"] == "확인 필요" and "다른 행사" in r["answer"]
     st, r = call("POST", "/api/ask", {"question": "부스 인테리어 업체 추천해 주세요", "event_id": "sourcing2026"})
-    assert r["status"] == "확인 필요" and "추천하지 않습니다" in r["answer"]
+    assert r["status"] == "확인 필요" and "추천하지 않아요" in r["answer"]
     # 입력 오류
     assert call("POST", "/api/ask", {"question": "  ", "event_id": "sourcing2026"})[0] == 400
     assert call("POST", "/api/ask", {"question": "x" * 501, "event_id": "sourcing2026"})[0] == 400

@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from datetime import date
 
-from . import checklist, conflicts, embed, glossary, llm, qa, rules
+from . import checklist, conflicts, embed, glossary, llm, qa, rules, talk
 from .db import KnowledgeDB
 from .errors import BadRequest, NotFound
 from .index import Index
@@ -266,6 +266,18 @@ class Service:
         cond = self._conditions(event_id, conditions) if conditions else {}
         defs = {d["cond_key"]: d for d in self.db.conditions(event_id)} if ev["has_rules"] else {}
         applied = [{"key": k, "label": defs[k]["label"] if k in defs else k, "value": v} for k, v in cond.items() if v is not None and v != ""]
+        chat = talk.smalltalk(question, re.sub(r"\s*\(.*\)\s*$", "", ev.get("name") or "") or None, event_id)
+        if chat:
+            # 인사·사용법처럼 문서를 찾을 일이 아닌 말: 근거 검색 없이 안내만 한다(사무국 질문함에 넣지 않는다)
+            res = {"status": "안내", "mode": "chat", "answer": chat["answer"], "evidence": [], "citations": [], "conflicts": [], "direct": None,
+                   "direct_kind": "chat", "chat_kind": chat["kind"], "suggestions": chat["suggestions"], "tier": None,
+                   "applied_conditions": applied, "related_items": [], "debug": {"reason": "인사·사용법"}}
+            res["elapsed_ms"] = int((time.time() - t0) * 1000)
+            if record:
+                res["log_id"] = self.store.log_ask(event_id, question, res, res["elapsed_ms"], session)
+            return res
+        asked = question
+        question = talk.strip_greeting(question)      # "안녕하세요, 출입증은…" → 인사는 떼고 찾는다(공지 인사말에 걸리지 않게)
         search_q = question
         if cond.get("booth") and str(cond["booth"]) not in question:
             search_q = f"{cond['booth']}부스 {question}"   # 부스 유형별 규정이 먼저 걸리도록
@@ -324,14 +336,25 @@ class Service:
                 self._related_structured(res, question, event_id, ev, cond)
             if llm.enabled() and ctx:
                 self._llm_compose(res, question, ev, ctx, applied)
+        if res["status"] != "확인 필요" and res.get("direct_kind") == "quote":
+            # 직접 답이 문장이 아니라 표 한 줄·제목+값("전기 단상 220V (24시간) — 단가(원) 80,000")이면 한 줄 안내를 앞에 붙여 읽기 쉽게 한다
+            first, sep, rest = res["answer"].partition("\n")
+            if not rest.startswith("•") and not self._SENTENCE_END.search(re.sub(r"\s*\[\d+\]\s*$", "", first)):
+                res["answer"] = "공식 문서에는 이렇게 적혀 있어요.\n• " + first + sep + rest
         if res["status"] != "확인 필요":
             self._mark_past_dates(res, question, ev, self._today(today))
+        if not str(res.get("mode") or "").startswith("llm"):
+            # 말투만 구어체(해요체)로: 문장 끝 어미만 바꾼다. 근거 카드의 원문(evidence)은 그대로 둔다.
+            res["answer"] = talk.to_haeyo(res["answer"])
+            res["style"] = "구어체(문장 끝 어미만 바꿈 · 근거 원문은 그대로)"
         if res["status"] == "확인 필요" and record:
-            res["question_id"] = self.store.add_question(event_id, question)
+            res["question_id"] = self.store.add_question(event_id, asked)
         res["elapsed_ms"] = int((time.time() - t0) * 1000)
         if record:
-            res["log_id"] = self.store.log_ask(event_id, question, res, res["elapsed_ms"], session)
+            res["log_id"] = self.store.log_ask(event_id, asked, res, res["elapsed_ms"], session)
         return res
+
+    _SENTENCE_END = re.compile(r"(니다|세요|어요|아요|해요|돼요|예요|에요|이다|한다|된다|있다|없다|[음임함됨것오죠])[.!?)\]\"”’'\s]*$|[.!?]\s*$")
 
     # ---- 답 먼저: 규칙(제출 항목 판정)·출처별 값 차이로 만들 수 있는 답은 문서 문장보다 앞에 둔다 ----
     _LIST_Q = re.compile(r"(어떤|무슨|뭐|뭘|무엇).{0,14}(서류|신청서|제출|내야|준비)|(서류|제출 ?항목|신청서)[가-힣 ]{0,10}(뭐|뭘|무엇|어떤|목록|알려)|필수 ?(서류|제출)|뭘 내")
@@ -365,8 +388,15 @@ class Service:
                 who = f"{c2['booth']}부스 " if c2.get("booth") else ""
                 if must:
                     nums = {i["id"]: cite(i["evidence"][0]) for i in must[:4] if i.get("evidence") and len(res["citations"]) < 8}
-                    head = f"{who}기준으로 꼭 내야 하는 항목은 {len(must)}가지입니다.\n" + "\n".join(
-                        f"• {i['name']}" + (f" [{nums[i['id']]}]" if i["id"] in nums else "") for i in must)
+                    line = lambda i: f"• {i['name']}" + (f" [{nums[i['id']]}]" if i["id"] in nums else "")
+                    extra = [i for i in must if i["judgement"] == "조건부 필수(해당)"]
+                    base = [i for i in must if i["judgement"] != "조건부 필수(해당)"]
+                    if extra and base:
+                        head = (f"{who or '말씀하신 조건 '}기준으로 꼭 내야 하는 항목은 모두 {len(must)}가지입니다.\n"
+                                f"조건 때문에 추가되는 항목 {len(extra)}가지\n" + "\n".join(line(i) for i in extra)
+                                + f"\n모든 참가기업이 내는 항목 {len(base)}가지\n" + "\n".join(line(i) for i in base))
+                    else:
+                        head = f"{who or '모든 참가기업 '}기준으로 꼭 내야 하는 항목은 {len(must)}가지입니다.\n" + "\n".join(line(i) for i in must)
                     if unsure:
                         head += "\n\n필수 여부가 문서마다 달라 사무국 확인이 필요한 항목: " + ", ".join(i["name"] for i in unsure)
                     if ask:
