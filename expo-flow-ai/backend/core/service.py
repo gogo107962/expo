@@ -55,6 +55,7 @@ class Service:
                 self.topics[r["event_id"]] = r.get("topics", [])
         self._conf_cache = {}
         self._events = {e["event_id"]: e for e in self.db.events()}
+        self.index.set_event_halls(self._events.values())
         if embed.default_on():      # 임베딩을 켠 서버: 첫 질문이 느리지 않게 모델을 뒤에서 미리 올린다(실패하면 키워드 검색으로 계속)
             import threading
             threading.Thread(target=lambda: self.index.search("전시 준비", hybrid=None), daemon=True).start()
@@ -316,7 +317,19 @@ class Service:
             res["status"] = "사무국 확인 필요"
             res["answer"] += "\n\n⚠ 관련 항목의 값이 공식 문서마다 다릅니다. 임의로 고르지 않으니 아래 출처를 보고 사무국에 확인하세요."
         ctx = res.pop("_ctx", [])
-        if res["status"] != "확인 필요":
+        dbg = res.get("debug") or {}
+        if (res["status"] == "확인 필요" and glossary.expand(question) and not dbg.get("reason")
+                and not qa._missing_terms(self.index, question, event_id, True)):       # 임베딩을 끈 서버에서도 같은 기준(구어 표현은 빼고 '문서에 없는 낱말'을 본다)
+            # 문서 문장으로는 근거가 약해 보류한 구어 질문: 사전이 이어 준 용어로 '검수된 값'(규칙 판정·사실값·문서마다 다른 값)을 찾을 수 있으면
+            # 보류하지 않고 그 값을 '관련 문서 내용'으로 보여 준다(문서 문장은 붙이지 않는다). 문서에 없는 낱말이 있거나 범위 밖 질문이면 하지 않는다.
+            alt = {"status": "근거 있음", "mode": "extractive", "answer": qa.related_lead(question) + "\n", "evidence": [], "citations": [], "conflicts": [],
+                   "direct": None, "tier": "relaxed", "debug": {**dbg, "rescued": "검수된 값"}, "applied_conditions": applied, "related_items": res.get("related_items", [])}
+            self._related_structured(alt, question, event_id, ev, cond)
+            if alt.get("related_head") in ("rule", "fact", "conflict"):
+                res = alt
+        if res["status"] != "확인 필요" and (res.get("debug") or {}).get("rescued"):
+            pass                                      # 위에서 이미 검수된 값으로 답을 만들었다
+        elif res["status"] != "확인 필요":
             if res.get("tier") != "relaxed":
                 self._structured_direct(res, question, event_id, ev, cond, topic_conf)
                 if res.get("direct_kind") is None and glossary.expand(question):
@@ -363,7 +376,7 @@ class Service:
     _CONF_GENERIC = {"마감", "기한", "일반", "시간", "여부", "기간", "신청", "제출", "수정", "필수", "등록", "표기", "명칭", "제공"}   # 충돌 주제 이름에서 주제를 가르지 못하는 말
     _GENERIC = {"신청", "신청서", "제출", "등록", "납부", "신고", "신고서", "사용", "확인서", "추가", "서류", "필수", "부스", "현장", "온라인", "기업", "제품"}
 
-    def _structured_direct(self, res, question, event_id, ev, cond, topic_conflicts):
+    def _structured_direct(self, res, question, event_id, ev, cond, topic_conflicts, orig=None):
         """res["answer"] 맨 앞에 '직접 답'을 붙인다. 만들 수 있을 때만:
         (1) '○○부스는 뭘 내야 해?' → 규칙 판정 목록, (2) 특정 제출 항목의 필수 여부·마감·제출처, (3) 질문 주제의 값이 문서마다 다름."""
         from . import compose
@@ -409,12 +422,17 @@ class Service:
                 found, _ = rules.extract_conditions(question, self.db.conditions(event_id))      # 질문에 적힌 부스 유형 등('조립부스 그래픽…')
                 j = checklist.judge(self.db, event_id, {**found, **{k: v for k, v in cond.items() if v not in (None, "")}})
                 best = None
+                qw_o = set(word_tokens(orig)) if orig else qw       # 사전이 보탠 말을 뺀, 사용자가 실제로 쓴 낱말
+                near = lambda w, ws: w in ws or any(x.startswith(w) or w.startswith(x) for x in ws if len(x) >= 2 and x not in self._GENERIC)
                 for it in j["items"]:
                     nw = [w for w in word_tokens(it["name"]) if len(w) >= 2]
-                    hit = [w for w in nw if w in qw or any(x.startswith(w) or w.startswith(x) for x in qw if len(x) >= 2)]
+                    hit = [w for w in nw if near(w, qw)]
                     distinct = [w for w in hit if w not in self._GENERIC]
-                    if distinct and (best is None or len(hit) > best[0]):
-                        best = (len(hit), it)
+                    # 순위: 항목 고유어가 많이 맞은 것 → 그중 사용자가 직접 쓴 말로 맞은 것 → 맞은 낱말 수.
+                    # ('부스비'가 '부스'에 걸려 잔금 항목이 뽑히던 것, 사전이 보탠 '독립부스·장치공사'만으로 엉뚱한 항목이 뽑히는 것을 막는다)
+                    key = (len(distinct), len([w for w in distinct if near(w, qw_o)]), len(hit))
+                    if distinct and (best is None or key > best[0]):
+                        best = (key, it)
                 if best:
                     it = best[1]
                     jm = {"필수": "모든 참가기업이 내야 하는 필수 항목입니다", "조건부 필수(해당)": "입력하신 조건에서는 필수 항목입니다",
@@ -463,6 +481,9 @@ class Service:
             head = self._fact_direct(question, event_id, cite)
         if head is None and intent == "contact" and not topic_conflicts:            # 연락처가 문서마다 다르면(주차 고객센터) 아래 '출처별 값'이 먼저다
             head = self._fact_direct(question, event_id, cite, kind="연락처")
+        if head is None and orig is not None and intent in ("price", "contact") and not topic_conflicts:
+            # 구어 질문("다친 사람이 생기면 어디로 전화해요?" → 응급·환자·의무실): 사전이 이어 준 용어가 사실값 주제에 들어 있으면 그 값을 보여 준다
+            head = self._fact_direct(question, event_id, cite, kind="연락처" if intent == "contact" else "금액", groups=glossary.groups(orig))
         if head is None and topic_conflicts:
             c = topic_conflicts[0]
             by = {}
@@ -538,7 +559,7 @@ class Service:
             if c["conflict_id"] not in seen:
                 res["conflicts"].append({**c, "origin": "DB(검수됨)"})
         tmp = {**res, "answer": "", "direct": None, "citations": res["citations"], "conflicts": res["conflicts"]}
-        self._structured_direct(tmp, q2, event_id, ev, cond, topic_conf)
+        self._structured_direct(tmp, q2, event_id, ev, cond, topic_conf, orig=question)
         head = tmp["answer"].split("\n\n문서에서 찾은 관련 내용\n")[0].strip() if tmp.get("direct_kind") in ("rule", "fact", "conflict") else ""
         if head:
             res["answer"] = lead + "\n" + head + ("\n\n문서에서 찾은 관련 내용\n" + body.strip() if body.strip() else "") + ("" if "문서마다 다르게" in head else warn)
@@ -610,20 +631,31 @@ class Service:
                 return "은" if (ord(ch) - 0xAC00) % 28 else "는"
         return "은(는)"
 
-    def _fact_direct(self, question, event_id, cite, kind="금액"):
+    _GROUP_GENERIC = {"금액", "비용", "연락처", "전화", "위치", "층", "마감", "기한", "기간", "일정", "필수", "수량", "인원", "매수", "물품", "전시품", "담당자", "변경",
+                      "참가업체", "참가기업", "현장", "해외", "규격", "높이", "m", "공급", "납부", "할인", "준비", "배포", "표기", "첨부", "업로드"}
+
+    def _fact_direct(self, question, event_id, cite, kind="금액", groups=None):
         """금액·연락처 질문: 사실값 표(facts, 인용문이 원문과 대조된 값)에서 질문 주제와 맞는 값을 찾아 먼저 보여준다. 없으면 None."""
         from . import compose
         skip = {"비용", "가격", "단가", "금액", "요금", "추가", "신청", "사용", "부스", "부대시설", "참가비", "부스비", "참가", "코엑스", "담당", "부서", "어디"}
         words = [w for w in compose._stem(compose.qwords(question), self.index, event_id) if w not in skip]
-        if not words:
+        if groups is not None:      # 구어 질문: 낱말 전부가 아니라 '사전이 이어 준 주제어 묶음'마다 하나씩 맞으면 된다(흔한 말만 있는 묶음은 주제로 치지 않는다)
+            groups = [[t.lower() for t in g] for g in groups if not all(t in self._GROUP_GENERIC for t in g)]
+            if not groups:
+                return None
+        elif not words:
             return None
         rows = self.db.q("SELECT * FROM facts WHERE event_scope IN (?, 'coex') AND kind=? AND fact_id NOT IN (SELECT fact_id FROM conflict_facts)", event_id, kind)
         order = {"structured": 0, "rental_table": 1, "rules": 2, "team_v13": 3}
         scored = []
         for f in rows:
             hay = (f["topic"] or "").replace(" ", "").lower()
-            hit = [w for w in words if any(v in hay for v in compose._variants(w))]
-            if hit and len(hit) == len(words) and f["quote"]:
+            if groups is not None:
+                ok = all(any(t.replace(" ", "") in hay for t in g) for g in groups)
+            else:
+                hit = [w for w in words if any(v in hay for v in compose._variants(w))]
+                ok = bool(hit) and len(hit) == len(words)
+            if ok and f["quote"]:
                 scored.append((0 if f["event_scope"] == event_id else 1, order.get(f["origin"], 9), len(hay), f))
         if not scored:
             return None

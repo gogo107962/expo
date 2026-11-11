@@ -205,6 +205,44 @@ def test_talk_tone_and_smalltalk():
     assert r["answer"].startswith("공식 문서에는 이렇게 적혀 있어요.\n• ") and "80,000" in r["answer"].split("\n\n")[0]
 
 
+def test_preprocessing_20261111_night():
+    """11/11 밤 전처리: 전시홀 우선순위, '항목 : 값' 줄, 한 줄 머리글, 검수된 값으로 구제, 제출 항목 고르기."""
+    from backend.core import compose, glossary
+    from backend.core.index import _hall_letters, _strip_header
+    assert _hall_letters("Hall C (3층)") == {"C"} and _hall_letters("A·B홀") == {"A", "B"} and _hall_letters("c홀 화물출입구") == {"C"}
+    assert not _hall_letters("B1홀") and not _hall_letters("전관") and not _hall_letters("홀매니저실 연락처")
+    svc = devserver.svc
+    assert svc.index.event_halls["sourcing2026"] == {"C"}                       # 근거: 참가업체 매뉴얼 '장소 | 코엑스 3층 C홀'
+    w = svc.index._hall_weights("전시장은 몇 층이에요?", "sourcing2026")
+    assert w["C"] == 1.0 and w["A"] < 1.0 and svc.index._hall_weights("Hall A 화물출입구 크기는?", "sourcing2026") == {"A": 1.3}
+    assert not svc.index._hall_weights("전시장은 몇 층이에요?", "foodweek2026")      # 여러 홀을 쓰는 행사는 우선순위 없음
+    # '■ 2. 바닥 하중 : 1.5tons / ㎡' 는 제목이 아니라 값이 든 한 줄
+    us = [u["text"] for u in compose._units_from_lines("■ 1. 위치 : (06164) 서울시 강남구 영동대로 513 코엑스 3층 C홀\n■ 2. 바닥 하중 : 1.5tons / ㎡\n■ 나. 시설물 개요\n부대시설 가격 안내입니다.")]
+    assert "바닥 하중 : 1.5tons / ㎡" in us and any("3층 C홀" in u for u in us), us
+    r = svc.ask("전시장 바닥 하중은 얼마인가요?", "sourcing2026", record=False)
+    assert "1.5tons" in r["answer"].split("\n\n")[0], r["answer"][:200]
+    # 머리글과 본문이 한 줄에 붙은 청크
+    assert _strip_header("[소싱인마켓 · 1. 주차 안내] 해당 페이지에서는 주차 안내") == "해당 페이지에서는 주차 안내"
+    assert _strip_header("[코엑스 전시장 공통 · 임대료]\n[단위 : 원/홀.일, 부가세별도]\n\n| Hall |") == "[단위 : 원/홀.일, 부가세별도]\n\n| Hall |"     # 본문의 괄호 줄은 남는다
+    assert _strip_header("[공지 2026-04-02] [결과보고서] 소싱인마켓") .startswith("[공지")
+    # 'N분 전'도 때를 나타내는 말
+    r = svc.ask("압축공기는 언제부터 공급되나요?", "sourcing2026", record=False)
+    assert "30분 전" in r["answer"].split("\n")[0], r["answer"][:200]
+    # '잃어버리면'의 '버리'는 폐기물이 아니다
+    assert ["폐기물", "폐기", "쓰레기"] not in glossary.groups("행사장에서 물건을 잃어버리면 어디에 물어봐요?")
+    assert ["폐기물", "폐기", "쓰레기"] in glossary.groups("쓰고 남은 자재는 어디에 버려요?")
+    # 보류하기 전에 검수된 값으로 구제: 구어 질문의 사전 용어가 사실값 주제와 맞으면 그 값을 '관련 문서 내용'으로
+    r = svc.ask("다친 사람이 생기면 어디로 전화해요?", "sourcing2026", record=False)
+    assert r["status"] != "확인 필요" and "6000-1119" in r["answer"] and r["direct_kind"] == "related" and r["direct"] is None, r["answer"][:200]
+    r = svc.ask("밤새 꺼지면 안 되는 냉장고용 전원은 요금이 어떻게 돼요?", "sourcing2026", record=False)
+    assert "80,000" in r["answer"] and r["direct_kind"] == "related", r["answer"][:200]
+    for q in ["직원들 밥은 주최 측에서 챙겨 주나요?", "참가하면 잠잘 곳도 잡아 주나요?", "택시 타고 가면 요금 얼마나 나와요?", "직원 월급은 얼마 줘야 해요?"]:
+        assert svc.ask(q, "sourcing2026", record=False)["status"] == "확인 필요", q        # 문서에 없는 질문은 그대로 보류
+    # 제출 항목 고르기: '부스비'가 '부스'에 걸려 잔금 항목이 뽑히지 않는다
+    r = svc.ask("독립부스는 부대시설 사용 신청서가 필수인가요?", "sourcing2026", record=False)
+    assert r["answer"].startswith("「부대시설 사용 신청"), r["answer"][:120]
+
+
 def test_llm_compose_guards():
     """LLM 경로(가짜 응답으로): 검사 통과 답만 쓰고, 근거에 없는 숫자·출처 번호 없음·'근거부족'이면 추출형으로 돌아간다. 규칙 답은 그대로 두고 덧붙임만."""
     from backend.core import llm

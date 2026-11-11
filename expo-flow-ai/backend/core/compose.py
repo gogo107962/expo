@@ -20,7 +20,7 @@ ASK_WORDS = {"언제", "어디", "어디서", "어디에", "어디로", "얼마"
              "받을", "받는", "받고", "받아", "쓸", "써도", "쓰면", "살", "사려면", "먹어", "나면", "해도", "내야", "낼", "내는", "하는", "되는", "있는", "없는", "뒤", "후"}
 
 PHONE = re.compile(r"(?:\(?0\d{1,2}\)?[\s\-)]*)?\d{3,4}\s?[-~]\s?\d{4}(?:\s?[~,/]\s?\d{1,4})*")
-DATEISH = re.compile(r"\d{1,2}\s?[./월]\s?\d{1,2}|\d{1,2}\s?시|\d{1,2}:\d{2}|\d+\s?(?:일|주|개월|시간)\s?(?:전|이내|내|후|이전|까지)|당일|한 달 전")
+DATEISH = re.compile(r"\d{1,2}\s?[./월]\s?\d{1,2}|\d{1,2}\s?시|\d{1,2}:\d{2}|\d+\s?(?:일|주|개월|시간|분)\s?(?:전|이내|내|후|이전|까지)|당일|한 달 전")
 MONEY = re.compile(r"\d[\d,]*\s?(?:원|만원|천원|%)|무료|유료|\d{2,3},\d{3}")
 SIZE = re.compile(r"\d[\d,.]*\s?(?:mm|cm|m\b|㎡|kg|t\b|톤|tons?|kw|평)", re.I)
 YESNO = re.compile(r"가능|불가|금지|허용|제한|안 ?됩니다|됩니다|않|없습니다|있습니다|하여야|해야|필수|선택|제공")
@@ -253,6 +253,13 @@ def _units_from_lines(raw):
             block.append(st)
             continue
         flush_table()
+        kv = _KEY_VALUE.match(st)
+        if kv and re.search(r"\d", kv.group(2)):
+            # '■ 2. 바닥 하중 : 1.5tons / ㎡', '■ 3. 화물 출입구 : 6M × 5M(높이)': 절 제목처럼 생겼지만 '항목 : 값' 한 줄짜리 사실이다.
+            # 제목으로 흘려보내면 값이 답 후보에서 빠진다 → 그대로 한 문장으로 쓴다(값에 숫자가 있을 때만).
+            flush_group()
+            out.append({"text": f"{kv.group(1).strip()} : {kv.group(2).strip()}", "kind": "sent", "q": ctx or "", "ctx": ctx, "item": True})
+            continue
         h = _heading_like(st)
         if h and not (re.match(r"^(#{1,6}\s|■|\*\*)", st) or next_is_list(i)):
             h = None                         # 표식도 없고 아래에 목록·표도 없으면 그냥 짧은 문장이다(소제목으로 붙이지 않는다)
@@ -279,6 +286,9 @@ def _units_from_lines(raw):
     flush_table()
     flush_group()
     return out
+
+
+_KEY_VALUE = re.compile(r"^■?\s*\d{1,2}[.)]\s*([^:：|]{2,20}?)\s*[:：]\s*(\S.{1,90})$")      # '■ 2. 바닥 하중 : 1.5tons / ㎡' / '5. 전기 공급 : 220V / 60Hz …'
 
 
 _VERB_TAIL = ("나", "도", "면", "해", "서", "고", "게", "지", "요", "까", "돼", "려", "는", "은", "던", "야", "어")

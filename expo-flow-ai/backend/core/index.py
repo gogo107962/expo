@@ -7,6 +7,7 @@
 import json
 import math
 import os
+import re
 import threading
 from collections import Counter, defaultdict
 
@@ -60,7 +61,41 @@ def chunk_document(doc: dict) -> list:
 def _strip_header(content: str) -> str:
     """청크 첫 줄의 [문서·절 경로] 머리글은 제목·절 경로로 따로 색인하므로 본문에서는 뺀다."""
     first, _, rest = content.partition("\n")
-    return rest if first.startswith("[") and first.endswith("]") and rest.strip() else content
+    if first.startswith("[") and first.endswith("]") and rest.strip():
+        return rest
+    # 머리글과 본문이 한 줄에 붙은 청크(웹 페이지를 한 줄로 편 것 18개): "[소싱인마켓 · 1. 일반 준비사항 안내 · 라. 독립부스…] ■ 라. 독립부스 …"
+    # 머리글에는 항상 ' · '가 있다 — '[단위 : 원]', '[공지 2026-04-02]' 같은 본문 괄호는 건드리지 않는다.
+    m = _INLINE_HEADER.match(content)
+    return content[m.end():] if m and content[m.end():].strip() else content
+
+
+_INLINE_HEADER = re.compile(r"\[[^\[\]\n]{2,60} · [^\[\]\n]*\]\s+")
+
+
+_HALL_SEQ = r"[A-D](?:\s*[·,/&~]\s*[A-D])*"
+_HALL_RE = re.compile(r"(?:hall|홀)[\s\-]*(" + _HALL_SEQ + r")(?![A-Za-z0-9])|(?<![A-Za-z])(" + _HALL_SEQ + r")\s*홀", re.I)
+
+
+def _hall_letters(text):
+    """글에서 전시홀 글자(A~D)를 뽑는다. 'Hall C (3층)' → {'C'}, 'A·B홀' → {'A','B'}, 'c홀' → {'C'}, 'B1홀'·'전관' → 없음"""
+    out = set()
+    for m in _HALL_RE.finditer(text or ""):
+        out.update(ch.upper() for ch in re.findall(r"[A-Da-d]", m.group(1) or m.group(2)))
+    return out
+
+
+def _doc_hall(doc_id, halls_json):
+    """코엑스 공통 문서 중 한 전시홀만 다루는 문서(홀 소개·도면)의 홀 글자. 여러 홀을 다루거나 알 수 없으면 None."""
+    m = re.search(r"hall-([a-d])(?:-|$)", doc_id or "")
+    if m:
+        return m.group(1).upper()
+    try:
+        halls = json.loads(halls_json) if halls_json else []
+    except ValueError:
+        halls = []
+    if len(halls) == 1 and re.fullmatch(r"\s*Hall ([A-D])\s*", str(halls[0])):
+        return str(halls[0]).strip()[-1]
+    return None
 
 
 class Index:
@@ -102,7 +137,23 @@ class Index:
                 "content_type": r["content_type"], "human_transcribed": bool(r["human_transcribed"]),
                 "review_status": r["review_status"], "searchable": bool(r["searchable"]), "source_url": r["source_url"],
                 "approved_by": None,
+                "hall": _doc_hall(r["doc_id"], r.get("halls")) if r["event_scope"] == PLATFORM_EVENT else None,
             })
+
+    def set_event_halls(self, events):
+        """행사별 전시홀(events.hall 글자열)을 읽어 둔다. 예) 'Hall C (3층)' → {'C'}, 'A·B홀' → {'A','B'}, '전관'·없음 → 빈 집합(우선순위 없음)"""
+        self.event_halls = {e["event_id"]: _hall_letters(e.get("hall")) for e in events}
+
+    def _hall_weights(self, query, event_id):
+        """전시홀별 문서의 점수 가중치 {홀 글자: 배수}. 질문이 홀을 직접 말하면 그 홀을 올린다. 행사가 한두 홀에서만 열리면 다른 홀 문서를 내린다
+        (같은 홀 문서는 올리지 않는다 — 올리면 행사 매뉴얼보다 도면 설명이 앞서서 답을 못 고르는 경우가 생겼다)."""
+        asked = _hall_letters(query)
+        if asked:
+            return {h: 1.3 for h in asked}
+        mine = getattr(self, "event_halls", {}).get(event_id) or set()
+        if not mine or len(mine) > 2:
+            return {}
+        return {h: (1.0 if h in mine else 0.35) for h in "ABCD"}
 
     def remove_document(self, doc_id: str):
         self.docs.pop(doc_id, None)
@@ -218,6 +269,7 @@ class Index:
         N = len(self.chunks)
         k1, b = 1.2, 0.75
         scored, eligible = [], []
+        hall_w = self._hall_weights(query, event_id)
         allowed = ({event_id} | ({PLATFORM_EVENT} if include_platform else set())) if event_id else None
         for i, c in enumerate(self.chunks):
             if not include_archive and not c.get("searchable", True):
@@ -238,6 +290,7 @@ class Index:
             # 선택 행사 문서를 공통 문서보다 살짝 우선
             if event_id and c["event_id"] == event_id:
                 s *= 1.08
+            s *= hall_w.get(c.get("hall"), 1.0) if c.get("hall") else 1.0      # 전시홀별 문서(도면·홀 소개): 이 행사가 열리는 홀은 올리고 다른 홀은 내린다
             # 사무국이 직접 쓴 공지·승인 FAQ는 매뉴얼보다 최신 안내이므로 우선
             if c["doc_id"].startswith(("notice-", "approved-faq-")):
                 s *= 1.25
@@ -253,7 +306,8 @@ class Index:
             fused = defaultdict(float)
             for r, (_, i) in enumerate(scored[:200]):
                 fused[i] += 1.0 / (RRF_K + r + 1)
-            sem_rank = sorted(((i, v + (SEM_EVENT_BOOST if event_id and self.chunks[i]["event_id"] == event_id else 0.0)) for i, v in sims.items()),
+            sem_rank = sorted(((i, v + (SEM_EVENT_BOOST if event_id and self.chunks[i]["event_id"] == event_id else 0.0)
+                                + (0.06 * (hall_w.get(self.chunks[i].get("hall"), 1.0) - 1.0) if self.chunks[i].get("hall") else 0.0)) for i, v in sims.items()),
                               key=lambda x: -x[1])[:SEM_POOL]
             for r, (i, _) in enumerate(sem_rank):
                 fused[i] += SEM_WEIGHT / (RRF_K + r + 1)

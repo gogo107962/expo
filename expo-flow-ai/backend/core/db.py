@@ -60,7 +60,7 @@ class KnowledgeDB:
         """검색 색인용: 모든 청크 + 문서 메타 (searchable 여부 포함, OCR 제외)."""
         return self.q("""SELECT c.chunk_id, c.doc_id, c.heading_path, c.page_from, c.page_to, c.loc, c.content, c.content_type,
                                 c.human_transcribed, c.review_status, c.searchable,
-                                d.event_scope, d.title, d.doc_type, d.source_url, d.validation_status
+                                d.event_scope, d.title, d.doc_type, d.source_url, d.validation_status, d.halls
                          FROM chunks c JOIN documents d USING(doc_id)
                          WHERE c.content_type <> 'OCR' ORDER BY c.doc_id, c.seq""")
 
