@@ -243,6 +243,19 @@ def test_preprocessing_20261111_night():
     assert r["answer"].startswith("「부대시설 사용 신청"), r["answer"][:120]
 
 
+def test_out_of_scope_topics():
+    """다루지 않는 주제(data/config/out_of_scope.json): 낱말은 문서에 있어도 주제가 다른 질문은 답하지 않는다."""
+    from backend.core import qa
+    svc = devserver.svc
+    r = svc.ask("부스에서 번 돈 세금 신고는 어떻게 해요?", "sourcing2026", record=False)
+    assert r["status"] == "확인 필요" and "범위" in r["answer"] and not r["citations"], r["answer"][:120]
+    for q in ["참가비 세금계산서는 언제 발행되나요?", "부가세 별도인가요?", "위험물 반입 신고는 어떻게 해요?", "작업신고서는 누가 내나요?", "사고발생 시 어디에 신고하나요?"]:
+        assert qa.out_of_scope(q) is None, q                       # 범위 안 질문은 걸리지 않는다
+    assert svc.ask("참가비 세금계산서는 언제 발행되나요?", "sourcing2026", record=False)["status"] != "확인 필요"
+    hits = [c["id"] for c in svc.index.chunks if c.get("searchable", True) and qa.out_of_scope(c["text"])]
+    assert not hits, hits                                           # 문서가 실제로 다루는 표현을 목록에 넣지 않았는지
+
+
 def test_llm_compose_guards():
     """LLM 경로(가짜 응답으로): 검사 통과 답만 쓰고, 근거에 없는 숫자·출처 번호 없음·'근거부족'이면 추출형으로 돌아간다. 규칙 답은 그대로 두고 덧붙임만."""
     from backend.core import llm

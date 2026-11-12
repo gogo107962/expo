@@ -6,6 +6,7 @@
 3) 근거가 부족하면 지어내지 않고 '확인 필요'로 답하고 사무국 질문함에 넣는다.
 4) 질문이 마감일 충돌 항목과 관련되면 경고를 붙인다.
 """
+import json
 import os
 import re
 
@@ -222,6 +223,25 @@ def related_lead(question):
     return how + "문서와 표현이 달라 확정 답은 아니에요 — 관련된 공식 문서 내용이니 근거 문서를 함께 확인해 주세요."
 
 
+_SCOPE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "config", "out_of_scope.json")
+_SCOPE = None
+
+
+def out_of_scope(question):
+    """질문이 '다루지 않는 주제' 목록(data/config/out_of_scope.json)에 걸리면 그 항목, 아니면 None. 파일이 없으면 아무것도 걸리지 않는다."""
+    global _SCOPE
+    if _SCOPE is None:
+        try:
+            with open(_SCOPE_PATH, encoding="utf-8") as f:
+                _SCOPE = [{**t, "_re": [re.compile(p) for p in t.get("patterns", [])]} for t in json.load(f).get("topics", [])]
+        except (OSError, ValueError):
+            _SCOPE = []
+    for t in _SCOPE:
+        if any(p.search(question) for p in t["_re"]):
+            return t
+    return None
+
+
 def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False, hybrid=None):
     if any(w in question for w in OPINION):
         # 공식 문서는 업체·제품을 추천하지 않는다. 판단을 대신하지 않고 목록으로 안내한다.
@@ -229,6 +249,11 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
                 "answer": "공식 문서는 특정 업체나 방법을 추천하지 않아요. 코엑스 등록 서비스협력업체 목록(협력업체 탭)에서 분야별 업체를 확인하시고, "
                           "선택은 참가기업이 직접 하셔야 해요.",
                 "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "추천·의견 질문"}, "candidates": []}
+    topic = out_of_scope(question)
+    if topic:
+        return {"status": "확인 필요", "mode": "none",
+                "answer": f"'{topic['name']}'은(는) 제가 다루는 범위(전시 참가 준비 규정·절차) 밖이에요. {topic.get('advice', '')}".strip(),
+                "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "범위 밖 주제", "topic": topic["name"]}, "candidates": []}
     low = question.lower()
     venue = next((v for v in OTHER_VENUES if v.lower() in low), None)
     if venue and event_id != "none":
