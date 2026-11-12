@@ -256,6 +256,17 @@ def test_out_of_scope_topics():
     assert not hits, hits                                           # 문서가 실제로 다루는 표현을 목록에 넣지 않았는지
 
 
+def test_wrapped_lines_are_joined():
+    """원문에서 두 줄로 꺾인 문장은 이어서 답한다("…정식 수입통관절차를" 에서 끊기지 않는다)."""
+    from backend.core.compose import _join_wrapped
+    src = ["• 전시종료 후에는 해외로 재반출하거나, 수요자가 있을 경우 보세창고 입고 후, 정식 수입통관절차를", "통하여 수입 가능합니다.", "• 다음 항목", "■ 2. 제목은", "본문"]
+    out = _join_wrapped(src)
+    assert out[0].endswith("정식 수입통관절차를 통하여 수입 가능합니다.") and out[1] == "• 다음 항목" and len(out) == 4      # 짧은 제목 줄·새 글머리표는 잇지 않는다
+    assert _join_wrapped(["| 구분 | 내용은 |", "| a | b |"]) == ["| 구분 | 내용은 |", "| a | b |"]                      # 표는 그대로
+    r = devserver.svc.ask("보세통관으로 전시품을 들여오면 전시가 끝난 뒤 어떻게 처리하나요?", "sourcing2026", record=False)
+    assert "수입통관절차를 통하여 수입 가능" in r["answer"].split("\n\n")[0], r["answer"][:200]
+
+
 def test_answer_eval_endpoint():
     """GET /api/eval/answers: 서버 안에서 답 정확도 평가를 돌리고 결과를 준다(질문 기록을 남기지 않는다)."""
     import time

@@ -188,6 +188,27 @@ def units(chunk):
     return out
 
 
+# 줄 끝이 조사·연결어미·쉼표로 끝나면 문장이 다음 줄로 이어진 것이다(매뉴얼 원문의 줄바꿈: "…정식 수입통관절차를⏎통하여 수입 가능합니다.")
+_CONT_END = re.compile(r"(을|를|은|는|의|에|에서|에게|와|과|로|으로|및|또는|혹은|하여|하며|하고|이며|이고|거나|까지|부터|대해|위해|통해|관한|대한|위한|따라|하는|되는|있는|없는|,)$")
+_NEW_ITEM = re.compile(r"^\s*(?:[-•◦●▶■*※#|>]|\d{1,2}[.)]|[①-⑳]|[가-하]\.|\(?\d{1,2}\))")
+
+
+def _join_wrapped(lines):
+    """원문에서 한 문장이 두 줄로 꺾인 것을 잇는다. 앞줄이 충분히 길고(20자 이상) 조사·연결어미·쉼표로 끝나며, 다음 줄이 새 항목(글머리표·번호·제목·표)이 아닐 때만.
+    잇지 않으면 "…정식 수입통관절차를"처럼 잘린 문장이 답으로 나간다."""
+    out = []
+    for line in lines:
+        st = line.strip()
+        if out:
+            prev = out[-1].rstrip()
+            if (st and len(prev.strip()) >= 20 and _CONT_END.search(prev) and not _NEW_ITEM.match(st)
+                    and not prev.lstrip().startswith(("|", "#", "```")) and "|" not in st[:2]):
+                out[-1] = prev + " " + st
+                continue
+        out.append(line)
+    return out
+
+
 def _units_from_lines(raw):
     out, ctx, block, group = [], None, [], []
     prev_row = None
@@ -234,7 +255,7 @@ def _units_from_lines(raw):
             add_list(list(group))
         group.clear()
 
-    lines = raw.split("\n")
+    lines = _join_wrapped(raw.split("\n"))
 
     def next_is_list(i):
         for nx in lines[i + 1:]:
