@@ -300,9 +300,9 @@ class Build:
                 cur, p_from = [], page
                 last_content_page = None
                 title = hm.group(2).strip()
-                tm = re.search(r"\(p\.(\d+)\)\s*$", title)
-                if tm:
-                    page = int(tm.group(1)); p_from = page
+                tm = re.search(r"\(p\.(\d+)(?:\s*[~–-]\s*(\d+))?\)\s*$", title)
+                if tm:   # (p.N) 또는 (p.N~M): 절은 N쪽에서 시작해 M쪽까지
+                    p_from = int(tm.group(1)); page = int(tm.group(2) or tm.group(1))
                     title = title[:tm.start()].strip()
                 if hm.group(1) == "##":
                     h2, h3 = title, ""
@@ -358,7 +358,7 @@ class Build:
                          audience=aud, stage=None, topics=[d["subcategory"]] if d.get("subcategory") else None,
                          halls=[d["facility"]] if d.get("facility") else None, source_file=src_file,
                          source_url=d.get("source_url") or "미확인", source_version=d["version"], collected_at=d["collected_at"],
-                         validation_status=d["validation_status"] if not sup else f"중복 정제본 — {sup}로 대체(검색 제외)", cleaned_path=None, raw_sha256=None, meta_auto=1,
+                         validation_status=(d["validation_status"] + (" · 표 교정(숫자 보존 확인 · 사람 검수 전)" if did in self.table_fixed_docs else "")) if not sup else f"중복 정제본 — {sup}로 대체(검색 제외)", cleaned_path=None, raw_sha256=None, meta_auto=1,
                          superseded_by=sup, origin="manifest", note="; ".join(d.get("notes") or []) or None)
             pieces = []
             for c in by_doc.get(did, []):
@@ -381,6 +381,7 @@ class Build:
         - find와 replace의 숫자 묶음이 다르면 값이 더해지거나 빠진 것 → 적용하지 않고 점검 12 실패.
         이미지 전사 청크는 건드리지 않고 본문 청크 뒤에 그대로 둔다."""
         self.table_fix_log = []
+        self.table_fixed_docs = set()
         path = os.path.join(DATA, "sources", "sourcing", "corrections", "table_fixes.json")
         if not os.path.exists(path):
             return
@@ -388,7 +389,10 @@ class Build:
         digits = lambda t: sorted(re.findall(r"\d+", t))
         by_fix = defaultdict(list)
         for f in fixes:
-            by_fix[f["doc_id"]].append(f)
+            if f.get("loc"):
+                self._apply_loc_fix(by_doc, f, digits)
+            else:
+                by_fix[f["doc_id"]].append(f)
         for did, fl in by_fix.items():
             cs = by_doc.get(did) or []
             body = [c for c in cs if not c["source_type"].startswith("이미지 전사")]
@@ -419,7 +423,41 @@ class Build:
                 c["validation_status"] = status
                 new.append(c)
             by_doc[did] = new + rest
+            self.table_fixed_docs.add(did)
             self.table_fix_log.append((did, "적용", f"{len(fl)}곳 · 본문 청크 {len(body)}→{len(new)}"))
+
+    GLYPH = re.compile(r"\[\[그림 전사: (.+?)\]\]")
+
+    def _apply_loc_fix(self, by_doc, f, digits):
+        """쪽(loc) 단위 교정: 그 쪽 청크 하나만 바꾸고 쪽 번호·청크 순서는 그대로 둔다(카탈로그형 PDF처럼 글자 순서가 섞인 쪽).
+        - replace 안의 [[그림 전사: …]] 는 원문 글자층에 없는(그림으로만 있는) 글자다. 숫자 비교에서 빼고, 청크에 '그림 글자 전사' 표시를 남긴다.
+        - section 이 있으면 목차 제목으로 쓴다."""
+        did, loc = f["doc_id"], f["loc"]
+        cs = by_doc.get(did) or []
+        c = next((x for x in cs if x.get("loc") == loc and not x["source_type"].startswith("이미지 전사")), None)
+        if not c:
+            self.table_fix_log.append((did, "실패", f"{loc} 청크 없음"))
+            return
+        head = re.match(r"^\[[^\]\n]*\]", c["content"])
+        text = re.sub(r"^\[[^\]\n]*\]\n?", "", c["content"], count=1)
+        plain = self.GLYPH.sub("", f["replace"])
+        if f["find"] not in text:
+            self.table_fix_log.append((did, "실패", f"{loc} find가 본문에 없음: " + f["find"][:40].replace("\n", " ")))
+            return
+        a, b = Counter(digits(f["find"])), Counter(digits(plain))
+        dropped = a - b
+        # 원문 글자층에 같은 글자가 겹쳐 찍힌 쪽(dedup=true)만, replace에도 남아 있는 숫자의 '중복분'을 빼는 것을 허용한다
+        if (b - a) or (dropped and not (f.get("dedup") and all(k in b for k in dropped))):
+            self.table_fix_log.append((did, "실패", f"{loc} 숫자가 달라짐"))
+            return
+        glyph = bool(self.GLYPH.search(f["replace"]))
+        rep = self.GLYPH.sub(lambda m: m.group(1) + " ※그림 글자 전사", f["replace"])
+        c["content"] = ((head.group(0) + "\n") if head else "") + text.replace(f["find"], rep, 1).strip()
+        c["validation_status"] = c["validation_status"] + " / 표 교정(숫자 보존 확인" + (" · 일부 그림 글자 전사" if glyph else "") + " · 사람 검수 전)"
+        if f.get("section"):
+            c["section"] = f["section"]
+        self.table_fixed_docs.add(did)
+        self.table_fix_log.append((did, "적용", f"{loc} 쪽 단위" + (" · 그림 글자 전사 포함" if glyph else "") + (f" · 겹쳐 찍힌 숫자 {sum(dropped.values())}개 제거" if dropped else "")))
 
     # ------------------------------------------------------------ 4. data/raw (쪽 단위 json)
     def load_raw(self):
@@ -1017,7 +1055,7 @@ class Build:
         tf = getattr(self, "table_fix_log", [])
         bad_tf = [f"{d}: {m}" for d, st, m in tf if st != "적용"]
         self._check12 = (12, "깨진 표 교정이 원문에 그대로 적용됨(숫자 보존)", "통과" if not bad_tf else "실패",
-                         (f"{sum(1 for _, st, _ in tf if st == '적용')}개 문서 적용 " + "; ".join(f"{d} {m}" for d, st, m in tf if st == "적용")) if not bad_tf else "; ".join(bad_tf))
+                         (f"{len({d for d, st, _ in tf if st == '적용'})}개 문서 적용 " + "; ".join(f"{d} {m}" for d, st, m in tf if st == "적용")) if not bad_tf else "; ".join(bad_tf))
         # 8 조건식 키 존재
         conds = defaultdict(set)
         for r in self.rows["conditions"]:

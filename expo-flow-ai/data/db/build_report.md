@@ -20,8 +20,8 @@
 | eval_questions | 74 |
 
 검색 대상 청크: 1279 / 2350
-내용 종류: {'본문': 1952, 'OCR': 29, '표': 285, '사람 전사': 63, '도면 판독': 19, '수집자 메모': 2}
-사람 전사 청크: 153
+내용 종류: {'본문': 1947, 'OCR': 29, '표': 290, '사람 전사': 63, '도면 판독': 19, '수집자 메모': 2}
+사람 전사 청크: 155
 문서 출처별: {'coex_md': 13, 'manifest': 130, 'raw_json': 2, 'aisap_demo': 19, 'team_v13': 23, 'homepage_page': 34, 'homepage_post': 5}
 행사별 문서: {'coex': 40, 'sourcing2026': 144, 'sourcing2025': 25, 'foodweek2026': 3, 'aiot2026': 1, 'alltt2026': 1, 'cafeshow2026': 1, 'coffeexpo2026': 1, 'franchise86': 1, 'frieze2026': 1, 'illust2026': 1, 'incos': 1, 'interbattery': 1, 'kes2026': 1, 'khf': 1, 'kimes2027': 1, 'sibf2026': 1, 'siif2026': 1}
 사실값 출처별: {'rules': 154, 'team_v13': 185, 'structured': 34, 'rental_table': 46} (팀 정형 속성 190개 중 연락처·담당자 15개 제외)
@@ -42,7 +42,7 @@
 | 13 | 기본 검색 범위(search_scope.json) | 통과 | 0개 문서 0청크를 검색 제외 |
 | 10 | 개인정보: 담당자(성명+직책) 줄의 이름·휴대폰·개인 이메일 가림 | 통과 | 가린 줄 23(이름 23 · 휴대폰 3 · 이메일 20), 게시글 휴대폰 0개 청크. 사람 이름 없이 회사 전화 칸에 실린 휴대폰 번호 67개 청크는 그대로 둠(공식 협력업체 명부·매뉴얼 협력업체 표 — 팀 결정 필요) |
 | 11 | 홈페이지 1차·2차 수집본 숫자·날짜 일치 | 경고 | 2/11쪽에서 한쪽에만 있는 수치 발견 → build_report '홈페이지 수집본 비교' 참고 |
-| 12 | 깨진 표 교정이 원문에 그대로 적용됨(숫자 보존) | 통과 | 6개 문서 적용 sourcing2026-web-sub-03 4곳 · 본문 청크 2→2; sourcing2026-web-sub-07 1곳 · 본문 청크 1→2; sourcing2026-web-sub-15 1곳 · 본문 청크 1→1; sourcing2026-web-sub-16 1곳 · 본문 청크 1→1; sourcing2026-manual-32 1곳 · 본문 청크 1→1; sourcing2026-manual-20 1곳 · 본문 청크 2→2 |
+| 12 | 깨진 표 교정이 원문에 그대로 적용됨(숫자 보존) | 통과 | 7개 문서 적용 sourcing2026-att-goodplan-furniture-rental 1쪽 쪽 단위 · 겹쳐 찍힌 숫자 8개 제거; sourcing2026-att-goodplan-furniture-rental 2쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 3쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 4쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 5쪽 쪽 단위 · 그림 글자 전사 포함; sourcing2026-web-sub-03 4곳 · 본문 청크 2→2; sourcing2026-web-sub-07 1곳 · 본문 청크 1→2; sourcing2026-web-sub-15 1곳 · 본문 청크 1→1; sourcing2026-web-sub-16 1곳 · 본문 청크 1→1; sourcing2026-manual-32 1곳 · 본문 청크 1→1; sourcing2026-manual-20 1곳 · 본문 청크 2→2 |
 
 ## 홈페이지 수집본 비교 (1차 2026-10 vs 2차 2026-11-03)
 
