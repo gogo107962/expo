@@ -1102,6 +1102,9 @@ class Build:
             by_doc_text = defaultdict(list)
             for x in chunks:
                 by_doc_text[x["doc_id"]].append(x["content"])
+            for d in self.rows["documents"]:          # 제목·행사의 숫자('소싱인마켓 2026')도 문서에 있는 글로 본다
+                if d["doc_id"] in by_doc_text:
+                    by_doc_text[d["doc_id"]].append((d["title"] or "") + " " + (d["event_scope"] or ""))   # 행사 ID(sourcing2026)의 연도
             bad_sum, no_doc = [], []
             for did, txt in sums.items():
                 if did not in by_doc_text:

@@ -40,6 +40,7 @@
 | 8 | 조건식 키가 conditions에 있음 | 통과 | 없는 키 0개 [] |
 | 9 | 검색 대상 중복 청크 | 경고 | 1개를 검색 제외 처리 [('sourcing2026-manual-50#005', 'sourcing2026-manual-50#004')] |
 | 13 | 기본 검색 범위(search_scope.json) | 통과 | 0개 문서 0청크를 검색 제외 |
+| 14 | Library 요약의 숫자가 문서 본문에 있음 | 통과 | 요약 123개 |
 | 10 | 개인정보: 담당자(성명+직책) 줄의 이름·휴대폰·개인 이메일 가림 | 통과 | 가린 줄 23(이름 23 · 휴대폰 3 · 이메일 20), 게시글 휴대폰 0개 청크. 사람 이름 없이 회사 전화 칸에 실린 휴대폰 번호 67개 청크는 그대로 둠(공식 협력업체 명부·매뉴얼 협력업체 표 — 팀 결정 필요) |
 | 11 | 홈페이지 1차·2차 수집본 숫자·날짜 일치 | 경고 | 2/11쪽에서 한쪽에만 있는 수치 발견 → build_report '홈페이지 수집본 비교' 참고 |
 | 12 | 깨진 표 교정이 원문에 그대로 적용됨(숫자 보존) | 통과 | 7개 문서 적용 sourcing2026-att-goodplan-furniture-rental 1쪽 쪽 단위 · 겹쳐 찍힌 숫자 8개 제거; sourcing2026-att-goodplan-furniture-rental 2쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 3쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 4쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 5쪽 쪽 단위 · 그림 글자 전사 포함; sourcing2026-web-sub-03 4곳 · 본문 청크 2→2; sourcing2026-web-sub-07 1곳 · 본문 청크 1→2; sourcing2026-web-sub-15 1곳 · 본문 청크 1→1; sourcing2026-web-sub-16 1곳 · 본문 청크 1→1; sourcing2026-manual-32 1곳 · 본문 청크 1→1; sourcing2026-manual-20 1곳 · 본문 청크 2→2 |
@@ -62,4 +63,4 @@
 | sub-15 | sourcing2026-web-sub-15 | hp2026-sub-15 | 0.878 | - | - |
 | sub-16 | sourcing2026-web-sub-16 | hp2026-sub-16 | 0.805 | - | - |
 
-원본 파일 101개 sha256 기록(build_sources).
+원본 파일 102개 sha256 기록(build_sources).
