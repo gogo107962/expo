@@ -498,6 +498,14 @@ def test_followup_questions():
     r = ask("주차는요?")
     assert r["status"] != "확인 필요" and "주차" in r["answer"]                    # 앞 질문이 없어도 '주차는요?'는 '주차는?'으로 찾는다
     assert ask("알파부스 참가비 얼마예요?")["direct_kind"] == "fact"                # '얼마예요'를 핵심어로 세어 보류하던 것(2026-11-12 수정)
+    # "지금 뭐부터 해야 돼요?"는 문서를 찾지 않고 시작점을 안내한다 / 주제가 있는 '해야 돼요'는 평소대로 찾는다
+    r = ask("지금 뭐부터 해야 돼요?")
+    assert r["status"] == "안내" and r["chat_kind"] == "start" and r["suggestions"] and "question_id" not in r
+    assert talk.smalltalk("전기 신청해야 돼요?") is None and talk.smalltalk("독립부스는 뭘 해야 돼요?") is None and talk.smalltalk("해야 돼요?") is None
+    # 표 두 개가 한 줄로 붙은 본문: 앞 표의 머리행을 뒤 표의 머리행이 덮어쓰지 않는다(부스유형 표 → '금액'이 아니라 부스 이름이 붙는다)
+    from backend.core import compose
+    t = compose.tables("| 구분 | 조립부스 | 독립부스 | |---|---|---| | 단가 | 1 원 | 2 원 | | 코너부스 | 금액 | |---|---| | (옵션) | 3 원 |")
+    assert [x["headers"] for x in t] == [["구분", "조립부스", "독립부스"], ["코너부스", "금액"]] and t[0]["rows"] == [["단가", "1 원", "2 원"]]
 
 
 def test_library():

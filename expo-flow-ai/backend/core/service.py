@@ -353,9 +353,21 @@ class Service:
             if res.get("tier") != "relaxed":
                 self._structured_direct(res, question, event_id, ev, cond, topic_conf)
                 if res.get("direct_kind") is None and glossary.expand(question):
-                    # 키워드 판정은 통과했지만 '딱 맞는 문장'도, 규칙·사실값 머리말도 못 만든 경우: 사전이 이어 준 문서 용어로 다시 찾아 '관련 문서 내용'으로 낸다
-                    lead0, _, rest = res["answer"].partition("\n")
-                    res["answer"] = qa.related_lead(question) + "\n" + rest
+                    # 키워드 판정은 통과했지만 '딱 맞는 문장'도, 규칙·사실값 머리말도 못 만든 경우: 사전이 이어 준 문서 용어로 다시 골라 '관련 문서 내용'으로 낸다.
+                    # 다시 고른 결과가 있으면 그것을 쓰고(주제어가 든 조각만 남는다), 없으면 처음 고른 문장을 그대로 관련 내용으로 보여 준다.
+                    again = qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive, force_relaxed=True)
+                    if again["status"] != "확인 필요" and again.get("tier") == "relaxed":
+                        again.pop("_ctx", None)
+                        keep = {k: res[k] for k in ("applied_conditions", "related_items")}
+                        confs = res["conflicts"]
+                        res.clear(); res.update(again); res.update(keep)
+                        seen_c = {c.get("conflict_id") or c["topic"] for c in res["conflicts"]}
+                        res["conflicts"] += [c for c in confs if (c.get("conflict_id") or c["topic"]) not in seen_c]
+                        if res["conflicts"] and res["status"] == "근거 있음":
+                            res["status"] = "사무국 확인 필요"
+                    else:
+                        lead0, _, rest = res["answer"].partition("\n")
+                        res["answer"] = qa.related_lead(question) + "\n" + rest
                     res["tier"] = "relaxed"
                     self._related_structured(res, question, event_id, ev, cond)
                 elif res.get("direct_kind") == "quote" and glossary.expand(question):
@@ -365,6 +377,19 @@ class Service:
                     self._related_structured(alt, question, event_id, ev, cond)
                     if alt.get("related_head") in ("rule", "fact"):
                         res.clear(); res.update(alt)
+                    else:
+                        # 사전이 질문을 특정 문서 용어로 이어 줬는데("부스 종류" → 부스유형) 직접 답으로 고른 문장의 조각에 그 용어가 없으면,
+                        # 그 문장은 낱말만 겹친 것일 수 있다 → 용어가 든 조각에서 다시 골라 '관련 문서 내용'으로 낸다(다시 고른 것이 없으면 그대로 둔다).
+                        spec = [g for g in glossary.groups(question) if not all(t in qa._GROUP_GENERIC for t in g)]
+                        ev0 = (res.get("evidence") or [{}])[0]
+                        body = re.sub(r"\s+", "", ((ev0.get("heading_path") or "") + (self.chunk_text(ev0.get("chunk_id")) or ev0.get("sentence") or "")).lower())
+                        if spec and any(not any(t.lower().replace(" ", "") in body for t in g) for g in spec):
+                            again = qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive, force_relaxed=True)
+                            if again["status"] != "확인 필요" and again.get("tier") == "relaxed":
+                                again.pop("_ctx", None)
+                                keep = {k: res[k] for k in ("applied_conditions", "related_items")}
+                                res.clear(); res.update(again); res.update(keep)
+                                self._related_structured(res, question, event_id, ev, cond)
             else:
                 self._related_structured(res, question, event_id, ev, cond)
             if llm.enabled() and ctx:
@@ -399,6 +424,16 @@ class Service:
                 continue
             return False
         return True
+
+    def chunk_text(self, chunk_id):
+        """색인에 있는 조각의 본문(없으면 None)."""
+        if not chunk_id:
+            return None
+        if getattr(self, "_chunk_by_id_n", None) != len(self.index.chunks):
+            self._chunk_by_id = {c["id"]: c for c in self.index.chunks}
+            self._chunk_by_id_n = len(self.index.chunks)
+        c = self._chunk_by_id.get(chunk_id)
+        return c.get("text") if c else None
 
     def _event_basics(self, question, event_id, ev):
         """행사 기본 정보 질문(언제·어디서·주최): 그 행사 문서의 '행사 정보' 표 행을 그대로 답한다. 해당 없으면 None(평소 검색으로)."""

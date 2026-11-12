@@ -107,7 +107,12 @@ def tables(text):
             st = st[: st.rindex("|") + 1]
         if re.fullmatch(r"\|[\s\-:|]+\|", st):          # 구분선: 바로 앞 행이 머리행
             if cur and cur["rows"]:
-                cur["headers"] = cur["rows"].pop()
+                hdr = cur["rows"].pop()
+                if cur["headers"]:                       # 줄바꿈이 눌린 본문에서 표 두 개가 붙어 있는 경우: 두 번째 구분선부터는 새 표다
+                    cur = {"headers": hdr, "rows": []}   # (안 그러면 뒤 표의 머리행('코너부스 | 금액')이 앞 표의 머리행을 덮어쓴다)
+                    out.append(cur)
+                else:
+                    cur["headers"] = hdr
             continue
         cells = [c.strip().replace("**", "") for c in st.strip("|").split("|")]
         if cur is None:

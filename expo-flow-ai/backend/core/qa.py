@@ -281,7 +281,7 @@ def known_gap(question, event_id):
     return None
 
 
-def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False, hybrid=None):
+def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False, hybrid=None, force_relaxed=False):
     if any(w in question for w in OPINION):
         # 공식 문서는 업체·제품을 추천하지 않는다. 판단을 대신하지 않고 목록으로 안내한다.
         return {"status": "확인 필요", "mode": "none",
@@ -339,6 +339,8 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     grounded, coverage, coverage1, missing = gate(lex, False)
     top = lex[0] if lex else None
     tier = "strict" if grounded else None
+    if force_relaxed:        # 엄격 판정은 통과했지만 직접 답을 못 만든 구어 질문: 사전이 이어 준 용어로 다시 고른다(service.ask가 부른다)
+        grounded, tier = False, None
     if not grounded and retrieval == "hybrid" and RELAXED:
         lex2 = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=False, expand=True)
         ok2, cov2, cov12, miss2 = gate(lex2, True)
@@ -386,6 +388,20 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     pool = used + [h for h in hits[:5] if h not in used]
     q_pick = question + (" " + " ".join(glossary.expand(question)) if glossary.expand(question) else "")   # 구어 표현이 가리키는 문서 용어를 붙여 문장을 고른다
     intent, picked = compose.pick(q_pick, pool, index, event_id)
+    def strong_first(picked, ok=lambda c: True, anchor_terms=None):
+        """"현수막 달아도 돼요?"처럼 되는지 묻는데 고른 문장에 금지·가능 표현이 없으면, 검색 상위 12개 조각에서 질문 핵심어와 금지·가능 표현이 함께 있는 문장을 찾아 맨 앞에 둔다.
+        (그 문장: '전단지 / 깃발 / 현수막 등 … 원칙적으로 금지됩니다' — 7위 조각이라 처음 다섯 조각에 없었다)"""
+        if intent != "yesno" or any(compose.STRONG.search(u["text"]) for u, _, _ in picked):
+            return picked
+        have = {c["id"] for _, c, _ in picked}
+        more = [h for h in index.search(question, event_id=event_id, k=RELATED_WIDE_K, include_archive=include_archive, hybrid=hybrid, expand=tier == "relaxed")
+                if h["id"] not in have and ok(h)]
+        extra = [x for x in compose.pick(q_pick, more, index, event_id, anchor_terms=anchor_terms)[1]
+                 if compose.STRONG.search(x[0]["text"]) and x[0].get("has_anchor")] if more else []
+        return extra[:1] + picked[:2] if extra else picked
+
+    if tier == "strict" and (not picked or picked[0][2] < DIRECT_MIN):      # 이미 직접 답이 될 만큼 잘 맞는 문장을 골랐으면 바꾸지 않는다("조립부스에 뭐가 포함돼?")
+        picked = strong_first(picked)
     citations, seen = [], {}
     for c in [c for _, c, _ in picked] + used:
         key = (c["doc_id"], c["page"])
@@ -459,6 +475,16 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
             first_chunk = picked[0][1]
             citations, seen = [], {}                    # 뺀 조각의 출처 카드가 남지 않게 출처 번호를 다시 매긴다
             for c in [c for _, c, _ in picked] + [u for u in used if on_topic(u) or any(u["id"] == p[1]["id"] for p in picked)]:
+                key = (c["doc_id"], c["page"])
+                if key not in seen and len(citations) < 4:
+                    seen[key] = len(citations) + 1
+                    citations.append(_cite(c) | {"score": c["score"]})
+        n0 = len(picked)
+        picked = strong_first(picked, on_topic if specific else (lambda c: True), anchor_terms or None)
+        if picked and (len(picked) != n0 or picked[0][1] is not first_chunk):
+            first_chunk = picked[0][1]
+            citations, seen = [], {}
+            for c in [c for _, c, _ in picked] + used:
                 key = (c["doc_id"], c["page"])
                 if key not in seen and len(citations) < 4:
                     seen[key] = len(citations) + 1
