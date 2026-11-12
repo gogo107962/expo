@@ -319,6 +319,9 @@ def test_compound_questions_20261112():
     assert r["direct_kind"] == "fact", r["direct_kind"]
     st, r = call("POST", "/api/ask", {"question": "이거 맞아요? 출입증은 11월 24일에 받는 거죠?", "event_id": "sourcing2026"})
     assert r["status"] != "확인 필요" and "11월 24일 14시" in r["answer"] and r.get("direct_kind") != "multi", r["answer"][:200]      # 전에는 '이거' 때문에 보류했다
+    # 직접 답 문장에는 질문의 주제어가 있어야 한다: FAQ '인터넷과 전기는 언제부터…'의 인터넷 문장을 전기 질문의 답으로 내지 않는다
+    st, r = call("POST", "/api/ask", {"question": "전기는 어떻게 신청해요?", "event_id": "sourcing2026"})
+    assert r["status"] != "확인 필요" and "전기" in r["answer"].split("\n")[0] and not r["answer"].startswith("인터넷은 LAN사용"), r["answer"][:200]
     # '어디에 내요'도 제출 항목 질문이다(전에는 엉뚱한 문장을 직접 답으로 냈다)
     st, r = call("POST", "/api/ask", {"question": "위험물 반입 신고서는 어디에 내요?", "event_id": "sourcing2026"})
     assert r["direct_kind"] == "rule" and "제출하는 곳" in r["answer"], (r["direct_kind"], r["answer"][:200])

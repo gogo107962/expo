@@ -106,6 +106,33 @@ def _direct_cover(question, around, known):
     return (sum(1 for w in cw if has(w)) + sum(1 for g in gs if any(has(t) for t in g))) / (len(cw) + len(gs))
 
 
+def _prefer_key_noun(question, picked, index, event_id):
+    """첫 문장이 질문의 가장 드문 핵심 명사(주제어)를 담지 않았는데 같은 조각의 다른 문장은 그 말을 담고 있으면, 그 문장은 조각 안의 다른 이야기다
+    → 고른 문장들 가운데 주제어가 든 문장을 맨 앞으로 올린다.
+    (예: "전기는 어떻게 신청해요?"에 FAQ '인터넷과 전기는 언제부터…'의 첫 문장 "인터넷은 LAN사용을 신청한 업체에게만…"을 직접 답으로 내던 것 — 2026-11-12 실측)
+    FAQ처럼 답 문장이 주제어를 되풀이하지 않는 조각("네, 가능합니다")은 건드리지 않는다: 조각의 답 본문 어디에도 주제어가 없으면 그대로 둔다."""
+    cw = [w for w in _content_words(question, index.word_df)
+          if len(w) >= 2 and not glossary.is_predicate(w) and not compose._ASK_FORM.match(w) and w not in compose.ASK_WORDS]
+    df = {w: index.word_df(w, event_id) for w in cw}
+    cw = [w for w in cw if df[w] > 0]
+    if not cw:
+        return picked
+    key = min(cw, key=lambda w: df[w])
+    if sum(1 for w in cw if df[w] == df[key]) > 1:
+        return picked                                       # 가장 드문 말이 하나로 정해지지 않으면 하지 않는다
+    flat = lambda t: re.sub(r"\s+", "", t or "")
+    u0, c0 = picked[0][0], picked[0][1]
+    body = (c0.get("text") or "")
+    body = body.split("A.", 1)[1] if body.lstrip().startswith("Q.") and "A." in body else body      # FAQ 조각은 질문 줄을 빼고 답 본문만 본다
+    first = flat(u0.get("text"))
+    if key not in flat(body) or any(w in first for w in cw) or any(flat(t).lower() in first.lower() for g in glossary.groups(question) for t in g):
+        return picked                                       # 첫 문장에 질문의 명사(또는 사전이 이어 준 문서 용어)가 하나라도 있으면 그대로 둔다
+    for i in range(1, len(picked)):
+        if key in flat(picked[i][0].get("text")) and picked[i][2] >= DIRECT_MIN:
+            return [picked[i]] + picked[:i] + picked[i + 1:]
+    return picked
+
+
 _VERBISH = ("는", "은", "던", "요", "까", "나", "도", "면", "고", "서", "게", "지", "니", "려", "데", "해", "줘", "죠", "어", "야", "돼", "됨", "됐", "함")
 
 
@@ -507,6 +534,8 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         if sem is None:
             r0 = index.semantic_rank(question, first_chunk["id"], event_id) if first_chunk else None
             return hold("키워드로 찾은 청크를 임베딩이 확인해 주지 않음" + (f" (의미 순위 {r0[0]})" if r0 else ""))
+    if tier != "relaxed" and len(picked) >= 2:
+        picked = _prefer_key_noun(question, picked, index, event_id)
     evidence = [{"sentence": u["text"], "display": compose.render(u, c, question, intent), "cite": num(c), **_cite(c)} for u, c, _ in picked]
     direct = None
     if picked and picked[0][2] >= DIRECT_MIN and tier != "relaxed":      # 느슨한 판정에서는 '직접 답'이라고 하지 않는다
