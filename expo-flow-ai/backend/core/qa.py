@@ -561,6 +561,11 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
             return hold("키워드로 찾은 청크를 임베딩이 확인해 주지 않음" + (f" (의미 순위 {r0[0]})" if r0 else ""))
     if tier != "relaxed" and len(picked) >= 2:
         picked = _prefer_key_noun(question, picked, index, event_id)
+    # 표에서 이름 칸만 남은 줄("[앞 행의 글 조각] 독립부스 장치공사 신고서")은 내용이 없는 이름표다 → 다른 문장이 있으면 뺀다
+    # (2026-11-12 전수 대조: "장치공사 신고서는 누가 제출하나요?"의 첫 줄이 이 이름표였다)
+    named = [p for p in picked if not re.fullmatch(r"\[[^\]\n]+\] [^—\n]{2,45}", compose.render(p[0], p[1], question, intent))]
+    if named:
+        picked = named
     evidence = [{"sentence": u["text"], "display": compose.render(u, c, question, intent), "cite": num(c), **_cite(c)} for u, c, _ in picked]
     direct = None
     if picked and picked[0][2] >= DIRECT_MIN and tier != "relaxed":      # 느슨한 판정에서는 '직접 답'이라고 하지 않는다
