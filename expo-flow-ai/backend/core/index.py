@@ -329,6 +329,15 @@ class Index:
             out.append(item)
         return out
 
+    def neighbors(self, chunk_id: str):
+        """같은 문서에서 바로 앞·뒤 조각의 id(검색 대상인 것만). 조각 id가 '문서#번호' 꼴이 아니면 빈 목록."""
+        m = re.match(r"^(.*#)(\d+)$", chunk_id or "")
+        if not m:
+            return []
+        base, n, width = m.group(1), int(m.group(2)), len(m.group(2))
+        want = {f"{base}{k:0{width}d}" for k in (n - 1, n + 1) if k >= 0}
+        return [c["id"] for c in self.chunks if c["id"] in want and c.get("searchable", True)]
+
     def semantic_rank(self, query: str, chunk_id: str, event_id: str = None, include_platform: bool = True):
         """이 청크가 질문과 뜻으로 몇 번째로 가까운가 → (순위, 코사인, 견준 청크 수). 임베딩을 못 쓰거나 벡터가 없는 청크면 None.
         키워드로 찾은 청크를 임베딩이 '맞다'고 확인해 주는지 볼 때 쓴다(qa의 느슨한 판정)."""

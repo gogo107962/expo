@@ -437,6 +437,42 @@ def test_ask_with_conditions():
     assert call("POST", "/api/ask", {"question": "출입증", "event_id": "sourcing2026", "conditions": {"booth": "대형"}})[0] == 400
 
 
+def test_everyday_questions_20261112():
+    """평가 세트 밖의 흔한 질문(2026-11-12 점검): 행사 기본 정보·제출 항목 목록·부스 참가비는 검수된 표·규칙·사실값으로 답하고, 문서에 없는 주제는 보류한다."""
+    ask = lambda q, ev="sourcing2026": call("POST", "/api/ask", {"question": q, "event_id": ev})[1]
+    # 1) 행사 기본 정보: '행사 정보' 표의 칸 그대로
+    r = ask("전시회 언제 열려요?")
+    assert r["direct_kind"] == "event" and "전시: 2026. 11. 25.(수) ~ 11. 26.(목), 10:00 ~ 18:00" in r["answer"] and "코엑스(Coex) 3층 C홀" in r["answer"], r["answer"][:200]
+    assert r["citations"][0]["doc_id"] == "sourcing2026-manual-19" and r["status"] == "근거 있음"
+    r = ask("전시장이 어디예요?")
+    assert r["direct_kind"] == "event" and r["answer"].split("\n")[1] == "• 코엑스(Coex) 3층 C홀"
+    assert ask("주최가 어디예요?")["answer"].split("\n")[1].startswith("• 코엑스, (사)한국MD협회")
+    for q in ("출입증 신청 기간이 언제예요?", "철거는 언제까지 해야 돼요?", "의무실 어디예요?", "주차장은 어디예요?"):
+        assert ask(q).get("direct_kind") != "event", q                      # 다른 주제어가 있는 질문은 행사 기본 정보로 답하지 않는다
+    assert ask("전시회 언제 열려요?", "foodweek2026").get("direct_kind") != "event"      # '행사 정보' 표가 없는 행사는 평소 검색으로
+    # 2) 제출 항목 목록: 문서 문장 검색이 보류해도 규칙 판정으로 답한다 / 다른 주제의 '뭘 준비'에는 하지 않는다
+    r = ask("독립부스는 뭘 준비해야 해요?")
+    assert r["direct_kind"] == "rule" and "독립부스 장치공사 신고·설계도면 제출" in r["answer"] and "EMS에서 확인" in r["answer"], r["answer"][:200]
+    assert ask("점심은 뭘 준비해 줘요?")["status"] == "확인 필요"
+    # 3) 부스 유형을 말하지 않은 참가비 질문: 부스 유형별 단가(사실값) 표
+    r = ask("참가비 얼마예요?")
+    assert r["direct_kind"] == "fact" and "• 조립부스 — 조기신청(~8.7) 2,500,000원 · 일반신청(~10.23) 2,900,000원" in r["answer"], r["answer"][:300]
+    assert r["answer"].index("조립부스 —") < r["answer"].index("독립부스 —")      # 신청 화면 순서(조립·알파·프리미엄·독립)
+    # 4) 문서에 없다고 확인한 주제(참가 취소·환불·위약금): 주차 할인권 환불·임대 위약금 문장을 답처럼 내놓지 않고 보류한다
+    for q in ("참가비 환불 되나요?", "취소하면 위약금 있어요?", "참가비를 냈는데 못 나가게 되면 돈을 돌려받나요?"):
+        r = ask(q)
+        assert r["status"] == "확인 필요" and r["debug"]["reason"] == "문서에 없는 주제(확인됨)" and not r["citations"], (q, r["answer"][:120])
+    assert ask("주차 할인권 환불 돼요?")["status"] != "확인 필요"            # 문서에 있는 환불 안내는 그대로 답한다
+    # 5) 필수 여부가 문서마다 다른 항목: 무엇이 어떻게 다른지 값을 보여 준다(어느 쪽인지 고르지 않는다)
+    r = ask("독립부스는 부대시설 사용 신청서가 필수인가요?")
+    head = r["answer"].split("\n\n")[0]
+    assert "• 필수 여부: 문서마다 다르게 적혀 있어요" in head and "‘선택 제출’" in head and "‘필수(EMS 화면)’" in head and "정하지 않았어요" in head, head
+    # 6) '1.5tons'를 1월 5일로 읽지 않는다 / 묻는 말('얼마예요')은 핵심어가 아니다
+    from backend.core import compose
+    assert not any(p.search("바닥 하중 : 1.5tons / ㎡") for p in devserver.svc._DATE_PATS) and any(p.search("마감 10.23") for p in devserver.svc._DATE_PATS)
+    assert compose.qwords("참가비 얼마예요?") == ["참가비"] and compose.qwords("전시장이 어디예요?") == ["전시장"]
+
+
 def test_library():
     st, lib = call("GET", "/api/library?event_id=sourcing2026")
     assert st == 200 and lib["categories"]["신청 안내·서식"] >= 5 and lib["categories"]["코엑스 시설·도면"] >= 15

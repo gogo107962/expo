@@ -56,6 +56,9 @@ def intent_of(question):
     return "what", None
 
 
+_ASK_FORM = re.compile(r"^(언제|어디|얼마|몇|뭐|무엇|누구|왜|어떻게|어떤)(예요|에요|이에요|인가요|입니까|이야|야|죠|지|니|나요|인지|일까요|일까|냐|인데요|인데)$")
+
+
 def qwords(question):
     """겹침 계산에 쓸 질문 핵심어(조사·어미·구어 꼬리 제거, 묻는 말 제외)."""
     out = []
@@ -64,6 +67,8 @@ def qwords(question):
             if len(w) > len(tail) + 1 and w.endswith(tail):
                 w = w[: -len(tail)]
                 break
+        if _ASK_FORM.match(w):
+            continue                                         # '얼마예요'·'어디예요'·'언제인가요' — 묻는 말에 서술 어미가 붙은 꼴
         if len(w) >= 2 and w not in ASK_WORDS and w not in out:
             out.append(w)
     return out
@@ -369,8 +374,10 @@ def focus(s, keys, before=60, after=120):
     return ("… " if a > 0 else "") + s[a:b].strip() + (" …" if b < len(s) else "")
 
 
-def pick(question, chunks, index=None, event_id=None, limit=3):
-    """→ (intent, [(unit, chunk, score)…]) 점수 높은 순. 첫 항목이 직접 답 후보."""
+def pick(question, chunks, index=None, event_id=None, limit=3, anchor_terms=None):
+    """→ (intent, [(unit, chunk, score)…]) 점수 높은 순. 첫 항목이 직접 답 후보.
+    anchor_terms: 구어 질문에서 사전이 이어 준 문서 용어(예: '큰 장비가 들어가는 문' → 화물출입구). 주면 질문에서 가장 드문 낱말('문은'·'폭이' 같은 구어 낱말) 대신
+    이 용어를 핵심어로 쓴다 — 핵심어가 문장·소제목에 없는 문장은 답 후보에서 밀린다."""
     intent, want = intent_of(question)
     words = _stem(qwords(question), index, event_id)
     weights = _weights(words, index, event_id)
@@ -380,6 +387,10 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
     anchors = set()                                          # 핵심어 후보: 가장 드문 말 둘('유선 인터넷'의 유선·인터넷)
     for t in ranked[:2]:
         anchors |= _variants(t)
+    if anchor_terms:
+        terms = [normalize(t).replace(" ", "").lower() for t in anchor_terms if t]
+        if terms:
+            anchor, anchors = terms[0], set(terms)
     cands = []
     units_cache = {}
     for rank, c in enumerate(chunks):
@@ -388,7 +399,7 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
         for u in units_cache[id(c)]:
             s = u["text"]
             if len(s) > 170 and u["kind"] == "sent" and anchor:      # 한 줄로 눌린 긴 덩어리는 핵심어 둘레만 잘라 쓴다(원문 그대로의 일부)
-                w = focus(s, _variants(anchor))
+                w = focus(s, anchors if anchor_terms else _variants(anchor))
                 if w:
                     u = dict(u, text=w, clipped=True)
                     s = w
@@ -423,6 +434,8 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
                 score *= 1.3 if intent in ("how", "what", "must") else 0.6      # 절차·요령을 물으면 목록 전체, 값을 물으면 한 줄
             elif intent == "how" and u["kind"] == "row":
                 score *= 0.8
+            if len(s) <= 24 and re.search(r"[:：]\s*$", s):
+                continue                                     # '신청인 회사명:' 같은 빈 양식 칸 — 값이 없는 이름표
             if len(s) < 12:
                 score *= 0.3
             elif u["kind"] == "sent" and len(s) <= 40 and not _LABEL.search(s):
@@ -432,7 +445,7 @@ def pick(question, chunks, index=None, event_id=None, limit=3):
             if _MEMO.search(s):
                 continue
             if _NOTE.search(s):
-                score *= 0.25
+                continue                                     # 팀이 붙인 해설·추정("…대응 관계는 추론임")은 공식 문서 문장이 아니므로 답에 쓰지 않는다
             if _JUNK.search(s):
                 score *= 0.15
             if u.get("clipped"):

@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from datetime import date
 
-from . import checklist, conflicts, embed, glossary, llm, qa, rules, talk
+from . import basics, checklist, conflicts, embed, glossary, llm, qa, rules, talk
 from .db import KnowledgeDB
 from .errors import BadRequest, NotFound
 from .index import Index
@@ -54,6 +54,7 @@ class Service:
                 r = json.load(f)
                 self.topics[r["event_id"]] = r.get("topics", [])
         self._conf_cache = {}
+        self._overview = {}      # 행사별 '행사 정보' 표(basics.overview) — 처음 물을 때 찾아 둔다
         self._events = {e["event_id"]: e for e in self.db.events()}
         self.index.set_event_halls(self._events.values())
         if embed.default_on():      # 임베딩을 켠 서버: 첫 질문이 느리지 않게 모델을 뒤에서 미리 올린다(실패하면 키워드 검색으로 계속)
@@ -282,7 +283,7 @@ class Service:
         search_q = question
         if cond.get("booth") and str(cond["booth"]) not in question:
             search_q = f"{cond['booth']}부스 {question}"   # 부스 유형별 규정이 먼저 걸리도록
-        res = qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive)
+        res = self._event_basics(question, event_id, ev) or qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive)
         res["applied_conditions"] = applied
         res["related_items"] = []
         if ev["has_rules"] and cond:
@@ -327,8 +328,16 @@ class Service:
             self._related_structured(alt, question, event_id, ev, cond)
             if alt.get("related_head") in ("rule", "fact", "conflict"):
                 res = alt
-        if res["status"] != "확인 필요" and (res.get("debug") or {}).get("rescued"):
-            pass                                      # 위에서 이미 검수된 값으로 답을 만들었다
+        if res["status"] == "확인 필요" and not dbg.get("reason") and ev["has_rules"] and self._LIST_Q.search(question) and self._list_only(question, event_id):
+            # "독립부스는 뭘 준비해야 해요?"처럼 제출 항목 목록을 묻는 질문: 문서 문장 검색이 보류해도 규칙 판정(검수된 제출 항목 표)으로 답할 수 있다.
+            # 질문에 부스 유형과 '서류·준비·제출' 같은 말만 있을 때만 한다("점심은 뭘 준비해 줘요?"에는 하지 않는다).
+            alt = {"status": "근거 있음", "mode": "extractive", "answer": "", "evidence": [], "citations": [], "conflicts": [], "direct": None, "tier": "strict",
+                   "debug": {**dbg, "rescued": "규칙 판정"}, "applied_conditions": applied, "related_items": res.get("related_items", [])}
+            self._structured_direct(alt, question, event_id, ev, cond, [])
+            if alt.get("direct_kind") == "rule":
+                res = alt
+        if res["status"] != "확인 필요" and ((res.get("debug") or {}).get("rescued") or res.get("direct_kind") == "event"):
+            pass                                      # 위에서 이미 검수된 값(또는 행사 정보 표)으로 답을 만들었다
         elif res["status"] != "확인 필요":
             if res.get("tier") != "relaxed":
                 self._structured_direct(res, question, event_id, ev, cond, topic_conf)
@@ -366,6 +375,36 @@ class Service:
         if record:
             res["log_id"] = self.store.log_ask(event_id, asked, res, res["elapsed_ms"], session)
         return res
+
+    _LIST_WORDS = {"서류", "제출", "준비", "준비물", "필수", "신청서", "항목", "목록", "내야", "내요", "내는", "챙겨", "챙길", "챙겨야", "해야", "지금", "전부", "모두", "전체", "꼭", "반드시", "참가기업", "참가업체"}
+
+    def _list_only(self, question, event_id):
+        """질문이 '제출 항목 목록'만 묻는가: 핵심어가 부스 유형(조건 선택지)과 서류·준비·제출 같은 말뿐이다."""
+        opts = tuple(o for c in self.db.conditions(event_id) for o in (c.get("options") or []))
+        for w in qa._content_words(question):
+            if w in self._LIST_WORDS or any(w.startswith(x) for x in ("준비", "제출", "챙기", "챙겨")) or (opts and w.startswith(opts)):
+                continue
+            return False
+        return True
+
+    def _event_basics(self, question, event_id, ev):
+        """행사 기본 정보 질문(언제·어디서·주최): 그 행사 문서의 '행사 정보' 표 행을 그대로 답한다. 해당 없으면 None(평소 검색으로)."""
+        name = re.sub(r"\s*\(.*\)\s*$", "", ev.get("name") or "") or "이 행사"
+        keys = basics.asked(question, ev.get("name"))
+        if not keys:
+            return None
+        if event_id not in self._overview:
+            self._overview[event_id] = basics.overview(self.index.chunks, event_id)
+        rows = self._overview[event_id]
+        text, used = basics.answer(rows, keys, name)
+        if not text:
+            return None
+        chunk = rows[used[0]][1]
+        cite = qa._cite(chunk) | {"score": 0}
+        evidence = [{"sentence": f"{k} | {rows[k][0]}", "display": f"{k}: {rows[k][0]}", "cite": 1, **qa._cite(chunk)} for k in used]
+        return {"status": "근거 있음", "mode": "extractive", "answer": text, "evidence": evidence, "citations": [cite], "direct": text.split("\n")[0],
+                "direct_kind": "event", "intent": "when" if used[0] == "기간" else "where", "tier": "strict", "conflicts": [],
+                "debug": {"reason": None, "basics": used, "retrieval": "행사 정보 표"}}
 
     _SENTENCE_END = re.compile(r"(니다|세요|어요|아요|해요|돼요|예요|에요|이다|한다|된다|있다|없다|[음임함됨것오죠])[.!?)\]\"”’'\s]*$|[.!?]\s*$")
 
@@ -443,6 +482,17 @@ class Service:
                     if it["level"] == "선택" and it["judgement"] in ("추가 질문", "선택"):
                         verdict = "선택 항목입니다(필요한 경우에만 신청)"
                     head = f"「{it['name']}」{self._eun(it['name'])} {verdict}." + (f" [{n}]" if n else "")
+                    lc = it.get("level_conflict") or {}
+                    if it["judgement"] == "필수 여부 확인 필요" and lc.get("sources"):
+                        # 무엇이 어떻게 다른지 보여 준다(값은 문서에 적힌 그대로, 어느 쪽이 맞는지는 고르지 않는다)
+                        by = {}
+                        for sc in lc["sources"]:
+                            t = re.split(r" · | — ", sc.get("title") or sc.get("doc_id") or "")[-1].strip()
+                            if str(sc.get("loc") or "").isdigit():
+                                t += f" {sc['loc']}쪽"
+                            by.setdefault(sc["value"], []).append(t)
+                        head += "\n• 필수 여부: 문서마다 다르게 적혀 있어요 — " + " / ".join(
+                            f"‘{v}’({', '.join(dict.fromkeys(t for t in ts if t))})" if any(ts) else f"‘{v}’" for v, ts in by.items()) + ". 어느 쪽이 맞는지는 정하지 않았어요."
                     dl = it.get("deadline") or {}
                     if dl.get("candidates"):
                         head += f"\n• 마감: 문서마다 다르게 적혀 있어요 ({' / '.join(dl['candidates'])}) — 하나로 정하지 않았으니 사무국에 확인하세요."
@@ -478,7 +528,7 @@ class Service:
                 if on_topic and any(len(v) >= 3 and v in dtxt for v in vals):
                     topic_conflicts.append(c)
         if head is None and intent == "price" and not topic_conflicts:
-            head = self._fact_direct(question, event_id, cite)
+            head = self._fact_direct(question, event_id, cite) or self._booth_price_table(question, event_id, cite)
         if head is None and intent == "contact" and not topic_conflicts:            # 연락처가 문서마다 다르면(주차 고객센터) 아래 '출처별 값'이 먼저다
             head = self._fact_direct(question, event_id, cite, kind="연락처")
         if head is None and orig is not None and intent in ("price", "contact") and not topic_conflicts:
@@ -509,7 +559,7 @@ class Service:
     _DEADLINE_Q = re.compile(r"마감|기한|까지|납부|제출 ?기간|신청 ?기간")
     _DATE_PATS = [re.compile(r"(?<!\d)(20\d\d)\s?[-./]\s?(\d{1,2})\s?[-./]\s?(\d{1,2})(?!\d)"),          # 2026-10-23, 2026. 10. 30.
                   re.compile(r"(?<!\d)()(\d{1,2})월\s?(\d{1,2})일"),                                    # 10월 23일
-                  re.compile(r"(?<![\d.\-/])()(\d{1,2})[./](\d{1,2})(?![\d./]|\s?(?:m|M|㎡|kw|kW|KW|%|원|만|배|점|톤|t\b))")]   # 10.23, 10/31
+                  re.compile(r"(?<![\d.\-/])()(\d{1,2})[./](\d{1,2})(?![\d./]|\s?(?:m|M|㎡|㎜|㎝|kw|kW|KW|kg|KG|Kg|%|원|만|배|점|톤|평|인치|t(?:ons?)?\b|[VAW]\b))")]   # 10.23, 10/31
 
     def _mark_past_dates(self, res, question, ev, today):
         """마감·기한을 묻는 질문의 답 머리에 기준일보다 앞선 날짜가 있으면 '이미 지난 날짜'라고 덧붙인다.
@@ -634,13 +684,45 @@ class Service:
     _GROUP_GENERIC = {"금액", "비용", "연락처", "전화", "위치", "층", "마감", "기한", "기간", "일정", "필수", "수량", "인원", "매수", "물품", "전시품", "담당자", "변경",
                       "참가업체", "참가기업", "현장", "해외", "규격", "높이", "m", "공급", "납부", "할인", "준비", "배포", "표기", "첨부", "업로드"}
 
+    _BOOTH_PRICE_Q = re.compile(r"참가비|부스비|참가료|부스료|참가 ?비용|부스.{0,6}(값|가격|비용|얼마)")
+    _BOOTH_PRICE_TOPIC = re.compile(r"^부스 (\S+부스) (조기신청|일반신청)(\([^)]*\))?$")
+
+    def _booth_price_table(self, question, event_id, cite):
+        """'참가비 얼마예요?'처럼 부스 유형을 말하지 않은 참가비 질문: 검수된 부스 단가(사실값)를 부스 유형별로 모아 보여 준다.
+        질문에 다른 주제어(환불·계약금·전기…)가 있으면 하지 않는다. 값이 없으면 None."""
+        from . import compose
+        if not self._BOOTH_PRICE_Q.search(question):
+            return None
+        if [w for w in compose._stem(compose.qwords(question), self.index, event_id) if w not in self._FACT_SKIP]:
+            return None
+        rows = self.db.q("SELECT * FROM facts WHERE event_scope=? AND kind='금액' AND origin='structured' AND fact_id NOT IN (SELECT fact_id FROM conflict_facts)", event_id)
+        by, units, src = {}, set(), {}
+        for f in rows:
+            m = self._BOOTH_PRICE_TOPIC.match(f["topic"] or "")
+            if not m or not re.fullmatch(r"\d{4,}", str(f["value_norm"] or "")) or not f["quote"]:
+                continue
+            by.setdefault(m.group(1), []).append((m.group(2) + (m.group(3) or ""), int(f["value_norm"])))
+            units.add((f["unit"] or "").replace("KRW/", "").strip())
+            src.setdefault(f["quote"], f)
+        if len(by) < 2:
+            return None
+        nums = [cite({"doc_id": f["doc_id"], "title": f["ref_title"], "loc": f["loc"], "quote": f["quote"], "verified": True}) for f in list(src.values())[:2]]
+        unit = f" ({' / '.join(sorted(u for u in units if u))} 기준)" if units - {""} else ""
+        opts = [o for c in self.db.conditions(event_id) for o in (c.get("options") or [])]      # 부스 유형은 신청 화면의 순서(조립·알파·프리미엄·독립)로
+        rank = lambda b: next((i for i, o in enumerate(opts) if b.startswith(o)), len(opts))
+        lines = [f"• {booth} — " + " · ".join(f"{label} {val:,}원" for label, val in sorted(vals, key=lambda x: x[1])) for booth, vals in sorted(by.items(), key=lambda kv: rank(kv[0]))]
+        return f"공식 자료에 적힌 부스 참가비예요{unit}. " + "".join(f"[{n}]" for n in nums) + "\n" + "\n".join(lines)
+
+    _FACT_SKIP = {"비용", "가격", "단가", "금액", "요금", "추가", "신청", "사용", "부스", "부대시설", "참가비", "부스비", "참가", "코엑스", "담당", "부서", "어디", "참가료", "부스료"}
+
     def _fact_direct(self, question, event_id, cite, kind="금액", groups=None):
         """금액·연락처 질문: 사실값 표(facts, 인용문이 원문과 대조된 값)에서 질문 주제와 맞는 값을 찾아 먼저 보여준다. 없으면 None."""
         from . import compose
-        skip = {"비용", "가격", "단가", "금액", "요금", "추가", "신청", "사용", "부스", "부대시설", "참가비", "부스비", "참가", "코엑스", "담당", "부서", "어디"}
+        skip = self._FACT_SKIP
         words = [w for w in compose._stem(compose.qwords(question), self.index, event_id) if w not in skip]
         if groups is not None:      # 구어 질문: 낱말 전부가 아니라 '사전이 이어 준 주제어 묶음'마다 하나씩 맞으면 된다(흔한 말만 있는 묶음은 주제로 치지 않는다)
-            groups = [[t.lower() for t in g] for g in groups if not all(t in self._GROUP_GENERIC for t in g)]
+            # '참가비·부스비'처럼 금액 질문이면 으레 붙는 말만 있는 묶음도 주제로 치지 않는다(사실값 제목에는 '부스 조립부스 일반신청'처럼 그 말이 없다)
+            groups = [[t.lower() for t in g] for g in groups if not all(t in self._GROUP_GENERIC or t in skip for t in g)]
             if not groups:
                 return None
         elif not words:
@@ -898,6 +980,7 @@ class Service:
             self.index.add_document(d, rebuild=False)
         self.index.rebuild()
         self._conf_cache.clear()
+        self._overview.clear()
 
     def upload_pdf(self, filename, data: bytes, title, event_id, event_name, doc_type, source_url=None):
         """관리자 로우데이터 업로드. PDF는 쪽 단위, .md/.txt는 제목(#)·빈 줄 단위로 나눠 바로 색인한다(expo.db 아님 → 미검수 표시)."""

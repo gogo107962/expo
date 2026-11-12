@@ -23,8 +23,10 @@ _COLLOQ_TAIL = ("이랑", "랑", "하고", "한테", "이요", "인데", "는데
 MIN_SCORE = float(os.environ.get("QA_MIN_SCORE", "15.0"))        # 청크가 1,000자로 커져 점수대가 올라감(2026-11-09 재조정)
 MIN_COVERAGE = float(os.environ.get("QA_MIN_COVERAGE", "0.45"))  # 상위 2개 청크 기준
 DIRECT_MIN = float(os.environ.get("QA_DIRECT_MIN", "0.5"))   # 이 점수 미만이면 '직접 답'이라 하지 않고 '가장 가까운 내용'으로 보여준다
+DIRECT_MIN_COVERAGE = float(os.environ.get("QA_DIRECT_MIN_COVERAGE", "0.6"))   # 직접 답 문장(+소제목·윗줄)이 담아야 하는 질문 핵심어 비율 — 핵심어 둘 중 하나만 맞으면 직접 답이 아니다
 RELAXED = os.environ.get("QA_RELAXED", "on").lower() not in ("off", "0", "false", "no")   # 구어체 질문 구제(느슨한 판정) — 임베딩이 켜져 있을 때만 동작
 SEM_CONFIRM_FRAC = float(os.environ.get("QA_SEM_CONFIRM_FRAC", "0.5"))   # 느슨한 판정으로 고른 청크가 임베딩 순위에서 아래쪽 절반이면 보류(뜻이 먼 청크를 키워드만 보고 내놓지 않게)
+RELATED_WIDE_K = int(os.environ.get("QA_RELATED_WIDE_K", "12"))   # 느슨한 판정에서 처음 고른 조각이 주제에서 벗어났을 때 다시 찾아볼 검색 상위 개수
 RELATED_MIN_COVERAGE = float(os.environ.get("QA_RELATED_MIN_COVERAGE", "0.4"))     # 느슨한 판정에서 보여 줄 조각 하나가 담아야 하는 질문 핵심어 비율
 NEAR_MIN_SEM = float(os.environ.get("QA_NEAR_MIN_SEM", "0.83"))   # 보류한 질문에 '참고로 볼 만한 문서'를 붙이는 코사인 문턱(표시용)
 MIN_COVERAGE_TOP1 = float(os.environ.get("QA_MIN_COVERAGE_TOP1", "0.4"))  # 1위 청크만으로도 핵심어 40%는 있어야 답한다
@@ -84,6 +86,24 @@ def _coverage(question, text, known=None, groups=()):
 
     hit = sum(1 for w in cw if has(w)) + sum(1 for g in groups if any(has(t) for t in g))
     return hit / total
+
+
+def _direct_cover(question, around, known):
+    """직접 답 후보 문장(+소제목·윗줄)에 질문 핵심어가 글자 그대로(또는 사전·말 바꿈으로) 들어 있는 비율.
+    _coverage와 달리 글자 절반만 겹쳐도 맞다고 보지 않는다('참가비'를 '참가기업'의 '참가'로 맞히지 않는다). 서술어는 빼고, 구어 표현은 문서 용어 묶음으로 센다."""
+    # '끝난'·'쓰는'·'있는데' 같은 서술어, '얼마야'·'어디예요' 같은 묻는 말, '시까지'·'개까지'(몇 시까지·몇 개까지) 같은 단위+조사는 세지 않는다
+    cw = [w for w in _content_words(question, known)
+          if not glossary.is_predicate(w) and not compose._ASK_FORM.match(w) and w not in compose.ASK_WORDS and not re.fullmatch(r"[가-힣]{1,2}(까지|부터)", w)]
+    gs = glossary.groups(question)
+    if not cw and not gs:
+        return 1.0
+    hay = re.sub(r"\s+", "", around.lower())
+
+    def has(w):
+        w = w.lower().replace(" ", "")
+        return w in hay or any(v.lower().replace(" ", "") in hay for v in compose._variants(w))
+
+    return (sum(1 for w in cw if has(w)) + sum(1 for g in gs if any(has(t) for t in g))) / (len(cw) + len(gs))
 
 
 _VERBISH = ("는", "은", "던", "요", "까", "나", "도", "면", "고", "서", "게", "지", "니", "려", "데", "해", "줘", "죠", "어", "야", "돼", "됨", "됐", "함")
@@ -242,6 +262,25 @@ def out_of_scope(question):
     return None
 
 
+_GAPS_PATH = os.path.join(os.path.dirname(_SCOPE_PATH), "known_gaps.json")
+_GAPS = None
+
+
+def known_gap(question, event_id):
+    """질문이 '문서에 없다고 확인한 주제'(data/config/known_gaps.json)에 걸리면 그 항목, 아니면 None. 파일이 없으면 아무것도 걸리지 않는다."""
+    global _GAPS
+    if _GAPS is None:
+        try:
+            with open(_GAPS_PATH, encoding="utf-8") as f:
+                _GAPS = [{**g, "_re": [re.compile(p) for p in g.get("patterns", [])]} for g in json.load(f).get("gaps", [])]
+        except (OSError, ValueError):
+            _GAPS = []
+    for g in _GAPS:
+        if event_id in (g.get("events") or []) and not any(x in question for x in g.get("except") or []) and any(p.search(question) for p in g["_re"]):
+            return g
+    return None
+
+
 def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False, hybrid=None):
     if any(w in question for w in OPINION):
         # 공식 문서는 업체·제품을 추천하지 않는다. 판단을 대신하지 않고 목록으로 안내한다.
@@ -254,6 +293,13 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         return {"status": "확인 필요", "mode": "none",
                 "answer": f"'{topic['name']}'은(는) 제가 다루는 범위(전시 참가 준비 규정·절차) 밖이에요. {topic.get('advice', '')}".strip(),
                 "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "범위 밖 주제", "topic": topic["name"]}, "candidates": []}
+    gap = known_gap(question, event_id)
+    if gap:
+        note = (gap.get("note") or {}).get(event_id)
+        return {"status": "확인 필요", "mode": "none",
+                "answer": f"'{gap['name']}'은 이 행사의 공식 문서에 없는 내용이에요(등록된 문서를 모두 찾아 확인했어요). 추측해서 답하지 않고, 질문을 사무국 질문함에 전달해 둘게요."
+                          + (f"\n참고: {note}" if note else ""),
+                "evidence": [], "citations": [], "conflicts": [], "debug": {"reason": "문서에 없는 주제(확인됨)", "topic": gap["name"]}, "candidates": []}
     low = question.lower()
     venue = next((v for v in OTHER_VENUES if v.lower() in low), None)
     if venue and event_id != "none":
@@ -351,38 +397,86 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         return seen.get((c["doc_id"], c["page"]), 1)
 
     first_chunk = picked[0][1] if picked else (used[0] if used else None)
-    sem = index.semantic_rank(question, first_chunk["id"], event_id) if (tier == "relaxed" and first_chunk) else None
-    if tier == "relaxed" and (sem is None or sem[0] > SEM_CONFIRM_FRAC * sem[2]):
-        return hold("키워드로 찾은 청크를 임베딩이 확인해 주지 않음" + (f" (의미 순위 {sem[0]})" if sem else ""))
-    if tier == "relaxed" and picked:
+    sem = None
+    if tier == "relaxed":
         # 구어 질문을 사전으로 이어 찾은 경우: 보여 줄 문서 조각마다 (1) 사전이 이어 준 주제어가 있고 (2) 질문의 핵심어를 일정 비율 이상 담고 있어야 한다.
-        # 그렇지 않은 조각은 빼고, 하나도 안 남으면 보류한다.
         # (예: "참가비를 냈는데 못 나가게 되면 돈을 돌려받나요?" → '환불'로 이해했는데 고른 것이 세금계산서 안내·주차 할인권 환불)
         groups_all = glossary.groups(question)
         specific = [g for g in groups_all if not all(t in _GROUP_GENERIC for t in g)]
 
-        def on_topic(c):
+        def has_group(c, g):
             body = re.sub(r"\s+", "", ((c.get("heading_path") or "") + " " + c["text"]).lower())
-            if any(not any(t.lower().replace(" ", "") in body for t in g) for g in specific):
+            return any(t.lower().replace(" ", "") in body for t in g)
+
+        def on_topic(c, groups=None):
+            if any(not has_group(c, g) for g in (specific if groups is None else groups)):
                 return False
             return _coverage(question, (c.get("heading_path") or "") + " " + c["text"], index.word_df, groups_all) >= RELATED_MIN_COVERAGE
 
-        kept = [p for p in picked if on_topic(p[1])]
-        if specific and not kept:
-            return hold("관련 문서 조각에 질문의 주제어(" + " / ".join("·".join(g) for g in specific) + ")가 없음")
+        def confirmed(c, strong):
+            """임베딩 확인: 그 조각(또는 같은 문서의 바로 앞뒤 조각)이 의미 순위 위쪽 절반에 든다.
+            사전이 이어 준 주제어 묶음 둘 이상을 한 조각이 모두 담고 있으면(strong) 낱말 근거가 충분하다고 보고 임베딩 확인을 건너뛴다
+            — 영문 양식이 섞인 조각은 임베딩 순위가 크게 밀린다(예: '박스 MARKING' 조각 545위/671)."""
+            r = index.semantic_rank(question, c["id"], event_id)
+            if r is not None and r[0] <= SEM_CONFIRM_FRAC * r[2]:
+                return r
+            if strong:
+                return r or (0, 0.0, 0)
+            for nid in index.neighbors(c["id"]):
+                rn = index.semantic_rank(question, nid, event_id)
+                if rn is not None and rn[0] <= SEM_CONFIRM_FRAC * rn[2]:
+                    return rn
+            return None
+
+        anchor_terms = [t for g in specific for t in g]
         if specific:
+            # 검색 범위를 넓혀(상위 RELATED_WIDE_K) 주제어를 모두 담은 조각만 모아 그 안에서 고른다.
+            # (처음 다섯 조각만 보면 '화물 출입구 : 6M × 5M' 같은 짧은 조각이 6위 밖으로 밀려 빠진다)
+            wide = index.search(question, event_id=event_id, k=RELATED_WIDE_K, include_archive=include_archive, hybrid=hybrid, expand=True)
+            cand = [h for h in wide if on_topic(h)]
+            kept = []
+            if cand:
+                _, kept = compose.pick(q_pick, cand[:6], index, event_id, anchor_terms=anchor_terms)
+                used = cand[:3]
+            if not kept:
+                kept = [p for p in picked if on_topic(p[1])]
+            if not kept and len(specific) >= 2:
+                if True:
+                    # 주제가 둘인 질문("무거운 기계 + 바닥이 버티나" → 중량물·하중): 한 조각에 다 없으면 주제마다 위쪽 조각 둘에서 따로 골라 합친다(모든 주제가 채워질 때만)
+                    per = [[h for h in wide if has_group(h, g)][:2] for g in specific]
+                    if all(per):
+                        parts, seen_txt = [], set()
+                        for hs, g in zip(per, specific):
+                            got = [x for x in compose.pick(q_pick, hs, index, event_id, anchor_terms=g)[1] if x[0]["text"] not in seen_txt][:2]
+                            seen_txt.update(x[0]["text"] for x in got)
+                            parts.append(got)
+                        if all(parts):
+                            kept = [x for i in range(2) for got in parts for x in got[i:i + 1]]     # 주제별 첫 조각을 먼저, 둘째 조각을 뒤에
+                            used = [x[1] for x in kept]
+            if not kept:
+                return hold("관련 문서 조각에 질문의 주제어(" + " / ".join("·".join(g) for g in specific) + ")가 없음")
             picked = kept
             first_chunk = picked[0][1]
             citations, seen = [], {}                    # 뺀 조각의 출처 카드가 남지 않게 출처 번호를 다시 매긴다
-            for c in [c for _, c, _ in picked] + [u for u in used if on_topic(u)]:
+            for c in [c for _, c, _ in picked] + [u for u in used if on_topic(u) or any(u["id"] == p[1]["id"] for p in picked)]:
                 key = (c["doc_id"], c["page"])
                 if key not in seen and len(citations) < 4:
                     seen[key] = len(citations) + 1
                     citations.append(_cite(c) | {"score": c["score"]})
+        strong = len(specific) >= 2 and bool(first_chunk) and all(has_group(first_chunk, g) for g in specific)
+        sem = confirmed(first_chunk, strong) if first_chunk else None
+        if sem is None:
+            r0 = index.semantic_rank(question, first_chunk["id"], event_id) if first_chunk else None
+            return hold("키워드로 찾은 청크를 임베딩이 확인해 주지 않음" + (f" (의미 순위 {r0[0]})" if r0 else ""))
     evidence = [{"sentence": u["text"], "display": compose.render(u, c, question, intent), "cite": num(c), **_cite(c)} for u, c, _ in picked]
     direct = None
     if picked and picked[0][2] >= DIRECT_MIN and tier != "relaxed":      # 느슨한 판정에서는 '직접 답'이라고 하지 않는다
-        direct = evidence[0]["display"]
+        # 직접 답이라고 하려면 그 문장이 든 문서 조각(소제목 포함)이 질문 핵심어를 충분히 담고 있어야 한다.
+        # ("참가비 환불 되나요?"에 '구매하신 할인권은 환불 가능합니다'(주차 할인권)를 답이라고 내놓지 않는다 — '가장 가까운 내용'으로만 보여 준다)
+        u0, c0 = picked[0][0], picked[0][1]
+        around = " ".join(str(x or "") for x in (u0.get("text"), u0.get("q"), u0.get("ctx"), u0.get("prev"), c0.get("heading_path"), c0.get("title"), c0.get("text")))      # 문장이 든 조각 전체가 맥락
+        if _direct_cover(question, around, index.word_df) >= DIRECT_MIN_COVERAGE:
+            direct = evidence[0]["display"]
     if text is None:
         if direct:
             first, _, rest = direct.partition("\n")
