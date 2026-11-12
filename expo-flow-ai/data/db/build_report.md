@@ -20,7 +20,7 @@
 | eval_questions | 74 |
 
 검색 대상 청크: 1279 / 2350
-내용 종류: {'본문': 1949, 'OCR': 29, '표': 288, '사람 전사': 63, '도면 판독': 19, '수집자 메모': 2}
+내용 종류: {'본문': 1948, 'OCR': 29, '표': 289, '사람 전사': 63, '도면 판독': 19, '수집자 메모': 2}
 사람 전사 청크: 155
 문서 출처별: {'coex_md': 13, 'manifest': 130, 'raw_json': 2, 'aisap_demo': 19, 'team_v13': 23, 'homepage_page': 34, 'homepage_post': 5}
 행사별 문서: {'coex': 40, 'sourcing2026': 144, 'sourcing2025': 25, 'foodweek2026': 3, 'aiot2026': 1, 'alltt2026': 1, 'cafeshow2026': 1, 'coffeexpo2026': 1, 'franchise86': 1, 'frieze2026': 1, 'illust2026': 1, 'incos': 1, 'interbattery': 1, 'kes2026': 1, 'khf': 1, 'kimes2027': 1, 'sibf2026': 1, 'siif2026': 1}
@@ -52,7 +52,7 @@
 | 페이지 | 1차 문서 | 2차 문서 | 유사도 | 1차에만 있는 수치 | 2차에만 있는 수치 |
 |---|---|---|---|---|---|
 | booth | sourcing2026-web-booth | hp2026-booth | 한쪽 본문 없음 | - | - |
-| sub-01 | sourcing2026-web-sub-01 | hp2026-sub-01 | 0.964 | - | 300개사 |
+| sub-01 | sourcing2026-web-sub-01 | hp2026-sub-01 | 0.954 | - | 300개사 |
 | sub-02 | sourcing2026-web-sub-02 | hp2026-sub-02 | 0.951 | - | 147개사, 166개사, 168개사, 188부스, 192부스, 202개사, 250부스, 258부스, 283개사, 309개사, 334부스, 371개사 |
 | sub-03 | sourcing2026-web-sub-03 | hp2026-sub-03 | 0.905 | - | - |
 | sub-07 | sourcing2026-web-sub-07 | hp2026-sub-07 | 0.724 | - | - |

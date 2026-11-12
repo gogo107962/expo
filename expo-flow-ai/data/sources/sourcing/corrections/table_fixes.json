@@ -136,9 +136,9 @@
   {
    "doc_id": "sourcing2026-web-sub-01",
    "find": "GIFT\n기업 판촉물,\n답례품, 사무용품,\n포장용품, 기념품,\n이벤트 용품\nLIVING\n인테리어 소품,\n홈데코, 생활가전,\n영·유아용품,\n문구류, 펫용품\nBEAUTY\nFASHION화장품, 이미용품,\n뷰티 기기, 헤어용품,\n패션잡화, 의류, 엑세서리\nSMART\nTECHNOLOGY스마트 가전,\n모바일 액세서리\n및 주변기기,\n디지털 헬스케어\nFOOD\nWELLNESS\n가공식품, 건강기능식품,\n대체식품,\n웰니스 제품,\n헬스 디바이스\nBUSINESS\nSOLUTION\n디자인, 패키징,\n프린팅, 마케팅,\n물류(3PL)\nAI\nAI 커머스,\nAI 마케팅,\nAI 쇼호스트, 콘텐츠 생성 AI,\n데이터 분석 솔루션\nIP\nCONTENT\n캐릭터 IP,\n브랜드 IP,\n애니메이션 IP, 콘텐츠 IP,\n굿즈·라이선스 상품",
-   "replace": "GIFT — 기업 판촉물, 답례품, 사무용품, 포장용품, 기념품, 이벤트 용품\nHOME LIVING — 인테리어 소품, 홈데코, 생활가전, 영·유아용품, 문구류, 펫용품\nBEAUTY FASHION — 화장품, 이미용품, 뷰티 기기, 헤어용품, 패션잡화, 의류, 엑세서리\nSMART TECHNOLOGY — 스마트 가전, 모바일 액세서리 및 주변기기, 디지털 헬스케어\nFOOD WELLNESS — 가공식품, 건강기능식품, 대체식품, 웰니스 제품, 헬스 디바이스\nBUSINESS SOLUTION — 디자인, 패키징, 프린팅, 마케팅, 물류(3PL)\nAI — AI 커머스, AI 마케팅, AI 쇼호스트, 콘텐츠 생성 AI, 데이터 분석 솔루션\nIP CONTENT — 캐릭터 IP, 브랜드 IP, 애니메이션 IP, 콘텐츠 IP, 굿즈·라이선스 상품",
-   "why": "전시품목 8개 분류가 화면 줄바꿈대로 끊기고 분류 이름과 품목이 붙어 있었음('FASHION화장품'). 또 'HOME LIVING'의 'HOME'이 메뉴 글자로 잘못 걸러져 'LIVING'만 남아 있었음 → 분류마다 한 줄로 정리하고 'HOME' 복원.",
-   "basis": "수집 원본(homepage/sub-01.json)에 'HOME / LIVING' 두 줄로 있음. 공식 홈페이지(2026-11-12 확인)도 같음. 낱말 추가는 'HOME' 하나뿐, 분류 이름과 품목 사이 '—'만 넣음."
+   "replace": "\n| 분류 | 품목 |\n|---|---|\n| GIFT | 기업 판촉물, 답례품, 사무용품, 포장용품, 기념품, 이벤트 용품 |\n| HOME LIVING | 인테리어 소품, 홈데코, 생활가전, 영·유아용품, 문구류, 펫용품 |\n| BEAUTY FASHION | 화장품, 이미용품, 뷰티 기기, 헤어용품, 패션잡화, 의류, 엑세서리 |\n| SMART TECHNOLOGY | 스마트 가전, 모바일 액세서리 및 주변기기, 디지털 헬스케어 |\n| FOOD WELLNESS | 가공식품, 건강기능식품, 대체식품, 웰니스 제품, 헬스 디바이스 |\n| BUSINESS SOLUTION | 디자인, 패키징, 프린팅, 마케팅, 물류(3PL) |\n| AI | AI 커머스, AI 마케팅, AI 쇼호스트, 콘텐츠 생성 AI, 데이터 분석 솔루션 |\n| IP CONTENT | 캐릭터 IP, 브랜드 IP, 애니메이션 IP, 콘텐츠 IP, 굿즈·라이선스 상품 |\n",
+   "why": "전시품목 8개 분류가 화면 줄바꿈대로 끊기고 분류 이름과 품목이 붙어 있었음('FASHION화장품'). 또 'HOME LIVING'의 'HOME'이 메뉴 글자로 잘못 걸러져 'LIVING'만 남아 있었음 → 분류마다 한 행인 표로 정리하고 'HOME' 복원.",
+   "basis": "수집 원본(homepage/sub-01.json)에 'HOME / LIVING' 두 줄로 있음. 공식 홈페이지(2026-11-12 확인)도 같음. 낱말 추가는 'HOME' 하나뿐, 표 머리글 '분류 | 품목'은 칸 이름으로 붙인 것."
   }
  ]
 }
