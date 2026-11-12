@@ -815,6 +815,9 @@ class Service:
         tmp = {**res, "answer": "", "direct": None, "citations": res["citations"], "conflicts": res["conflicts"]}
         self._structured_direct(tmp, q2, event_id, ev, cond, topic_conf, orig=question)
         head = tmp["answer"].split("\n\n문서에서 찾은 관련 내용\n")[0].strip() if tmp.get("direct_kind") in ("rule", "fact", "conflict") else ""
+        from . import compose
+        if head.startswith("공식 자료에 적힌 금액") and compose.intent_of(question)[0] == "when":
+            head = ""      # 날짜를 묻는 말("…며칠에 끝나요?")에 금액표를 머리로 올리지 않는다 — 아래 문서 문장(조기신청 마감 2026. 8. 7.)이 답이다(2026-11-12 문서 대조에서 확인)
         if head:
             res["answer"] = lead + "\n" + head + ("\n\n문서에서 찾은 관련 내용\n" + body.strip() if body.strip() else "") + ("" if "문서마다 다르게" in head else warn)
             res["related_head"] = tmp["direct_kind"]

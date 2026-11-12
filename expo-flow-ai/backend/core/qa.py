@@ -376,6 +376,16 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
             grounded, coverage, coverage1, tier = True, cov2, cov12, "relaxed"
             top = lex2[0]
             hits = index.search(question, event_id=event_id, k=k, include_archive=include_archive, hybrid=hybrid, expand=True)
+        else:
+            # 질문의 낱말은 문서와 거의 안 겹치지만("남은 짐을 본국으로 돌려보내려면") 사전이 문서 용어 묶음을 둘 이상 이어 줬고(반송·재반출 + 해외)
+            # 그 묶음을 모두 담은 조각이 있으면, 그 조각을 근거로 '관련 문서 내용'을 낸다(묶음 하나만으로는 하지 않는다 — 낱말 하나 겹침으로 답하지 않으려고).
+            gs = glossary.groups(question)
+            if len(gs) >= 2 and any(not all(t in _GROUP_GENERIC for t in g) for g in gs):      # 묶음 둘 이상, 그중 하나는 넓은 말(금액·위치·해외…)이 아닌 것
+                lex3 = index.search(" ".join(t for g in gs for t in g), event_id=event_id, k=RELATED_WIDE_K, include_archive=include_archive, hybrid=False)
+                flat = lambda h: re.sub(r"\s+", "", ((h.get("heading_path") or "") + h["text"]).lower())
+                both = [h for h in lex3 if all(any(t.lower().replace(" ", "") in flat(h) for t in g) for g in gs)]
+                if both and not miss2:
+                    grounded, tier, top, hits = True, "relaxed", both[0], both[:k]
 
     def hold(reason=None):
         """보류 답(근거 부족): 지어내지 않고 사무국 질문함으로."""
@@ -530,6 +540,18 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
             if not any(_direct_cover(question, (p[1].get("heading_path") or "") + " " + p[1]["text"], index.word_df) > 0 for p in picked):
                 return hold("관련 문서 조각에 질문의 낱말이 없음")
         strong = len(specific) >= 2 and bool(first_chunk) and all(has_group(first_chunk, g) for g in specific)
+        if not strong and picked and compose.intent_of(question)[0] in ("yesno", "must"):
+            # "토치 써도 돼요?"처럼 해도 되는지 묻는 말: 고른 문장 자체에 질문의 명사가 글자 그대로 있고 금지·허용을 말하는 문장이면
+            # 낱말 근거가 충분하다고 본다(목록식 금지 문장 '용접기, 토치, 인화성물질 등…'은 임베딩 순위가 크게 밀린다 — 의미 순위 982).
+            nouns = [w for w in _content_words(question, index.word_df) if len(w) >= 2 and not glossary.is_predicate(w) and w not in compose.ASK_WORDS]
+            alts = [[w] for w in nouns] + [g for g in glossary.groups(question) if any(t in question for t in g)]      # 사전의 문서 용어를 질문이 그대로 쓴 경우('토치'): 같은 묶음의 말(화기)이 문장에 있으면 된다
+            rule = re.compile(r"사용할 수 없|할 수 없다|금지|불가")
+            for n_, p_ in enumerate(picked[:3]):
+                t_ = p_[0].get("text") or ""
+                if alts and all(any(w.replace(" ", "") in re.sub(r"\s+", "", t_) for w in alt) for alt in alts) and (compose.STRONG.search(t_) or rule.search(t_)):
+                    picked = [p_] + picked[:n_] + picked[n_ + 1:]      # 금지·허용을 말하는 문장을 맨 앞으로
+                    first_chunk, strong = p_[1], True
+                    break
         sem = confirmed(first_chunk, strong) if first_chunk else None
         if sem is None:
             r0 = index.semantic_rank(question, first_chunk["id"], event_id) if first_chunk else None

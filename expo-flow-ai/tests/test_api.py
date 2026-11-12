@@ -332,6 +332,14 @@ def test_compound_questions_20261112():
     assert glossary.expand("에어 컴프레서 라인 하나 끌어오는 데 얼마예요?") == ["압축공기"]
     st, r = call("POST", "/api/ask", {"question": "콤프레셔 써도 되나요?", "event_id": "sourcing2026"})      # 전동공구 금지 문장을 찾는다(압축공기 안내가 아니라)
     assert r["status"] != "확인 필요" and "콤프레셔" in r["answer"] and "사용할 수 없" in r["answer"], r["answer"][:300]
+    # 2026-11-12 문서 대조에서 나온 것: 날짜를 묻는 말에 금액표를 머리로 올리지 않는다 · 사전 용어 묶음 둘이 한 조각에 있으면 보류하지 않는다 · 금지 문장이 있으면 보류하지 않는다
+    if devserver.svc.index.hybrid_ready():      # 구어 질문 구제는 임베딩이 켜져 있을 때만 동작한다
+        st, r = call("POST", "/api/ask", {"question": "일찍 접수하면 깎아 주는 기간은 며칠에 끝나요?", "event_id": "sourcing2026"})
+        assert "공식 자료에 적힌 금액" not in r["answer"] and "8. 7." in r["answer"].split("\n\n")[0], r["answer"][:300]
+        st, r = call("POST", "/api/ask", {"question": "행사 끝나고 남은 짐을 본국으로 돌려보내려면 어떻게 신청해요?", "event_id": "sourcing2026"})
+        assert r["status"] != "확인 필요" and "재반출" in r["answer"], r["answer"][:200]
+        st, r = call("POST", "/api/ask", {"question": "토치 써도 돼요?", "event_id": "sourcing2026"})
+        assert r["status"] != "확인 필요" and "화기를 취급할 수 없" in r["answer"], r["answer"][:200]
     # 직접 답 문장에는 질문의 주제어가 있어야 한다: FAQ '인터넷과 전기는 언제부터…'의 인터넷 문장을 전기 질문의 답으로 내지 않는다
     st, r = call("POST", "/api/ask", {"question": "전기는 어떻게 신청해요?", "event_id": "sourcing2026"})
     assert r["status"] != "확인 필요" and "전기" in r["answer"].split("\n")[0] and not r["answer"].startswith("인터넷은 LAN사용"), r["answer"][:200]
