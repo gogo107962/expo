@@ -416,6 +416,12 @@ def test_llm_compose_guards():
         assert "덧붙임" not in r["answer"] and "덧붙일 내용 없음" in r["mode"] and "10.23 / 10.30" in r["answer"], (r["mode"], r["answer"][-200:])
         from backend.core.service import Service
         assert Service._drop_unconfirmed_values("조기신청 마감은 2026. 8. 7.(금)이에요 [1]. 서류는 EMS에서 내요 [1].", "마감 10.23", ()) == "서류는 EMS에서 내요 [1]."
+        # 인용 문서가 충돌 출처가 아니어도 근거가 그 항목(합판 손상비)을 다루면 LLM에 출처별 값을 알려 주고, 하나만 단정한 답은 버린다
+        llm.call = fake("타카는 쓸 수 없고, 쓰면 합판 손궤비 50,000원/장이 청구돼요. [1]")
+        st, r = call("POST", "/api/ask", {"question": "기본부스 벽면에 타카 써도 돼요?", "event_id": "sourcing2026"})
+        if "50,000" in seen["user"]:
+            assert "70,000" in seen["user"] and "[문서마다 다른 값]" in seen["user"], seen["user"][-400:]
+            assert not r["mode"].startswith("llm") or "70,000" in r["answer"], (r["mode"], r["answer"][:200])
         # LLM 답도 화면 말투(해요체)로 맞춘다 — 숫자·출처 번호는 그대로
         llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다. [1]")
         st, r = call("POST", "/api/ask", q)

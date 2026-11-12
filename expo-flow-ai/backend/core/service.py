@@ -849,6 +849,21 @@ class Service:
                     if c.get("conflict_id") not in known]
         except Exception:  # noqa: BLE001 — 충돌 조회가 실패해도 답은 만든다
             more = []
+        # 인용한 문서가 충돌 출처 문서가 아니어도, 근거 본문이 그 항목을 다루고(주제 낱말 둘 이상) 그 값 가운데 하나를 담고 있으면 알려 준다.
+        # — 배포본: "타카 써도 돼요?"에 알파·프리미엄 부스 매뉴얼의 '합판 손궤비 50,000원/장'만 보고 단정(조립부스 매뉴얼에는 70,000원과 50,000원이 함께 적혀 있다).
+        try:
+            from .text import word_tokens
+            flat_ctx, digits_ctx = re.sub(r"\s+", "", ctx_text), re.sub(r"[,\s]", "", ctx_text)
+            have = known | {c.get("conflict_id") for c in more}
+            for c in self.db.conflicts(ev.get("event_id")):
+                if c.get("conflict_id") in have:
+                    continue
+                tw = [w for w in word_tokens(re.sub(r"[()]", " ", c.get("topic") or "")) if len(w) >= 2]
+                vals_d = {re.sub(r"\D", "", str(sc.get("value") or "")) for sc in c.get("sources") or []} - {""}
+                if sum(1 for w in tw if w in flat_ctx) >= min(2, len(tw)) and any(len(v) >= 4 and v in digits_ctx for v in vals_d):
+                    more.append(c)
+        except Exception:  # noqa: BLE001
+            pass
         for c in list(res.get("conflicts") or []) + more:
             vals = [(sc.get("value"), (sc.get("title") or sc.get("doc_id") or "")[:30]) for sc in (c.get("sources") or []) if sc.get("origin") != "team_v13"]
             if len({v for v, _ in vals}) >= 2:
