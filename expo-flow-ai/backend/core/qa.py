@@ -561,6 +561,19 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
             return hold("키워드로 찾은 청크를 임베딩이 확인해 주지 않음" + (f" (의미 순위 {r0[0]})" if r0 else ""))
     if tier != "relaxed" and len(picked) >= 2:
         picked = _prefer_key_noun(question, picked, index, event_id)
+    # 질문 맨 앞의 두 낱말("부스 위치")이 이 행사 FAQ의 질문 문장에 그대로 있으면, 그 FAQ의 답을 맨 앞에 둔다.
+    # ("부스 위치는 누가 정하나요?"에 FAQ '원하는 부스 위치를 선택할 수 있나요?'의 답 대신 독립부스 시공 문장이 나오던 것 — 2026-11-12)
+    lead2 = compose.qwords(question)[:2]
+    if picked and len(lead2) == 2 and all(len(w) >= 2 for w in lead2) and re.search(re.escape(lead2[0]) + r"\s?" + re.escape(lead2[1]) + r"(은|는|이|가|을|를|도)(\s|$)", question):      # 그 두 낱말이 질문의 주제('부스 위치는')일 때만
+        for c_ in index.chunks:
+            if c_.get("event_id") != event_id or not c_.get("searchable", True) or not str(c_.get("doc_id", "")).startswith("faq-"):
+                continue
+            m_ = re.search(r"Q\.\s*(.+?)\s*A\.", c_["text"], re.S)
+            if m_ and (lead2[0] + lead2[1]) in re.sub(r"\s+", "", m_.group(1)) and picked[0][1]["id"] != c_["id"]:
+                _, fp = compose.pick(question, [c_], index, event_id)
+                if fp:
+                    picked = [fp[0]] + [p for p in picked if p[1]["id"] != c_["id"]][:2]
+                break
     # 표에서 이름 칸만 남은 줄("[앞 행의 글 조각] 독립부스 장치공사 신고서")은 내용이 없는 이름표다 → 다른 문장이 있으면 뺀다
     # (2026-11-12 전수 대조: "장치공사 신고서는 누가 제출하나요?"의 첫 줄이 이 이름표였다)
     named = [p for p in picked if not re.fullmatch(r"\[[^\]\n]+\] [^—\n]{2,45}", compose.render(p[0], p[1], question, intent))]

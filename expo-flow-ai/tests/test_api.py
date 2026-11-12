@@ -343,6 +343,11 @@ def test_compound_questions_20261112():
     # "서류는 어떤 언어로 써야 해요?"는 제출 항목 목록을 묻는 말이 아니다(전에는 '꼭 내야 하는 항목 6가지'가 답 머리로 나옴 — 2026-11-12 전수 대조)
     st, r = call("POST", "/api/ask", {"question": "외국에서 물건 보낼 때 서류는 어떤 언어로 써야 해요?", "event_id": "sourcing2026"})
     assert "꼭 내야 하는 항목은" not in r["answer"], r["answer"][:200]
+    # 질문의 주제('부스 위치는')가 FAQ 질문에 그대로 있으면 그 FAQ의 답이 맨 앞에 온다
+    if devserver.svc.index.hybrid_ready():      # 임베딩을 끈 서버에서는 이 질문을 보류한다
+        st, r = call("POST", "/api/ask", {"question": "부스 위치는 누가 정하나요?", "event_id": "sourcing2026"})
+        body = [ln for ln in r["answer"].split("\n") if ln.strip() and "확정 답은 아니에요" not in ln and "찾지 못했어요" not in ln]
+        assert r["status"] != "확인 필요" and "품목에 따라 부스를 배치" in body[0], r["answer"][:300]
     # 직접 답 문장에는 질문의 주제어가 있어야 한다: FAQ '인터넷과 전기는 언제부터…'의 인터넷 문장을 전기 질문의 답으로 내지 않는다
     st, r = call("POST", "/api/ask", {"question": "전기는 어떻게 신청해요?", "event_id": "sourcing2026"})
     assert r["status"] != "확인 필요" and "전기" in r["answer"].split("\n")[0] and not r["answer"].startswith("인터넷은 LAN사용"), r["answer"][:200]
