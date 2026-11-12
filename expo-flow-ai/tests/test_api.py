@@ -326,6 +326,12 @@ def test_compound_questions_20261112():
     assert [p for p, _ in talk.split_compound("출입증은 언제 받나요,,, 주차는 어디에\n 하나요???")][0] == "출입증은 언제 받나요"
     st, r = call("POST", "/api/ask", {"question": "안녕하세요? 감사합니다?", "event_id": "sourcing2026"})
     assert r["mode"] == "chat", r["mode"]
+    # 콤프레샤·컴프레셔는 문서에 그대로 나오는 낱말(전동공구)이다 — '압축공기'로 바꿔 찾지 않고, 표기만 달라도 같은 말로 찾는다(2026-11-12 질문지 ③ 사람 검토 반영)
+    from backend.core import glossary
+    assert glossary.expand("콤프레샤 써도 돼요?") == ["콤프레셔", "콤프레서", "컴프레서"] and glossary.expand("컴프레셔 가져가도 되나요?") == ["콤프레셔", "콤프레서", "컴프레서"]
+    assert glossary.expand("에어 컴프레서 라인 하나 끌어오는 데 얼마예요?") == ["압축공기"]
+    st, r = call("POST", "/api/ask", {"question": "콤프레셔 써도 되나요?", "event_id": "sourcing2026"})      # 전동공구 금지 문장을 찾는다(압축공기 안내가 아니라)
+    assert r["status"] != "확인 필요" and "콤프레셔" in r["answer"] and "사용할 수 없" in r["answer"], r["answer"][:300]
     # 직접 답 문장에는 질문의 주제어가 있어야 한다: FAQ '인터넷과 전기는 언제부터…'의 인터넷 문장을 전기 질문의 답으로 내지 않는다
     st, r = call("POST", "/api/ask", {"question": "전기는 어떻게 신청해요?", "event_id": "sourcing2026"})
     assert r["status"] != "확인 필요" and "전기" in r["answer"].split("\n")[0] and not r["answer"].startswith("인터넷은 LAN사용"), r["answer"][:200]
