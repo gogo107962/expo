@@ -261,7 +261,7 @@ class Service:
         return self._conf_cache[event_id]
 
     # ----- 참가기업 -----
-    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None, today=None, prev=None):
+    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None, today=None, prev=None, _part=False):
         """③ 근거 질의응답. conditions(참가 조건)가 오면 (1) 부스 유형을 검색어에 보태고 (2) 질문이 가리키는 제출 항목의
         조건별 판정을 함께 돌려준다(applied_conditions·related_items). 조건이 없으면 조건 없이 답하고 그 사실을 표시한다."""
         import time
@@ -282,6 +282,11 @@ class Service:
             if record:
                 res["log_id"] = self.store.log_ask(event_id, question, res, res["elapsed_ms"], session)
             return res
+        if not _part:
+            # 한 번에 두 가지를 묻는 말("출입증은 언제 받고 주차는 어디에 해요?")은 물음 단위로 나눠 따로 답하고 한 답으로 묶는다
+            multi = self._ask_parts(question, event_id, ev, record, include_archive, session, conditions, today, prev, t0)
+            if multi:
+                return multi
         asked = question
         question = talk.strip_greeting(question)      # "안녕하세요, 출입증은…" → 인사는 떼고 찾는다(공지 인사말에 걸리지 않게)
         question = re.sub(r"(?<=[가-힣])(은|는)요(?=[?？!.\s]*$)", r"\1", question)      # "주차는요?" → "주차는?" (낱말 뒤 '요'가 붙어 검색어가 깨지지 않게)
@@ -445,6 +450,74 @@ class Service:
             res["log_id"] = self.store.log_ask(event_id, asked, res, res["elapsed_ms"], session)
         return res
 
+    _WARN_SPLIT = "\n\n⚠"
+    _SKIP_CHAT = {"greet", "thanks", "ack", "verify", "vague", "empty"}
+
+    def _ask_parts(self, question, event_id, ev, record, include_archive, session, conditions, today, prev, t0):
+        """한 번에 여러 가지를 묻는 말을 조각별로 답해 하나로 묶는다. 나눌 말이 아니거나, 조각 가운데 인사·막연한 말이 있거나, 어느 조각에도 답하지 못하면 None(평소대로 통째로 찾는다).
+        - 조각마다 평소와 똑같은 경로(검색·검수된 값·보류 기준)를 탄다. 답하지 못한 조각은 그 조각만 보류로 적고 질문함에 넣는다.
+        - 출처 번호는 조각 순서대로 이어 붙여 다시 매긴다."""
+        import time
+        opts = [o for c in (self.db.conditions(event_id) if ev["has_rules"] else []) for o in (c.get("options") or [])]
+        parts = talk.split_compound(question, opts)
+        if not parts:
+            return None
+        name = re.sub(r"\s*\(.*\)\s*$", "", ev.get("name") or "") or None
+        kinds = [(talk.smalltalk(p, name, event_id) or {}).get("kind") for p, _ in parts]
+        if any(k and k not in self._SKIP_CHAT for k in kinds):
+            return None                                     # 상담원 연결·EMS 상태처럼 따로 안내해야 하는 말이 섞여 있으면 나누지 않는다
+        parts = [p for p, k in zip(parts, kinds) if not k]  # 인사·"이거 맞아요?" 같은 말은 빼고 묻는 말만 남긴다
+        if len(parts) == 1 and len(kinds) > 1:
+            return self.ask(parts[0][0], event_id, record=record, include_archive=include_archive, session=session, conditions=conditions, today=today, prev=prev, _part=True)
+        if len(parts) < 2:
+            return None
+        done = []
+        for n, (p, carried) in enumerate(parts):
+            r = self.ask(p, event_id, record=False, include_archive=include_archive, session=session, conditions=conditions, today=today, prev=prev if n == 0 else None, _part=True)
+            if r.get("mode") == "chat" or (carried and r["status"] == "확인 필요"):
+                return None                                 # 앞 조각의 주제를 이어받은 조각에 답하지 못했다 → 같은 주제를 두 가지로 물은 말이므로 통째로 찾는 편이 낫다
+            done.append((r.get("interpreted") or p, r))
+        if all(r["status"] == "확인 필요" for _, r in done):
+            return None
+        heads = [re.sub(r"\s*\[\d+\]", "", "\n".join([ln for ln in r["answer"].split("\n") if ln.strip() and "문서와 표현이 달라" not in ln][:2]))      # 답의 첫 두 줄(안내 한 줄 + 첫 내용)
+                 for _, r in done if r["status"] != "확인 필요"]
+        if len(set(heads)) < len(heads):
+            return None                                     # 조각들이 같은 답으로 모인다(같은 항목의 마감과 제출처를 함께 물은 경우 등) → 나누지 않고 한 답으로
+        marks, off, blocks, warn = "①②③", 0, [], ""
+        out = {"status": "근거 있음", "mode": "extractive", "evidence": [], "citations": [], "conflicts": [], "direct": None, "direct_kind": "multi", "intent": None,
+               "tier": "strict", "applied_conditions": done[0][1].get("applied_conditions", []), "related_items": [], "parts": [], "debug": {"reason": None, "split": len(done)}}
+        for i, (q, r) in enumerate(done):
+            a = r["answer"]
+            if self._WARN_SPLIT in a:
+                a, w = a.split(self._WARN_SPLIT, 1)
+                warn = warn or self._WARN_SPLIT + w
+            held = r["status"] == "확인 필요"
+            if held and record:
+                out.setdefault("question_id", self.store.add_question(event_id, q))      # 답하지 못한 조각만 사무국 질문함에
+            a = re.sub(r"\[(\d+)\]", lambda m, off=off: f"[{int(m.group(1)) + off}]", a)
+            blocks.append(f"{marks[i]} {q}\n{a}")
+            out["evidence"] += [{**e, "cite": e["cite"] + off} if isinstance(e.get("cite"), int) else e for e in r.get("evidence") or []]
+            out["citations"] += r.get("citations") or []
+            off += len(r.get("citations") or [])
+            have = {c.get("conflict_id") or c.get("topic") for c in out["conflicts"]}
+            out["conflicts"] += [c for c in r.get("conflicts") or [] if (c.get("conflict_id") or c.get("topic")) not in have]
+            ids = {x["id"] for x in out["related_items"]}
+            out["related_items"] += [x for x in r.get("related_items") or [] if x["id"] not in ids]
+            if r["status"] == "사무국 확인 필요":
+                out["status"] = "사무국 확인 필요"
+            if r.get("tier") == "relaxed":
+                out["tier"] = "relaxed"
+            if str(r.get("mode") or "").startswith("llm"):
+                out["mode"] = "llm"
+            if r.get("style"):
+                out["style"] = r["style"]
+            out["parts"].append({"question": q, "status": r["status"], "direct_kind": r.get("direct_kind"), "mode": r.get("mode"), "tier": r.get("tier")})
+        out["answer"] = "\n\n".join(blocks) + (warn if out["conflicts"] else "")
+        out["elapsed_ms"] = int((time.time() - t0) * 1000)
+        if record:
+            out["log_id"] = self.store.log_ask(event_id, question, out, out["elapsed_ms"], session)
+        return out
+
     def _bare_keyword(self, question, event_id):
         """물음 없이 낱말 한두 개만 던진 말인가("출입증", "잔금?", "출입증 신청"). 부스 유형 이름('독립부스')은 제외 — 그 말은 부스 설명을 찾는 쪽이 낫다."""
         from . import compose
@@ -528,7 +601,7 @@ class Service:
 
     # ---- 답 먼저: 규칙(제출 항목 판정)·출처별 값 차이로 만들 수 있는 답은 문서 문장보다 앞에 둔다 ----
     _LIST_Q = re.compile(r"(어떤|무슨|뭐|뭘|무엇).{0,14}(서류|신청서|제출|내야|준비)|(서류|제출 ?항목|신청서)[가-힣 ]{0,10}(뭐|뭘|무엇|어떤|목록|알려)|필수 ?(서류|제출)|뭘 내")
-    _SUBMIT_Q = re.compile(r"신청|제출|마감|기한|내야|필수|납부|등록|언제까지")
+    _SUBMIT_Q = re.compile(r"신청|제출|마감|기한|내야|필수|납부|등록|언제까지|신고(?!서)|(?<![가-힣])(내요|내나요|내면|내는|낼)")
     _RECEIVE_Q = re.compile(r"받|수령|교부|배포|찾")
     _CONF_GENERIC = {"마감", "기한", "일반", "시간", "여부", "기간", "신청", "제출", "수정", "필수", "등록", "표기", "명칭", "제공"}   # 충돌 주제 이름에서 주제를 가르지 못하는 말
     _GENERIC = {"신청", "신청서", "제출", "등록", "납부", "신고", "신고서", "사용", "확인서", "추가", "서류", "필수", "부스", "현장", "온라인", "기업", "제품"}

@@ -237,10 +237,14 @@ def smalltalk(question, event_name=None, event_id=None):
 
 # ---- 이어 묻는 질문 ("그럼 독립부스는요?", "마감은 언제예요?", "얼마예요?") ----
 # 앞 질문(prev)이 있을 때만, 새 질문이 혼자서는 뜻이 서지 않을 때만 앞 질문과 합친다. 합친 문장은 화면에 그대로 보여 준다(어떻게 이해했는지 숨기지 않는다).
-_CONNECT = re.compile(r"^\s*(그럼|그러면|그렇다면|그리고|그런데|근데|아니면|반대로|혹시|그 ?경우(에는|엔|에)?|그때(는)?)[\s,]*")
+_CONNECT = re.compile(r"^\s*(그럼|그러면|그렇다면|그리고|그런데|근데|아니면|반대로|혹시|또한|또|추가로|아울러|그 ?경우(에는|엔|에)?|그때(는)?)(?![가-힣])[\s,]*")
 _PRONOUN = {"그거", "그건", "그것", "그것은", "그게", "거기", "거긴", "거기는", "거기서", "그곳", "이거", "이건", "그", "그럼", "그러면", "그때", "그때는", "그런", "그건요"}
 _SWAP = re.compile(r"^([가-힣A-Za-z0-9·\- ]{1,16}?)\s?(은|는|도|이면|면|이라면|라면|일 ?때는|일 ?땐)?(요)?[?？!.\s]*$")
 _PRED_TAIL = re.compile(r"(인가요|인지|나요|까요|해요|돼요|어요|아요|예요|에요|니다|는지|할까|하죠|되죠|한가요|하나요|되나요|있나요|없나요|인가|해|돼|되나|하나)$")
+
+
+_QWORD = r"언제|어디|얼마|어떻게|어떤|누가|누구|뭐|뭘|몇|무엇|무슨|며칠|왜"
+_QWORD_HEAD = re.compile(r"^(" + _QWORD + r")")      # '누가'·'언제까지' 같은 묻는 말은 주제어가 아니다
 
 
 def _topic_words(question, is_predicate=None):
@@ -249,7 +253,7 @@ def _topic_words(question, is_predicate=None):
     out = []
     for w in compose.qwords(question):
         w = re.sub(r"(은요|는요|이요|도요|이면요|면요)$", "", w)            # '주차권은요' → '주차권'
-        if len(w) < 2 or w in _PRONOUN or w.endswith("요") or _PRED_TAIL.search(w) or re.fullmatch(r"[가-힣]{1,2}(까지|부터)", w) or (is_predicate and is_predicate(w)):
+        if len(w) < 2 or w in _PRONOUN or w.endswith("요") or _QWORD_HEAD.match(w) or _PRED_TAIL.search(w) or re.fullmatch(r"[가-힣]{1,2}(까지|부터)", w) or (is_predicate and is_predicate(w)):
             continue                                                       # '열려요'·'받나요' 같은 서술어는 주제가 아니다
         if w not in out:
             out.append(w)
@@ -283,7 +287,8 @@ def followup(question, prev, options=()):
         rest = " ".join(w for w in q.split() if w.strip("?!.,") not in _PRONOUN) or q
         return " ".join(keep) + " " + rest
     m = _SWAP.match(q)
-    if m and (m.group(2) or had_connector) and len(q) <= 22 and not re.search(r"언제|어디|얼마|몇|뭐|뭘|무엇|어떻게|왜|누구|되나|하나|있나|없나|해요|돼요|인가", q):
+    if (m and (m.group(2) or had_connector) and len(q) <= 22 and not re.search(r"언제|어디|얼마|몇|뭐|뭘|무엇|어떻게|왜|누구|되나|하나|있나|없나|해요|돼요|인가|한가|은가|는가|까요|나요|가요", q)
+            and not re.search(r"[가-힣](은|는|이|가|을|를|도)\s+\S", q)):      # "시식은 가능한가요?"처럼 주제와 서술어를 다 갖춘 말은 주제만 던진 말이 아니다
         # 주제만 던진 말: "독립부스는요?", "그럼 알파부스는?", "주차권은요?"
         topic = m.group(1).strip()
         new_opt = next((o for o in options if o and o in topic), None)
@@ -305,3 +310,86 @@ def _josa(word):
         if "가" <= ch <= "힣":
             return "은" if (ord(ch) - 0xAC00) % 28 else "는"
     return "은"
+
+
+# ---- 한 번에 두 가지를 묻는 말 ("출입증은 언제 받고 주차는 어디에 해요?", "마감이 언제예요? 그리고 가격도 알려주세요") ----
+# 통째로 찾으면 두 주제가 섞여 어느 쪽에도 맞지 않는 문장이 뽑힌다(2026-11-12 실측) → 물음 단위로 나눠 따로 답한다.
+# 나누는 조건은 좁게 잡는다: 나뉜 조각이 저마다 '묻는 말'이어야 한다. 사정을 설명하는 문장이 섞여 있으면("독립부스예요. 전기는 얼마예요?") 나누지 않는다.
+_HAS_Q = re.compile(_QWORD)
+_IS_ASK = re.compile(_QWORD + r"|알려\s?(줘|주|달)|궁금|가르쳐")
+_YESNO_END = re.compile(r"([?？]|나요|까요|가요|죠|니까|을까|는지)[.\s]*$")
+_HAS_JOSA = re.compile(r"[가-힣A-Za-z0-9](은|는|이|가|을|를|도|에서)\s")
+
+
+def _is_question(x):
+    """나눈 조각이 제 힘으로 서는 물음인가: 묻는 말(언제·어디…)·'알려줘'가 있거나, 주제(○○은/는/을…)를 갖춘 예·아니오 물음이거나, 주제만 던진 말("인터넷은요?")."""
+    if _IS_ASK.search(x):
+        return True
+    if _HAS_JOSA.search(x) and _YESNO_END.search(x):
+        return True                                         # "시식은 가능한가요?" — "우리예요, 시공업체예요?"처럼 앞 물음을 풀어 쓴 말은 해당하지 않는다
+    m = _SWAP.match(x)
+    return bool(m and m.group(2) and len(x) <= 16)
+
+
+_GO_NOUN = ("신고", "창고", "광고", "경고", "재고", "보고", "사고", "권고", "공고", "참고", "수고", "최고", "그리고")
+MAX_PARTS = 3
+
+
+def _ask_ending(left):
+    """나눈 앞 조각의 끝('…언제 받' / '…언제' / '…언제이')을 물음꼴로."""
+    if re.search(r"(" + _QWORD + r")$", left):
+        return left + "인가요?"                             # '마감은 언제고' → '마감은 언제인가요?'
+    if re.search(r"(" + _QWORD + r")이$", left):
+        return left[:-1] + "인가요?"
+    return left + "나요?"                                   # '언제 받고' → '언제 받나요?'
+
+
+def _split_go(sentence):
+    """'A는 언제 받고 B는 어디에 해요?' → ['A는 언제 받나요?', 'B는 어디에 해요?']. 양쪽에 묻는 말(언제·어디·얼마…)이 있고 앞쪽에 주제가 있을 때만.
+    뒤쪽에 제 주제가 없으면('전기 신청은 어떻게 하고 비용은 얼마예요?') 앞쪽 주제('전기 신청')를 그대로 앞에 붙인다."""
+    from . import glossary
+    for m in re.finditer(r"(?<=[가-힣])고[,，]?\s+", sentence):
+        left, right = sentence[:m.start()].rstrip(), sentence[m.end():].strip()
+        last = (left.split() or [""])[-1] + "고"
+        if any(last.endswith(n) for n in _GO_NOUN) or not (_HAS_Q.search(left) and _HAS_Q.search(right)):
+            continue
+        topic = re.sub(r"(은|는|이|가|을|를|도)$", "", left[:_HAS_Q.search(left).start()].strip())      # 앞쪽에서 묻는 말 앞까지가 주제('부스 설치는 언제부터' → '부스 설치')
+        if len(topic) < 2:
+            return None                                     # '몇 시에 열고 몇 시에 닫아요?'처럼 주제 없이 이어진 말은 나누지 않는다
+        own = [w for w in _topic_words(right, glossary.is_predicate) if w not in _ATTR]
+        if not own and any(w not in _ATTR for w in _topic_words(topic)):
+            right = f"{topic} {right}"                      # 앞쪽 주제가 '마감'처럼 속성뿐이면 붙이지 않는다("마감은 언제고 장소는 어디예요?")
+        return [_ask_ending(left), right]
+    return None
+
+
+def split_compound(question, options=()):
+    """한 번에 여러 가지를 묻는 말이면 [(물음 조각, 앞 조각의 주제를 이어 붙였는가)] 2~3개, 아니면 None. 조각의 낱말은 그대로 둔다(나눈 자리의 어미만 물음꼴로).
+    뒤 조각에 제 주제가 없으면("…마감이 언제예요? 그리고 가격도 알려주세요") 앞 조각의 주제를 이어 붙인다(followup과 같은 규칙).
+    인사·"이거 맞아요?" 같은 말(smalltalk)은 조각으로 남겨 둔다 — 부르는 쪽에서 빼거나, 나누기를 그만둔다."""
+    q = (question or "").strip()
+    if len(q) < 10:
+        return None
+    sents = [x.strip() for x in re.split(r"(?<=[?？!])\s+|(?<=[요죠까다]\.)\s+", q) if x.strip()]
+    if len(sents) >= 2 and not all(smalltalk(x) or _is_question(x) for x in sents):
+        return None                                         # 사정을 설명하는 문장·앞 물음을 풀어 쓴 문장이 섞여 있다 → 통째로 묻는다
+    parts = []
+    for x in sents:
+        carried = False
+        if parts and not smalltalk(x) and not smalltalk(parts[-1][0]):
+            merged = followup(x, parts[-1][0], options)     # 앞 문장의 주제를 이어받는 말("또 마감은 언제죠?", "인터넷은요?")
+            x, carried = merged or (_CONNECT.sub("", x, count=1) or x), bool(merged)      # 이어받지 않는 말이면 앞머리의 '그리고·또'만 뗀다
+        two = None
+        m = re.search(r"\s+(그리고|또한|또|아울러|추가로)\s+|[,，]\s+", x)
+        if m and _HAS_Q.search(x[:m.start()]) and _is_question(x[m.end():]) and len(x[m.end():].strip()) >= 3:
+            first = x[:m.start()].strip()
+            if first.endswith("고") and not any(first.split()[-1].endswith(n) for n in _GO_NOUN):
+                first = _ask_ending(first[:-1])             # '…포함돼 있고, 전기는…' → '…포함돼 있나요?'
+            second = x[m.end():].strip()
+            merged = followup(second, first, options)
+            two = [(first, carried), (merged or second, bool(merged))]
+        go = None if two else _split_go(x)
+        parts += two or ([(go[0], carried), (go[1], go[1] not in x)] if go else [(x, carried)])
+    if not 2 <= len(parts) <= MAX_PARTS or any(len(re.sub(r"[^가-힣A-Za-z0-9]", "", x)) < 3 for x, _ in parts):
+        return None
+    return parts

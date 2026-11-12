@@ -7,6 +7,7 @@ FastAPI 서버(app.py)는 같은 Service 메서드를 호출하므로 로직·�
 """
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -284,6 +285,43 @@ def test_answer_eval_endpoint():
     assert r["answerable"] == 84 and r["total"]["n_abs"] == 26 and r["total"]["abs_held"] >= 25
     assert r["contains_answer"] >= 40 and isinstance(r["not_correct"], list) and r["search"]        # 임베딩을 끈 테스트 환경 기준(켜면 더 높다)
     assert len(devserver.svc.ask_log("sourcing2026", 1000)) == before                                # 기록이 쌓이지 않는다
+
+
+def test_compound_questions_20261112():
+    """한 번에 두 가지를 묻는 말: 물음 단위로 나눠 따로 답하고 한 답으로 묶는다. 나눌 말이 아니면(사정 설명·같은 답으로 모이는 말) 평소대로 통째로 찾는다."""
+    from backend.core import talk
+    sp = lambda q: [p for p, _ in talk.split_compound(q) or []]
+    assert sp("출입증은 언제 받고 주차는 어디에 해요?") == ["출입증은 언제 받나요?", "주차는 어디에 해요?"]
+    assert sp("전기는 얼마예요? 인터넷은요?") == ["전기는 얼마예요?", "인터넷은 얼마예요?"]                      # 뒤 조각은 앞 조각의 물음을 이어받는다
+    assert sp("위험물 반입 신고서는 누가 내야 하나요? 또 마감은 언제죠?")[1] == "위험물 반입 신고서 마감은 언제죠?"
+    assert sp("마감은 언제고 장소는 어디예요?") == ["마감은 언제인가요?", "장소는 어디예요?"]
+    for q in ("독립부스예요. 전기는 얼마예요?", "부스에서 음식 조리해도 되나요? 인덕션을 쓰려고요.", "부스 공사 계획 서류는 누가 내는 거예요? 우리예요, 시공업체예요?",
+              "몇 시에 열고 몇 시에 닫아요?", "출입증하고 주차권은 어디서 받아요?", "설치하고 철거는 언제예요?", "행사 끝나고 남은 짐을 본국으로 돌려보내려면 어떻게 해요?", "출입증은 언제 받나요?"):
+        assert talk.split_compound(q) is None, q
+    assert talk.followup("그리고 시식은 가능한가요?", "부스에서 음식 팔아도 돼요?") is None                      # 주제·서술어를 다 갖춘 말은 앞 질문에 끼워 넣지 않는다
+    st, r = call("POST", "/api/ask", {"question": "출입증은 언제 받아요? 점심 도시락은 어디서 사요?", "event_id": "sourcing2026"})
+    assert st == 200 and r["direct_kind"] == "multi" and r["status"] == "근거 있음" and len(r["parts"]) == 2, (r["status"], r["answer"][:200])
+    a1, a2 = r["answer"].split("\n\n② ")
+    assert a1.startswith("① 출입증은 언제 받아요?\n") and "11월 24일 14시" in a1 and "찾지 못했어요" in a2 and r.get("question_id")      # 답하지 못한 조각만 보류 + 질문함
+    assert [p["status"] for p in r["parts"]] == ["근거 있음", "확인 필요"]
+    qs = call("GET", "/api/questions?status=open")[1]
+    assert any(x.get("question") == "점심 도시락은 어디서 사요?" for x in qs), str(qs)[:200]
+    st, r = call("POST", "/api/ask", {"question": "전기는 얼마예요? 인터넷은요?", "event_id": "sourcing2026"})
+    assert r["direct_kind"] == "multi" and "60,000원" in r["answer"] and "150,000원" in r["answer"], r["answer"][:300]
+    nums = [int(n) for n in re.findall(r"\[(\d+)\]", r["answer"])]
+    assert nums and max(nums) <= len(r["citations"]) and all(e["cite"] <= len(r["citations"]) for e in r["evidence"]), (nums, len(r["citations"]))      # 출처 번호는 이어서 다시 매긴다
+    second = r["answer"].split("\n\n② ")[1]
+    k = int(re.search(r"\[(\d+)\]", second).group(1))
+    c = r["citations"][k - 1]
+    assert "인터넷" in json.dumps(c, ensure_ascii=False) or "LAN" in json.dumps(c, ensure_ascii=False), c      # 다시 매긴 번호가 제 근거를 가리킨다
+    # 같은 답으로 모이는 말은 나누지 않는다(연락처를 두 번 물은 말) · 인사·"이거 맞아요?"는 빼고 묻는 말만 답한다
+    st, r = call("POST", "/api/ask", {"question": "전시장 대관 문의랑 계약에 대해서 궁금하면 어디에 전화해? 연락처 알려줘", "event_id": "sourcing2026"})
+    assert r["direct_kind"] == "fact", r["direct_kind"]
+    st, r = call("POST", "/api/ask", {"question": "이거 맞아요? 출입증은 11월 24일에 받는 거죠?", "event_id": "sourcing2026"})
+    assert r["status"] != "확인 필요" and "11월 24일 14시" in r["answer"] and r.get("direct_kind") != "multi", r["answer"][:200]      # 전에는 '이거' 때문에 보류했다
+    # '어디에 내요'도 제출 항목 질문이다(전에는 엉뚱한 문장을 직접 답으로 냈다)
+    st, r = call("POST", "/api/ask", {"question": "위험물 반입 신고서는 어디에 내요?", "event_id": "sourcing2026"})
+    assert r["direct_kind"] == "rule" and "제출하는 곳" in r["answer"], (r["direct_kind"], r["answer"][:200])
 
 
 def test_llm_compose_guards():

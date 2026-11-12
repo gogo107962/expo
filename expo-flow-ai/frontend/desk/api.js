@@ -86,6 +86,7 @@
           var t = API.esc(ln.replace(/ \| /g, ' · '));
           if (/^[•\-] /.test(ln)) li.push(t.replace(/^[•\-] /, ''));
           else if (/^※/.test(ln)) { flush(); out += '<p class="muted" style="font-size:12.5px">' + t + '</p>'; }
+          else if (/^[①②③] /.test(ln)) { flush(); out += '<p class="ans-part-q">' + t + '</p>'; }   /* 한 번에 여러 가지를 물은 말: 물음 조각마다 소제목 */
           else { flush(); out += '<p>' + t + '</p>'; }
         });
         flush(); return out;
@@ -99,7 +100,7 @@
         if (ls[0] === '문서에서 찾은 관련 내용') { html += '<details class="ans-more"><summary class="ans-more-h">문서에서 찾은 관련 내용 ' + (ls.length - 1) + '건</summary>' + lines2html(ls.slice(1)) + '</details>'; return; }
         /* 구어체 질문 구제(서버 direct_kind = related): 답이라고 확정하지 않은 '관련 문서 내용' — 안내문은 작게, 내용은 목록으로 */
         if (first && r.direct_kind === 'related') { html += '<p class="muted" style="font-size:12.5px">' + API.esc(ls[0]) + '</p><div class="ans-more"><div class="ans-more-h">관련 문서 내용 <span class="tag n">답 확정 아님</span></div>' + lines2html(ls.slice(1)) + '</div>'; first = false; return; }
-        if (first && holdKind !== 'none' && r.mode !== 'chat') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }
+        if (first && holdKind !== 'none' && r.mode !== 'chat' && r.direct_kind !== 'multi') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }
         html += lines2html(ls); first = false;
       });
       if (!html) html = '<p></p>';
