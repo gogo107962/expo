@@ -26,18 +26,30 @@ def _base(w):
             if len(w) > len(t) and w.endswith(t):
                 w = w[: -len(t)]
                 break
+    if len(w) > 2:
+        w = re.sub(r"(해도|하면|하는|했|해|하|할)$", "", w) or w      # '설치해(요)' → '설치'
     return w
+
+
+# '부스 설치는 언제부터 해요?'처럼 준비(설치) 기간을 묻는 말 — 이 말이 있을 때만 '부스·할·수·있' 같은 말을 함께 허용하고, 언제를 물을 때만 답한다
+_PHASE = {"설치", "세팅", "셋업", "준비"}
+_WITH_PHASE = {"부스", "할", "수", "있", "가능", "가능한", "시작", "들어가", "들어갈"}
 
 
 def asked(question, event_name=None):
     """질문이 행사 기본 정보를 묻는가 → 묻는 행 이름 목록(없으면 []). event_name의 낱말(소싱인마켓·2026…)은 행사 자체를 가리키는 말로 본다."""
     names = {w.lower() for w in re.findall(r"[가-힣A-Za-z0-9]+", event_name or "")}
     compact = "".join(sorted(names, key=len, reverse=True)[:1])
-    for w in re.findall(r"[가-힣A-Za-z0-9]+", question):
-        lw, b = w.lower(), _base(w.lower())
+    words = [(w.lower(), _base(w.lower())) for w in re.findall(r"[가-힣A-Za-z0-9]+", question)]
+    phase = any(lw in _PHASE or b in _PHASE for lw, b in words)
+    for lw, b in words:
         if lw in _GENERIC or b in _GENERIC or lw in names or b in names or (len(b) >= 2 and compact.startswith(b)):
             continue
+        if phase and (lw in _PHASE or b in _PHASE or lw in _WITH_PHASE or b in _WITH_PHASE):
+            continue
         return []
+    if phase:
+        return ["기간"] if _WHEN.search(question) and not _WHERE.search(question) else []
     if _WHO.search(question):
         return ["주최"]
     if _WHERE.search(question):

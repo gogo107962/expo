@@ -48,8 +48,8 @@ def _content_words(q, known=None):
             if len(w) > len(tail) + 1 and w.endswith(tail):
                 w = w[: -len(tail)]
                 break
-        if w in STOP or (known and w in glossary.FUNCTION_WORDS):
-            continue
+        if w in STOP or (known and w in glossary.FUNCTION_WORDS) or compose._ASK_FORM.match(w):
+            continue                                   # '얼마예요'·'어디예요'·'언제인가요' — 묻는 말에 어미가 붙은 꼴은 핵심어가 아니다
         if known:
             noun = glossary.hada_noun(w, known)        # '등록하는' → '등록'
             if noun:

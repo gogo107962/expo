@@ -166,3 +166,75 @@ def smalltalk(question, event_name=None, event_id=None):
                           "\n"
                           "참고로, 실제 제출·승인 상태는 EMS에서만 확인할 수 있어요. 저는 EMS 상태를 볼 수 없어요."}
     return None
+
+
+# ---- 이어 묻는 질문 ("그럼 독립부스는요?", "마감은 언제예요?", "얼마예요?") ----
+# 앞 질문(prev)이 있을 때만, 새 질문이 혼자서는 뜻이 서지 않을 때만 앞 질문과 합친다. 합친 문장은 화면에 그대로 보여 준다(어떻게 이해했는지 숨기지 않는다).
+_CONNECT = re.compile(r"^\s*(그럼|그러면|그렇다면|그리고|그런데|근데|아니면|반대로|혹시|그 ?경우(에는|엔|에)?|그때(는)?)[\s,]*")
+_PRONOUN = {"그거", "그건", "그것", "그것은", "그게", "거기", "거긴", "거기는", "거기서", "그곳", "이거", "이건", "그", "그럼", "그러면", "그때", "그때는", "그런", "그건요"}
+_SWAP = re.compile(r"^([가-힣A-Za-z0-9·\- ]{1,16}?)\s?(은|는|도|이면|면|이라면|라면|일 ?때는|일 ?땐)?(요)?[?？!.\s]*$")
+_PRED_TAIL = re.compile(r"(인가요|인지|나요|까요|해요|돼요|어요|아요|예요|에요|니다|는지|할까|하죠|되죠|한가요|하나요|되나요|있나요|없나요|인가|해|돼|되나|하나)$")
+
+
+def _topic_words(question, is_predicate=None):
+    """질문에서 주제를 이루는 말(명사 위주): 묻는 말·대명사·서술어를 뺀 낱말."""
+    from . import compose
+    out = []
+    for w in compose.qwords(question):
+        w = re.sub(r"(은요|는요|이요|도요|이면요|면요)$", "", w)            # '주차권은요' → '주차권'
+        if len(w) < 2 or w in _PRONOUN or w.endswith("요") or _PRED_TAIL.search(w) or re.fullmatch(r"[가-힣]{1,2}(까지|부터)", w) or (is_predicate and is_predicate(w)):
+            continue                                                       # '열려요'·'받나요' 같은 서술어는 주제가 아니다
+        if w not in out:
+            out.append(w)
+    return out
+
+
+# 주제가 아니라 '무엇을 묻는지'를 나타내는 말 — 이런 말만 있는 질문("마감은 언제예요?", "높이는요?")은 앞 질문의 주제를 이어받는다
+_ATTR = {"마감", "마감일", "기한", "기간", "일정", "날짜", "시간", "비용", "가격", "금액", "요금", "단가", "위치", "장소", "방법", "절차", "연락처", "전화번호", "담당", "담당자",
+         "수량", "개수", "필수", "서류", "양식", "제출", "신청", "높이", "크기", "규격", "사이즈", "무게", "용량", "조건", "대상", "자격", "준비물", "이유"}
+
+
+def followup(question, prev, options=()):
+    """이어 묻는 질문이면 앞 질문과 합친 문장, 아니면 None.
+    - 주제만 바꾼 말("그럼 독립부스는요?", "인터넷은요?"): 앞 질문의 주제(같은 종류의 부스 유형 → '○○은/는' 주제 → 첫 주제어 순)를 새 주제로 바꾼다.
+    - 주제 없이 묻기만 한 말("얼마예요?", "그건 어디서 해요?", "마감은 언제예요?", "높이는요?"): 앞 질문의 주제어를 앞에 붙인다.
+    새 질문에 제 주제가 있으면("그럼 주차는 어떻게 해요?") 합치지 않는다.
+    options: 서로 바꿔 끼울 수 있는 말(부스 유형: 조립·알파·프리미엄·독립·픽셀)."""
+    from . import glossary
+    if not prev or not (question or "").strip() or smalltalk(prev):
+        return None
+    q = _CONNECT.sub("", question.strip(), count=1) or question.strip()
+    had_connector = q != question.strip()
+    words = _topic_words(q, glossary.is_predicate)
+    ptopic = _topic_words(prev, glossary.is_predicate)
+    if not ptopic:
+        return None
+    own = [w for w in words if w not in _ATTR and not any(w.startswith(a) and len(w) <= len(a) + 1 for a in _ATTR)]      # 새 질문만의 주제어
+    if not own:
+        # 주제 없이 묻기만 한 말: 앞 질문의 주제어(묻는 속성은 빼고)를 앞에 붙인다
+        keep = [w for w in ptopic if w not in _ATTR][:4] or ptopic[:3]
+        rest = " ".join(w for w in q.split() if w.strip("?!.,") not in _PRONOUN) or q
+        return " ".join(keep) + " " + rest
+    m = _SWAP.match(q)
+    if m and (m.group(2) or had_connector) and len(q) <= 22 and not re.search(r"언제|어디|얼마|몇|뭐|뭘|무엇|어떻게|왜|누구|되나|하나|있나|없나|해요|돼요|인가", q):
+        # 주제만 던진 말: "독립부스는요?", "그럼 알파부스는?", "주차권은요?"
+        topic = m.group(1).strip()
+        new_opt = next((o for o in options if o and o in topic), None)
+        old_opt = next((o for o in options if o and o in prev), None)
+        if new_opt and old_opt and new_opt != old_opt:
+            return re.sub(re.escape(old_opt) + r"(부스)?", new_opt + "부스", prev, count=1)
+        mt = re.match(r"^\s*([^\s?]{1,16}?)(은|는|이|가)\s+(.+)$", prev)
+        if mt:
+            return f"{topic}{_josa(topic)} {mt.group(3)}"      # "출입증은 언제 받아요?" + "주차권은요?" → "주차권은 언제 받아요?"
+        first = ptopic[0]
+        if first in prev:
+            return prev.replace(first, topic, 1)               # "전기 추가하면 얼마예요?" + "인터넷은요?" → "인터넷 추가하면 얼마예요?"
+        return f"{topic} {prev}"
+    return None
+
+
+def _josa(word):
+    for ch in reversed(word or ""):
+        if "가" <= ch <= "힣":
+            return "은" if (ord(ch) - 0xAC00) % 28 else "는"
+    return "은"

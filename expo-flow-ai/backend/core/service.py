@@ -257,7 +257,7 @@ class Service:
         return self._conf_cache[event_id]
 
     # ----- 참가기업 -----
-    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None, today=None):
+    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None, today=None, prev=None):
         """③ 근거 질의응답. conditions(참가 조건)가 오면 (1) 부스 유형을 검색어에 보태고 (2) 질문이 가리키는 제출 항목의
         조건별 판정을 함께 돌려준다(applied_conditions·related_items). 조건이 없으면 조건 없이 답하고 그 사실을 표시한다."""
         import time
@@ -280,6 +280,17 @@ class Service:
             return res
         asked = question
         question = talk.strip_greeting(question)      # "안녕하세요, 출입증은…" → 인사는 떼고 찾는다(공지 인사말에 걸리지 않게)
+        question = re.sub(r"(?<=[가-힣])(은|는)요(?=[?？!.\s]*$)", r"\1", question)      # "주차는요?" → "주차는?" (낱말 뒤 '요'가 붙어 검색어가 깨지지 않게)
+        interpreted = None
+        if prev:
+            # 이어 묻는 질문("그럼 독립부스는요?", "마감은 언제예요?"): 같은 대화의 앞 질문과 합쳐 한 문장으로 만든다. 어떻게 이해했는지는 응답(interpreted)에 그대로 싣는다.
+            # 앞 질문이 행사 기본 정보(언제·어디서)였으면 합치지 않는다 — '전시회'를 다른 주제로 바꿔 끼우면 말이 안 된다.
+            prev = self._text(prev, "앞 질문", MAX_QUESTION_CHARS)
+            if not basics.asked(prev, ev.get("name")):
+                opts = [o for c in (self.db.conditions(event_id) if ev["has_rules"] else []) for o in (c.get("options") or [])]
+                interpreted = talk.followup(question, prev, opts)
+            if interpreted:
+                question = asked = interpreted[:MAX_QUESTION_CHARS]
         search_q = question
         if cond.get("booth") and str(cond["booth"]) not in question:
             search_q = f"{cond['booth']}부스 {question}"   # 부스 유형별 규정이 먼저 걸리도록
@@ -369,6 +380,8 @@ class Service:
             # 말투만 구어체(해요체)로: 문장 끝 어미만 바꾼다. 근거 카드의 원문(evidence)은 그대로 둔다.
             res["answer"] = talk.to_haeyo(res["answer"])
             res["style"] = "구어체(문장 끝 어미만 바꿈 · 근거 원문은 그대로)"
+        if interpreted:
+            res["interpreted"] = interpreted
         if res["status"] == "확인 필요" and record:
             res["question_id"] = self.store.add_question(event_id, asked)
         res["elapsed_ms"] = int((time.time() - t0) * 1000)

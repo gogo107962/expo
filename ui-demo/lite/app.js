@@ -1168,7 +1168,7 @@
     chat.msgs.push({ r: 'u', t: q }); chat.pending = true; save();
     paintThreads();
     if (window.EXPO_API && EXPO_API.on) { /* [SERVER] 실제 서버에 묻는다. 실패하면 데모 답변으로 */
-      EXPO_API.ask(q, S.srvCond).then(function (r) { chat.pending = false; chat.msgs.push({ r: 'a', res: withNav(q, EXPO_API.mapAnswer(r)) }); save(); paintThreads(); })
+      EXPO_API.ask(q, S.srvCond, chat.lastQ).then(function (r) { chat.pending = false; if (r && r.mode !== 'chat') chat.lastQ = r.interpreted || q; /* 다음 질문이 "그럼 …는요?"일 때 이어받을 앞 질문 */ chat.msgs.push({ r: 'a', res: withNav(q, EXPO_API.mapAnswer(r)) }); save(); paintThreads(); })
         .catch(function (e) { chat.pending = false; var res = withNav(q, answer(q)); res.steps = [['서버 응답 실패 · 데모 답변으로 대체', e.message]].concat(res.steps || []); chat.msgs.push({ r: 'a', res: res }); save(); paintThreads(); });
       return;
     }

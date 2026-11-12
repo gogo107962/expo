@@ -473,6 +473,33 @@ def test_everyday_questions_20261112():
     assert compose.qwords("참가비 얼마예요?") == ["참가비"] and compose.qwords("전시장이 어디예요?") == ["전시장"]
 
 
+def test_followup_questions():
+    """이어 묻는 질문: 같은 대화의 앞 질문(prev)을 주면 "그럼 독립부스는요?"를 앞 질문과 합쳐 이해하고, 합친 문장을 interpreted로 돌려준다."""
+    from backend.core import talk
+    opts = ["조립", "알파", "프리미엄", "독립", "픽셀"]
+    f = lambda q, p: talk.followup(q, p, opts)
+    assert f("그럼 독립부스는요?", "조립부스는 뭘 내야 해요?") == "독립부스는 뭘 내야 해요?"            # 같은 종류(부스 유형)를 바꿔 끼운다
+    assert f("알파부스는?", "조립부스 참가비 얼마예요?") == "알파부스 참가비 얼마예요?"
+    assert f("주차권은요?", "출입증은 언제 어디서 받나요?") == "주차권은 언제 어디서 받나요?"          # '○○은' 주제를 바꾼다
+    assert f("인터넷은요?", "전기 추가하면 얼마예요?") == "인터넷 추가하면 얼마예요?"                  # 첫 주제어를 바꾼다
+    assert f("마감은 언제예요?", "출입증 신청은 어디서 해요?") == "출입증 마감은 언제예요?"            # 묻는 속성만 있는 말은 앞 질문의 주제를 이어받는다
+    assert f("얼마예요?", "출입증은 언제 받나요?") == "출입증 얼마예요?" and f("몇 개까지 돼요?", "출입증은 언제 받나요?") == "출입증 몇 개까지 돼요?"
+    for q, p in (("그럼 주차는 어떻게 해요?", "출입증은 언제 받나요?"), ("세금계산서는 언제 발행돼요?", "출입증은 언제 받나요?"),
+                 ("세금계산서 발행", "출입증은 언제 받나요?"), ("독립부스는요?", "안녕"), ("독립부스는 뭘 준비해야 해요?", "참가비 얼마예요?")):
+        assert f(q, p) is None, (q, p)                                        # 제 주제가 있는 질문·앞말이 인사인 경우는 합치지 않는다
+    ask = lambda q, prev=None: call("POST", "/api/ask", {"question": q, "event_id": "sourcing2026", "prev": prev})[1]
+    r = ask("그럼 독립부스는요?", "조립부스는 뭘 내야 해요?")
+    assert r["interpreted"] == "독립부스는 뭘 내야 해요?" and r["direct_kind"] == "rule" and "독립부스 기준으로" in r["answer"], r["answer"][:120]
+    r = ask("알파부스는?", "조립부스 참가비 얼마예요?")
+    assert r["interpreted"] == "알파부스 참가비 얼마예요?" and r["direct_kind"] == "fact" and "3,400,000원" in r["answer"], r["answer"][:200]
+    assert "interpreted" not in ask("출입증은 언제 받나요?", "조립부스는 뭘 내야 해요?")      # 혼자서 뜻이 서는 질문은 그대로
+    r = ask("어디서 해요?", "전시회 언제 열려요?")
+    assert "interpreted" not in r and r["direct_kind"] == "event"                 # 앞 질문이 행사 기본 정보였으면 합치지 않고 행사 정보로 답한다
+    r = ask("주차는요?")
+    assert r["status"] != "확인 필요" and "주차" in r["answer"]                    # 앞 질문이 없어도 '주차는요?'는 '주차는?'으로 찾는다
+    assert ask("알파부스 참가비 얼마예요?")["direct_kind"] == "fact"                # '얼마예요'를 핵심어로 세어 보류하던 것(2026-11-12 수정)
+
+
 def test_library():
     st, lib = call("GET", "/api/library?event_id=sourcing2026")
     assert st == 200 and lib["categories"]["신청 안내·서식"] >= 5 and lib["categories"]["코엑스 시설·도면"] >= 15

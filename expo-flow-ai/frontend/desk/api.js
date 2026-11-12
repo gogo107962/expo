@@ -24,9 +24,10 @@
     post: function (p, body) { return (window.EXPO_FETCH || fetch)(API.base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
     _res: function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.detail = j.detail; e.status = r.status; throw e; } return j; }); },
 
-    ask: function (q, conditions) {
+    /* prev = 같은 대화의 바로 앞 질문(서버가 이해한 문장). 주면 "그럼 독립부스는요?" 같은 이어 묻는 질문을 서버가 앞 질문과 합쳐 이해한다 */
+    ask: function (q, conditions, prev) {
       var cond = {}; Object.keys(conditions || {}).forEach(function (k) { if (conditions[k] != null && conditions[k] !== '') cond[k] = conditions[k]; });
-      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null, today: (window.DEMO || {}).today || null });
+      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null, today: (window.DEMO || {}).today || null, prev: prev || null });
     },
     condLabel: function (a) { var v = a.value === true ? '예' : a.value === false ? '아니오' : a.value; return a.label + ' ' + v + (a.key === 'power_kw' ? 'kW' : ''); },
     judge: function (conditions, today) { return API.post('/api/judge', { event_id: API.event, conditions: conditions || {}, today: today || null }); },
@@ -74,7 +75,8 @@
       if (holdKind === 'none') answerText = answerText.split('\n').slice(1).join('\n').trim() || '행사별 규정이면 주최사 사무국에, 시설·현장 문의는 코엑스 홀매니저실에 확인해 주세요. 이 질문은 사무국 질문함에 전달됐어요.';
       /* 답 먼저: 첫 덩어리(직접 답)는 크게, '함께 확인할 내용'은 작게, '문서에서 찾은 관련 내용'은 접어서. [n]은 아래 근거 카드 번호 */
       var headConflict = r.direct_kind === 'conflict' || /문서마다 다르게/.test((answerText.split('\n\n')[0] || ''));
-      var html = '', first = true;
+      /* 이어 묻는 질문을 앞 질문과 합쳐 이해했으면 그 문장을 답 위에 작게 보여준다(어떻게 이해했는지 숨기지 않는다) */
+      var html = r.interpreted ? '<p class="muted" style="font-size:12.5px">앞 질문에 이어서 「' + API.esc(r.interpreted) + '」(으)로 이해했어요.</p>' : '', first = true;
       function lines2html(ls) {
         var out = '', li = [];
         function flush() { if (li.length) { out += '<ul>' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; li = []; } }
@@ -118,7 +120,7 @@
       }
       var applied = (r.applied_conditions || []).map(API.condLabel);
       var follow = r.mode === 'chat' ? (r.suggestions || []) : holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', 'Library 열기'];   /* 안내 답에는 예시 질문을 버튼으로 */
-      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, kind: r.direct_kind, srv: true, applied: applied, tone: !!r.style, reason: (r.debug || {}).reason || null };
+      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, kind: r.direct_kind, interpreted: r.interpreted || null, srv: true, applied: applied, tone: !!r.style, reason: (r.debug || {}).reason || null };
     },
 
     /* 서버 점검 결과(items) → 데모 할 일 형식. 마감이 충돌이면 due를 비우고 badge로 표시한다(날짜를 고르지 않는다). */
