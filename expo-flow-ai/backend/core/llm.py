@@ -163,7 +163,9 @@ def call(user, max_tokens=700):
             _usage["last_error"] = f"하루 호출 상한({daily_limit()}) 도달"
             return None
         _usage["calls"] += 1
-    body = {"model": model(), "max_tokens": max_tokens, "temperature": 0, "system": SYSTEM, "messages": [{"role": "user", "content": user}]}
+    # temperature는 보내지 않는다: Claude 5.5 계열은 이 값을 받으면 400("`temperature` is deprecated for this model")으로 거절한다(2026-11-12 배포본에서 확인).
+    # max_tokens는 넉넉히: 모델이 답 전에 생각하는 데 쓰는 토큰이 여기에 포함될 수 있어, 빠듯하면 답이 잘려 버려진다(답 길이는 프롬프트와 check가 제한한다).
+    body = {"model": model(), "max_tokens": max(max_tokens, 2000), "system": SYSTEM, "messages": [{"role": "user", "content": user}]}
     headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
     if _workspace():
         headers["anthropic-workspace-id"] = _workspace()

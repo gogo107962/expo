@@ -372,6 +372,7 @@ def test_llm_compose_guards():
             def need_ws(req, timeout=None):
                 if getattr(req, "full_url", "") == llm.API_URL:
                     seen_h.update({k.lower(): v for k, v in req.header_items()})
+                    seen_h["_body"] = json.loads(req.data)
                     raise urllib.error.HTTPError(llm.API_URL, 400, "Bad Request", {}, io.BytesIO(
                         '{"error": {"message": "This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header"}}'.encode()))
                 return real_open(req, timeout=timeout)
@@ -383,6 +384,7 @@ def test_llm_compose_guards():
             os.environ["ANTHROPIC_WORKSPACE_ID"] = " wrkspc_test \n"
             llm.call("질문 4")
             assert seen_h.get("anthropic-workspace-id") == "wrkspc_test" and llm.key_shape()["workspace_id_set"] is True
+            assert "temperature" not in seen_h["_body"] and seen_h["_body"]["max_tokens"] >= 2000      # Claude 5.5 계열은 temperature를 받으면 400으로 거절한다
         finally:
             urllib.request.urlopen = real_open
             llm._usage["auth_blocked_until"] = 0

@@ -421,8 +421,16 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         specific = [g for g in groups_all if not all(t in _GROUP_GENERIC for t in g)]
 
         def has_group(c, g):
-            body = re.sub(r"\s+", "", ((c.get("heading_path") or "") + " " + c["text"]).lower())
-            return any(t.lower().replace(" ", "") in body for t in g)
+            raw = re.sub(r"(?<=\d)\s?dB\b", " ", (c.get("heading_path") or "") + " " + c["text"]).lower()      # '85dB'(데시벨)는 'db'(명단)가 아니다
+            body = re.sub(r"\s+", "", raw)
+            for t in g:
+                t = t.lower()
+                if t.isascii():      # 영문 용어는 다른 영문 낱말의 일부로는 맞히지 않는다(숫자 뒤 단위 '1kw'는 인정)
+                    if re.search(r"(?<![a-z])" + re.escape(t) + r"(?![a-z])", raw):
+                        return True
+                elif t.replace(" ", "") in body:
+                    return True
+            return False
 
         def on_topic(c, groups=None):
             if any(not has_group(c, g) for g in (specific if groups is None else groups)):
@@ -489,6 +497,11 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
                 if key not in seen and len(citations) < 4:
                     seen[key] = len(citations) + 1
                     citations.append(_cite(c) | {"score": c["score"]})
+        if not specific and picked and [w for w in _content_words(question, index.word_df) if not glossary.is_predicate(w)]:
+            # 사전이 이어 준 주제어가 없는 구어 질문: 보여 줄 조각에 질문의 명사가 글자 그대로 하나는 있어야 한다
+            # ("부스에서 사진 찍어도 돼요?"에 '사진'이 없는 부스 유형 설명을 관련 내용으로 내놓지 않는다)
+            if not any(_direct_cover(question, (p[1].get("heading_path") or "") + " " + p[1]["text"], index.word_df) > 0 for p in picked):
+                return hold("관련 문서 조각에 질문의 낱말이 없음")
         strong = len(specific) >= 2 and bool(first_chunk) and all(has_group(first_chunk, g) for g in specific)
         sem = confirmed(first_chunk, strong) if first_chunk else None
         if sem is None:
