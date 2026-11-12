@@ -186,6 +186,25 @@ def _missing_terms(index, question, event_id=None, relaxed=False):
 
 
 _PRICE_Q = ("얼마", "비용", "가격", "단가", "금액", "요금", "수수료")
+
+_HALL = re.compile(r"(?:Hall\s*([A-D])(?![A-Za-z])|(?<![A-Za-z])([A-D])\s*홀)", re.I)
+
+
+def _halls(t):
+    return {(a or b).upper() for a, b in _HALL.findall(t or "")}
+
+
+def hall_focus(question, hits):
+    """질문이 특정 홀(A홀·Hall B…)을 물으면, 절 제목이 '다른 홀만' 가리키는 조각을 뒤로 보낸다(순서만 바꾸고 빼지는 않는다).
+    예: "미디어 게이트 A홀 영상 해상도" → 'Hall C 제작 규격'(5248 x 2112)이 'Hall A 제작 규격'(7168 x 1664)보다 앞에 오던 것.
+    본문이 아니라 절 제목만 본다(소싱인마켓 문서 본문에는 개최 장소 'C홀'이 자주 나와 본문으로 판단하면 엉뚱하게 밀린다)."""
+    asked = _halls(question)
+    if not asked or not hits:
+        return hits
+    def other_hall_only(h):
+        hs = _halls(h.get("heading_path") or "")
+        return bool(hs) and not (hs & asked)
+    return sorted(hits, key=other_hall_only)      # 안정 정렬: 같은 그룹 안의 검색 순위는 그대로
 _NUM_WON = re.compile(r"\d[\d,]*\s*(원|만원|천원|%|㎡|m|kw|kW|톤|t\b)")
 
 
@@ -415,6 +434,7 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     if not grounded:
         return hold()
 
+    hits = hall_focus(question, hits)
     used = hits[:3]
     # 수치를 묻는데 상위 3개에 수치 문장이 없으면, 4~5위 중 수치가 있는 청크(가격표 등)를 끌어올린다
     if any(w in question for w in _PRICE_Q) and not any(_NUM_WON.search(h["text"]) for h in used):
