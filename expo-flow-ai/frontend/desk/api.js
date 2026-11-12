@@ -118,7 +118,7 @@
       }
       var applied = (r.applied_conditions || []).map(API.condLabel);
       var follow = r.mode === 'chat' ? (r.suggestions || []) : holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', 'Library 열기'];   /* 안내 답에는 예시 질문을 버튼으로 */
-      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, kind: r.direct_kind, srv: true, applied: applied, tone: !!r.style };
+      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, kind: r.direct_kind, srv: true, applied: applied, tone: !!r.style, reason: (r.debug || {}).reason || null };
     },
 
     /* 서버 점검 결과(items) → 데모 할 일 형식. 마감이 충돌이면 due를 비우고 badge로 표시한다(날짜를 고르지 않는다). */
