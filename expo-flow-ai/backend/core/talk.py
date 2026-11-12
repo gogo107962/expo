@@ -357,9 +357,10 @@ def _split_go(sentence):
         if len(topic) < 2:
             return None                                     # '몇 시에 열고 몇 시에 닫아요?'처럼 주제 없이 이어진 말은 나누지 않는다
         own = [w for w in _topic_words(right, glossary.is_predicate) if w not in _ATTR]
-        if not own and any(w not in _ATTR for w in _topic_words(topic)):
+        carried = not own and any(w not in _ATTR for w in _topic_words(topic))
+        if carried:
             right = f"{topic} {right}"                      # 앞쪽 주제가 '마감'처럼 속성뿐이면 붙이지 않는다("마감은 언제고 장소는 어디예요?")
-        return [_ask_ending(left), right]
+        return [(_ask_ending(left), False), (right, carried)]
     return None
 
 
@@ -367,7 +368,7 @@ def split_compound(question, options=()):
     """한 번에 여러 가지를 묻는 말이면 [(물음 조각, 앞 조각의 주제를 이어 붙였는가)] 2~3개, 아니면 None. 조각의 낱말은 그대로 둔다(나눈 자리의 어미만 물음꼴로).
     뒤 조각에 제 주제가 없으면("…마감이 언제예요? 그리고 가격도 알려주세요") 앞 조각의 주제를 이어 붙인다(followup과 같은 규칙).
     인사·"이거 맞아요?" 같은 말(smalltalk)은 조각으로 남겨 둔다 — 부르는 쪽에서 빼거나, 나누기를 그만둔다."""
-    q = (question or "").strip()
+    q = re.sub(r"\s+", " ", question or "").strip()
     if len(q) < 10:
         return None
     sents = [x.strip() for x in re.split(r"(?<=[?？!])\s+|(?<=[요죠까다]\.)\s+", q) if x.strip()]
@@ -376,9 +377,10 @@ def split_compound(question, options=()):
     parts = []
     for x in sents:
         carried = False
-        if parts and not smalltalk(x) and not smalltalk(parts[-1][0]):
-            merged = followup(x, parts[-1][0], options)     # 앞 문장의 주제를 이어받는 말("또 마감은 언제죠?", "인터넷은요?")
-            x, carried = merged or (_CONNECT.sub("", x, count=1) or x), bool(merged)      # 이어받지 않는 말이면 앞머리의 '그리고·또'만 뗀다
+        if parts:
+            # 앞 문장의 주제를 이어받는 말("또 마감은 언제죠?", "인터넷은요?")은 합치고, 아니면 앞머리의 '그리고·또'만 뗀다
+            merged = followup(x, parts[-1][0], options) if not smalltalk(x) and not smalltalk(parts[-1][0]) else None
+            x, carried = merged or (_CONNECT.sub("", x, count=1) or x), bool(merged)
         two = None
         m = re.search(r"\s+(그리고|또한|또|아울러|추가로)\s+|[,，]\s+", x)
         if m and _HAS_Q.search(x[:m.start()]) and _is_question(x[m.end():]) and len(x[m.end():].strip()) >= 3:
@@ -389,7 +391,11 @@ def split_compound(question, options=()):
             merged = followup(second, first, options)
             two = [(first, carried), (merged or second, bool(merged))]
         go = None if two else _split_go(x)
-        parts += two or ([(go[0], carried), (go[1], go[1] not in x)] if go else [(x, carried)])
+        if go:
+            more = None if go[1][1] else _split_go(go[1][0])      # "전기는 얼마고 인터넷은 얼마고 급배수는 얼마예요?" — 한 번 더 나뉘면 셋으로
+            go = [(go[0][0], carried)] + (more or [go[1]])
+        parts += two or go or [(x, carried)]
+    parts = [(re.sub(r"[,，\s]+$", "", x), c) for x, c in parts]
     if not 2 <= len(parts) <= MAX_PARTS or any(len(re.sub(r"[^가-힣A-Za-z0-9]", "", x)) < 3 for x, _ in parts):
         return None
     return parts

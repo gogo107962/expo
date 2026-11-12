@@ -452,6 +452,7 @@ class Service:
 
     _WARN_SPLIT = "\n\n⚠"
     _SKIP_CHAT = {"greet", "thanks", "ack", "verify", "vague", "empty"}
+    _KEEP_CHAT = {"ems_state", "action", "handoff"}
 
     def _ask_parts(self, question, event_id, ev, record, include_archive, session, conditions, today, prev, t0):
         """한 번에 여러 가지를 묻는 말을 조각별로 답해 하나로 묶는다. 나눌 말이 아니거나, 조각 가운데 인사·막연한 말이 있거나, 어느 조각에도 답하지 못하면 None(평소대로 통째로 찾는다).
@@ -463,24 +464,32 @@ class Service:
         if not parts:
             return None
         name = re.sub(r"\s*\(.*\)\s*$", "", ev.get("name") or "") or None
-        kinds = [(talk.smalltalk(p, name, event_id) or {}).get("kind") for p, _ in parts]
-        if any(k and k not in self._SKIP_CHAT for k in kinds):
-            return None                                     # 상담원 연결·EMS 상태처럼 따로 안내해야 하는 말이 섞여 있으면 나누지 않는다
-        parts = [p for p, k in zip(parts, kinds) if not k]  # 인사·"이거 맞아요?" 같은 말은 빼고 묻는 말만 남긴다
+        chats = [talk.smalltalk(p, name, event_id) for p, _ in parts]
+        kinds = [(c or {}).get("kind") for c in chats]
+        if any(k and k not in self._SKIP_CHAT and k not in self._KEEP_CHAT for k in kinds):
+            return None                                     # 사용법·외국어 안내처럼 그 말 하나에만 답해야 하는 말이 섞여 있으면 나누지 않는다
+        if all(k in self._SKIP_CHAT for k in kinds):
+            return self.ask(parts[0][0], event_id, record=record, session=session, _part=True)      # 인사만 여러 번 한 말("안녕하세요? 감사합니다?") → 첫 말에 답한다
+        # 인사·"이거 맞아요?" 같은 말은 빼고, 묻는 말과 '따로 안내할 말'(EMS 상태·대신 해 달라·상담원 연결)만 남긴다
+        parts = [(p, carried, c if k in self._KEEP_CHAT else None) for (p, carried), k, c in zip(parts, kinds, chats) if not k or k in self._KEEP_CHAT]
         if len(parts) == 1 and len(kinds) > 1:
             return self.ask(parts[0][0], event_id, record=record, include_archive=include_archive, session=session, conditions=conditions, today=today, prev=prev, _part=True)
-        if len(parts) < 2:
+        if len(parts) < 2 or all(c for _, _, c in parts):
             return None
         done = []
-        for n, (p, carried) in enumerate(parts):
+        for n, (p, carried, chat) in enumerate(parts):
+            if chat:
+                # "내 서류 제출됐어? 그리고 출입증은 언제 받아?" — 앞 조각에는 'EMS 상태는 볼 수 없다'는 안내를, 뒤 조각에는 문서 답을 한다
+                done.append((p, {"status": "안내", "mode": "chat", "answer": chat["answer"], "evidence": [], "citations": [], "conflicts": [], "direct_kind": "chat", "tier": None}))
+                continue
             r = self.ask(p, event_id, record=False, include_archive=include_archive, session=session, conditions=conditions, today=today, prev=prev if n == 0 else None, _part=True)
             if r.get("mode") == "chat" or (carried and r["status"] == "확인 필요"):
                 return None                                 # 앞 조각의 주제를 이어받은 조각에 답하지 못했다 → 같은 주제를 두 가지로 물은 말이므로 통째로 찾는 편이 낫다
             done.append((r.get("interpreted") or p, r))
-        if all(r["status"] == "확인 필요" for _, r in done):
+        if all(r["status"] in ("확인 필요", "안내") for _, r in done):
             return None
         heads = [re.sub(r"\s*\[\d+\]", "", "\n".join([ln for ln in r["answer"].split("\n") if ln.strip() and "문서와 표현이 달라" not in ln][:2]))      # 답의 첫 두 줄(안내 한 줄 + 첫 내용)
-                 for _, r in done if r["status"] != "확인 필요"]
+                 for _, r in done if r["status"] not in ("확인 필요", "안내")]
         if len(set(heads)) < len(heads):
             return None                                     # 조각들이 같은 답으로 모인다(같은 항목의 마감과 제출처를 함께 물은 경우 등) → 나누지 않고 한 답으로
         marks, off, blocks, warn = "①②③", 0, [], ""

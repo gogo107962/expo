@@ -319,6 +319,13 @@ def test_compound_questions_20261112():
     assert r["direct_kind"] == "fact", r["direct_kind"]
     st, r = call("POST", "/api/ask", {"question": "이거 맞아요? 출입증은 11월 24일에 받는 거죠?", "event_id": "sourcing2026"})
     assert r["status"] != "확인 필요" and "11월 24일 14시" in r["answer"] and r.get("direct_kind") != "multi", r["answer"][:200]      # 전에는 '이거' 때문에 보류했다
+    # 묻는 말에 '따로 안내할 말'(EMS 상태·상담원 연결)이 섞이면 둘 다 답한다 · 세 가지를 물으면 셋으로
+    st, r = call("POST", "/api/ask", {"question": "내 서류 제출됐어? 그리고 출입증은 언제 받아?", "event_id": "sourcing2026"})
+    assert r["direct_kind"] == "multi" and "EMS" in r["answer"].split("\n\n② ")[0] and "11월 24일 14시" in r["answer"].split("\n\n② ")[1], r["answer"][:300]
+    assert [p for p, _ in talk.split_compound("전기는 얼마고 인터넷은 얼마고 급배수는 얼마예요?")] == ["전기는 얼마인가요?", "인터넷은 얼마인가요?", "급배수는 얼마예요?"]
+    assert [p for p, _ in talk.split_compound("출입증은 언제 받나요,,, 주차는 어디에\n 하나요???")][0] == "출입증은 언제 받나요"
+    st, r = call("POST", "/api/ask", {"question": "안녕하세요? 감사합니다?", "event_id": "sourcing2026"})
+    assert r["mode"] == "chat", r["mode"]
     # 직접 답 문장에는 질문의 주제어가 있어야 한다: FAQ '인터넷과 전기는 언제부터…'의 인터넷 문장을 전기 질문의 답으로 내지 않는다
     st, r = call("POST", "/api/ask", {"question": "전기는 어떻게 신청해요?", "event_id": "sourcing2026"})
     assert r["status"] != "확인 필요" and "전기" in r["answer"].split("\n")[0] and not r["answer"].startswith("인터넷은 LAN사용"), r["answer"][:200]
