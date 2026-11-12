@@ -30,8 +30,13 @@ def load():
     return out
 
 
+_LEAD = re.compile(r"^(질문을 ‘[^’]*’\(으\)로 이해하고 찾았어요\.?\s*)?(문서와 표현이 달라 확정 답은 아니에요[^\n]*)?\n?")
+
+
 def has_all(must, text):
-    t = re.sub(r"[ \t]+", " ", text or "")
+    # 답 맨 위의 안내 줄("질문을 ‘전대’(으)로 이해하고 찾았어요 …")은 빼고 센다 — 이 줄에는 사전이 이어 준 문서 용어가 그대로 적혀 있어서,
+    # 답 본문에 그 말이 없어도 정답 문구가 걸렸다(2026-11-12 전수 대조에서 찾은 거짓 양성).
+    t = re.sub(r"[ \t]+", " ", _LEAD.sub("", text or "", count=1))
     return all(re.search(p, t, re.I) for p in must)
 
 
