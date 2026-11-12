@@ -22,31 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from backend.core.service import Service  # noqa: E402
 
-FILES = [("기존 평가", "data/eval/sourcing2026_questions.json"), ("기존 평가", "data/eval/sourcing2026_holdout.json"),
-         ("말 바꾼 질문", "data/eval/paraphrase/paraphrase_20261110.json"), ("구어 홀드아웃", "data/eval/paraphrase/holdout_20261111.json")]
-
-
-def load():
-    out = []
-    for label, fn in FILES:
-        d = json.load(open(os.path.join(ROOT, fn), encoding="utf-8"))
-        for s in d.get("sets") or [d]:
-            if s["event_id"] != "sourcing2026":
-                continue
-            for it in s["items"]:
-                out.append({"set": label, "event": s["event_id"], "q": it["q"], "expect": "abstain" if it.get("expect") == "abstain" else "answer",
-                            "must": it.get("must"), "gold": it.get("gold") or []})
-    return out
-
-
-def has_all(must, text):
-    t = re.sub(r"[ \t]+", " ", text or "")
-    return all(re.search(p, t, re.I) for p in must)
-
-
-def head_of(answer):
-    """맨 위 덩어리: 직접 답. '함께 확인할 내용'·'문서에서 찾은 관련 내용'·'덧붙임'·경고문 앞까지."""
-    return re.split(r"\n\n(?:함께 확인할 내용|문서에서 찾은 관련 내용|덧붙임|⚠)", answer or "")[0]
+from backend.eval.answers import FILES, load, has_all, head_of  # noqa: E402,F401 — 서버(GET /api/eval/answers)와 같은 문항·판정을 쓴다
 
 
 def run(verbose=False):

@@ -256,6 +256,25 @@ def test_out_of_scope_topics():
     assert not hits, hits                                           # 문서가 실제로 다루는 표현을 목록에 넣지 않았는지
 
 
+def test_answer_eval_endpoint():
+    """GET /api/eval/answers: 서버 안에서 답 정확도 평가를 돌리고 결과를 준다(질문 기록을 남기지 않는다)."""
+    import time
+    before = len(devserver.svc.ask_log("sourcing2026", 1000))
+    st, r = call("GET", "/api/eval/answers")
+    assert st == 200 and r["state"] in ("idle", "done", "running")
+    st, r = call("GET", "/api/eval/answers?run=1")
+    assert st == 200 and r["state"] in ("running", "done")
+    for _ in range(120):
+        st, r = call("GET", "/api/eval/answers")
+        if r["state"] != "running":
+            break
+        time.sleep(0.5)
+    assert r["state"] == "done", r
+    assert r["answerable"] == 84 and r["total"]["n_abs"] == 26 and r["total"]["abs_held"] >= 25
+    assert r["contains_answer"] >= 40 and isinstance(r["not_correct"], list) and r["search"]        # 임베딩을 끈 테스트 환경 기준(켜면 더 높다)
+    assert len(devserver.svc.ask_log("sourcing2026", 1000)) == before                                # 기록이 쌓이지 않는다
+
+
 def test_llm_compose_guards():
     """LLM 경로(가짜 응답으로): 검사 통과 답만 쓰고, 근거에 없는 숫자·출처 번호 없음·'근거부족'이면 추출형으로 돌아간다. 규칙 답은 그대로 두고 덧붙임만."""
     from backend.core import llm

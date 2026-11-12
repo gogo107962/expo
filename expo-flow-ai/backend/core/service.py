@@ -793,6 +793,15 @@ class Service:
             raise NotFound("청크가 없습니다.", {"chunk_id": chunk_id})
         return c
 
+    def answer_eval(self, run=False, force=False):
+        """답 정확도 평가를 이 서버에서 직접 돌린다(배포본 수치용). run=True면 뒤에서 시작하고 상태를 돌려준다 — 끝나면 같은 주소가 결과를 준다.
+        질문 기록은 남기지 않는다(record=False). 끝난 지 10분 안이면 다시 돌리지 않는다."""
+        from ..eval import answers
+        out = answers.run_in_background(self, force=force) if run else answers.status()
+        out["search"] = self._search_mode()
+        out["knowledge_db_built_at"] = self.health()["knowledge_db"]["built_at"]
+        return out
+
     def eval_summary(self):
         """최근 평가 실행 결과(행사·세트별 최신 1건)."""
         rows = self.db.q("SELECT run_id, at, config AS summary FROM eval_runs ORDER BY at DESC")

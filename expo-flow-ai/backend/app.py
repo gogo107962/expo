@@ -196,6 +196,12 @@ def stats():
     return svc.stats()
 
 
+@app.get("/api/eval/answers", tags=["공통"])
+def eval_answers(run: bool = False, force: bool = False):
+    """답 정확도 평가를 이 서버에서 직접 돌린다(배포본 수치용). run=true로 시작, 같은 주소를 다시 부르면 결과."""
+    return svc.answer_eval(run=run, force=force)
+
+
 @app.get("/api/eval", tags=["공통"])
 def eval_summary():
     return svc.eval_summary()
