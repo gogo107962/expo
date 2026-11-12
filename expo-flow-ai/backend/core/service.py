@@ -755,7 +755,16 @@ class Service:
         verified = kind in ("rule", "fact", "conflict") or (kind == "related" and res.get("related_head") in ("rule", "fact", "conflict"))
         head = answer0.split("\n\n문서에서 찾은 관련 내용\n")[0] if verified else None
         conflicts = []
-        for c in res.get("conflicts") or []:
+        # LLM에는 답에 붙은 충돌뿐 아니라, LLM이 읽게 될 근거 본문 안에 값이 들어 있는 충돌도 모두 알려 준다(화면의 출처별 값 표에는 더하지 않는다).
+        # — 배포본에서 '잔금 납부 마감은 10월 30일'처럼 근거 한 곳의 값을 덧붙임에 단정해 쓴 것을 확인(이 값은 문서마다 10.23 / 10.30으로 다르다).
+        known = {c.get("conflict_id") for c in res.get("conflicts") or []}
+        ctx_text = "\n".join(t for _, _, t in ctx)
+        try:
+            more = [c for c in self.db.conflicts_for_chunks([{"doc_id": d, "content": ctx_text} for d in {c.get("doc_id") for c in res.get("citations") or []} if d])
+                    if c.get("conflict_id") not in known]
+        except Exception:  # noqa: BLE001 — 충돌 조회가 실패해도 답은 만든다
+            more = []
+        for c in list(res.get("conflicts") or []) + more:
             vals = [(sc.get("value"), (sc.get("title") or sc.get("doc_id") or "")[:30]) for sc in (c.get("sources") or []) if sc.get("origin") != "team_v13"]
             if len({v for v, _ in vals}) >= 2:
                 conflicts.append({"topic": c.get("topic"), "values": vals[:6]})
@@ -798,12 +807,43 @@ class Service:
             res["mode"] = f"extractive (LLM 답변 폐기: {why})"
             return
         if head:
+            # 덧붙임에는 확정 답에 없는 날짜·시각·금액을 새로 쓰지 않는다: 그런 값이 든 문장은 뺀다(문서마다 다른 값을 하나만 옮겨 적는 일을 막는다). 절차·조건·주의사항은 남는다.
+            try:
+                disputed = {re.sub(r"\D", "", str(sc.get("value") or ""))[-4:] for c in self.db.conflicts(ev.get("event_id"))
+                            for sc in c.get("sources") or []} - {""}
+            except Exception:  # noqa: BLE001
+                disputed = set()
+            text = self._drop_unconfirmed_values(text, head + "\n" + question, {d for d in disputed if len(d) >= 3})
+            if not text:
+                res["mode"] = "extractive (LLM: 덧붙일 내용 없음)"
+                return
             res["answer"] = head + "\n\n덧붙임\n" + text + warn
         else:
             res["answer"] = text + warn
             res["direct"] = text.split("\n")[0]
             res["direct_kind"] = "llm"
         res["mode"] = "llm"
+
+    _VALUE = re.compile(r"\d{1,2}\s?월\s?\d{1,2}\s?일|(?<![\d.])\d{1,2}\s?[./]\s?\d{1,2}(?![\d%.])|20\d\d\s?[.\-/년]\s?\d{1,2}|\d{1,2}\s?시(?!간)|\d{1,2}:\d{2}|\d[\d,]*\s?(?:원|만원|천원)")
+
+    @classmethod
+    def _drop_unconfirmed_values(cls, text, confirmed, disputed=()):
+        """LLM 덧붙임에서 날짜·시각·금액이 든 문장을 거른다. 남기는 것은 값이 없는 문장, 그리고 값이 모두 확정 답(confirmed)에 이미 나온 문장뿐이다.
+        disputed(문서마다 다른 값들의 숫자열)에 드는 값은 확정 답에 있더라도 뺀다 — 확정 답의 '출처별 값'은 한 항목의 것인데,
+        덧붙임이 같은 숫자를 다른 항목(예: 잔금 마감)의 값으로 단정해 쓰는 일이 있었다(2026-11-12 배포본). 남는 문장이 없으면 빈 글."""
+        have = re.sub(r"\D", "", confirmed or "")
+        out = []
+        for line in (text or "").split("\n"):
+            bullet = "• " if line.startswith("• ") else ""
+            keep = []
+            # 문장 끝에서만 나눈다: '2026. 8. 7.'처럼 숫자 뒤의 점에서는 나누지 않고, 출처 표시([2])는 앞 문장에 붙여 둔다
+            for sent in re.split(r"(?:(?<=[^\d\s][.!?])|(?<=\]))\s+(?=[^\[\s])", line[len(bullet):].strip()):
+                vals = [re.sub(r"\D", "", m.group(0)) for m in cls._VALUE.finditer(sent)]
+                if sent and all(v and v in have and not any(v in d or d in v for d in disputed) for v in vals):
+                    keep.append(sent)
+            if keep:
+                out.append(bullet + " ".join(keep))
+        return "\n".join(out).strip()
 
     @staticmethod
     def _eun(word):

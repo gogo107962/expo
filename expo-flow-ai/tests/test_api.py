@@ -343,6 +343,17 @@ def test_llm_compose_guards():
         st, r = call("POST", "/api/ask", {"question": "나머지 참가비는 며칠까지 입금하면 돼요?", "event_id": "sourcing2026"})
         assert r["direct_kind"] == "related" and r["mode"] == "llm" and "10.23 / 10.30" in r["answer"] and r["answer"].endswith("덧붙임\n잔금은 부스비의 70%예요. [1]"), r["answer"][-200:]
         assert "[이미 사용자에게 보여준 확정 답]" in seen["user"] and "하나도 빼지 말고 출처와 함께 모두" in seen["user"]
+        # 덧붙임에는 날짜·금액을 새로 쓰지 않는다: 다른 항목의 마감일을 하나로 단정한 문장은 빠지고 절차 문장만 남는다
+        # (배포본에서 '참가 접수 마감' 답의 덧붙임이 "잔금 납부 마감은 10월 30일"이라고 썼다 — 이 값은 문서마다 10.23 / 10.30으로 다르다)
+        llm.call = fake("• 부대시설 신청 마감은 10월 23일, 잔금 납부 마감은 10월 30일로 적혀 있어요 [1].\n• 잔금은 부스비의 70%예요. [1]")
+        st, r = call("POST", "/api/ask", {"question": "나머지 참가비는 며칠까지 입금하면 돼요?", "event_id": "sourcing2026"})
+        tail = r["answer"].split("\n\n덧붙임\n")[1]
+        assert r["mode"] == "llm" and "10월 23일" not in tail and "10월 30일" not in tail and "70%" in tail and "10.23 / 10.30" in r["answer"], r["answer"][-300:]
+        llm.call = fake("잔금 납부 마감은 10월 30일이에요 [1].")                                       # 값 문장뿐이면 덧붙임 자체를 붙이지 않는다
+        st, r = call("POST", "/api/ask", {"question": "나머지 참가비는 며칠까지 입금하면 돼요?", "event_id": "sourcing2026"})
+        assert "덧붙임" not in r["answer"] and "덧붙일 내용 없음" in r["mode"] and "10.23 / 10.30" in r["answer"], (r["mode"], r["answer"][-200:])
+        from backend.core.service import Service
+        assert Service._drop_unconfirmed_values("조기신청 마감은 2026. 8. 7.(금)이에요 [1]. 서류는 EMS에서 내요 [1].", "마감 10.23", ()) == "서류는 EMS에서 내요 [1]."
         # LLM 답도 화면 말투(해요체)로 맞춘다 — 숫자·출처 번호는 그대로
         llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다. [1]")
         st, r = call("POST", "/api/ask", q)

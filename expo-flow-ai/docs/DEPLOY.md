@@ -70,10 +70,22 @@ Render 대시보드 → 서비스 → **Environment**에서 확인·변경한다
 | `ANTHROPIC_API_KEY` | (없음) | 없으면 LLM 꺼짐 |
 | `LLM_MODEL` | `claude-sonnet-5-5` | 더 싸게는 `claude-haiku-5-5` |
 | `LLM_DAILY_LIMIT` | `300` | 하루 호출 상한. 넘으면 그날은 추출형 답변으로 자동 전환 |
+| `ANTHROPIC_WORKSPACE_ID` | (없음) | 키가 워크스페이스에 묶여 있지 않을 때만 필요. Console > Settings > Workspaces 의 ID(`wrkspc_…`) |
+| `LLM_EFFORT` | `low` | 생각 수준(low·medium·high). 근거를 정리하는 일이라 low로 둔다 |
+
+**안 켜질 때** — `/api/health` 의 `llm_status.last_error` 와 `key_shape`(예·아니오만 나온다. 키 값·길이는 나오지 않는다)를 본다. 2026-11-12에 실제로 겪은 순서:
+
+| `last_error` | 원인 | 고치는 법 |
+|---|---|---|
+| `HTTP 401 invalid x-api-key` | 키 값이 틀림. Console 목록의 줄임 표시(`sk-ant-…abc...xyz`)를 복사하면 이렇게 된다 | 키를 새로 만들고, 만든 직후 창의 Copy로 전체를 복사 |
+| `HTTP 400 … not scoped to a workspace` | 워크스페이스에 묶이지 않은 키 | `ANTHROPIC_WORKSPACE_ID` 를 넣거나, 워크스페이스를 골라 키를 새로 만든다 |
+| `HTTP 400 temperature is deprecated` | (코드 문제였음) Claude 5.5 계열은 `temperature` 를 받지 않는다 | 63726ab에서 고침 |
+
+키가 거절되면 10분 동안은 LLM을 부르지 않고 추출형으로만 답한다(맨 위 띠: `키 설정 문제 — 추출형 답변으로 동작 중`). 환경변수를 고쳐 저장하면 서버가 다시 뜨면서 풀린다.
 
 **돈이 더 나가지 않게**
 - 월 크레딧을 다 쓰면 다음 주기까지 API 요청이 멈출 뿐, Claude 플랜으로 청구되지 않는다. 단 Console에서 **크레딧을 따로 사거나 auto-reload를 켜 두면 그쪽에서 계속 나간다 → 켜지 말 것.**
-- 배포 주소는 누구나 열 수 있으므로 `LLM_DAILY_LIMIT` 로 하루 호출을 막아 둔다. 질문 1개 ≈ 입력 3~4천 · 출력 300~500 토큰(Sonnet 5.5 $2/$10 per MTok 기준 약 $0.01).
+- 배포 주소는 누구나 열 수 있으므로 `LLM_DAILY_LIMIT` 로 하루 호출을 막아 둔다. 실측(2026-11-12 배포본, 평가 110문항 = LLM 호출 82회): 입력 249,083 · 출력 53,625 토큰 → 질문 1개 ≈ 입력 3천 · 출력 650 토큰(생각 수준을 낮추기 전 값). 요금은 Console의 Usage·가격표에서 확인한다(이 문서에 단가를 적지 않는다 — 바뀐다).
 - 같은 질문·같은 근거는 서버가 기억해 다시 부르지 않는다. 보류되는 질문(근거 없음)은 LLM을 부르지 않는다.
 - 사용자가 입력한 질문과 검색된 공식 문서 일부가 Anthropic API로 전송된다(보고서 '한계'에 적을 것). 개인정보를 질문에 넣지 않도록 안내한다.
 

@@ -142,7 +142,7 @@ def build_user(question, event_name, sources, confirmed=None, conflicts=None, co
         if supplement:
             parts.append("[이미 사용자에게 보여준 확정 답] (규칙·검수값으로 만든 것. 이 내용을 반복하거나 바꾸지 마라)\n" + confirmed)
             parts.append(f"[질문] {question}\n\n[할 일] 위 확정 답은 그대로 화면에 나간다. 너는 그 아래에 붙일 '덧붙임'만 쓴다: 근거에서 사용자가 이 질문과 관련해 "
-                         f"추가로 알아야 할 절차·주의사항·조건을 1~3문장으로. 확정 답과 겹치는 말, 확정 답과 다른 숫자·날짜는 쓰지 않는다. 덧붙일 것이 없으면 \"{NO_ANSWER}\"만 출력한다.")
+                         f"추가로 알아야 할 절차·주의사항·조건을 1~3문장으로. 확정 답과 겹치는 말은 쓰지 않는다. 날짜·시각·금액은 확정 답에 이미 나온 것만 쓰고 새로 꺼내 쓰지 않는다(다른 항목의 마감일·금액을 덧붙이지 않는다). 덧붙일 것이 없으면 \"{NO_ANSWER}\"만 출력한다.")
             return "\n\n".join(parts)
         parts.append("[확정 정보] (규칙·검수값. 답의 결론은 이것과 어긋나면 안 된다)\n" + confirmed)
     parts.append(f"[질문] {question}")
