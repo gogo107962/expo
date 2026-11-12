@@ -8,6 +8,8 @@
   LLM_MODEL        기본 claude-sonnet-5-5
   LLM_DAILY_LIMIT  하루 호출 상한(기본 300) — 공개 배포본에서 크레딧이 한꺼번에 나가지 않게
   LLM_TIMEOUT      초(기본 40)
+  ANTHROPIC_WORKSPACE_ID  워크스페이스에 묶이지 않은 키일 때만 필요(anthropic-workspace-id 헤더로 보냄)
+키가 거절(401·403)되거나 워크스페이스 ID가 빠져 있으면(400) 10분 동안 부르지 않고 추출형으로만 답한다. /api/health의 llm_status.key_shape로 키 모양(예·아니오)만 볼 수 있다.
 """
 import hashlib
 import json
@@ -33,21 +35,61 @@ SYSTEM = """너는 전시회 참가기업의 준비 업무를 돕는 'EXPO FLOW 
 1. 첫 문장에서 질문에 대한 결론을 바로 말한다. 인사말, "근거에 따르면" 같은 서두, 질문 되풀이는 쓰지 않는다.
 2. 근거에 없는 내용은 쓰지 않는다. 특히 숫자·날짜·시간·금액·전화번호·규격은 근거에 적힌 그대로 옮긴다. 계산하거나 환산하거나 추정하지 않는다.
 3. 사실을 말하는 문장 끝에는 그 내용이 나온 근거 번호를 [1]처럼 붙인다. 여러 근거면 [1][2]. 번호 없는 사실 문장은 쓰지 않는다.
-4. 근거가 질문에 답하지 못하면(주제는 비슷하지만 묻는 내용이 없으면) 다른 말 없이 정확히 "근거부족" 한 단어만 출력한다. 근거가 질문의 일부만 답하면 답할 수 있는 부분만 답하고, 나머지는 "공식 문서에서 확인하지 못했습니다"라고 쓴다.
+4. 근거가 질문에 답하지 못하면(주제는 비슷하지만 묻는 내용이 없으면) 다른 말 없이 정확히 "근거부족" 한 단어만 출력한다. 근거가 질문의 일부만 답하면 답할 수 있는 부분만 답하고, 나머지는 "공식 문서에서 확인하지 못했어요"라고 쓴다.
 5. [문서마다 다른 값]에 나온 항목은 어느 값이 맞다고 고르지 않는다. 최신일 것 같다는 이유로도 고르지 않는다.
 6. 업체·제품을 추천하거나 순위를 매기지 않는다. 사용자가 서류를 이미 냈는지, 승인됐는지는 알 수 없으므로 그런 말은 하지 않는다.
 7. 근거에 "(참고)", "추론", "보임"처럼 수집한 사람이 붙인 해설이 섞여 있으면 공식 내용으로 옮기지 않는다.
 8. 근거의 표가 깨져 있거나 칸 대응이 불분명하면 짐작으로 맞추지 말고, 확실히 읽히는 값만 쓴다.
 
 쓰는 방식
-- 존댓말(~습니다, ~하세요). 2~5문장이 기본이다. 항목이 셋 이상이면 "• "로 시작하는 목록을 쓴다(각 항목 한 줄).
+- 해요체로 쓴다(~해요, ~예요, ~돼요, ~하세요). "~습니다/~입니다"로 끝내지 않는다. 2~5문장이 기본이다. 항목이 셋 이상이면 "• "로 시작하는 목록을 쓴다(각 항목 한 줄).
 - 누가(참가기업·시공업체·주최사), 언제까지, 어디에(EMS·사무국·홀매니저실 등) 해야 하는지가 근거에 있으면 빠뜨리지 않는다.
 - 마크다운 제목(#), 굵게(**), 표는 쓰지 않는다. 근거 문서 이름을 길게 인용하지 않는다(번호로 충분하다).
 """
 
 
+AUTH_RETRY_SECONDS = 600      # 키가 거절(401·403)되면 이 시간 동안은 부르지 않는다 — 질문마다 실패 호출로 답이 늦어지지 않게
+
+
+def _key():
+    """환경변수의 키에서 붙여 넣을 때 딸려 온 앞뒤 공백·줄바꿈·따옴표를 뗀다(값 자체는 바꾸지 않는다)."""
+    k = os.environ.get("ANTHROPIC_API_KEY") or ""
+    return k.strip().strip("\"'").strip()
+
+
+def _workspace():
+    """워크스페이스에 묶이지 않은 키는 요청마다 워크스페이스 ID(anthropic-workspace-id 헤더)를 보내야 한다(Claude Platform 문서 'Authentication').
+    ANTHROPIC_WORKSPACE_ID 환경변수에 넣으면 보낸다. 워크스페이스에 묶인 키면 필요 없다."""
+    return (os.environ.get("ANTHROPIC_WORKSPACE_ID") or "").strip().strip("\"'").strip()
+
+
 def enabled():
-    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+    return bool(_key())
+
+
+def key_shape():
+    """키가 거절될 때 원인을 가리기 위한 '모양' 점검. 키 값·길이는 내보내지 않는다(예·아니오만)."""
+    raw = os.environ.get("ANTHROPIC_API_KEY") or ""
+    k = _key()
+    if not k:
+        return None
+    return {"starts_with_sk_ant": k.startswith("sk-ant-"), "length_looks_complete": len(k) >= 80,
+            "had_outer_space_or_quotes": raw != k, "has_space_inside": bool(re.search(r"\s", k)), "ascii_only": k.isascii(),
+            "workspace_id_set": bool(_workspace())}
+
+
+def auth_blocked():
+    with _lock:
+        return time.time() < (_usage.get("auth_blocked_until") or 0)
+
+
+def label():
+    """health·화면 표시용 한 줄."""
+    if not enabled():
+        return "off (추출형 답변)"
+    if auth_blocked():
+        return f"키 설정 문제 — 추출형 답변으로 동작 중 ({model()})"
+    return f"on ({model()})"
 
 
 def model():
@@ -63,9 +105,11 @@ def status():
     with _lock:
         if _usage["day"] != _today():
             _usage.update(day=_today(), calls=0, input_tokens=0, output_tokens=0, rejected=0, errors=0)
-        return {"on": enabled(), "model": model() if enabled() else None, "calls_today": _usage["calls"], "daily_limit": daily_limit(),
+        blocked = time.time() < (_usage.get("auth_blocked_until") or 0)
+        return {"on": enabled() and not blocked, "model": model() if enabled() else None, "calls_today": _usage["calls"], "daily_limit": daily_limit(),
                 "input_tokens_today": _usage["input_tokens"], "output_tokens_today": _usage["output_tokens"],
-                "rejected_today": _usage["rejected"], "errors_today": _usage["errors"], "last_error": _usage["last_error"]}
+                "rejected_today": _usage["rejected"], "errors_today": _usage["errors"], "last_error": _usage["last_error"],
+                "key_rejected": blocked, "key_shape": key_shape()}
 
 
 def daily_limit():
@@ -104,7 +148,7 @@ def build_user(question, event_name, sources, confirmed=None, conflicts=None, co
 
 def call(user, max_tokens=700):
     """Anthropic Messages API 호출 → 답 문자열. 키 없음·하루 상한·오류면 None(호출부가 추출형으로 돌아간다)."""
-    key = os.environ.get("ANTHROPIC_API_KEY")
+    key = _key()
     if not key:
         return None
     ck = hashlib.sha256((model() + "\n" + user).encode()).hexdigest()
@@ -113,13 +157,17 @@ def call(user, max_tokens=700):
             _usage.update(day=_today(), calls=0, input_tokens=0, output_tokens=0, rejected=0, errors=0)
         if ck in _cache:
             return _cache[ck]
+        if time.time() < (_usage.get("auth_blocked_until") or 0):
+            return None                              # 키가 거절된 상태: 다시 부르지 않고 추출형으로
         if _usage["calls"] >= daily_limit():
             _usage["last_error"] = f"하루 호출 상한({daily_limit()}) 도달"
             return None
         _usage["calls"] += 1
     body = {"model": model(), "max_tokens": max_tokens, "temperature": 0, "system": SYSTEM, "messages": [{"role": "user", "content": user}]}
-    req = urllib.request.Request(API_URL, data=json.dumps(body).encode(),
-                                 headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
+    if _workspace():
+        headers["anthropic-workspace-id"] = _workspace()
+    req = urllib.request.Request(API_URL, data=json.dumps(body).encode(), headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", "40"))) as r:
             data = json.load(r)
@@ -132,6 +180,12 @@ def call(user, max_tokens=700):
         with _lock:
             _usage["errors"] += 1
             _usage["last_error"] = f"HTTP {e.code} {detail}".strip()
+            if e.code in (401, 403) or (e.code == 400 and "workspace" in detail.lower()):
+                # 키가 거절됐거나(401·403), 워크스페이스에 묶이지 않은 키인데 워크스페이스 ID가 없다(400): 설정을 고치기 전에는 다시 불러도 같다
+                _usage["auth_blocked_until"] = time.time() + AUTH_RETRY_SECONDS
+                if e.code == 400:
+                    _usage["last_error"] = ("HTTP 400 키가 워크스페이스에 묶여 있지 않음 — 환경변수 ANTHROPIC_WORKSPACE_ID에 워크스페이스 ID를 넣거나, "
+                                            "워크스페이스를 지정해 만든 키로 바꿔야 함")
         return None
     except Exception as e:  # noqa: BLE001 — 네트워크·시간 초과: 추출형으로 대체
         with _lock:

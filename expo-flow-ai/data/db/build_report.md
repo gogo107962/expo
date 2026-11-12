@@ -19,8 +19,8 @@
 | directory | 401 |
 | eval_questions | 74 |
 
-검색 대상 청크: 899 / 2350
-내용 종류: {'본문': 1954, 'OCR': 29, '표': 285, '사람 전사': 63, '도면 판독': 19}
+검색 대상 청크: 898 / 2350
+내용 종류: {'본문': 1952, 'OCR': 29, '표': 285, '사람 전사': 63, '도면 판독': 19, '수집자 메모': 2}
 사람 전사 청크: 153
 문서 출처별: {'coex_md': 13, 'manifest': 130, 'raw_json': 2, 'aisap_demo': 19, 'team_v13': 23, 'homepage_page': 34, 'homepage_post': 5}
 행사별 문서: {'coex': 40, 'sourcing2026': 144, 'sourcing2025': 25, 'foodweek2026': 3, 'aiot2026': 1, 'alltt2026': 1, 'cafeshow2026': 1, 'coffeexpo2026': 1, 'franchise86': 1, 'frieze2026': 1, 'illust2026': 1, 'incos': 1, 'interbattery': 1, 'kes2026': 1, 'khf': 1, 'kimes2027': 1, 'sibf2026': 1, 'siif2026': 1}

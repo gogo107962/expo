@@ -27,9 +27,10 @@ YESNO = re.compile(r"가능|불가|금지|허용|제한|안 ?됩니다|됩니다
 PLACE = re.compile(r"홀|층|로비|데스크|센터|사무국|EMS|마이페이지|페이지|홈페이지|이메일|메일|발급대|창구|실\b|주차장|출입구|로딩|게이트")
 
 INTENTS = [   # (이름, 질문 패턴, 답에 있어야 할 패턴) — 위에서부터 먼저 맞는 것을 쓴다
-    ("contact", re.compile(r"연락처|전화|번호|문의처|어디(?:에|로|다)?\s?(?:문의|연락|물어|신고)|담당\s?부서|누구(?:한테|에게)"), PHONE),
+    ("contact", re.compile(r"연락처|전화|번호|문의처|이메일|메일 ?주소|e-?mail|어디(?:에|로|다)?\s?(?:문의|연락|물어|신고)|담당\s?부서|누구(?:한테|에게)"), PHONE),
     ("size", re.compile(r"높이|규격|크기|면적|하중|너비|폭(?=[은이을도 ]|$)|몇\s?(?:미터|m|kg|톤|kw)|용량"), SIZE),
-    ("price", re.compile(r"얼마|비용|가격|단가|금액|요금|수수료|할인|무료|유료"), MONEY),
+    # '얼마나 줘요/걸려요/커요'의 '얼마나'는 값(돈)이 아니라 양·정도를 묻는 말이다 — '얼마나 내요/들어요'만 금액으로 본다
+    ("price", re.compile(r"얼마(?!나)|얼마나\s?(내|들|드|해요|하나|합니|받)|비용|가격|단가|금액|요금|수수료|할인|무료|유료"), MONEY),
     ("when", re.compile(r"언제|까지|마감|기한|며칠|몇\s?시|기간|날짜|일정|시간"), DATEISH),
     ("yesno", re.compile(r"되나|돼\??$|돼요|될까|가능|해도|써도|가져가도|들여와도|할 수 있|수 있나|되는지|안 되|금지"), YESNO),
     ("must", re.compile(r"필수|꼭|내야|제출해야|의무|반드시|뭘 내|무엇을 내|어떤 서류"), re.compile(r"필수|의무|반드시|제출|선택")),
@@ -554,7 +555,7 @@ def format_row(sentence, chunk, question, intent, prev=None):
         if phone:
             rest = [(h, v) for h, v in pairs if (h, v) != phone]
             words = qwords(question)
-            rest.sort(key=lambda hv: -sum(1 for w in words if w in hv[1].replace(" ", "")))
+            rest.sort(key=lambda hv: ("@" in hv[1] or "가림" in hv[1], -sum(1 for w in words if w in hv[1].replace(" ", ""))))   # 메일 칸·가린 칸은 이름표로 쓰지 않는다
             label = rest[0][1] if rest else None
             org = next((v for h, v in rest[1:] if not PHONE.search(v) and len(v) <= 30), None)
             extra = [v for h, v in rest[1:] if v != org]

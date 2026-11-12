@@ -48,6 +48,8 @@ def asked(question, event_name=None):
         if phase and (lw in _PHASE or b in _PHASE or lw in _WITH_PHASE or b in _WITH_PHASE):
             continue
         return []
+    if words and all(lw in names or b in names or (len(b) >= 2 and compact.startswith(b)) for lw, b in words):
+        return ["기간", "장소"]          # 행사 이름만 던진 말("소싱인마켓", "소싱인마켓 2026?"): 언제·어디서 하는지부터 보여 준다
     if phase:
         return ["기간"] if _WHEN.search(question) and not _WHERE.search(question) else []
     if _WHO.search(question):

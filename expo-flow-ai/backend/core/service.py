@@ -11,7 +11,7 @@ import tempfile
 import uuid
 from datetime import date
 
-from . import basics, checklist, conflicts, embed, glossary, llm, qa, rules, talk
+from . import basics, checklist, conflicts, embed, glossary, llm, qa, rules, spell, talk
 from .db import KnowledgeDB
 from .errors import BadRequest, NotFound
 from .index import Index
@@ -81,6 +81,8 @@ class Service:
 
     @staticmethod
     def _text(value, name, max_len):
+        if value is not None and not isinstance(value, str):
+            raise BadRequest(f"{name}은(는) 글자여야 합니다.", {"type": type(value).__name__})
         v = (value or "").strip()
         if not v:
             raise BadRequest(f"{name}이(가) 비어 있습니다.")
@@ -89,6 +91,8 @@ class Service:
         return v
 
     def _conditions(self, event_id, conditions):
+        if conditions is not None and not isinstance(conditions, dict):
+            raise BadRequest("조건은 {조건키: 값} 꼴이어야 합니다.", {"type": type(conditions).__name__})
         clean, errors = rules.coerce_conditions(conditions or {}, self.db.conditions(event_id))
         if errors:
             raise BadRequest("조건 값 형식이 맞지 않습니다.", {"errors": errors})
@@ -98,7 +102,7 @@ class Service:
         bi = self.db.build_info()
         return {"ok": True, "version": "0.9", "knowledge_db": {"built_at": bi.get("built_at"), "documents": int(bi.get("rows.documents") or 0), "chunks": int(bi.get("rows.chunks") or 0)},
                 "chunks_indexed": len(self.index.chunks), "events": sorted(self._events),
-                "llm": f"on ({llm.model()})" if llm.enabled() else "off (추출형 답변)", "llm_status": llm.status(),
+                "llm": llm.label(), "llm_status": llm.status(),
                 "search": self._search_mode(), "embeddings": embed.status()}
 
     def _search_mode(self):
@@ -282,11 +286,14 @@ class Service:
         question = talk.strip_greeting(question)      # "안녕하세요, 출입증은…" → 인사는 떼고 찾는다(공지 인사말에 걸리지 않게)
         question = re.sub(r"(?<=[가-힣])(은|는)요(?=[?？!.\s]*$)", r"\1", question)      # "주차는요?" → "주차는?" (낱말 뒤 '요'가 붙어 검색어가 깨지지 않게)
         interpreted = None
+        if talk._norm(question) in self._BARE_CONTACT:
+            question = asked = interpreted = "사무국 연락처 알려줘"      # '전화번호', '연락처'만 던진 말은 사무국 연락처를 찾는 것으로 이해한다(이해한 문장을 화면에 보여 준다)
+            prev = None
         if prev:
             # 이어 묻는 질문("그럼 독립부스는요?", "마감은 언제예요?"): 같은 대화의 앞 질문과 합쳐 한 문장으로 만든다. 어떻게 이해했는지는 응답(interpreted)에 그대로 싣는다.
             # 앞 질문이 행사 기본 정보(언제·어디서)였으면 합치지 않는다 — '전시회'를 다른 주제로 바꿔 끼우면 말이 안 된다.
-            prev = self._text(prev, "앞 질문", MAX_QUESTION_CHARS)
-            if not basics.asked(prev, ev.get("name")):
+            prev = prev.strip()[:MAX_QUESTION_CHARS] if isinstance(prev, str) else ""      # 앞 질문은 참고용: 형식이 이상하면 없는 것으로 본다(오류로 막지 않는다)
+            if prev and not basics.asked(prev, ev.get("name")):
                 opts = [o for c in (self.db.conditions(event_id) if ev["has_rules"] else []) for o in (c.get("options") or [])]
                 interpreted = talk.followup(question, prev, opts)
             if interpreted:
@@ -294,7 +301,28 @@ class Service:
         search_q = question
         if cond.get("booth") and str(cond["booth"]) not in question:
             search_q = f"{cond['booth']}부스 {question}"   # 부스 유형별 규정이 먼저 걸리도록
-        res = self._event_basics(question, event_id, ev) or qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive)
+        res = (self._event_basics(question, event_id, ev) or self._ems_intro(question, event_id, ev)
+               or qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive))
+        corrected = []
+        if res["status"] == "확인 필요" and not (res.get("debug") or {}).get("reason"):
+            # 문서에 없는 낱말 때문에 보류한 경우: 그 낱말이 문서 낱말과 자모 하나 차이인 오타면("츌입증" → "출입증") 고쳐서 한 번 더 찾는다.
+            # 고쳐서 답이 나올 때만 쓰고, 무엇을 무엇으로 고쳤는지 응답(corrected)에 싣는다.
+            vocab = None
+            q2 = question
+            for w, kind in (res.get("debug") or {}).get("missing") or []:
+                if kind is None and w in q2:
+                    vocab = vocab or self.index.vocabulary(event_id)
+                    fix = spell.suggest(w, vocab)
+                    if fix:
+                        q2 = q2.replace(w, fix)
+                        corrected.append({"from": w, "to": fix})
+            if corrected:
+                s2 = f"{cond['booth']}부스 {q2}" if cond.get("booth") and str(cond["booth"]) not in q2 else q2
+                res2 = self._event_basics(q2, event_id, ev) or qa.answer(self.index, s2, event_id, self.conflicts(event_id), topics, include_archive=include_archive)
+                if res2["status"] != "확인 필요":
+                    res, question, search_q = res2, q2, s2
+                else:
+                    corrected = []
         res["applied_conditions"] = applied
         res["related_items"] = []
         if ev["has_rules"] and cond:
@@ -357,7 +385,7 @@ class Service:
                     # 다시 고른 결과가 있으면 그것을 쓰고(주제어가 든 조각만 남는다), 없으면 처음 고른 문장을 그대로 관련 내용으로 보여 준다.
                     again = qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive, force_relaxed=True)
                     if again["status"] != "확인 필요" and again.get("tier") == "relaxed":
-                        again.pop("_ctx", None)
+                        ctx = again.pop("_ctx", [])      # LLM에 줄 근거도 다시 고른 조각으로 바꾼다(출처 번호가 어긋나지 않게)
                         keep = {k: res[k] for k in ("applied_conditions", "related_items")}
                         confs = res["conflicts"]
                         res.clear(); res.update(again); res.update(keep)
@@ -386,7 +414,7 @@ class Service:
                         if spec and any(not any(t.lower().replace(" ", "") in body for t in g) for g in spec):
                             again = qa.answer(self.index, search_q, event_id, self.conflicts(event_id), topics, include_archive=include_archive, force_relaxed=True)
                             if again["status"] != "확인 필요" and again.get("tier") == "relaxed":
-                                again.pop("_ctx", None)
+                                ctx = again.pop("_ctx", [])
                                 keep = {k: res[k] for k in ("applied_conditions", "related_items")}
                                 res.clear(); res.update(again); res.update(keep)
                                 self._related_structured(res, question, event_id, ev, cond)
@@ -401,18 +429,31 @@ class Service:
                 res["answer"] = "공식 문서에는 이렇게 적혀 있어요.\n• " + first + sep + rest
         if res["status"] != "확인 필요":
             self._mark_past_dates(res, question, ev, self._today(today))
+        # 말투만 구어체(해요체)로: 문장 끝 어미만 바꾼다. 근거 카드의 원문(evidence)은 그대로 둔다.
+        # LLM이 쓴 답도 같은 말투로 맞춘다(해요체로 쓰라고 시키지만 '~습니다'가 섞여 나올 때를 대비).
+        res["answer"] = talk.to_haeyo(res["answer"])
         if not str(res.get("mode") or "").startswith("llm"):
-            # 말투만 구어체(해요체)로: 문장 끝 어미만 바꾼다. 근거 카드의 원문(evidence)은 그대로 둔다.
-            res["answer"] = talk.to_haeyo(res["answer"])
             res["style"] = "구어체(문장 끝 어미만 바꿈 · 근거 원문은 그대로)"
         if interpreted:
             res["interpreted"] = interpreted
+        if corrected:
+            res["corrected"] = corrected
         if res["status"] == "확인 필요" and record:
             res["question_id"] = self.store.add_question(event_id, asked)
         res["elapsed_ms"] = int((time.time() - t0) * 1000)
         if record:
             res["log_id"] = self.store.log_ask(event_id, asked, res, res["elapsed_ms"], session)
         return res
+
+    def _bare_keyword(self, question, event_id):
+        """물음 없이 낱말 한두 개만 던진 말인가("출입증", "잔금?", "출입증 신청"). 부스 유형 이름('독립부스')은 제외 — 그 말은 부스 설명을 찾는 쪽이 낫다."""
+        from . import compose
+        t = re.sub(r"[\s?？!.~요]+$", "", question.strip())
+        if not t or len(t) > 12 or len(t.split()) > 2 or re.search(r"언제|어디|얼마|어떻게|뭐|무엇|왜|되나|돼|해도|가능|있나|없나|인가", t):
+            return False
+        words = compose.qwords(t)
+        opts = tuple(o for c in self.db.conditions(event_id) for o in (c.get("options") or []))
+        return bool(words) and len(words) <= 2 and not (opts and any(w.startswith(opts) for w in words))
 
     _LIST_WORDS = {"서류", "제출", "준비", "준비물", "필수", "신청서", "항목", "목록", "내야", "내요", "내는", "챙겨", "챙길", "챙겨야", "해야", "지금", "전부", "모두", "전체", "꼭", "반드시", "참가기업", "참가업체"}
 
@@ -435,6 +476,33 @@ class Service:
         c = self._chunk_by_id.get(chunk_id)
         return c.get("text") if c else None
 
+    _EMS_Q = re.compile(r"^(ems|이엠에스)((가|는|란|이란|이|은|라는게|라는건)?(뭐|뭔|무엇|무슨|어떤)[가-힣]{0,6}|란|이란)?$", re.I)
+
+    def _ems_intro(self, question, event_id, ev):
+        """"EMS가 뭐예요?": 이 서비스가 답마다 'EMS에서 확인하세요'라고 하므로, EMS가 무엇인지는 그 행사의 EMS 매뉴얼(문서 이름과 차례)로 답한다.
+        EMS 주소가 등록된 행사에서만, EMS 매뉴얼 문서가 색인에 있을 때만 한다. 그 밖에는 None(평소 검색으로)."""
+        if not self._EMS_Q.match(talk._norm(question)) or "ems" not in (ev.get("ems_url") or "").lower():
+            return None
+        chunks = [c for c in self.index.chunks if c.get("event_id") == event_id and c.get("searchable", True) and "EMS" in (c.get("title") or "") and "매뉴얼" in (c.get("title") or "")]
+        if not chunks:
+            return None
+        official = [c for c in chunks if not (c.get("title") or "").startswith("[팀 수집본")] or chunks
+        first = official[0]
+        steps = []
+        for c in chunks:                      # 차례: 매뉴얼의 절 제목 가운데 신청·제출·등록 단계만(제목 글자 그대로)
+            leaf = (c.get("heading_path") or "").split(">")[-1].strip()
+            leaf = re.sub(r"^\d+(-\d+)?\.\s*", "", re.sub(r"\s*\(\d+(~\d+)?쪽\)\s*$", "", leaf))
+            if leaf and re.search(r"\(필수\)|\(선택\)|신청서 제출|계정 만들기", leaf) and leaf not in steps:
+                steps.append(leaf)
+        title = re.sub(r"\.pdf$", "", re.sub(r"^\[팀 수집본[^\]]*\]\s*", "", first.get("title") or "EMS 매뉴얼"))
+        text = (f"EMS는 이 행사의 온라인 참가신청 시스템이에요. 공식 문서 이름은 「{title}」이에요. [1]\n"
+                + f"• 주소: {ev['ems_url']}\n"
+                + ("• 매뉴얼에 나오는 단계: " + " → ".join(steps[:10]) + "\n" if steps else "")
+                + "• 저는 EMS에 연결돼 있지 않아서 제출·승인 상태는 볼 수 없어요. 상태는 EMS에서 직접 확인해 주세요.")
+        cite = qa._cite(first) | {"score": 0}
+        return {"status": "근거 있음", "mode": "extractive", "answer": text, "evidence": [{"sentence": title, "display": title, "cite": 1, **qa._cite(first)}], "citations": [cite],
+                "direct": text.split("\n")[0], "direct_kind": "event", "intent": "what", "tier": "strict", "conflicts": [], "debug": {"reason": None, "basics": ["EMS"], "retrieval": "EMS 매뉴얼 차례"}}
+
     def _event_basics(self, question, event_id, ev):
         """행사 기본 정보 질문(언제·어디서·주최): 그 행사 문서의 '행사 정보' 표 행을 그대로 답한다. 해당 없으면 None(평소 검색으로)."""
         name = re.sub(r"\s*\(.*\)\s*$", "", ev.get("name") or "") or "이 행사"
@@ -453,6 +521,8 @@ class Service:
         return {"status": "근거 있음", "mode": "extractive", "answer": text, "evidence": evidence, "citations": [cite], "direct": text.split("\n")[0],
                 "direct_kind": "event", "intent": "when" if used[0] == "기간" else "where", "tier": "strict", "conflicts": [],
                 "debug": {"reason": None, "basics": used, "retrieval": "행사 정보 표"}}
+
+    _BARE_CONTACT = {"전화번호", "연락처", "문의처", "번호", "이메일", "메일", "메일주소", "이메일주소", "사무국", "사무국번호", "사무국전화", "사무국연락처", "사무국전화번호", "문의", "문의하기", "어디로문의", "어디로문의해요"}
 
     _SENTENCE_END = re.compile(r"(니다|세요|어요|아요|해요|돼요|예요|에요|이다|한다|된다|있다|없다|[음임함됨것오죠])[.!?)\]\"”’'\s]*$|[.!?]\s*$")
 
@@ -504,15 +574,19 @@ class Service:
                     if not c2.get("booth"):
                         head += "\n부스 유형을 알려주시면 부스별 필수 항목까지 포함해 다시 정리해 드려요."
                     head += "\n\n※ 실제 제출·승인 여부는 EMS에서 확인하세요(이 서비스는 EMS 제출 상태를 알 수 없습니다)."
-            elif intent in ("when", "must", "where") and self._SUBMIT_Q.search(question) and not self._RECEIVE_Q.search(question):
+            elif (intent in ("when", "must", "where") and self._SUBMIT_Q.search(question) and not self._RECEIVE_Q.search(question)) or self._bare_keyword(question, event_id):
+                bare = self._bare_keyword(question, event_id)      # '출입증', '잔금?'처럼 낱말만 던진 말: 그 제출 항목의 필수 여부·마감·제출처를 먼저 보여 준다
                 qw = set(word_tokens(question))
                 found, _ = rules.extract_conditions(question, self.db.conditions(event_id))      # 질문에 적힌 부스 유형 등('조립부스 그래픽…')
+                if bare:
+                    found = {}        # 낱말만 던진 말('위험물')에서는 조건을 읽어 내지 않는다 — '위험물을 들여온다'고 말한 것이 아니다
                 j = checklist.judge(self.db, event_id, {**found, **{k: v for k, v in cond.items() if v not in (None, "")}})
                 best = None
                 qw_o = set(word_tokens(orig)) if orig else qw       # 사전이 보탠 말을 뺀, 사용자가 실제로 쓴 낱말
                 near = lambda w, ws: w in ws or any(x.startswith(w) or w.startswith(x) for x in ws if len(x) >= 2 and x not in self._GENERIC)
                 for it in j["items"]:
-                    nw = [w for w in word_tokens(it["name"]) if len(w) >= 2]
+                    # 낱말만 던진 말은 항목 이름의 괄호 속 낱말('부대시설 사용 신청(전기·인터넷…)'의 전기)로는 맞추지 않는다 — '전기'는 값(단가)을 묻는 말일 가능성이 크다
+                    nw = [w for w in word_tokens(re.sub(r"\([^)]*\)", " ", it["name"]) if bare else it["name"]) if len(w) >= 2]
                     hit = [w for w in nw if near(w, qw)]
                     distinct = [w for w in hit if w not in self._GENERIC]
                     # 순위: 항목 고유어가 많이 맞은 것 → 그중 사용자가 직접 쓴 말로 맞은 것 → 맞은 낱말 수.
@@ -522,7 +596,7 @@ class Service:
                         best = (key, it)
                 if best:
                     it = best[1]
-                    jm = {"필수": "모든 참가기업이 내야 하는 필수 항목입니다", "조건부 필수(해당)": "입력하신 조건에서는 필수 항목입니다",
+                    jm = {"필수": "모든 참가기업이 내야 하는 필수 항목입니다", "조건부 필수(해당)": "해당하는 참가기업은 꼭 내야 하는 항목입니다" if found and not any(cond.get(k) not in (None, "") for k in found) else "입력하신 조건에서는 필수 항목입니다",
                           "추가 질문": "조건에 해당하면 필수가 되는 항목입니다(해당 여부는 AI 사전 점검에서 확인)", "선택": "선택 항목입니다",
                           "필수 여부 확인 필요": "필수 여부가 문서마다 달라 사무국 확인이 필요한 항목입니다", "해당 없음": "입력하신 조건에서는 해당하지 않는 항목입니다"}
                     n = cite(it["evidence"][0]) if it.get("evidence") else None
@@ -761,7 +835,7 @@ class Service:
         lines = [f"• {booth} — " + " · ".join(f"{label} {val:,}원" for label, val in sorted(vals, key=lambda x: x[1])) for booth, vals in sorted(by.items(), key=lambda kv: rank(kv[0]))]
         return f"공식 자료에 적힌 부스 참가비예요{unit}. " + "".join(f"[{n}]" for n in nums) + "\n" + "\n".join(lines)
 
-    _FACT_SKIP = {"비용", "가격", "단가", "금액", "요금", "추가", "신청", "사용", "부스", "부대시설", "참가비", "부스비", "참가", "코엑스", "담당", "부서", "어디", "참가료", "부스료"}
+    _FACT_SKIP = {"비용", "가격", "단가", "금액", "요금", "추가", "신청", "사용", "부스", "부대시설", "참가비", "부스비", "참가", "코엑스", "담당", "부서", "어디", "참가료", "부스료", "이메일", "메일", "주소", "전화번호", "연락처"}
 
     def _fact_direct(self, question, event_id, cite, kind="금액", groups=None):
         """금액·연락처 질문: 사실값 표(facts, 인용문이 원문과 대조된 값)에서 질문 주제와 맞는 값을 찾아 먼저 보여준다. 없으면 None."""
@@ -1125,7 +1199,7 @@ class Service:
 
     def stats(self):
         s = self.index.stats()
-        s["llm"] = f"on ({llm.model()})" if llm.enabled() else "off (추출형 답변)"
+        s["llm"] = llm.label()
         s["llm_status"] = llm.status()
         s["search"] = self._search_mode()
         s["embeddings"] = embed.status()

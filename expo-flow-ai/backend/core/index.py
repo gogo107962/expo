@@ -242,6 +242,15 @@ class Index:
             n += self._wdf_event.get(PLATFORM_EVENT, Counter()).get(word, 0)
         return n
 
+    def vocabulary(self, event_id: str = None) -> dict:
+        """어절 → 문서빈도 (그 행사 + 플랫폼 공통). 오타 고치기(spell.suggest)에 쓴다."""
+        if not event_id:
+            return dict(self._wdf)
+        v = Counter(self._wdf_event.get(event_id, Counter()))
+        if event_id != PLATFORM_EVENT:
+            v.update(self._wdf_event.get(PLATFORM_EVENT, Counter()))
+        return v
+
     def events(self) -> list:
         seen = {}
         for d in self.docs.values():

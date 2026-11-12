@@ -513,8 +513,11 @@ class Build:
                          validation_status=m.get("validation_status") or "미확인", cleaned_path="data/sources/sourcing/team_v13/문서별/",
                          raw_sha256=None, meta_auto=1, origin="team_v13",
                          note=("EMS 화면 4~15쪽 OCR 교정본 — 우리 정제본에 없는 내용이라 검색 대상" if searchable else "우리 정제본과 같은 원문을 팀원이 독립 정제한 것 → 교차검증·참고용, 검색 제외"))
+            # 수집자가 덧붙인 해설·기획 메모 절('… (Enriched, 수집자 작성)')은 공식 문서 내용이 아니므로 검색에서 뺀다
+            # (2026-11-12: "EMS가 뭐예요?"에 '대시보드의 D-day·진행률 기능은 EMS와 중복됨'이 답 후보로 올라오는 것을 확인)
+            own = lambda c: bool(re.search(r"수집자 작성|Enriched", c.get("section") or ""))
             pieces = [{"heading_path": c.get("section"), "page_from": None, "page_to": None, "loc": c.get("chunk_id"),
-                       "content": c["content"], "content_type": "본문", "searchable": searchable,
+                       "content": c["content"], "content_type": "수집자 메모" if own(c) else "본문", "searchable": 0 if own(c) else searchable,
                        "review_status": c.get("validation_status") or "미확인"} for c in chs]
             self.add_chunks(doc_id, pieces, m.get("validation_status") or "미확인")
 

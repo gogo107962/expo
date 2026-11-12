@@ -76,7 +76,9 @@
       /* 답 먼저: 첫 덩어리(직접 답)는 크게, '함께 확인할 내용'은 작게, '문서에서 찾은 관련 내용'은 접어서. [n]은 아래 근거 카드 번호 */
       var headConflict = r.direct_kind === 'conflict' || /문서마다 다르게/.test((answerText.split('\n\n')[0] || ''));
       /* 이어 묻는 질문을 앞 질문과 합쳐 이해했으면 그 문장을 답 위에 작게 보여준다(어떻게 이해했는지 숨기지 않는다) */
-      var html = r.interpreted ? '<p class="muted" style="font-size:12.5px">앞 질문에 이어서 「' + API.esc(r.interpreted) + '」(으)로 이해했어요.</p>' : '', first = true;
+      var html = r.interpreted ? '<p class="muted" style="font-size:12.5px">' + (r.interpreted === '사무국 연락처 알려줘' ? '' : '앞 질문에 이어서 ') + '「' + API.esc(r.interpreted) + '」(으)로 이해했어요.</p>' : '', first = true;
+      /* 오타를 고쳐서 찾았으면 무엇을 무엇으로 고쳤는지 보여준다 */
+      if (r.corrected && r.corrected.length) html += '<p class="muted" style="font-size:12.5px">' + r.corrected.map(function (c) { return '‘' + API.esc(c.from) + '’을(를) ‘' + API.esc(c.to) + '’(으)로'; }).join(', ') + ' 고쳐서 찾았어요.</p>';
       function lines2html(ls) {
         var out = '', li = [];
         function flush() { if (li.length) { out += '<ul>' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; li = []; } }
