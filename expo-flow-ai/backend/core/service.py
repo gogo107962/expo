@@ -214,61 +214,22 @@ class Service:
                             "content_type": "본문", "review_status": "미검수", "searchable": 1, "preview": p["text"][:240]} for i, p in enumerate(u["pages"])],
                 "n_chunks": len(u["pages"]), "n_searchable": len(u["pages"])}
 
+    _sum_cache = (None, {})
+
     def _doc_overview(self, d, chunks):
-        """Library '한 줄 요약' 자리에 넣을 '무엇이 들어 있나'. 새 문장을 짓지 않고 문서에 있는 글만 쓴다.
-        - FAQ: 질문 수 + 앞 질문 두 개
-        - 절이 둘 이상: 절 제목(최상위) 앞 4개 + 나머지 수
-        - 절이 하나뿐: 첫 검색 대상 조각의 첫 문장(90자)
-        반환: {"text": 보여줄 글, "basis": "목차" | "FAQ 질문" | "본문 첫 문장"}"""
-        title = (d.get("title") or "").strip()
-        def clean_head(h):
-            h = re.sub(r"^\[.*?\]\s*", "", (h or "").split(" > ")[0]).strip()
-            h = re.sub(r"^\d+쪽\s*(·\s*)?", "", h).strip()            # '3쪽 1-1. …', '1쪽 · 1~7번 …'
-            return h
-        heads = []
-        for c in chunks:
-            h = clean_head(c.get("heading_path"))
-            if (not h or h == title or h in heads or re.fullmatch(r"(표지|목차|간지|\d+쪽)", h)
-                    or re.search(r"\((간지|목차)\)$|표지$", h) or not c.get("searchable", 1)
-                    or re.match(r"(이미지 전사|섹션 카드|정보 이미지|※|확인 필요|추가 발견)", h)
-                    or re.fullmatch(r"~?\d+쪽(\s*~\s*\d+쪽)?", h) or re.search(r"BodyText|PrvText", h)):   # 쪽 번호뿐인 제목·hwp 내부 구조 이름   # 수집·정제용 표시이지 문서 내용이 아님
-                continue
-            heads.append(h)
-        is_faq = d.get("doc_type") == "FAQ" or "FAQ" in title
-        if is_faq:
-            qs = []
-            for c in chunks:
-                m = re.search(r"^Q\.\s*(.+)$", c.get("preview") or "", re.M)
-                q = (m.group(1) if m else re.sub(r"^(FAQ \d+ · .*|\d+\.\s*)", "", clean_head(c.get("heading_path")))).strip()
-                if q and q not in qs and q != title:
-                    qs.append(q)
-            if qs:
-                return {"text": f"질문 {len(chunks)}개 — 예: " + " / ".join(x[:40] for x in qs[:2]), "basis": "FAQ 질문"}
-        if len(heads) >= 2:
-            more = f" 외 {len(heads) - 4}개" if len(heads) > 4 else ""
-            return {"text": " · ".join(h[:40] for h in heads[:4]) + more, "basis": "목차"}
-        # 본문 첫 문장: 메뉴·표 머리·주소 같은 조각은 건너뛰고, 한글이 충분한 '문장'만 쓴다. 없으면 None(화면은 기존 정보 줄을 보여 준다).
-        first_ids = [c["chunk_id"] for c in chunks if c.get("searchable", 1)][:3]
-        full = {r["chunk_id"]: r["content"] for r in self.db.q(
-            "SELECT chunk_id, content FROM chunks WHERE chunk_id IN (%s)" % ",".join("?" * len(first_ids)), *first_ids)} if first_ids else {}
-        plain = lambda x: x and not re.search(r"\||---|^\s*[-•✅#*>]|^\s*\d+[.)]\s|http", x)
-        for cid in first_ids:
-            lines = [l.strip() for l in re.sub(r"^\[.*?\]\n?", "", full.get(cid) or "").split("\n")]
-            k = 0
-            while k < len(lines):
-                ln = lines[k]
-                # 원문 줄바꿈으로 문장이 끊긴 경우('…참가를 위한 주요' / '일정을 확인할 수 있습니다.')만 다음 줄을 한 번 이어 붙인다
-                if plain(ln) and not re.search(r"[.!?다요]$", ln) and k + 1 < len(lines) and plain(lines[k + 1]) and len(ln) < 60:
-                    ln = ln + " " + lines[k + 1]; k += 1
-                k += 1
-                if not plain(ln):
-                    continue
-                ln = re.sub(r"[*`]+", "", re.sub(r"\s+", " ", ln)).strip()
-                sent = re.split(r"(?<=[다요]\.)\s|(?<=[다요])\s(?=[A-Z가-힣])", ln)[0].strip()
-                if (len(re.findall(r"[가-힣]", sent)) >= 12 and re.search(r"(다|[해어아세]요)[.!]?$", sent)      # '필요'·'주요'로 끝나는 끊긴 줄은 문장이 아님
-                        and not re.search(r"목록이 있습니다|/ |Tel|문의|\d+\.\s", sent) and sent != title):
-                    return {"text": sent[:90] + ("…" if len(sent) > 90 else ""), "basis": "본문 첫 문장"}
-        return None
+        """Library '한 줄 요약': data/sources/library_summaries.json 의 문서 요약(문서 전체를 읽고 쓴 2~3문장).
+        요약 속 숫자는 빌드 점검 14가 문서 본문과 대조한다. 요약이 없는 문서는 None(화면은 기존 정보 줄)."""
+        path = os.path.join(DATA, "sources", "library_summaries.json")
+        try:
+            mt = os.path.getmtime(path)
+        except OSError:
+            return None
+        if self._sum_cache[0] != mt:
+            with open(path, encoding="utf-8") as f:
+                j = json.load(f)
+            self._sum_cache = (mt, {"summaries": j.get("summaries", {}), "status": j.get("status", "")})
+        t = self._sum_cache[1]["summaries"].get(d["doc_id"])
+        return {"text": t, "basis": self._sum_cache[1]["status"]} if t else None
 
     # ----- 원문 파일(data/originals, 저장소 밖) -----
     _orig_cache = (None, {})

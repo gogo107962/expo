@@ -1095,6 +1095,23 @@ class Build:
             unknown = sorted(set(reasons) - {d["doc_id"] for d in self.rows["documents"]})
             c.append((13, "기본 검색 범위(search_scope.json)", "통과" if not unknown else "경고",
                       f"{len(archived)}개 문서 {sum(archived.values())}청크를 검색 제외" + (f" · 없는 문서 ID {unknown}" if unknown else "")))
+        # 14 Library 문서 요약(data/sources/library_summaries.json): 요약 속 숫자 묶음이 모두 그 문서 본문에 있는지(요약이 값을 지어내지 않았는지)
+        sum_f = os.path.join(DATA, "sources", "library_summaries.json")
+        if os.path.exists(sum_f):
+            sums = J(self.src(sum_f)).get("summaries", {})
+            by_doc_text = defaultdict(list)
+            for x in chunks:
+                by_doc_text[x["doc_id"]].append(x["content"])
+            bad_sum, no_doc = [], []
+            for did, txt in sums.items():
+                if did not in by_doc_text:
+                    no_doc.append(did); continue
+                have = set(re.findall(r"\d+", "\n".join(by_doc_text[did])))
+                miss = [n for n in re.findall(r"\d+", txt) if n not in have]
+                if miss:
+                    bad_sum.append(f"{did}: {miss[:4]}")
+            c.append((14, "Library 요약의 숫자가 문서 본문에 있음", "통과" if not bad_sum and not no_doc else "실패",
+                      f"요약 {len(sums)}개" + (f" · 본문에 없는 숫자 {bad_sum[:5]}" if bad_sum else "") + (f" · 없는 문서 {no_doc[:5]}" if no_doc else "")))
         # 10 개인정보 패턴(담당자 휴대폰·이메일)
         pii = [x["chunk_id"] for x in chunks if re.search(r"01[016789]-?\d{3,4}-?\d{4}", x["content"]) and x["doc_id"].startswith("hp2026-board")]
         person = [x["chunk_id"] for x in chunks if x["searchable"] and _PERSON.search(x["content"]) and (_MOBILE.search(x["content"]) or any(
