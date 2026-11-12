@@ -338,6 +338,11 @@ def test_llm_compose_guards():
         assert not llm.check("마감은 11월 25일입니다. [1]", "출입증은 11월 24일 14시 이후 교부", 2)[0]
         assert llm.check("☎ 02-6000-1112로 문의하세요. [1]", "전시서비스팀 | 02-6000-1112, 1124", 1)[0]
         assert not llm.check("# 제목\n내용 [1]", "내용", 1)[0]
+        # 구어 질문(관련 문서)에 붙은 검수된 답 머리(규칙·출처별 값)도 LLM이 다시 쓰지 않는다 — 덧붙임만 쓴다(배포본에서 '10.23 / 10.30'이 "문서마다 달라요"로 줄던 것)
+        llm.call = fake("잔금은 부스비의 70%예요. [1]")
+        st, r = call("POST", "/api/ask", {"question": "나머지 참가비는 며칠까지 입금하면 돼요?", "event_id": "sourcing2026"})
+        assert r["direct_kind"] == "related" and r["mode"] == "llm" and "10.23 / 10.30" in r["answer"] and r["answer"].endswith("덧붙임\n잔금은 부스비의 70%예요. [1]"), r["answer"][-200:]
+        assert "[이미 사용자에게 보여준 확정 답]" in seen["user"] and "하나도 빼지 말고 출처와 함께 모두" in seen["user"]
         # LLM 답도 화면 말투(해요체)로 맞춘다 — 숫자·출처 번호는 그대로
         llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다. [1]")
         st, r = call("POST", "/api/ask", q)
@@ -384,7 +389,8 @@ def test_llm_compose_guards():
             os.environ["ANTHROPIC_WORKSPACE_ID"] = " wrkspc_test \n"
             llm.call("질문 4")
             assert seen_h.get("anthropic-workspace-id") == "wrkspc_test" and llm.key_shape()["workspace_id_set"] is True
-            assert "temperature" not in seen_h["_body"] and seen_h["_body"]["max_tokens"] >= 2000      # Claude 5.5 계열은 temperature를 받으면 400으로 거절한다
+            assert "temperature" not in seen_h["_body"] and seen_h["_body"]["max_tokens"] >= 4096      # Claude 5.5 계열은 temperature를 받으면 400으로 거절한다
+            assert seen_h["_body"]["thinking"] == {"type": "between_tools"} and seen_h["_body"]["output_config"] == {"effort": "low"}      # 생각은 가장 낮게(출력 토큰·지연 줄이기)
         finally:
             urllib.request.urlopen = real_open
             llm._usage["auth_blocked_until"] = 0

@@ -750,7 +750,10 @@ class Service:
         if "\n\n⚠" in answer0:
             answer0, warn = answer0.split("\n\n⚠", 1)
             warn = "\n\n⚠" + warn
-        head = answer0.split("\n\n문서에서 찾은 관련 내용\n")[0] if kind in ("rule", "fact", "conflict") else None
+        # 검수된 값으로 만든 답 머리(규칙 판정·사실값·출처별 값)는 LLM이 다시 쓰지 않는다. 구어 질문(관련 문서)에 붙인 머리(related_head)도 마찬가지다
+        # — 2026-11-12 배포본 측정: 이 머리를 LLM이 통째로 다시 쓰면서 '10.23 / 10.30' 같은 출처별 값이 "문서마다 달라요" 한마디로 줄었다.
+        verified = kind in ("rule", "fact", "conflict") or (kind == "related" and res.get("related_head") in ("rule", "fact", "conflict"))
+        head = answer0.split("\n\n문서에서 찾은 관련 내용\n")[0] if verified else None
         conflicts = []
         for c in res.get("conflicts") or []:
             vals = [(sc.get("value"), (sc.get("title") or sc.get("doc_id") or "")[:30]) for sc in (c.get("sources") or []) if sc.get("origin") != "team_v13"]
@@ -767,6 +770,13 @@ class Service:
         text = llm.clean(text)
         if text.replace(".", "").strip() == llm.NO_ANSWER or text.startswith(llm.NO_ANSWER):
             res["mode"] = "extractive (LLM: 덧붙일 내용 없음)" if head else "extractive (LLM: 근거가 질문에 답하지 못함)"
+            if not head and res.get("tier") == "relaxed":
+                # 구어 질문으로 찾은 '관련 문서 내용'(확정 아님)을 LLM도 "질문에 답하지 못한다"고 봤다 → 낱말만 겹친 내용일 가능성이 높으므로 내놓지 않고 보류한다
+                # (예: "부스에서 물건 팔아도 되나요?"에 전시품 배치 규정). 검수된 답 머리가 있는 답은 여기 오지 않는다.
+                res.update(status="확인 필요", mode="none (LLM: 관련 문서가 질문에 답하지 못함)", evidence=[], citations=[], conflicts=[], direct=None, direct_kind=None,
+                           answer="이 내용은 등록된 공식 문서에서 찾지 못했어요. 추측해서 답하지 않고, 질문을 사무국 질문함에 전달해 둘게요.")
+                res["debug"] = {**(res.get("debug") or {}), "reason": "관련 문서가 질문에 답하지 못함"}
+                return
             if not head and res.get("direct"):      # 추출형이 '직접 답'이라 내놓은 문장도 LLM은 답이 아니라고 봤다 → 단정하지 않는 문구로 낮춘다
                 body = answer0.replace("\n\n함께 확인할 내용\n", "\n")
                 lines = [ln if ln.startswith("• ") else "• " + ln for ln in body.split("\n") if ln.strip()]

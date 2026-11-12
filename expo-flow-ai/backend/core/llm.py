@@ -8,6 +8,7 @@
   LLM_MODEL        기본 claude-sonnet-5-5
   LLM_DAILY_LIMIT  하루 호출 상한(기본 300) — 공개 배포본에서 크레딧이 한꺼번에 나가지 않게
   LLM_TIMEOUT      초(기본 40)
+  LLM_EFFORT       생각 수준(기본 low)
   ANTHROPIC_WORKSPACE_ID  워크스페이스에 묶이지 않은 키일 때만 필요(anthropic-workspace-id 헤더로 보냄)
 키가 거절(401·403)되거나 워크스페이스 ID가 빠져 있으면(400) 10분 동안 부르지 않고 추출형으로만 답한다. /api/health의 llm_status.key_shape로 키 모양(예·아니오)만 볼 수 있다.
 """
@@ -32,7 +33,7 @@ SYSTEM = """너는 전시회 참가기업의 준비 업무를 돕는 'EXPO FLOW 
 아래 [근거]에 있는 내용만으로 질문에 답한다. 너의 일은 근거를 읽고 질문에 맞게 정리하는 것이지, 새로운 사실을 보태는 것이 아니다.
 
 반드시 지킬 것
-1. 첫 문장에서 질문에 대한 결론을 바로 말한다. 인사말, "근거에 따르면" 같은 서두, 질문 되풀이는 쓰지 않는다.
+1. 첫 문장에서 질문에 대한 결론을 바로 말한다. 인사말, "근거에 따르면"·"근거에서 확인되는" 같은 서두, 질문 되풀이는 쓰지 않는다. '근거'라는 말 대신 '공식 문서'라고 쓴다.
 2. 근거에 없는 내용은 쓰지 않는다. 특히 숫자·날짜·시간·금액·전화번호·규격은 근거에 적힌 그대로 옮긴다. 계산하거나 환산하거나 추정하지 않는다.
 3. 사실을 말하는 문장 끝에는 그 내용이 나온 근거 번호를 [1]처럼 붙인다. 여러 근거면 [1][2]. 번호 없는 사실 문장은 쓰지 않는다.
 4. 근거가 질문에 답하지 못하면(주제는 비슷하지만 묻는 내용이 없으면) 다른 말 없이 정확히 "근거부족" 한 단어만 출력한다. 근거가 질문의 일부만 답하면 답할 수 있는 부분만 답하고, 나머지는 "공식 문서에서 확인하지 못했어요"라고 쓴다.
@@ -133,7 +134,9 @@ def build_user(question, event_name, sources, confirmed=None, conflicts=None, co
         lines = []
         for c in conflicts:
             lines.append(f"- {c['topic']}: " + " / ".join(f"{v}({src})" for v, src in c["values"]))
-        parts.append("[문서마다 다른 값] 아래 항목은 공식 문서끼리 값이 다르다. 하나를 고르지 말고, 이 항목을 말해야 하면 '문서마다 달라 사무국 확인이 필요하다'고만 써라.\n" + "\n".join(lines))
+        parts.append("[문서마다 다른 값] 아래 항목은 공식 문서끼리 값이 다르다. 어느 값이 맞는지 고르지 마라. 질문이 이 항목을 묻는다면 아래 값들을 "
+                     "하나도 빼지 말고 출처와 함께 모두 적은 뒤 '문서마다 달라 사무국 확인이 필요하다'고 써라(값을 하나만 적으면 안 된다). "
+                     "질문과 상관없는 항목이면 언급하지 마라.\n" + "\n".join(lines))
     parts.append("[근거]\n" + "\n\n".join(f"[{n}] ({label})\n{text}" for n, label, text in sources))
     if confirmed:
         if supplement:
@@ -164,8 +167,13 @@ def call(user, max_tokens=700):
             return None
         _usage["calls"] += 1
     # temperature는 보내지 않는다: Claude 5.5 계열은 이 값을 받으면 400("`temperature` is deprecated for this model")으로 거절한다(2026-11-12 배포본에서 확인).
-    # max_tokens는 넉넉히: 모델이 답 전에 생각하는 데 쓰는 토큰이 여기에 포함될 수 있어, 빠듯하면 답이 잘려 버려진다(답 길이는 프롬프트와 check가 제한한다).
-    body = {"model": model(), "max_tokens": max(max_tokens, 2000), "system": SYSTEM, "messages": [{"role": "user", "content": user}]}
+    # 생각(thinking)은 가장 낮게: 이 일은 주어진 근거를 정리하는 것이라 깊은 추론이 필요 없다. 기본값(adaptive·effort high)으로 두면 생각 토큰이 출력 요금·max_tokens에 들어가
+    #   답 하나에 출력 650토큰쯤 쓰고 길이 상한에 걸려 버려지는 답도 나왔다(2026-11-12 배포본 82회 측정). Sonnet 5.5 이관 안내서의 가장 낮은 설정(between_tools + effort)을 쓴다.
+    #   이 설정을 받지 않는 모델이면(400) 그 뒤로는 빼고 보낸다.
+    body = {"model": model(), "max_tokens": max(max_tokens, 4096), "system": SYSTEM, "messages": [{"role": "user", "content": user}]}
+    if not _usage.get("no_thinking_opts"):
+        body["thinking"] = {"type": "between_tools"}
+        body["output_config"] = {"effort": os.environ.get("LLM_EFFORT", "low")}
     headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
     if _workspace():
         headers["anthropic-workspace-id"] = _workspace()
@@ -182,6 +190,8 @@ def call(user, max_tokens=700):
         with _lock:
             _usage["errors"] += 1
             _usage["last_error"] = f"HTTP {e.code} {detail}".strip()
+            if e.code == 400 and "thinking" in body and re.search(r"thinking|output_config|effort", detail):
+                _usage["no_thinking_opts"] = True        # 이 모델은 생각 설정을 받지 않는다 → 다음 호출부터 빼고 보낸다(이번 질문은 추출형으로)
             if e.code in (401, 403) or (e.code == 400 and "workspace" in detail.lower()):
                 # 키가 거절됐거나(401·403), 워크스페이스에 묶이지 않은 키인데 워크스페이스 ID가 없다(400): 설정을 고치기 전에는 다시 불러도 같다
                 _usage["auth_blocked_until"] = time.time() + AUTH_RETRY_SECONDS
