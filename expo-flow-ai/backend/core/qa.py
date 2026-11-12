@@ -106,6 +106,9 @@ def _direct_cover(question, around, known):
     return (sum(1 for w in cw if has(w)) + sum(1 for g in gs if any(has(t) for t in g))) / (len(cw) + len(gs))
 
 
+_LIST_KINDS = re.compile(r"종류|뭐가 ?있|뭐뭐|어떤 ?것들|무엇이 ?있|어떤 ?게 ?있")
+
+
 def _prefer_key_noun(question, picked, index, event_id):
     """첫 문장이 질문의 가장 드문 핵심 명사(주제어)를 담지 않았는데 같은 조각의 다른 문장은 그 말을 담고 있으면, 그 문장은 조각 안의 다른 이야기다
     → 고른 문장들 가운데 주제어가 든 문장을 맨 앞으로 올린다.
@@ -586,6 +589,8 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     status = "사무국 확인 필요" if related else "근거 있음"
     return {"status": status, "mode": mode, "answer": text, "evidence": evidence, "citations": citations,
             "direct": direct, "intent": intent, "tier": tier,
-            "_ctx": _ctx([c for _, c, _ in picked] + used, seen),
+            # LLM에 줄 근거: 고른 문장의 조각 + 검색 상위 3개. "어떤 종류가 있어요?"처럼 목록을 묻는 말은 상위 5개까지 준다
+            # (상담회 4종을 모두 적은 조각이 4~6위에 있어 LLM이 3종만 답하던 것 — 2026-11-12 문서 대조)
+            "_ctx": _ctx([c for _, c, _ in picked] + used + (hits[3:5] if _LIST_KINDS.search(question) else []), seen),
             "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "retrieval": retrieval, "tier": tier, "sem_rank": sem[0] if sem else None, "sem_cos": sem[1] if sem else None,
                                             "pick_score": round(picked[0][2], 2) if picked else 0}}
