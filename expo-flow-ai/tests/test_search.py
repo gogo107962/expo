@@ -189,7 +189,7 @@ def test_glossary_predicates_and_groups():
     for w in "날씨 주식 드론 비자 도시락 점심 알바생 강아지 택시 유니폼 월급 주가 명찰 랜선 가스통 초대권 거래처 외주 대표님".split():
         assert not g.is_predicate(w), w
     assert g.groups("목에 거는 명찰은 언제 받아요?") == [["출입증"]]
-    assert ["철거"] in g.groups("마지막 날 부스 뜯는 건 몇 시부터 가능해요?")
+    assert ["철거", "철수"] in g.groups("마지막 날 부스 뜯는 건 몇 시부터 가능해요?")      # '철수'도 문서 낱말(철수 택배·철수일)이라 같은 묶음에 넣었다(2026-11-12 문서 대조)
     assert ["정전"] in g.groups("갑자기 전시장 불이 다 꺼지면 어떻게 해요?")
     assert g.groups("출입증은 언제 어디서 받나요?") == []            # 문서 낱말 그대로인 질문은 건드리지 않는다
     from backend.core.text import SYNONYMS

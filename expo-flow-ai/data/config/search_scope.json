@@ -1,6 +1,9 @@
 {
- "note": "기본 검색에서 빼는 문서(Library·문서 목록·원문 열기에는 그대로 남는다). 2026-11-11 Claude 점검: 소싱인마켓 질문 110개에서 한 번도 정답 근거가 되지 않았고 검색 대상의 36%를 차지하던 대용량 문서들. 되돌리려면 해당 줄을 지우고 DB를 다시 만든다(python -m backend.pipeline.build_db && python -m backend.pipeline.build_embeddings). 사람 검토 전.",
- "archive": [
+ "note": "기본 검색에서 빼는 문서(Library·문서 목록·원문 열기에는 그대로 남는다). 2026-11-11 Claude 점검: 소싱인마켓 질문 110개에서 한 번도 정답 근거가 되지 않았고 검색 대상의 36%를 차지하던 대용량 문서들. 되돌리려면 해당 줄을 지우고 DB를 다시 만든다(python -m backend.pipeline.build_db && python -m backend.pipeline.build_embeddings). 사람 검토 전. → 2026-11-12 사용자 결정(질문지 A-archive, \"자료는 다 넣어\"): 7종 모두 기본 검색으로 되돌림. 뺐던 목록과 이유는 was_archived에 남긴다(다시 빼려면 archive로 옮긴다).",
+ "archive": [],
+ "low_priority": ["seoul-mice-esg-guideline", "coex-table-cooperative-firms", "sourcing2026-att-coex-designated-firms-2026", "coex-venue-guide-2025", "sourcing2026-att-result-report-2025", "sourcing2026-att-brochure-2026-en", "hp2026-product-directories"],
+ "_low_priority_note": "검색에는 들어가지만 순위에서 조금 뒤로 미루는 참고 문서(명단·홍보물·지난 회차 보고서). 올해 매뉴얼·FAQ와 점수가 비슷하면 매뉴얼·FAQ가 먼저 나온다. 2026-11-12 Claude — 7종을 되돌린 뒤 평가에서 맞던 답 3개가 밀려나 넣음.",
+ "was_archived": [
   {"doc_id": "seoul-mice-esg-guideline", "reason": "행사 주최자용 ESG 운영 가이드라인(98청크) — 참가기업 준비 질문의 근거가 아니고 '식사·간판' 같은 낱말에 걸려 끼어듦"},
   {"doc_id": "coex-table-cooperative-firms", "reason": "협력업체 명단(업체명·전화) — 협력업체 탭(partners 표 705건)에서 조회. 글 검색에서는 업체 이름이 낱말에 걸림"},
   {"doc_id": "sourcing2026-att-coex-designated-firms-2026", "reason": "지정등록업체 명단(업체명·전화) — 협력업체 탭에서 조회. 표 깨짐·휴대폰 번호가 이 문서에 몰려 있음"},

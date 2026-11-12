@@ -20,6 +20,19 @@ PLATFORM_EVENT = "coex"  # 코엑스 전시장 공통 규정: 모든 코엑스 �
 # 하이브리드 검색(키워드 BM25 + 의미 임베딩): 두 순위를 RRF(1/(K+순위))로 합친다. 임베딩을 못 쓰면 BM25만.
 # 아래 값은 2026-11-11에 평가 6세트(기존 4 + 말 바꾼 질문 2, 답 요구 질문 115개)로 비교해 고른 것 — 표는 docs/EMBEDDING.md
 RRF_K = int(os.environ.get("HYBRID_RRF_K", "60"))
+
+def _low_priority():
+    """data/config/search_scope.json의 low_priority — 검색에는 넣되 순위에서 조금 미루는 참고 문서 ID."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "config", "search_scope.json"), encoding="utf-8") as f:
+            return frozenset(json.load(f).get("low_priority") or [])
+    except (OSError, ValueError):
+        return frozenset()
+
+
+LOW_PRIORITY = _low_priority()
+LOW_PRIORITY_W = float(os.environ.get("LOW_PRIORITY_W", "0.8"))
+LOW_PRIORITY_SEM = float(os.environ.get("LOW_PRIORITY_SEM", "0.02"))
 SEM_WEIGHT = float(os.environ.get("HYBRID_SEM_WEIGHT", "0.7"))     # 의미 순위의 무게(키워드 = 1.0). 1.0 이상이면 기존 질문의 1위 정답이 줄었다
 SEM_POOL = int(os.environ.get("HYBRID_SEM_POOL", "50"))            # 의미 순위는 위에서 이만큼만 본다
 SEM_EVENT_BOOST = float(os.environ.get("HYBRID_SEM_EVENT_BOOST", "0.05"))   # 의미 순위를 매길 때 선택한 행사 문서의 코사인에 더하는 값(공통 규정보다 행사 문서 우선)
@@ -303,6 +316,8 @@ class Index:
             # 사무국이 직접 쓴 공지·승인 FAQ는 매뉴얼보다 최신 안내이므로 우선
             if c["doc_id"].startswith(("notice-", "approved-faq-")):
                 s *= 1.25
+            if c["doc_id"] in LOW_PRIORITY:
+                s *= LOW_PRIORITY_W                          # 참고 문서(명단·홍보물·지난 회차 보고서): 검색에는 들어가되 올해 매뉴얼·FAQ보다 조금 뒤로
             if s > 0:
                 scored.append((s, i))
         scored.sort(reverse=True)
@@ -315,7 +330,7 @@ class Index:
             fused = defaultdict(float)
             for r, (_, i) in enumerate(scored[:200]):
                 fused[i] += 1.0 / (RRF_K + r + 1)
-            sem_rank = sorted(((i, v + (SEM_EVENT_BOOST if event_id and self.chunks[i]["event_id"] == event_id else 0.0)
+            sem_rank = sorted(((i, v + (SEM_EVENT_BOOST if event_id and self.chunks[i]["event_id"] == event_id else 0.0) - (LOW_PRIORITY_SEM if self.chunks[i]["doc_id"] in LOW_PRIORITY else 0.0)
                                 + (0.06 * (hall_w.get(self.chunks[i].get("hall"), 1.0) - 1.0) if self.chunks[i].get("hall") else 0.0)) for i, v in sims.items()),
                               key=lambda x: -x[1])[:SEM_POOL]
             for r, (i, _) in enumerate(sem_rank):
