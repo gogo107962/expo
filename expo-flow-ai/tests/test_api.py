@@ -348,6 +348,11 @@ def test_compound_questions_20261112():
         st, r = call("POST", "/api/ask", {"question": "부스 위치는 누가 정하나요?", "event_id": "sourcing2026"})
         body = [ln for ln in r["answer"].split("\n") if ln.strip() and "확정 답은 아니에요" not in ln and "찾지 못했어요" not in ln]
         assert r["status"] != "확인 필요" and "품목에 따라 부스를 배치" in body[0], r["answer"][:300]
+    # '누가 제출하나요?'도 제출 항목 질문이다 — 규칙의 "○○ 참가기업은 꼭 내야 하는 항목"으로 답한다
+    st, r = call("POST", "/api/ask", {"question": "독립부스 장치공사 신고서는 누가 제출하나요?", "event_id": "sourcing2026"})
+    assert "참가기업" in r["answer"] and "내야 하는 항목" in r["answer"], r["answer"][:300]
+    st, r = call("POST", "/api/ask", {"question": "부스 청소는 누가 해 줘요?", "event_id": "sourcing2026"})      # 제출 항목이 아닌 '누가' 질문은 그대로
+    assert "내야 하는 항목" not in r["answer"], r["answer"][:200]
     # 직접 답 문장에는 질문의 주제어가 있어야 한다: FAQ '인터넷과 전기는 언제부터…'의 인터넷 문장을 전기 질문의 답으로 내지 않는다
     st, r = call("POST", "/api/ask", {"question": "전기는 어떻게 신청해요?", "event_id": "sourcing2026"})
     assert r["status"] != "확인 필요" and "전기" in r["answer"].split("\n")[0] and not r["answer"].startswith("인터넷은 LAN사용"), r["answer"][:200]

@@ -628,6 +628,7 @@ class Service:
 
     # ---- 답 먼저: 규칙(제출 항목 판정)·출처별 값 차이로 만들 수 있는 답은 문서 문장보다 앞에 둔다 ----
     _LIST_Q = re.compile(r"(어떤|무슨|뭐|뭘|무엇).{0,14}(서류|신청서|제출|내야|준비)|(서류|제출 ?항목|신청서)[가-힣 ]{0,10}(뭐|뭘|무엇|어떤(?! ?(언어|말로|양식|형식|파일|방법|식으로))|목록|알려)|필수 ?(서류|제출)|뭘 내")
+    _WHO_SUBMITS = re.compile(r"누가|누구|직접 ?(내|제출)|우리(가|예요)|시공업체(가|예요)")
     _SUBMIT_Q = re.compile(r"신청|제출|마감|기한|내야|필수|납부|등록|언제까지|신고(?!서)|(?<![가-힣])(내요|내나요|내면|내는|낼)")
     _RECEIVE_Q = re.compile(r"받|수령|교부|배포|찾")
     _CONF_GENERIC = {"마감", "기한", "일반", "시간", "여부", "기간", "신청", "제출", "수정", "필수", "등록", "표기", "명칭", "제공"}   # 충돌 주제 이름에서 주제를 가르지 못하는 말
@@ -674,7 +675,9 @@ class Service:
                     if not c2.get("booth"):
                         head += "\n부스 유형을 알려주시면 부스별 필수 항목까지 포함해 다시 정리해 드려요."
                     head += "\n\n※ 실제 제출·승인 여부는 EMS에서 확인하세요(이 서비스는 EMS 제출 상태를 알 수 없습니다)."
-            elif (intent in ("when", "must", "where") and self._SUBMIT_Q.search(question) and not self._RECEIVE_Q.search(question)) or self._bare_keyword(question, event_id):
+            elif ((intent in ("when", "must", "where") or self._WHO_SUBMITS.search(question)) and self._SUBMIT_Q.search(question) and not self._RECEIVE_Q.search(question)) or self._bare_keyword(question, event_id):
+                # '누가 제출하나요?'도 제출 항목 질문이다: 규칙의 "○○ 참가기업은 꼭 내야 하는 항목"이 곧 누가 내는지에 대한 답이다
+                # (2026-11-12 문서 대조: '독립부스 참가사 필수 제출'이 적힌 조각이 검색 상위에 들지 않아 "누가 내는지 확인하지 못했어요"라고 답함)
                 bare = self._bare_keyword(question, event_id)      # '출입증', '잔금?'처럼 낱말만 던진 말: 그 제출 항목의 필수 여부·마감·제출처를 먼저 보여 준다
                 qw = set(word_tokens(question))
                 found, _ = rules.extract_conditions(question, self.db.conditions(event_id))      # 질문에 적힌 부스 유형 등('조립부스 그래픽…')
