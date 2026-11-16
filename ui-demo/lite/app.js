@@ -825,6 +825,10 @@
       + esc(P.categories.slice(0, 6).map(function (c) { return c.category; }).join(' · ')) + ' 등 ' + P.categories.length + '개 업종</p><div class="row"><button class="btn sm" data-lf="partners">업체 목록 보기</button></div></div></div></section>';
     var q = (LIB.pq || '').replace(/\s+/g, '').toLowerCase();
     var L = P.items.filter(function (x) { return (!LIB.pcat || x.category === LIB.pcat) && (!q || (x.company + (x.company_en || '') + (x.phone || '') + (x.homepage || '') + (x.alt || '')).replace(/\s+/g, '').toLowerCase().indexOf(q) >= 0); });
+    /* 2026-11-16: 업종 순서는 그대로 두고, 같은 업종 안에서는 회사명 가나다순((주)·㈜·주식회사 같은 머리말은 빼고 비교) */
+    var pkey = function (x) { return String(x.company || '').replace(/\(주\)|㈜|주식회사|\(유\)|\(사\)|\(재\)/g, '').replace(/^[\s·\-]+/, '').trim(); };
+    var pord = {}; P.categories.forEach(function (c, i) { pord[c.category] = i; });
+    L = L.slice().sort(function (a, b) { var d = (pord[a.category] || 0) - (pord[b.category] || 0); return d || pkey(a).localeCompare(pkey(b), 'ko'); });
     var CAP = 90, cut = !LIB.pcat && !q && L.length > CAP;
     var h = '<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:15px">' + head + '</h2>'
       + '<div class="row" style="gap:8px"><div class="composer" style="flex:1;min-width:220px"><input id="part-q" type="search" placeholder="회사명·전화 검색 (예: 전기, 02-743)" value="' + esc(LIB.pq || '') + '" style="font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-sm);width:100%;background:var(--surface);color:var(--text)"></div></div>'
@@ -865,7 +869,7 @@
     var recs = srvOn ? libRecs() : [];
     var h = '<div class="page-h lib-head"><div><h1>Library</h1><p>AI 답변의 근거가 되는 공식 자료예요. 카드를 누르면 요약·본문·원문을 볼 수 있어요.</p></div></div>';
     h += '<div class="lib-top"><div class="utabs lib-tabs" role="tablist" aria-label="출처">'
-      + [['event', ex().short, '주최사 매뉴얼·공지·FAQ'], ['coex', '코엑스 규정·안내', '이용안내서·시설 규정·도면·연락처'], ['all', '전체', '두 출처 모두']].map(function (s) { return '<button role="tab" data-lsrc="' + s[0] + '" aria-selected="' + (libSrc === s[0]) + '" class="' + (libSrc === s[0] ? 'on' : '') + '" title="' + s[2] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>'
+      + /* 2026-11-16: 탭 순서 전체 → 코엑스 규정·안내 → 행사 */ [['all', '전체', '두 출처 모두'], ['coex', '코엑스 규정·안내', '이용안내서·시설 규정·도면·연락처'], ['event', ex().short, '주최사 매뉴얼·공지·FAQ']].map(function (s) { return '<button role="tab" data-lsrc="' + s[0] + '" aria-selected="' + (libSrc === s[0]) + '" class="' + (libSrc === s[0] ? 'on' : '') + '" title="' + s[2] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>'
       + '<div class="filters lib-kinds">' + tabs.map(function (t) { return '<button data-lf="' + t[0] + '" class="' + (libFilter === t[0] ? 'on' : '') + '">' + t[1] + '<em class="tnum">' + t[2] + '</em></button>'; }).join('') + '</div>'
       + (recs.length ? '<div class="lib-quick"><span class="lib-quick-l">' + ic('spark', ' width="14" height="14"') + '자주 쓰는 자료</span>' + recs.map(function (d) { return '<button class="lib-qcard" data-srvdoc="' + esc(d.doc_id) + '"><span>' + esc(d.title.replace(/\s*\(Sourcing in Market 2026\)/, '')) + '</span>' + ic('chev', ' width="13" height="13"') + '</button>'; }).join('') + '</div>' : '')
       + '</div>';

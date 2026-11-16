@@ -537,6 +537,27 @@ class Build:
         for d in self.rows["documents"]:
             if d["doc_id"] in self.layout_fixed_docs and tag not in (d.get("validation_status") or ""):
                 d["validation_status"] = (d.get("validation_status") or "") + tag
+        # 2026-11-16: 글자 인식(OCR)이 깨진 쪽을 원본 쪽 그림을 보고 다시 옮긴 화면용 글(page_retranscriptions.json).
+        # ★ 'OCR 전사 · 검토 전(검색 제외)' 청크에만 쓴다 → 검색·답변에는 영향이 없다. content는 그대로 둔다.
+        self.retranscribed_docs = set()
+        path2 = os.path.join(DATA, "sources", "corrections", "page_retranscriptions.json")
+        if os.path.exists(path2):
+            for f in J(self.src(path2)).get("pages", []):
+                did = f["doc_id"]
+                cid = f"{did}#{int(f['chunk']):03d}"
+                c = by_id.get(cid)
+                if not c:
+                    self.layout_fix_log.append((cid, "실패", "청크 없음(다시 옮김)")); continue
+                if not str(c.get("review_status") or "").startswith("OCR 전사"):
+                    self.layout_fix_log.append((cid, "실패", "OCR 전사 청크가 아님(다시 옮김은 OCR 쪽에만)")); continue
+                head = f"[{f['page']}쪽{' 계속' if f.get('cont') else ''} · 원본 쪽 그림을 보고 다시 옮김 · 사람 검수 전]"
+                c["display"] = head + "\n" + f["text"].strip()
+                self.retranscribed_docs.add(did)
+                self.layout_fix_log.append((cid, "적용", ""))
+        tag2 = " · 깨진 쪽 다시 옮김(화면용 글 · 원본 쪽 그림 기준 · 사람 검수 전)"
+        for d in self.rows["documents"]:
+            if d["doc_id"] in self.retranscribed_docs and tag2 not in (d.get("validation_status") or ""):
+                d["validation_status"] = (d.get("validation_status") or "") + tag2
 
     # ------------------------------------------------------------ 4. data/raw (쪽 단위 json)
     def load_raw(self):

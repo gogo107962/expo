@@ -44,7 +44,7 @@
 | 10 | 개인정보: 담당자(성명+직책) 줄의 이름·휴대폰·개인 이메일 가림 | 통과 | 가린 줄 31(이름 31 · 휴대폰 3 · 이메일 28), 게시글 휴대폰 0개 청크. 사람 이름 없이 회사 전화 칸에 실린 휴대폰 번호 67개 청크는 그대로 둠(공식 협력업체 명부·매뉴얼 협력업체 표 — 팀 결정 필요) |
 | 11 | 홈페이지 1차·2차 수집본 숫자·날짜 일치 | 경고 | 2/11쪽에서 한쪽에만 있는 수치 발견 → build_report '홈페이지 수집본 비교' 참고 |
 | 12 | 깨진 표 교정이 원문에 그대로 적용됨(숫자 보존) | 통과 | 11개 문서 적용 sourcing2026-att-goodplan-furniture-rental 1쪽 쪽 단위 · 겹쳐 찍힌 숫자 8개 제거; sourcing2026-att-goodplan-furniture-rental 2쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 3쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 4쪽 쪽 단위; sourcing2026-att-goodplan-furniture-rental 5쪽 쪽 단위 · 그림 글자 전사 포함; sourcing2026-att-booth-manual-pixel-2026 1쪽~3쪽 쪽 단위; sourcing2026-web-sub-03 4곳 · 본문 청크 2→2; sourcing2026-web-sub-07 1곳 · 본문 청크 1→2; sourcing2026-web-sub-15 1곳 · 본문 청크 1→1; sourcing2026-web-sub-16 1곳 · 본문 청크 1→1; sourcing2026-manual-32 1곳 · 본문 청크 1→1; sourcing2026-manual-20 1곳 · 본문 청크 2→2; coex-web-parking-information 1곳 · 본문 청크 1→2; coex-web-online-work-report 1곳 · 본문 청크 1→2; sourcing2026-web-sub-01 1곳 · 본문 청크 2→3 |
-| 15 | 흩어진 줄 정리가 청크에 그대로 적용됨(숫자 보존) | 통과 | 89곳 · 20개 문서 |
+| 15 | 흩어진 줄 정리가 청크에 그대로 적용됨(숫자 보존) | 통과 | 123곳 · 21개 문서 |
 
 ## 홈페이지 수집본 비교 (1차 2026-10 vs 2차 2026-11-03)
 
@@ -64,4 +64,4 @@
 | sub-15 | sourcing2026-web-sub-15 | hp2026-sub-15 | 0.878 | - | - |
 | sub-16 | sourcing2026-web-sub-16 | hp2026-sub-16 | 0.805 | - | - |
 
-원본 파일 104개 sha256 기록(build_sources).
+원본 파일 105개 sha256 기록(build_sources).
