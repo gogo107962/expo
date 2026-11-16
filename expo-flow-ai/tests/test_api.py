@@ -756,6 +756,12 @@ def test_item_and_conflict_matching_needs_topic_word():
     assert "온라인 디렉토리(e-소싱)" in r["answer"], r["answer"][:300]
     st, r = call("POST", "/api/ask", {"question": "출입증 신청 마감이 언제예요?", "event_id": "sourcing2026"})
     assert "출입증 신청" in r["answer"] and "10.23" in r["answer"] and "10.31" in r["answer"], r["answer"][:300]
+    assert "11월 10일" not in r["answer"], r["answer"][-200:]      # 참고 글의 '(2026-11-10 대조)'는 마감이 아니다 — '이미 지난 날짜'로 세지 않는다
+    # 수집한 사람이 붙인 해설은 LLM에 주는 근거에서 뺀다(공식 문서 내용이 아니다)
+    from backend.core import qa
+    t = qa.strip_collector_notes("| 10 | 압축공기 | 150,000 | 개소 | - 버튼: [제출] - (참고) 24시간 전기는 대체 품목으로 보임 (화면 구조 기준 추론) - (정정) 단위 표기가 없음")
+    assert t == "| 10 | 압축공기 | 150,000 | 개소 | - 버튼: [제출]", t
+    assert qa.strip_collector_notes("전시 종료 30분 후 차단 - 수량(- +) 입력 - 다음 항목") == "전시 종료 30분 후 차단 - 수량(- +) 입력 - 다음 항목"
 
 
 def test_todo():
