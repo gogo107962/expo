@@ -1222,7 +1222,7 @@
   }
   function threadHtml() {
     var chat = activeChat();
-    if (!chat) return '<div class="msg-a"><div class="ans"><p>안녕하세요. 전시 준비 중 궁금한 점을 물어보세요. <b>이 전시회 매뉴얼</b>과 <b>COEX 시설·규정 데이터</b>를 근거로 답하고, 근거가 부족하거나 자료끼리 다르면 확정하지 않고 알려드려요.</p></div><div class="follow">' + ((window.EXPO_API && EXPO_API.on) ? ['출입증은 언제 어디서 받아요?', '철거는 몇 시부터 해요?', '전기는 얼마예요?', '타카 써도 돼요?', '독립부스는 뭘 내야 해요?'] /* [SERVER] 서버가 있으면 소싱인마켓 2026 질문(2026-11-16) */ : ['커피머신 급배수 신청', '도면 반려 사유 고치려면?', 'Hall A 분할 사용 가능해?', '주차', 'Hall C 천장 배너 하중 얼마까지야?']).map(function (q) { return '<button data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><div class="follow navchips"><span class="muted" style="font-size:12px;align-self:center">바로 가기</span>' + (S.role === 'exhibitor' ? ['대시보드 열기', '세부 일정표 열기', 'AI 사전 점검 열기', 'Library 열기'] : ['대시보드 열기', 'Library 열기']).map(function (q) { return '<button data-q="' + q + '">' + ic('chev', ' width="12" height="12" style="transform:rotate(-90deg)"') + q.replace(' 열기', '') + '</button>'; }).join('') + '</div></div>';
+    if (!chat) return '<div class="msg-a"><div class="ans"><p>안녕하세요. 전시 준비 중 궁금한 점을 물어보세요. <b>이 전시회 매뉴얼</b>과 <b>COEX 시설·규정 데이터</b>를 근거로 답하고, 근거가 부족하거나 자료끼리 다르면 확정하지 않고 알려드려요.</p></div><div class="follow">' + ((window.EXPO_API && EXPO_API.on) ? suggestFor().slice(0, 5) /* [SERVER] 서버가 있으면 역할별 소싱인마켓 2026 질문(2026-11-16) */ : ['커피머신 급배수 신청', '도면 반려 사유 고치려면?', 'Hall A 분할 사용 가능해?', '주차', 'Hall C 천장 배너 하중 얼마까지야?']).map(function (q) { return '<button data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><div class="follow navchips"><span class="muted" style="font-size:12px;align-self:center">바로 가기</span>' + (S.role === 'exhibitor' ? ['대시보드 열기', '세부 일정표 열기', 'AI 사전 점검 열기', 'Library 열기'] : ['대시보드 열기', 'Library 열기']).map(function (q) { return '<button data-q="' + q + '">' + ic('chev', ' width="12" height="12" style="transform:rotate(-90deg)"') + q.replace(' 열기', '') + '</button>'; }).join('') + '</div></div>';
     var h = '';
     chat.msgs.forEach(function (m, i) { h += m.r === 'u' ? '<div class="msg-u">' + esc(m.t) + '</div>' : ansHtml(m.res, i); });
     if (chat.pending) h += '<div class="msg-a"><span class="steps">' + ic('spark') + '근거 문서를 찾는 중</span><span class="typing"><i></i><i></i><i></i></span></div>';
@@ -1287,11 +1287,20 @@
   }
   /* [SERVER] 2026-11-16: 입력란 위에 늘 보이는 '자주 묻는 질문' — 서버가 있을 때만. 실제 사용 기록에서 뽑은 것이 아니라, 참가기업이 물을 법한 주제(일정·서류·비용·규정·주차) 가운데
      배포본에서 답을 문서와 대조해 둔 질문(docs/QUESTION_LIST_20261116.md)에서 골랐다. 사용 기록이 쌓이면 /api/ask_log 통계로 바꾼다. */
-  var SUGGEST_SRV = ['전시회 언제 어디서 열려요?', '출입증은 언제 어디서 받아요?', '독립부스는 뭘 내야 해요?', '전기는 얼마예요?', '잔금은 언제까지 내요?', '철거는 몇 시부터 해요?', '타카 써도 돼요?',
-    '화물차량 주차 할인은 어떻게 받나요?', '부스에서 공유기를 써도 되나요?', '참가비 낸 거 세금계산서는 언제 끊어 줘요?'];
+  /* 2026-11-16(2차): 역할마다 다른 질문 — 참가사(내 부스 준비), 주최사(참가사 문의 응대 · 문서마다 다른 값 확인), 운영사(코엑스 시설·시공·안전 규정).
+     모두 작업 환경 서버에서 보류 없이 답하는 것을 확인한 질문이다. 맨 앞 5개는 챗봇 첫 화면의 추천 질문으로도 쓴다. */
+  var SUGGEST_SRV = {
+    exhibitor: ['출입증은 언제 어디서 받아요?', '독립부스는 뭘 내야 해요?', '전기는 얼마예요?', '철거는 몇 시부터 해요?', '타카 써도 돼요?',
+      '잔금은 언제까지 내요?', '랜선 하나 깔면 얼마예요?', '화물차량 주차 할인은 어떻게 받나요?', '부스에서 공유기를 써도 되나요?', '참가비 낸 거 세금계산서는 언제 끊어 줘요?'],
+    organizer: ['일반 참가신청 마감일은 언제인가요?', '부대시설 사용 신청서는 필수인가요?', '조립부스 높이는 얼마인가요?', '철거는 몇 시부터 해요?', '참관객 명단(DB)을 받을 수 있나요?',
+      '계약금은 언제까지 내요?', '관람객 사전등록 기간은 언제인가요?', '현장 입장료는 얼마인가요?', '소싱피칭 신청 기간이 언제예요?', '위험물을 반입하려면 어떻게 하나요?'],
+    operator: ['급배수 공사는 아무 업체나 해도 되나요?', '준비 기간에 20시 이후 야간작업을 하려면 어떻게 하나요?', '전시장 안에서 톱질이나 용접해도 돼요?', '전시장 바닥 하중은 얼마인가요?', '전시장에서 화재가 나면 어디로 신고하나요?',
+      '복층 부스 구조계산서는 언제까지 제출하나요?', '부스 최대 높이는 얼마인가요?', '전시장 화물출입구 규격은 얼마인가요?', '천장에 배너를 달아도 되나요?', '비상 시 코엑스 안전상황실 전화번호는?']
+  };
+  function suggestFor() { return SUGGEST_SRV[S.role] || SUGGEST_SRV.exhibitor; }
   function suggestHtml() {
     if (!(window.EXPO_API && EXPO_API.on)) return '';
-    return '<div class="sugg" role="group" aria-label="자주 묻는 질문"><span class="muted">자주 묻는 질문</span>' + SUGGEST_SRV.map(function (q) { return '<button data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+    return '<div class="sugg" role="group" aria-label="자주 묻는 질문"><span class="muted">자주 묻는 질문</span>' + suggestFor().map(function (q) { return '<button data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
   }
   function viewAssistant() {
     return '<div class="asst"><aside class="asst-list"><button class="btn primary" data-act="newchat" style="justify-content:center">+ 새 대화</button><div id="conv-list">' + convList() + '</div></aside>'
