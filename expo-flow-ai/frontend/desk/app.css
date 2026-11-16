@@ -792,3 +792,26 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .zm-ctl button:disabled{opacity:.35;cursor:default}
 .zm-ctl button:focus-visible{outline:2px solid var(--accent,#5b4df0);outline-offset:1px}
 .zm-lab{min-width:42px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-2,#5d6676)}
+
+/* ── 2026-11-16 주최사 화면 정리: 요약 줄 간격 맞춤 · 펼쳐 둔 필터 · 참가사 카드 · 서류 카드/표 전환 ── */
+.kstrip.even{display:grid;grid-template-columns:repeat(var(--ks-n,4),minmax(0,1fr));gap:0;padding:12px 0}
+.kstrip.even .ks{align-items:center;text-align:center;padding:2px 8px}
+.kstrip.even .ks-l{justify-content:center}
+.frows{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:10px 14px}
+.frow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}
+.frow-l{font-size:12.5px;font-weight:600;color:var(--text-2)}
+.frow .filters button{display:inline-flex;align-items:center;gap:5px}
+.modal.exd-modal .exd-card{gap:14px;padding:20px 22px}
+.view-seg{display:inline-grid;grid-template-columns:auto auto}
+.view-seg button{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;white-space:nowrap}
+.rv-cards{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.rv-card .card-b{display:flex;flex-direction:column;gap:8px;height:100%}
+.rv-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rv-top .t-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-title{font-size:14px;font-weight:600;line-height:1.4}
+.rv-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--text-3)}
+.rv-reason{font-size:12.5px;color:var(--bad)}
+.rv-flag{align-self:flex-start}
+.rv-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.rv-src{min-width:0;font-size:12px}
+@media (max-width:640px){.kstrip.even{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}.kstrip.even .ks{border-right:0}.frow{grid-template-columns:minmax(0,1fr);gap:4px}}
