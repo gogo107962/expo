@@ -24,9 +24,10 @@
     post: function (p, body) { return (window.EXPO_FETCH || fetch)(API.base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },
     _res: function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.detail = j.detail; e.status = r.status; throw e; } return j; }); },
 
-    ask: function (q, conditions) {
+    /* prev = 같은 대화의 바로 앞 질문(서버가 이해한 문장). 주면 "그럼 독립부스는요?" 같은 이어 묻는 질문을 서버가 앞 질문과 합쳐 이해한다 */
+    ask: function (q, conditions, prev) {
       var cond = {}; Object.keys(conditions || {}).forEach(function (k) { if (conditions[k] != null && conditions[k] !== '') cond[k] = conditions[k]; });
-      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null });
+      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null, today: (window.DEMO || {}).today || null, prev: prev || null });
     },
     condLabel: function (a) { var v = a.value === true ? '예' : a.value === false ? '아니오' : a.value; return a.label + ' ' + v + (a.key === 'power_kw' ? 'kW' : ''); },
     judge: function (conditions, today) { return API.post('/api/judge', { event_id: API.event, conditions: conditions || {}, today: today || null }); },
@@ -59,15 +60,25 @@
         return { srv: { chunk_id: c.chunk_id, doc_id: c.doc_id, title: c.title, page: c.page, loc: c.loc, url: c.source_url, heading: c.heading_path,
                         quote: (u.length ? u[0].t : (c.quote || c.text || '')).replace(/ \| /g, ' · ').slice(0, 300), review: c.review_status, human: c.human_transcribed, used: u.slice(0, 4) } };
       });
-      var steps = [['이 행사 공식 자료와 코엑스 규정을 검색했어요', '근거 ' + cites.length + '건 · ' + (r.elapsed_ms || 0) + 'ms']];
+      /* 답을 보류한 경우: 서버가 뜻이 가까운 문서(near — 임베딩 검색일 때만)를 주면 근거가 아니라 '참고로 볼 문서'로만 보여준다 */
+      var near = (r.status !== '근거 있음' && r.status !== '사무국 확인 필요' && !cites.length) ? (r.near || []).slice(0, 3) : [];
+      if (near.length) cites = near.map(function (c) {
+        return { srv: { chunk_id: c.chunk_id, doc_id: c.doc_id, title: c.title, page: c.page, loc: c.loc, url: c.source_url, heading: c.heading_path,
+                        quote: (c.quote || '').replace(/ \| /g, ' · ').slice(0, 300), review: c.review_status, human: c.human_transcribed, used: [] } };
+      });
+      var steps = [['이 행사 공식 자료와 코엑스 규정을 검색했어요', (near.length ? '가까운 문서 ' : '근거 ') + cites.length + '건 · ' + (r.elapsed_ms || 0) + 'ms']];
       var hold = null, holdKind = null;
       if (r.status === '사무국 확인 필요') { hold = '공식 문서마다 값이 달라 확정하지 않았어요. 출처별 값을 보고 사무국에 확인하세요.'; holdKind = 'conflict'; steps.push(['등록된 출처별 값 차이를 붙였어요', (r.conflicts || []).length + '건']); }
+      else if (r.mode === 'chat') { steps = null; }   /* 인사·사용법 안내: 검색하지 않았으므로 진행 단계·보류 표시 없이 말만 */
       else if (r.status !== '근거 있음') { hold = (r.answer || '').split('\n')[0]; holdKind = 'none'; steps.push(['답을 확정하지 않았어요', r.question_id ? '사무국 질문함 #' + r.question_id + '에 전달' : '보류']); }
       var answerText = r.answer || '';
       if (holdKind === 'none') answerText = answerText.split('\n').slice(1).join('\n').trim() || '행사별 규정이면 주최사 사무국에, 시설·현장 문의는 코엑스 홀매니저실에 확인해 주세요. 이 질문은 사무국 질문함에 전달됐어요.';
       /* 답 먼저: 첫 덩어리(직접 답)는 크게, '함께 확인할 내용'은 작게, '문서에서 찾은 관련 내용'은 접어서. [n]은 아래 근거 카드 번호 */
       var headConflict = r.direct_kind === 'conflict' || /문서마다 다르게/.test((answerText.split('\n\n')[0] || ''));
-      var html = '', first = true;
+      /* 이어 묻는 질문을 앞 질문과 합쳐 이해했으면 그 문장을 답 위에 작게 보여준다(어떻게 이해했는지 숨기지 않는다) */
+      var html = r.interpreted ? '<p class="muted" style="font-size:12.5px">' + (r.interpreted === '사무국 연락처 알려줘' ? '' : '앞 질문에 이어서 ') + '「' + API.esc(r.interpreted) + '」(으)로 이해했어요.</p>' : '', first = true;
+      /* 오타를 고쳐서 찾았으면 무엇을 무엇으로 고쳤는지 보여준다 */
+      if (r.corrected && r.corrected.length) html += '<p class="muted" style="font-size:12.5px">' + r.corrected.map(function (c) { return '‘' + API.esc(c.from) + '’을(를) ‘' + API.esc(c.to) + '’(으)로'; }).join(', ') + ' 고쳐서 찾았어요.</p>';
       function lines2html(ls) {
         var out = '', li = [];
         function flush() { if (li.length) { out += '<ul>' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; li = []; } }
@@ -75,6 +86,7 @@
           var t = API.esc(ln.replace(/ \| /g, ' · '));
           if (/^[•\-] /.test(ln)) li.push(t.replace(/^[•\-] /, ''));
           else if (/^※/.test(ln)) { flush(); out += '<p class="muted" style="font-size:12.5px">' + t + '</p>'; }
+          else if (/^[①②③] /.test(ln)) { flush(); out += '<p class="ans-part-q">' + t + '</p>'; }   /* 한 번에 여러 가지를 물은 말: 물음 조각마다 소제목 */
           else { flush(); out += '<p>' + t + '</p>'; }
         });
         flush(); return out;
@@ -86,10 +98,13 @@
         if (ls[0] === '덧붙임') { html += '<div class="ans-more"><div class="ans-more-h">덧붙임 <span class="tag">AI 정리</span></div>' + lines2html(ls.slice(1)) + '</div>'; return; }
         if (ls[0] === '함께 확인할 내용') { html += '<div class="ans-more"><div class="ans-more-h">함께 확인할 내용</div>' + lines2html(ls.slice(1)) + '</div>'; return; }
         if (ls[0] === '문서에서 찾은 관련 내용') { html += '<details class="ans-more"><summary class="ans-more-h">문서에서 찾은 관련 내용 ' + (ls.length - 1) + '건</summary>' + lines2html(ls.slice(1)) + '</details>'; return; }
-        if (first && holdKind !== 'none') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }
+        /* 구어체 질문 구제(서버 direct_kind = related): 답이라고 확정하지 않은 '관련 문서 내용' — 안내문은 작게, 내용은 목록으로 */
+        if (first && r.direct_kind === 'related') { html += '<p class="muted" style="font-size:12.5px">' + API.esc(ls[0]) + '</p><div class="ans-more"><div class="ans-more-h">관련 문서 내용 <span class="tag n">답 확정 아님</span></div>' + lines2html(ls.slice(1)) + '</div>'; first = false; return; }
+        if (first && holdKind !== 'none' && r.mode !== 'chat' && r.direct_kind !== 'multi') { html += '<div class="ans-direct">' + lines2html(ls) + '</div>'; first = false; return; }
         html += lines2html(ls); first = false;
       });
       if (!html) html = '<p></p>';
+      if (near.length) html += '<div class="ans-more"><div class="ans-more-h">참고로 볼 만한 문서 <span class="tag">답은 아니에요</span></div><p class="muted" style="font-size:12.5px">질문과 가장 가까운 공식 문서 ' + near.length + '건이에요. 여기에 답이 있다고 확인한 것은 아니니, 아래 카드를 눌러 직접 읽어 보세요.</p></div>';
       var holdAfter = holdKind === 'conflict' && !headConflict;   /* 답은 나왔고, 인용 문서에 '문서마다 다른 값'이 섞여 있는 경우 → 안내는 답 아래에 */
       if (holdAfter) hold = '이 답과 관련된 항목 중 공식 문서마다 값이 다른 것이 있어요. 아래 표를 보고 사무국에 확인하세요.';
       if (r.conflicts && r.conflicts.length) {
@@ -107,8 +122,8 @@
         }).join('') + '</tbody></table></div>';
       }
       var applied = (r.applied_conditions || []).map(API.condLabel);
-      var follow = holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', 'Library 열기'];
-      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, srv: true, applied: applied };
+      var follow = r.mode === 'chat' ? (r.suggestions || []) : holdKind === 'none' ? ['AI 사전 점검 열기'] : ['AI 사전 점검 열기', 'Library 열기'];   /* 안내 답에는 예시 질문을 버튼으로 */
+      return { steps: steps, hold: hold, holdKind: holdKind, holdAfter: holdAfter, html: html, cites: cites, follow: follow, log_id: r.log_id, status: r.status, mode: r.mode, kind: r.direct_kind, interpreted: r.interpreted || null, srv: true, applied: applied, tone: !!r.style, reason: (r.debug || {}).reason || null };
     },
 
     /* 서버 점검 결과(items) → 데모 할 일 형식. 마감이 충돌이면 due를 비우고 badge로 표시한다(날짜를 고르지 않는다). */
