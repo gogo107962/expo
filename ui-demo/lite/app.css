@@ -954,3 +954,11 @@ html.embed .asst{height:100vh;min-height:0}
 .conv-del-yes{border:0;background:var(--danger,#D92D20);color:#fff;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;flex:none}
 .conv-cf{display:flex;gap:4px;align-items:center}
 .conv-row.del .conv{flex:1;min-width:0;padding:8px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2026-11-16 인터뷰 Q7: /desk/ 우하단 작은 AI 창(/lite/?embed=1&mini=1) */
+html.embed-mini .asst{grid-template-columns:minmax(0,1fr);height:100vh}
+html.embed-mini .asst-list,html.embed-mini .ctx{display:none!important}
+html.embed-mini .asst-main{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+html.embed-mini .mini-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+html.embed-mini .thread{padding:14px 12px}
+html.embed-mini .asst-input{padding:8px 10px 10px}
+html.embed-mini .sugg{display:none}
