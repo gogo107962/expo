@@ -1037,3 +1037,9 @@ html.embed-mini .sugg{display:none}
 /* 2026-11-16: 목록에서 상태 표시(검수 전·확인됨)를 뺌 → 칸 하나 줄임 */
 .lrow{grid-template-columns:52px minmax(0,1fr) 130px 120px 62px}
 @media (max-width:900px){.lrow{grid-template-columns:44px minmax(0,1fr) 62px}}
+/* [리스트별 보기: 협력업체·연락처 줄] 2026-11-16 */
+.lrow-c{grid-template-columns:52px minmax(0,1fr) 130px minmax(0,320px) 150px;cursor:default}
+.lrow-c:hover{background:transparent}
+.lrow-v{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow-b{display:inline-flex;gap:6px;justify-content:flex-end;min-width:62px}
+@media (max-width:900px){.lrow-c{grid-template-columns:44px minmax(0,1fr) auto}.lrow-c .lrow-v{display:none}}
