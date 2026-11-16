@@ -228,6 +228,46 @@
     return h;
   }
 
+  /* ---------- [SERVER] AI 어시스턴트·Library = 서버 연결판 화면 그대로 (2026-11-16) ----------
+     서버(/api/health)가 있으면 이 두 화면은 바뀌기 전 서버 연결판(frontend/lite, 주소 /lite/)의 화면을 그대로 끼워 보여 준다.
+     답·자료는 모두 서버(expo.db · /api/ask · /api/library)에서 온다. 우하단 AI 버튼과 화면 곳곳의 질문 버튼도 이 챗봇으로 간다.
+     서버가 없으면(파일로 열기 · GitHub Pages) 아래 데모 화면이 그대로 동작한다. 끼워 넣는 쪽 코드는 lite/app.js 의 [EMBED]. */
+  var EMB = { on: false, frame: null, ready: false, queue: [], role: null, cur: null };
+  var EMB_ROUTES = { assistant: 1, library: 1 };
+  function embPost(m) {
+    if (!EMB.frame || !EMB.ready) { EMB.queue.push(m); return; }
+    try { EMB.frame.contentWindow.postMessage(m, location.origin); } catch (e) {}
+  }
+  function embHost() { var h = $('#embed-host'); if (!h) { h = document.createElement('div'); h.id = 'embed-host'; h.className = 'embed-host'; h.hidden = true; $('#main').appendChild(h); } return h; }
+  function embFit() { var h = $('#embed-host'); if (!h || h.hidden) return; window.scrollTo(0, 0); h.style.height = Math.max(360, window.innerHeight - h.getBoundingClientRect().top) + 'px'; }
+  function embSync(cur) {
+    var h = embHost(), show = EMB.on && !!EMB_ROUTES[cur];
+    $('#content').style.display = show ? 'none' : '';
+    h.hidden = !show;
+    if (!show) return false;
+    var theme = S.theme === 'dark' ? 'dark' : 'light';
+    if (!EMB.frame || EMB.role !== S.role) {          // 처음이거나 역할이 바뀌면 새로 연다
+      h.innerHTML = ''; EMB.ready = false; EMB.role = S.role; EMB.cur = cur;
+      var f = document.createElement('iframe');
+      f.title = 'AI 어시스턴트 · Library (서버 연결)';
+      f.src = '../lite/?embed=1&role=' + encodeURIComponent(S.role) + '&theme=' + theme + '#' + cur;
+      h.appendChild(f); EMB.frame = f;
+    } else {
+      if (EMB.cur !== cur) { EMB.cur = cur; embPost({ type: 'expo-desk-route', route: cur }); }
+      embPost({ type: 'expo-desk-theme', theme: theme });
+    }
+    embFit();
+    return true;
+  }
+  window.addEventListener('resize', embFit);
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== location.origin || !EMB.frame || ev.source !== EMB.frame.contentWindow) return;
+    var d = ev.data || {};
+    if (d.type !== 'expo-lite-route') return;
+    if (!EMB.ready) { EMB.ready = true; var q = EMB.queue; EMB.queue = []; q.forEach(embPost); }
+    if (EMB_ROUTES[d.route] && d.route !== EMB.cur) { EMB.cur = d.route; if (S.role && route() !== d.route) location.hash = d.route; }   // 안쪽에서 화면을 옮기면(예: Library → AI 어시스턴트) 바깥 메뉴도 따라간다
+  });
+
   var lastRoute = null;
   function render() {
     applyTheme(); closePop();
@@ -244,13 +284,15 @@
     var c = $('#content');
     c.className = 'content';
     $('#main').dataset.route = cur;
-    c.innerHTML = VIEWS[cur]();
-    injectHelp(cur, c);
+    var emb = EMB.on && !!EMB_ROUTES[cur];            /* [SERVER] 서버 연결판 화면을 끼워 넣는 화면 */
+    c.innerHTML = emb ? '' : VIEWS[cur]();
+    embSync(cur);
+    if (!emb) injectHelp(cur, c);
     if (changed) c.classList.add('enter');
     paintBell();
     if (cur === 'assistant') { c.style.padding = '0'; c.style.maxWidth = 'none'; } else { c.style.padding = ''; c.style.maxWidth = ''; }
     mapRedraw = null;
-    if (AFTER[cur]) AFTER[cur]();
+    if (!emb && AFTER[cur]) AFTER[cur]();
     renderFab(cur);
     document.title = R[cur].t + ' · EXPO DESK';
     window.scrollTo(0, 0);
@@ -727,6 +769,7 @@
     q = (q || '').trim(); if (!q) return;
     var nav = NAV_FOLLOW[q];
     if (nav) { if (nav === 'toast') { toast('데모에서는 양식 파일 연결 대신 안내만 보여줘요.'); return; } var p = nav.split(':'); if (p[0] === 'mail') p[0] = S.role === 'operator' ? 'op-mail' : 'org-mail'; if (p[0] === 'halls') hallSel = p[1]; if (p[0] === 'library') libFilter = p[1]; miniOpen = false; go(p[0]); return; }
+    if (EMB.on) { miniOpen = false; embPost({ type: 'expo-desk-ask', q: q }); if (route() !== 'assistant') go('assistant'); return; }   /* [SERVER] 질문은 서버 챗봇(끼워 넣은 화면)으로 보낸다 */
     var chat = activeChat();
     if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [] }; S.chats.unshift(chat); S.active = chat.id; }
     chat.msgs.push({ r: 'u', t: q }); chat.pending = true; save();
@@ -1424,7 +1467,7 @@
     var a = ds.act;
     if (!a) return;
     if (a === 'close') closeDrawer();
-    else if (a === 'mini') { miniOpen = !miniOpen; renderFab(route()); }
+    else if (a === 'mini') { if (EMB.on) { miniOpen = false; go('assistant'); } else { miniOpen = !miniOpen; renderFab(route()); } }   /* [SERVER] 서버가 있으면 우하단 버튼은 서버 챗봇 화면을 연다 */
     else if (a === 'nudge-x') { S.nudgeOff[route()] = true; save(); renderFab(route()); }
     else if (a === 'noti') openPop(t, notiHtml(), 'noti-pop');
     else if (a === 'notiall') { notis().forEach(function (n) { S.notiRead[n.id] = true; }); save(); refreshPop(notiHtml()); paintBell(); }
@@ -1434,7 +1477,7 @@
     else if (a === 'exnudge') { var cs2 = Object.keys(exSel).filter(function (k) { return exSel[k]; }); logPush('선택 독려 · ' + cs2.join(', ')); exSel = {}; save(); soft(); toast(cs2.length + '곳에 서류 제출 독려 알림을 보냈어요. (데모)'); }
     else if (a === 'newchat') { S.active = null; save(); paintThreads(); }
     else if (a === 'menu') { $('#side').classList.toggle('open'); }
-    else if (a === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); if (mapRedraw) mapRedraw(); }
+    else if (a === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); if (mapRedraw) mapRedraw(); if (EMB.frame) embPost({ type: 'expo-desk-theme', theme: S.theme === 'dark' ? 'dark' : 'light' }); }   /* [SERVER] 끼워 넣은 화면도 같은 테마로 */
     else if (a === 'logout') { S.role = null; save(); history.replaceState(null, '', location.pathname); render(); }
     else if (a === 'mclose') closeDrawer();
     else if (a === 'inquiry') inquiryModal();
@@ -1505,4 +1548,14 @@
   }, { passive: true });
   window.addEventListener('resize', placePop);
   render();
+  /* [SERVER] 서버가 있는지 확인: 있으면 AI 어시스턴트·Library를 서버 연결판 화면으로 바꾼다 */
+  if (/^https?:$/.test(location.protocol) && window.fetch) {
+    fetch('/api/health').then(function (r) { return r.ok ? r.json() : null; }).then(function (h) {
+      if (!h || !h.ok) return;
+      EMB.on = true; miniOpen = false;
+      var b = document.querySelector('.banner span');
+      if (b) b.innerHTML = '<b>EXPO DESK 서비스 데모</b> · <b>AI 어시스턴트·Library는 서버 연결됨</b>(팀 DB · 소싱인마켓 2026) · 그 밖의 화면은 가상 데이터';
+      render();
+    }).catch(function () {});
+  }
 })();

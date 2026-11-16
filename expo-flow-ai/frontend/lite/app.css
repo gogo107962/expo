@@ -934,3 +934,9 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 @keyframes stgDrop{from{opacity:0;transform:translateY(-6px) scaleY(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.stg-panel{animation:none}.stg-chev{transition:none}}
 @media (max-width:640px){.stg-cards{grid-template-columns:minmax(0,1fr)}.stg-panel{order:var(--mo)}}
+
+/* [EMBED] 2026-11-16: /desk/(전체 데모 v3) 안에 AI 어시스턴트·Library만 끼워 넣을 때(/lite/?embed=1) — 바깥 화면에 이미 있는 배너·사이드바·상단바·우하단 버튼은 숨긴다 */
+html.embed .banner,html.embed .side,html.embed .topbar,html.embed #fab,html.embed #mini,html.embed #login{display:none!important}
+html.embed .app{display:block;min-height:100%}
+html.embed .main{min-height:100vh}
+html.embed .asst{height:100vh;min-height:0}
