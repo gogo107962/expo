@@ -136,8 +136,27 @@ def redact_person_contacts(text):
     return "\n".join(lines)
 
 
-def split_long(text, limit=MAX_CHARS):
-    """문단 경계로 나누고, 그래도 길면 문장 경계로 나눈다."""
+_LIST_HEAD = re.compile(r"^\s*(?:[•·▪■□○●◦※*▶▷►\-–—]|\(?\d{1,2}[.)]|[①-⑳]|[가-하][.)]|#{1,6}\s)")
+
+
+def _keep_break(prev, nxt):
+    """긴 문단을 다시 이을 때 이 줄바꿈을 살릴지: 표 줄, 목록 머리(•, -, 1., ①…), 문장이 끝난 줄, 숫자로 끝난 줄 뒤만 살린다.
+    글 중간에서 폭 때문에 끊긴 줄(단어 사이)은 예전처럼 빈칸으로 잇는다."""
+    p, n = prev.rstrip(), nxt.lstrip()
+    if p.endswith("|") or n.startswith("|"):
+        return True
+    if _LIST_HEAD.match(n):
+        return True
+    return bool(re.search(r"[.!?。:：)\]」』”\"]$|[다요음함됨임]$|[\d%]$", p))   # 끝이 숫자·%인 줄은 표의 한 행('항목 12 34%')
+
+
+BRK = "\x1e"   # split_long(mark=True)이 '원문에서 줄바꿈이던 자리(표·목록·문장 끝)'에 남기는 표식. 검색용 글에서는 빈칸, 화면용 글에서는 줄바꿈이 된다
+
+
+def split_long(text, limit=MAX_CHARS, mark=False):
+    """문단 경계로 나누고, 그래도 길면 문장 경계로 나눈다.
+    긴 문단은 문장·줄을 빈칸으로 이어 붙인다(검색·답변용 글은 예전 그대로). mark=True면 원문에서 줄바꿈이던 자리에 BRK 표식을 남겨,
+    Library 화면용 글(display)에서 표·목록의 줄을 되살릴 수 있게 한다 — 나누는 자리는 같다."""
     if len(text) <= limit:
         return [text]
     out, buf = [], ""
@@ -151,12 +170,11 @@ def split_long(text, limit=MAX_CHARS):
                 buf = para
             else:
                 buf = ""
-                # 문장·줄 경계로 나누되, 원문에서 줄바꿈이던 자리는 줄바꿈으로 다시 잇는다
-                # (예전에는 모두 빈칸으로 이어 붙여, 긴 목록·표가 한 덩어리 문단으로 뭉개졌다 — 나누는 자리는 그대로다)
+                # 문장·줄 경계로 나눠 빈칸으로 잇는다. mark=True면 원문에서 줄바꿈이던 자리(표·목록·문장 끝)에 표식을 남긴다
                 parts = re.split(r"((?<=[.다요음함됨임])\s+|\n)", para)
                 for k in range(0, len(parts), 2):
                     sent = parts[k]
-                    sep = "\n" if (k > 0 and "\n" in parts[k - 1]) else " "
+                    sep = BRK if (mark and k > 0 and "\n" in parts[k - 1] and _keep_break(parts[k - 2], sent)) else " "
                     if len(buf) + len(sent) + 1 <= limit:
                         buf = (buf + sep + sent) if buf else sent
                     else:
@@ -210,12 +228,13 @@ class Build:
         n = 0
         text_acc = []
         for p in pieces:
-            for part in split_long(p["content"]):
-                part = redact_person_contacts(part)
+            for raw in split_long(p["content"], mark=True):
+                part = redact_person_contacts(raw.replace(BRK, " "))          # 검색·답변용: 예전과 같은 글
+                shown = redact_person_contacts(raw.replace(BRK, "\n")) if BRK in raw else None   # 화면용: 줄바꿈을 되살린 글
                 n += 1
                 ct = p.get("content_type") or content_type_default
                 self.add("chunks", chunk_id=f"{doc_id}#{n:03d}", doc_id=doc_id, seq=n, heading_path=p.get("heading_path"),
-                         page_from=p.get("page_from"), page_to=p.get("page_to"), loc=p.get("loc"), content=part,
+                         page_from=p.get("page_from"), page_to=p.get("page_to"), loc=p.get("loc"), content=part, display=shown,
                          content_type=ct, human_transcribed=1 if p.get("human") else 0,
                          review_status=p.get("review_status") or review_status,
                          searchable=0 if ct == "OCR" else (p.get("searchable", searchable)), char_count=len(part))
@@ -438,7 +457,7 @@ class Build:
             status = " / ".join(dict.fromkeys(x for c in body for x in c["validation_status"].split(" / "))) + " / 표 교정(숫자 보존 확인 · 사람 검수 전)"
             tmpl = dict(body[0])
             new = []
-            for part in split_long(text, MAX_CHARS - (len(head.group(0)) + 1 if head else 0)):
+            for part in split_long(text, MAX_CHARS - (len(head.group(0)) + 1 if head else 0), mark=True):   # 표식은 add_chunks에서 검색용(빈칸)·화면용(줄바꿈)으로 갈린다
                 c = dict(tmpl)
                 c["content"] = ((head.group(0) + "\n") if head else "") + part.strip()
                 c["validation_status"] = status
@@ -483,7 +502,8 @@ class Build:
     def apply_layout_fixes(self):
         """줄 정리(data/sources/corrections/layout_fixes.json): 도면·디자인 쪽처럼 글자가 낱말 단위로 흩어진 청크를
         '항목 | 값' 표나 이어진 문장으로 다시 적는다. 모든 출처(매니페스트·코엑스 md·홈페이지)에 청크 단위로 적용한다.
-        - chunk(순번)의 본문에 find가 그대로 있어야 한다. 없으면 원본이 바뀐 것 → 적용하지 않고 점검 15 실패.
+        ★ Library 화면용 글(chunks.display)만 바꾼다. 검색·답변이 쓰는 content는 그대로 둔다(답이 달라지지 않게).
+        - chunk(순번)의 화면용 글에 find가 그대로 있어야 한다. 없으면 원본이 바뀐 것 → 적용하지 않고 점검 15 실패.
         - find와 replace의 숫자 묶음이 같아야 한다(값을 더하거나 빼지 않음). dedup=true면 겹쳐 찍힌 중복 숫자만 뺄 수 있다.
         - replace 안의 [[그림 전사: …]]는 글자층에 없는 그림 글자다(숫자 비교 제외, 표시를 남김).
         - respace=true면 벌어진 숫자를 붙인 것이라 숫자 낱자 단위로 비교한다."""
@@ -499,7 +519,8 @@ class Build:
             c = by_id.get(cid)
             if not c:
                 self.layout_fix_log.append((cid, "실패", "청크 없음")); continue
-            if f["find"] not in c["content"]:
+            shown = c.get("display") or c["content"]
+            if f["find"] not in shown:
                 self.layout_fix_log.append((cid, "실패", "find가 본문에 없음: " + f["find"][:40].replace("\n", " "))); continue
             plain = self.GLYPH.sub("", f["replace"])
             # respace=true: 원본 글자층에서 숫자 사이가 벌어진 것("2.8 7 m")을 붙인 경우 → 숫자 낱자 단위로 비교
@@ -509,17 +530,10 @@ class Build:
             if (b - a) or (dropped and not (f.get("dedup") and all(k in b for k in dropped))):
                 self.layout_fix_log.append((cid, "실패", "숫자가 달라짐: " + f["find"][:40].replace("\n", " "))); continue
             rep = self.GLYPH.sub(lambda m: m.group(1) + " ※그림 글자 전사", f["replace"])
-            c["content"] = c["content"].replace(f["find"], rep, 1).strip()
-            c["char_count"] = len(c["content"])
-            if "|---" in c["content"] and c["content_type"] == "본문":
-                c["content_type"] = "표"
-            if f.get("heading"):
-                c["heading_path"] = f["heading"]
+            c["display"] = shown.replace(f["find"], rep, 1).strip()
             self.layout_fixed_docs.add(did)
             self.layout_fix_log.append((cid, "적용", ""))
-        for did in self.layout_fixed_docs:
-            self.doc_text[did] = "\n".join(c["content"] for c in self.rows["chunks"] if c["doc_id"] == did)
-        tag = " · 줄 정리(숫자 보존 확인 · 사람 검수 전)"
+        tag = " · 줄 정리(화면용 글 · 숫자 보존 확인 · 사람 검수 전)"
         for d in self.rows["documents"]:
             if d["doc_id"] in self.layout_fixed_docs and tag not in (d.get("validation_status") or ""):
                 d["validation_status"] = (d.get("validation_status") or "") + tag
