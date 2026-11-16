@@ -1,0 +1,232 @@
+{
+  "metadata": {
+    "document_id": "coex-facilities-information",
+    "category": "A. 전시홀 시설·규격",
+    "subcategory": "전시홀 목록",
+    "document_type": "시설 목록",
+    "operator": "COEX(코엑스)",
+    "facility": "COEX 전시장 전체 (Hall A·B·THE PLATZ·C·D)",
+    "page_title": "시설안내 | 코엑스 BUSINESS",
+    "source_url": "https://business.coex.co.kr/exhibition-hall/facilities-information/",
+    "source_type": "web_page",
+    "collected_at": "2026-11-02",
+    "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+    "version": "v1.1",
+    "collection_status": "수집 완료",
+    "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+    "validation_status": "source_verified",
+    "raw_data": "raw/coex-facilities-information.raw.md",
+    "related_documents": [
+      "coex-hall-a",
+      "coex-hall-b",
+      "coex-hall-the-platz",
+      "coex-hall-c",
+      "coex-hall-d",
+      "coex-lease-procedure"
+    ],
+    "v1_1_note": "2026-11-16 원문 오류 45건 정리 반영. raw 원문 변경 없음."
+  },
+  "structured_data": {
+    "halls": [
+      {
+        "document_id": "coex-hall-a",
+        "floor_label": "1F",
+        "facility": "Hall A",
+        "area": {
+          "source_value": "10,368m²"
+        },
+        "capacity": {
+          "source_value": "전시부스 520부스 (3m×3m/부스)"
+        },
+        "main_use": {
+          "source_value": "전문전시회"
+        },
+        "detail_url": "https://business.coex.co.kr/exhibition-hall/hall-a/",
+        "cross_check_with_detail_page": "일치(면적·부스 수)"
+      },
+      {
+        "document_id": "coex-hall-b",
+        "floor_label": "1F",
+        "facility": "Hall B",
+        "area": {
+          "source_value": "8,010m² (S/S포함)"
+        },
+        "capacity": {
+          "source_value": "전시부스 360부스 (3m×3m/부스)"
+        },
+        "main_use": {
+          "source_value": "전문전시회"
+        },
+        "detail_url": "https://business.coex.co.kr/exhibition-hall/hall-b/",
+        "cross_check_with_detail_page": "일치(면적·부스 수)"
+      },
+      {
+        "document_id": "coex-hall-the-platz",
+        "floor_label": "2F",
+        "facility": "THE PLATZ(더플라츠)",
+        "area": {
+          "source_value": "2,224m²"
+        },
+        "capacity": {
+          "source_value": "최대 114부스 (3m × 2m x 2.5m)"
+        },
+        "main_use": {
+          "source_value": "팝업ㆍ상설 전시 이벤트, 제품 런칭쇼 / VIP행사, 프라이빗 파티,데모데이 행사 등"
+        },
+        "detail_url": "https://business.coex.co.kr/exhibition-hall/hall-the-platz/",
+        "cross_check_with_detail_page": "일치(면적·부스 수)"
+      },
+      {
+        "document_id": "coex-hall-c",
+        "floor_label": "3F",
+        "facility": "Hall C",
+        "area": {
+          "source_value": "10,348m²"
+        },
+        "capacity": {
+          "source_value": "전시부스 520부스 (3m×3m/부스)"
+        },
+        "main_use": {
+          "source_value": "전문전시회"
+        },
+        "detail_url": "https://business.coex.co.kr/exhibition-hall/hall-c/",
+        "cross_check_with_detail_page": "일치(면적·부스 수)"
+      },
+      {
+        "document_id": "coex-hall-d",
+        "floor_label": "3F",
+        "facility": "Hall D",
+        "area": {
+          "source_value": "7,281m² (S/S포함)"
+        },
+        "capacity": {
+          "source_value": "전시부스 360부스 (3m×3m/부스)"
+        },
+        "main_use": {
+          "source_value": "전문전시회, 대규모 국제 회의및 연회 패션쇼, 시상식 ,각종 이벤트 등"
+        },
+        "detail_url": "https://business.coex.co.kr/exhibition-hall/hall-d/",
+        "cross_check_with_detail_page": "일치(면적·부스 수)"
+      }
+    ]
+  },
+  "images": [
+    {
+      "image_id": "img-coex-facilities-information-01",
+      "document_id": "coex-facilities-information",
+      "image_type": "promo_photo",
+      "image_description": "Hall A 대표 사진 (1F 라벨) — 홍보 사진, 지식 가치 낮음",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/A%ED%99%80-1.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-facilities-information-02",
+      "document_id": "coex-facilities-information",
+      "image_type": "promo_photo",
+      "image_description": "Hall B 대표 사진 (1F 라벨) — 홍보 사진, 지식 가치 낮음",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/B%ED%99%80.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-facilities-information-03",
+      "document_id": "coex-facilities-information",
+      "image_type": "promo_photo",
+      "image_description": "THE PLATZ(더플라츠) 대표 사진 (2F 라벨) — 홍보 사진, 지식 가치 낮음",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/theplatz-12-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-facilities-information-04",
+      "document_id": "coex-facilities-information",
+      "image_type": "promo_photo",
+      "image_description": "Hall C 대표 사진 (3F 라벨) — 홍보 사진, 지식 가치 낮음",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/%EB%8C%80%EA%B0%81%EC%84%A0-%EC%A0%84%EA%B2%BD.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-facilities-information-05",
+      "document_id": "coex-facilities-information",
+      "image_type": "promo_photo",
+      "image_description": "Hall D 대표 사진 (3F 라벨) — 홍보 사진, 지식 가치 낮음",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/%EA%B3%B5%EC%8B%A4-%EC%A0%84%EA%B2%BD.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    }
+  ],
+  "attachments": [],
+  "links": [
+    {
+      "text": "도면보기",
+      "url": "https://business.coex.co.kr/exhibition-hall/facilities-information-floor/",
+      "note": "추가 발견, 미수집"
+    },
+    {
+      "text": "THE PLATZ 임대문의 → 임대절차 및 상담(회의실)",
+      "url": "https://business.coex.co.kr/meeting-room/lease-procedure/",
+      "note": "추가 발견, 미수집"
+    }
+  ],
+  "validation_issues": [
+    {
+      "issue_id": "coex-facilities-information-v01",
+      "note": "목록 요약값과 상세 페이지 값 비교(검산): Hall A 10,368m²·520부스 일치 / Hall B 8,010m²(S/S포함)·360부스 일치 / THE PLATZ 2,224m²·114부스 일치 / Hall C 10,348m²·520부스 일치 / Hall D 7,281m²(S/S포함)·360부스 일치.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "D",
+      "group_label": "답변 가이드(검산 일치)",
+      "resolution_status": "no_action",
+      "resolution": "검산 일치. 조치 없음.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-facilities-information-v02",
+      "note": "표기 차이: 목록은 '3m×3m', Hall A 상세는 '3mX3m'. 주요용도 표기도 목록('전문전시회')과 상세('전문 전시회 등')가 다름.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "E",
+      "group_label": "표기·오타 차이",
+      "resolution_status": "keep_source",
+      "resolution": "원문 유지.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-facilities-information-v03",
+      "note": "THE PLATZ 임대문의는 전시장이 아닌 회의실 '임대절차 및 상담'(meeting-room/lease-procedure/)으로 안내됨 — 전시장 정기대관 절차(coex-lease-procedure)와 경로가 다름.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "D",
+      "group_label": "답변 가이드(검산 일치)",
+      "resolution_status": "answer_rule",
+      "resolution": "THE PLATZ 임대문의는 회의실 경로로 구분해 안내.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-facilities-information-v04",
+      "note": "홍보 사진 5종은 지식 가치가 낮아 메타데이터만 기록.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "G",
+      "group_label": "미분석·범위 밖",
+      "resolution_status": "record_only",
+      "resolution": "기록만 유지.",
+      "resolved_at": "2026-11-16"
+    }
+  ],
+  "chunks": {
+    "file": "coex-facilities-information.jsonl",
+    "count": 6,
+    "chunk_ids": [
+      "coex-facilities-information#01-hall-list",
+      "coex-facilities-information#02-summary-hall-a",
+      "coex-facilities-information#03-summary-hall-b",
+      "coex-facilities-information#04-summary-hall-the-platz",
+      "coex-facilities-information#05-summary-hall-c",
+      "coex-facilities-information#06-summary-hall-d"
+    ]
+  }
+}

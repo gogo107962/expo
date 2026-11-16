@@ -1,0 +1,450 @@
+{
+  "metadata": {
+    "document_id": "coex-hall-b",
+    "category": "A. 전시홀 시설·규격",
+    "subcategory": "전시홀 상세",
+    "document_type": "전시홀 상세 (시설 규격)",
+    "operator": "COEX(코엑스)",
+    "facility": "Hall B",
+    "page_title": "Hall B | 코엑스 BUSINESS",
+    "source_url": "https://business.coex.co.kr/exhibition-hall/hall-b/",
+    "source_type": "web_page",
+    "collected_at": "2026-11-02",
+    "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+    "version": "v1.1",
+    "collection_status": "수집 완료",
+    "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+    "validation_status": "source_verified",
+    "raw_data": "raw/coex-hall-b.raw.md",
+    "related_documents": [
+      "coex-facilities-information",
+      "coex-lease-procedure",
+      "coex-rental-inquiry",
+      "coex-parking-information",
+      "coex-amenities",
+      "coex-hall-a",
+      "coex-hall-c",
+      "coex-hall-d",
+      "coex-hall-the-platz"
+    ],
+    "v1_1_note": "2026-11-16 원문 오류 45건 정리 반영. raw 원문 변경 없음."
+  },
+  "structured_data": {
+    "attributes": {
+      "floor": {
+        "source_value": "1층",
+        "normalized_value": 1,
+        "validation_status": "source_verified"
+      },
+      "area_m2_incl_swing_space": {
+        "source_value": "8,010m² (S/S 포함)",
+        "normalized_value": 8010,
+        "validation_status": "source_verified"
+      },
+      "hall_area_m2": {
+        "source_value": "7,290m²",
+        "normalized_value": 7290,
+        "validation_status": "source_verified"
+      },
+      "area_pyeong": {
+        "source_value": "약 2,423평",
+        "normalized_value": 2423,
+        "validation_status": "source_verified"
+      },
+      "booth_capacity": {
+        "source_value": "360부스",
+        "normalized_value": 360,
+        "validation_status": "source_verified"
+      },
+      "booth_size_m": {
+        "source_value": "3m×3m",
+        "normalized_value": "3x3",
+        "validation_status": "source_verified"
+      },
+      "division": {
+        "source_value": "2개실 분할 사용 가능",
+        "normalized_value": "2실 분할 가능",
+        "validation_status": "source_verified"
+      },
+      "column_spacing_m": {
+        "source_value": "18m, 27m",
+        "normalized_value": [
+          18,
+          27
+        ],
+        "validation_status": "source_verified"
+      },
+      "floor_load_ton_m2": {
+        "source_value": "1.5ton/m²",
+        "normalized_value": 1.5,
+        "validation_status": "source_verified"
+      },
+      "floor_finish": {
+        "source_value": "에폭시 마감",
+        "normalized_value": "epoxy",
+        "validation_status": "source_verified"
+      },
+      "swing_space_m2": {
+        "source_value": "720m²",
+        "normalized_value": 720,
+        "validation_status": "source_verified"
+      },
+      "organizer_office": {
+        "source_value": "각 실당 1개소 사용가능 (각 126m², 메자닌 층에 위치)",
+        "normalized_value": null,
+        "validation_status": "not_normalized"
+      },
+      "pantry": {
+        "source_value": "4개소 : 50m² 2개소, 53m² 2개소",
+        "normalized_value": 4,
+        "validation_status": "source_verified"
+      },
+      "utility_room": {
+        "source_value": "2개소 (각 실당 1개소, 60m²)",
+        "normalized_value": 2,
+        "validation_status": "source_verified"
+      }
+    },
+    "detail_table_source": {
+      "위치": [
+        "1층"
+      ],
+      "주요용도": [
+        "전문 전시회 등"
+      ],
+      "규모": [
+        "8,010m² (S/S 포함) (약 2,423평)"
+      ],
+      "수용능력": [
+        "전시부스 360부스 (3m×3m/부스), 2개실 분할 사용 가능"
+      ],
+      "부대시설": [
+        "바닥은 에폭시 마감",
+        "트렌치/트렌치박스 : 급배수, Air, 전원, 통신 배선 공급, TV Jack Box, AV Jack Box",
+        "조명 및 AV Control Room운영",
+        "기둥 간 간격 : 18m, 27m",
+        "바닥 하중 : 1.5ton/m²"
+      ],
+      "기타사항": [
+        "Swing Space (720m²) : 전시공간, 카페테리아, 창고 등으로 사용",
+        "주최자 사무실 : 각 실당 1개소 사용가능 (각 126m², 메자닌 층에 위치)",
+        "Pantry 4개소 : 50m² 2개소, 53m² 2개소",
+        "다용도실 : 2개소 (각 실당 1개소, 60m²)"
+      ]
+    },
+    "spec_units": [
+      {
+        "unit": "B (1+2)",
+        "area_m2": {
+          "source_value": "7,290",
+          "normalized_value": 7290,
+          "validation_status": "source_verified"
+        },
+        "area_ft2": {
+          "source_value": "78,470",
+          "normalized_value": 78470,
+          "validation_status": "source_verified"
+        },
+        "dim_m": {
+          "source_value": "90.0 X 81.0",
+          "normalized_value": [
+            90.0,
+            81.0
+          ],
+          "validation_status": "source_verified"
+        },
+        "dim_ft": {
+          "source_value": "295.3 X 265.7",
+          "normalized_value": [
+            295.3,
+            265.7
+          ],
+          "validation_status": "source_verified"
+        },
+        "height_m": {
+          "source_value": "9.5",
+          "normalized_value": 9.5,
+          "validation_status": "source_verified"
+        },
+        "height_ft": {
+          "source_value": "31.2",
+          "normalized_value": 31.2,
+          "validation_status": "source_verified"
+        }
+      },
+      {
+        "unit": "B1",
+        "area_m2": {
+          "source_value": "3,645",
+          "normalized_value": 3645,
+          "validation_status": "source_verified"
+        },
+        "area_ft2": {
+          "source_value": "39,235",
+          "normalized_value": 39235,
+          "validation_status": "source_verified"
+        },
+        "dim_m": {
+          "source_value": "45.0 X 81.0",
+          "normalized_value": [
+            45.0,
+            81.0
+          ],
+          "validation_status": "source_verified"
+        },
+        "dim_ft": {
+          "source_value": "147.6 X 265.7",
+          "normalized_value": [
+            147.6,
+            265.7
+          ],
+          "validation_status": "source_verified"
+        },
+        "height_m": {
+          "source_value": "9.5",
+          "normalized_value": 9.5,
+          "validation_status": "source_verified"
+        },
+        "height_ft": {
+          "source_value": "31.2",
+          "normalized_value": 31.2,
+          "validation_status": "source_verified"
+        }
+      },
+      {
+        "unit": "B2",
+        "area_m2": {
+          "source_value": "3,645",
+          "normalized_value": 3645,
+          "validation_status": "source_verified"
+        },
+        "area_ft2": {
+          "source_value": "39,235",
+          "normalized_value": 39235,
+          "validation_status": "source_verified"
+        },
+        "dim_m": {
+          "source_value": "45.0 X 81.0",
+          "normalized_value": [
+            45.0,
+            81.0
+          ],
+          "validation_status": "source_verified"
+        },
+        "dim_ft": {
+          "source_value": "147.6 X 265.7",
+          "normalized_value": [
+            147.6,
+            265.7
+          ],
+          "validation_status": "source_verified"
+        },
+        "height_m": {
+          "source_value": "9.5",
+          "normalized_value": 9.5,
+          "validation_status": "source_verified"
+        },
+        "height_ft": {
+          "source_value": "31.2",
+          "normalized_value": 31.2,
+          "validation_status": "source_verified"
+        }
+      },
+      {
+        "unit": "Swing Space",
+        "area_m2": {
+          "source_value": "720",
+          "normalized_value": 720,
+          "validation_status": "source_verified"
+        },
+        "area_ft2": {
+          "source_value": "7,750",
+          "normalized_value": 7750,
+          "validation_status": "source_verified"
+        },
+        "dim_m": {
+          "source_value": "18.0 X 40.0",
+          "normalized_value": [
+            18.0,
+            40.0
+          ],
+          "validation_status": "source_verified"
+        },
+        "dim_ft": {
+          "source_value": "59.1 X 131.2",
+          "normalized_value": [
+            59.1,
+            131.2
+          ],
+          "validation_status": "source_verified"
+        },
+        "height_m": {
+          "source_value": "6.2",
+          "normalized_value": 6.2,
+          "validation_status": "source_verified"
+        },
+        "height_ft": {
+          "source_value": "20.3",
+          "normalized_value": 20.3,
+          "validation_status": "source_verified"
+        }
+      }
+    ],
+    "spec_notes": []
+  },
+  "images": [
+    {
+      "image_id": "img-coex-hall-b-01",
+      "document_id": "coex-hall-b",
+      "image_type": "floor_plan",
+      "image_description": "Hall B 평면 배치도 (레이아웃 탭 '기본'). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/plan_hall_b.jpg",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-hall-b-02",
+      "document_id": "coex-hall-b",
+      "image_type": "location_map",
+      "image_description": "전시장 전체에서 Hall B 위치 (레이아웃 탭 '상세 위치', data-link). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/halls-2-2.jpg",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-hall-b-03",
+      "document_id": "coex-hall-b",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 1 (B홀.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/B홀.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-b-04",
+      "document_id": "coex-hall-b",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 2 (hall-b-scaled.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/hall-b-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-b-05",
+      "document_id": "coex-hall-b",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 3 (부스전경.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/부스전경.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-b-06",
+      "document_id": "coex-hall-b",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 4 (부스전경2.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/부스전경2.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    }
+  ],
+  "attachments": [
+    {
+      "attachment_id": "att-coex-hall-b-01",
+      "label_on_page": "PDF",
+      "file_name": "Hall_B-cad-2024년-수정.pdf",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/Hall_B-cad-2024%EB%85%84-%EC%88%98%EC%A0%95.pdf",
+      "file_format": "pdf",
+      "download_status": "미다운로드 — 사용자 기확보(인수인계 기록 기준), 연결 정보만 기록",
+      "storage_path": null
+    },
+    {
+      "attachment_id": "att-coex-hall-b-02",
+      "label_on_page": "CAD",
+      "file_name": "Hall_B-cad-2024년-수정.dwg",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/Hall_B-cad-2024%EB%85%84-%EC%88%98%EC%A0%95.dwg",
+      "file_format": "dwg",
+      "download_status": "미다운로드 — 사용자 기확보(인수인계 기록 기준), 연결 정보만 기록",
+      "storage_path": null
+    },
+    {
+      "attachment_id": "att-coex-hall-b-03",
+      "label_on_page": "JPG",
+      "file_name": "Hall_Bjpg-scaled.jpg",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/Hall_Bjpg-scaled.jpg",
+      "file_format": "jpg",
+      "download_status": "미다운로드 — 사용자 기확보(인수인계 기록 기준), 연결 정보만 기록",
+      "storage_path": null
+    }
+  ],
+  "links": [
+    {
+      "text": "Coex VR 보기",
+      "url": "https://coex.xrspace.co.kr/?m=mCVDxm2vPid&sid=zgnmzz719km5c3wyixnbzwcnb&sr=-3.05,.01",
+      "note": "외부 VR, 수집 제외 (sid 파라미터는 세션성 값일 수 있음)"
+    },
+    {
+      "text": "임대료 알아보기",
+      "url": "https://business.coex.co.kr/exhibition-hall/rental-cost/#hall-b",
+      "note": "추가 발견, 미수집"
+    },
+    {
+      "text": "홍보 영상(YouTube)",
+      "url": "https://www.youtube.com/watch?v=nDXINr3O8vo&t=54s",
+      "note": "임베드 구간 start=54 end=79초, 링크만 기록"
+    },
+    {
+      "text": "목록보기 / 전체 시설보기",
+      "url": "https://business.coex.co.kr/exhibition-hall/facilities-information/",
+      "note": "수집 대상(coex-facilities-information)"
+    }
+  ],
+  "validation_issues": [
+    {
+      "issue_id": "coex-hall-b-v01",
+      "note": "규모 표기: 개요는 '7,290m² 규모의 전시홀', 상세정보는 '8,010m² (S/S 포함)'. 7,290 + Swing Space 720 = 8,010으로 수치 일치(검산). 질문 시 S/S 포함 여부를 구분해 답해야 함.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "D",
+      "group_label": "답변 가이드(검산 일치)",
+      "resolution_status": "answer_rule",
+      "resolution": "S/S 포함 여부를 구분해 답변.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-hall-b-v02",
+      "note": "세부규격 표에 천장높이 주석 없음(Hall A·C·D와 다름).",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "G",
+      "group_label": "미분석·범위 밖",
+      "resolution_status": "future_work",
+      "resolution": "다음 작업: 2024 CAD 도면 값으로 천장고 보강 가능 여부 검토.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-hall-b-v03",
+      "note": "상세정보 표는 원문에서 2열×2쌍 구조. 정제본에서 '항목 | 내용'으로 펼침.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "F",
+      "group_label": "표 구조 처리 기록",
+      "resolution_status": "record_only",
+      "resolution": "기록만 유지.",
+      "resolved_at": "2026-11-16"
+    }
+  ],
+  "chunks": {
+    "file": "coex-hall-b.jsonl",
+    "count": 4,
+    "chunk_ids": [
+      "coex-hall-b#01-overview",
+      "coex-hall-b#02-spec-detail",
+      "coex-hall-b#03-spec-table",
+      "coex-hall-b#04-drawings"
+    ]
+  }
+}
