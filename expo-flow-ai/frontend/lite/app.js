@@ -836,14 +836,25 @@
         LIB.pkgDesc[id] = pv; if (pv && route() === 'library') render(); }).catch(function () {}); }
     return LIB.pkgDesc[id];
   }
-  /* 2026-11-16(2차): 묶음은 목록의 한 줄(다른 문서와 같은 모양)로 들어가고, 누르면 그 아래에 업체 목록이 펼쳐진다(순번 + 가나다순, 종류 표시는 뺌).
-     업체를 누르면 본문 전체가 바로 보이는 창이 열린다(openSrvDoc의 bodyInline). 첨부 PDF는 그 창 안의 단추로 연다 */
-  function libPkgHtml() {
+  /* 2026-11-16(3차): 묶음은 목록의 한 줄(다른 문서와 같은 모양). 누르면 오른쪽 창이 열리고 그 안에 업체가 카드로 나뉘어 있다(순번 + 가나다순).
+     업체 카드를 누르면 그 업체의 원문 내용이 바로 보이는 창으로 바뀐다(openSrvDoc의 bodyInline) — 본문 안의 주소·바로가기는 누르면 새 탭으로 열린다 */
+  function libPkgGroups() {
     var by = {}; (EXPO_API.documents || []).forEach(function (d) { by[d.doc_id] = d; });
-    var G = LIB_PKG.filter(function (g) { return by[g[0]]; }).sort(function (a, b) { return libTitle(by[a[0]].title).localeCompare(libTitle(by[b[0]].title), 'ko'); }); if (!G.length) return '';
-    var open = LIB.pkgOpen === true;
-    return '<div class="lpkg"><div class="lrows"><button type="button" class="lrow lpkg-row" data-lpkg="1" aria-expanded="' + open + '"><span class="lrow-k f">묶음</span><span class="lrow-t"><b>참가업체 마케팅 지원 패키지</b><small>' + G.length + '개 업체 · 누르면 업체 목록이 ' + (open ? '접혀요' : '펼쳐져요') + '</small></span><span class="lrow-m">행사 정보</span><span class="lrow-m">' + esc(ex().short) + '</span><span class="lrow-s"></span><span class="lrow-o">' + ic('chev', ' width="14" height="14" class="lpkg-c"') + '</span></button></div>'
-      + (open ? '<ol class="lpkg-list">' + G.map(function (g, i) { var d = by[g[0]], ds = libPkgDesc(g[0]); return '<li><button type="button" class="lpkg-i" data-srvdoc="' + esc(d.doc_id) + '"><span class="lpkg-n tnum">' + (i + 1) + '</span><span class="lrow-t"><b>' + esc(libTitle(d.title)) + '</b>' + (ds ? '<small>' + esc(ds) + '</small>' : '') + '</span>' + ic('chev', ' width="13" height="13"') + '</button></li>'; }).join('') + '</ol>' : '') + '</div>';
+    return LIB_PKG.filter(function (g) { return by[g[0]]; }).map(function (g) { return g.map(function (id) { return by[id]; }).filter(Boolean); }).sort(function (a, b) { return libTitle(a[0].title).localeCompare(libTitle(b[0].title), 'ko'); });
+  }
+  function libPkgHtml() {
+    var G = libPkgGroups(); if (!G.length) return '';
+    return '<div class="lrows"><button type="button" class="lrow" data-lpkg="1"><span class="lrow-k">웹</span><span class="lrow-t"><b>참가업체 마케팅 지원 패키지</b></span><span class="lrow-m">행사 정보</span><span class="lrow-m">' + esc(ex().short) + '</span><span class="pill ok lrow-s">확인됨</span><span class="lrow-o"></span></button></div>';
+  }
+  function openPkg() {
+    var G = libPkgGroups(), idx = (EXPO_API.documents || []).filter(function (x) { return x.doc_id === 'sourcing2026-manual-12'; })[0];
+    var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(ex().short) + ' 공식 자료</span><span class="pill">행사 정보</span></div><h2 style="font-size:17px;margin-top:8px">참가업체 마케팅 지원 패키지</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
+      + '<section><div class="dv-h">업체 ' + G.length + '곳 <span class="muted" style="font-weight:500">· 누르면 그 업체의 안내 원문이 열려요</span></div><div style="display:flex;flex-direction:column;gap:6px">'
+      + G.map(function (g, i) { var d = g[0], ds = libPkgDesc(d.doc_id); return '<button class="src-card" style="text-align:left" data-srvdoc="' + esc(d.doc_id) + '"><div class="h"><span class="tnum muted" style="margin-right:6px">' + (i + 1) + '</span>' + esc(libTitle(d.title)) + (g.length > 1 ? ' <span class="pill">첨부 ' + esc((g[1].original_ext || '').toUpperCase()) + '</span>' : '') + '</div>' + (ds ? '<div class="q">' + esc(ds) + '</div>' : '') + '</button>'; }).join('')
+      + '</div></section>'
+      + (idx && /^https?:/.test(idx.source_url || '') ? '<section><div class="dv-h">원문</div><div class="row" style="gap:8px"><a class="btn sm" href="' + esc(String(idx.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a></div></section>' : '') + '</div>';
+    $('#drawer').innerHTML = h; $('#drawer').hidden = false; $('#scrim').hidden = false; LIB.pkgIn = true;
+    if (G.some(function (g) { return LIB.pkgDesc && LIB.pkgDesc[g[0].doc_id] === ''; })) setTimeout(function () { if (LIB.pkgIn && !$('#drawer').hidden && /마케팅 지원 패키지/.test(($('#drawer h2') || {}).textContent || '')) openPkg(); }, 900);
   }
   /* 2026-11-16: 목록 보기 방식 — 리스트(기본) / 카드 */
   function libCard(d, sub) {
@@ -1467,7 +1478,7 @@
       else { flush(); out += '<p>' + mk(ln) + '</p>'; }
       i++;
     }
-    flush(); return out.replace(/\[([^\]<>\n]{1,60})\]\((https?:\/\/[^)\s<>"]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>');   /* 2026-11-16: [글자](주소) → 새 탭 링크 */
+    flush(); return out.replace(/\[([^\]<>\n]{1,60})\]\((https?:\/\/[^)\s<>"]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>').replace(/(^|[\s>(])(https?:\/\/[^\s<>"')]+)/g, '$1<a href="$2" target="_blank" rel="noopener" style="word-break:break-all">$2</a>');   /* 2026-11-16: [글자](주소) → 새 탭 링크 */
   }
   function reviewPills(rv) {
     var ps = String(rv || '').split(' / ').map(function (x) { return x.trim(); }).filter(Boolean), diff = ps.filter(function (x) { return /문서 간 차이/.test(x); }), rest = ps.filter(function (x) { return !/문서 간 차이/.test(x); });
@@ -1557,7 +1568,7 @@
           + (ext && srcU !== dlUrl ? '<a class="btn sm ghost" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '') + '</div></section>';
       } else if (bodyInline) {
         var att = pkgDoc ? (LIB_PKG.filter(function (g) { return g[0] === d.doc_id; })[0] || []).slice(1).map(function (id) { return (EXPO_API.documents || []).filter(function (x) { return x.doc_id === id; })[0]; }).filter(Boolean) : [];
-        h += '<section>' + (pkgDoc ? '' : '<div class="dv-h">본문</div>') + (att.length ? '<div class="row" style="gap:8px;margin-bottom:10px">' + att.map(function (a) { return '<a class="btn sm" href="' + esc(EXPO_API.base + '/api/documents/' + encodeURIComponent(a.doc_id) + '/file') + '" target="_blank" rel="noopener">첨부 ' + esc((a.original_ext || '').toUpperCase()) + ' · ' + esc(libTitle(a.title)) + ' ↗</a>'; }).join('') + '</div>' : '') + r.chunks.map(function (c) {
+        h += '<section>' + (pkgDoc ? '<div style="margin-bottom:10px"><button type="button" class="link-row" data-lpkg="1">← 참가업체 마케팅 지원 패키지</button></div>' : '<div class="dv-h">본문</div>') + (att.length ? '<div class="row" style="gap:8px;margin-bottom:10px">' + att.map(function (a) { return '<a class="btn sm" href="' + esc(EXPO_API.base + '/api/documents/' + encodeURIComponent(a.doc_id) + '/file') + '" target="_blank" rel="noopener">첨부 ' + esc((a.original_ext || '').toUpperCase()) + ' · ' + esc(libTitle(a.title)) + ' ↗</a>'; }).join('') + '</div>' : '') + r.chunks.map(function (c) {
           var hd = (c.heading_path || '').replace(/^\[.*?\]\s*/, '');
           return (hd && !pkgDoc && !/^절 ?\d+$/.test(hd) ? '<div class="dv-h" style="margin-top:14px;font-size:13.5px">' + esc(hd) + '</div>' : '') + '<div class="dv" data-inl="' + esc(c.chunk_id) + '"><p class="muted" style="font-size:12.5px">불러오는 중…</p></div>';
         }).join('') + '</section>';
@@ -2226,7 +2237,7 @@
     if (ds.sf) { schedFilter = ds.sf; render(); return; }
     if (ds.stg != null) { schStage = ds.stg && ds.stg !== schStage ? ds.stg : null; render(); var pn = ds.stg && document.getElementById('stg-panel'); if (pn && pn.getBoundingClientRect().top > innerHeight - 120) pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (!schStage) { var c = document.querySelector('[data-stg="' + ds.stg + '"]') || document.querySelector('.stg-cards'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); } return; }
     if (ds.subf) { subFilter = ds.subf; render(); return; }
-    if (ds.lpkg) { LIB.pkgOpen = LIB.pkgOpen !== true; render(); return; }
+    if (ds.lpkg) { openPkg(); return; }
     if (ds.lview) { LIB.view = ds.lview; render(); return; }
     if (ds.lgclear) { LIB.gq = ''; LIB.q = ''; LIB.docs = null; loadLib(); render(); return; }
     if (ds.lf) { libFilter = ds.lf; render(); return; }
