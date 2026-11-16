@@ -247,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
-        if p in ("/desk", "/admin", "/legacy"):   # 끝에 / 가 없으면 상대 경로(app.js 등)가 깨진다
+        if p in ("/desk", "/lite", "/admin", "/legacy"):   # 끝에 / 가 없으면 상대 경로(app.js 등)가 깨진다
             self.send_response(302)
             self.send_header("Location", p + "/")
             self.send_header("Content-Length", "0")
@@ -255,7 +255,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         path = os.path.normpath(os.path.join(FRONT, p.lstrip("/")))
         if os.path.isdir(path):
-            path = os.path.join(path, "index.html")   # /desk/ → frontend/desk/index.html (EXPO DESK 연결판)
+            path = os.path.join(path, "index.html")   # /desk/ → frontend/desk/index.html (전체 데모 v3), /lite/ → 서버 연결판
         if not path.startswith(FRONT) or not os.path.isfile(path):
             return self._json({"error": "not found"}, 404)
         with open(path, "rb") as f:
@@ -294,7 +294,8 @@ def main():
     kd = st.get("knowledge_db", {})
     base = os.environ.get("RENDER_EXTERNAL_URL") or f"http://127.0.0.1:{port}"
     print(f"EXPO FLOW AI devserver v{st.get('version')}  ·  지식 DB 문서 {kd.get('documents')} · 청크 {kd.get('chunks')}  ·  LLM: {get_service().stats()['llm']}", flush=True)
-    print(f"  참가사 화면(EXPO DESK)  {base}/desk/     ← 첫 화면(/ 로 열어도 여기로 이동)")
+    print(f"  참가사 화면(EXPO DESK v3) {base}/desk/   ← 첫 화면(/ 로 열어도 여기로 이동)")
+    print(f"  서버 연결판(Lite v2)    {base}/lite/")
     print(f"  관리자                  {base}/admin/" + ("   (ADMIN_PASSWORD 필요)" if os.environ.get("ADMIN_PASSWORD") else ("   (꺼짐 — 켜려면 환경변수 ADMIN_PASSWORD 설정)" if hosted else "")))
     print(f"  초기 프로토타입(v0.x)   {base}/legacy/")
     n_orig = len(get_service().originals())

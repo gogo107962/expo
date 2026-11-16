@@ -10,7 +10,7 @@ KTcs 프로젝트형 일경험 「생성형 AI 기반 기업 업무지식 검색
 | 폴더 | 내용 | 상태 |
 |---|---|---|
 | [`expo-flow-ai/`](expo-flow-ai/) | **MVP 본체** — 수집 자료, 지식 DB 빌드, 백엔드(API), 평가, EXPO DESK 연결 화면. 자세한 설명은 [`expo-flow-ai/README.md`](expo-flow-ai/README.md) | 개발 중(주 작업 폴더) |
-| [`ui-demo/`](ui-demo/) | 유승현 EXPO DESK UI 데모 원본(전체 기능 v3 · `lite/` = Lite v2 · `lite-v1/`) — AISAP 저장소에서 옮겨 옴(PR #1). 서버 없이 도는 데모. `expo-flow-ai/frontend/desk/`는 이 `lite/`에 서버 연결(`[SERVER]`)을 얹은 판 | 디자인 원본(유승현) |
+| [`ui-demo/`](ui-demo/) | 유승현 EXPO DESK UI 데모 원본(전체 기능 v3 · `lite/` = Lite v2 · `lite-v1/`) — AISAP 저장소에서 옮겨 옴(PR #1). 서버 없이 도는 데모. `expo-flow-ai/frontend/lite/`(주소 `/lite/`)는 이 `lite/`에 서버 연결(`[SERVER]`)을 얹은 판, `frontend/desk/`(첫 화면)는 v3와 같은 파일 | 디자인 원본(유승현) |
 | `dist/`, `preview.cjs` | 초기 프론트엔드 프로토타입(EXPO FLOW v0.2, 주최사·참가기업 포털 화면) | 보존(수정 안 함) |
 
 ## 바로 실행
@@ -22,7 +22,8 @@ python -m backend.pipeline.build_db     # 지식 DB 생성(처음 한 번) — �
 python -m backend.devserver             # http://127.0.0.1:8000   (설치 없음)
 ```
 
-- **EXPO DESK 연결판**: http://127.0.0.1:8000/desk/ — 참가사로 로그인 → AI 어시스턴트·AI 사전 점검·대시보드·Library가 팀 DB·서버로 동작
+- **첫 화면 = 전체 데모 v3** (2026-11-16~): http://127.0.0.1:8000/desk/ — 서버 연결 없이 준비된 데모 답변으로 동작
+- **서버 연결판(Lite v2 기반)**: http://127.0.0.1:8000/lite/ — 참가사로 로그인 → AI 어시스턴트·AI 사전 점검·대시보드·Library가 팀 DB·서버로 동작 (11-16 전까지 `/desk/`)
 - FastAPI로 띄우려면 `pip install -r requirements.txt` 후 `uvicorn backend.app:app --reload` (API 문서 `/docs`)
 - 초기 프로토타입만 보려면 저장소 루트에서 `node preview.cjs` → http://127.0.0.1:4173
 
