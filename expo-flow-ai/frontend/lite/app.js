@@ -840,7 +840,7 @@
     function grid(title, items) { return '<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:15px">' + title + '</h2><div class="grid g-3">' + items + '</div></section>'; }
     if (og.length && (libFilter === 'all' || libFilter === 'orig')) h += grid('원문 파일 <span class="muted" style="font-weight:500;font-size:12.5px">공식 자료 원본 ' + og.length + '건 · 「원문 열기 ↗」를 누르면 새 탭에서 열려요</span>', og.map(function (d) {
       var u = EXPO_API.base + '/api/documents/' + encodeURIComponent(d.doc_id) + '/file', ext = (d.original_ext || '').toUpperCase() || '파일';
-      return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc(ext) + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.original_name && d.original_name !== d.title ? d.original_name : (d.category || '')) + '</p><span class="row"><span class="pill acc" data-orig="' + esc(u) + '" title="원문 파일을 새 탭에서 열기">원문 ' + esc(ext) + ' 열기 ↗</span><span class="pill">목차·근거 보기</span></span></button>';
+      return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc(ext) + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.original_name && d.original_name !== d.title ? d.original_name : (d.category || '')) + '</p><span class="row"><span class="pill acc" data-orig="' + esc(u) + '" title="원문 파일을 새 탭에서 열기">원문 ' + esc(ext) + ' 열기 ↗</span><span class="pill">' + (/^(hwp|hwpx|xls|xlsx)$/i.test(d.original_ext || '') ? '요약 보기' : '목차·근거 보기') + '</span></span></button>';
     }).join(''));
     if (!srvOn && (libFilter === 'all' || libFilter === 'guide')) h += grid('안내서·규정', D.guides.map(function (g) { return '<button class="doc" data-act="pdf"><span class="kind">' + g.kind + (g.pages ? ' · ' + g.pages + '쪽' : '') + '</span><b>' + esc(g.title) + '</b><p>' + esc(g.desc) + '</p><span class="row">' + (g.demo ? '<span class="pill demo">데모</span>' : '<span class="pill">원문 PDF 연동 예정</span>') + '</span></button>'; }).join(''));
     if (rw.length && (libFilter === 'all' || libFilter === 'raw')) h += grid('RAW 삽입 데이터 <span class="muted" style="font-weight:500;font-size:12.5px">개발자 모드 · 이 브라우저에만 저장</span>', rw.map(function (d) { return '<button class="doc" data-doc="' + esc(d.id) + '"><span class="kind">RAW · ' + esc(String(d.cat).split('.')[0]) + ' · 청크 ' + d.chunks + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.type) + (d.operator ? ' · ' + esc(d.operator) : '') + '</p><span class="row">' + valPill(d.status) + (d.date ? '<span class="muted tnum" style="font-size:12px">' + esc(d.date) + '</span>' : '') + '</span></button>'; }).join(''));
@@ -1393,12 +1393,20 @@
       var aud = (d.audience || []).join('·'), tp = (d.topics || []).filter(function (x) { return x && x !== d.doc_type; }).slice(0, 3).join(', ');
       var summary = [d.doc_type || d.category, aud ? aud + ' 대상' : '', isFaq ? r.n_chunks + '개 문항' : r.n_chunks + '개 절', tp ? '주제 ' + tp : ''].filter(Boolean).join(' · ');
       var vOk = vStatusOk(d.validation_status);
+      /* 2026-11-16: 한글(HWP)·엑셀 서식은 본문 조각(본문/미리보기 텍스트)을 펼쳐 보이지 않는다 — 요약과 원문 내려받기만 둔다.
+         빈 서식의 칸 이름만 나열돼 읽을 내용이 없고, 원문 파일을 받아 쓰는 문서이기 때문. 챗봇의 근거 보기는 그대로 조각을 연다. */
+      var oext = String(d.original_ext || (d.original_name || '').replace(/^.*\./, '')).toLowerCase(), fileOnly = !!d.original_url && /^(hwp|hwpx|xls|xlsx)$/.test(oext);
+      if (fileOnly) summary = [d.doc_type || d.category, aud ? aud + ' 대상' : '', oext.toUpperCase() + ' 서식 파일', tp ? '주제 ' + tp : ''].filter(Boolean).join(' · ');
       var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(d.event_scope === 'coex' ? '코엑스 규정·안내' : ex().short + ' 공식 자료') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
         + '<section class="dv-sum"><div class="dv-h">' + (d.overview ? '요약' : '한 줄 요약') + (d.overview && d.overview.basis ? ' <span class="muted" style="font-weight:500;font-size:12px">· ' + esc(d.overview.basis) + '</span>' : '') + '</div>'
         + (d.overview ? '<p>' + esc(d.overview.text) + '</p><p class="muted" style="font-size:12.5px;margin-top:2px">' + esc(summary) + '</p>' : '<p>' + esc(summary) + '</p>')
         + '<span class="pill ' + (vOk ? 'ok' : 'warn') + '">' + esc(d.validation_status || '검증 상태 미확인') + '</span></section>';
-      if (isFaq) {
-        h += '<section><div class="dv-h">질문 ' + r.n_chunks + '개 <span class="muted" style="font-weight:500">· 질문을 누르면 답이 펼쳐져요</span></div><div class="faq">' + r.chunks.map(function (c) {
+      if (fileOnly) {
+        h += '<section><div class="dv-h">원문 파일</div><p class="muted" style="font-size:13px;margin-bottom:8px">서식 파일이라 화면에 본문을 풀어 쓰지 않아요. 원문 파일을 내려받아 작성하세요.</p><div class="row" style="gap:8px">'
+          + '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc(oext.toUpperCase()) + ' 내려받기 ↓</a>'
+          + (ext ? '<a class="btn sm ghost" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '') + '</div></section>';
+      } else if (isFaq) {
+        h += '<section><div class="dv-h">질문 '  + r.n_chunks + '개 <span class="muted" style="font-weight:500">· 질문을 누르면 답이 펼쳐져요</span></div><div class="faq">' + r.chunks.map(function (c) {
           var body = clean(c.preview), q = (body.match(/^Q\.\s*(.+)$/m) || [])[1] || (c.heading_path || '').replace(/^\[.*?\]\s*/, ''), ans = body.replace(/^Q\..*$/m, '').replace(/^\s*A\.\s*/m, '').trim();
           return '<details class="faq-i" data-faq="' + esc(c.chunk_id) + '"><summary><span class="faq-q">Q</span><span>' + esc(q) + '</span>' + ic('chev', ' width="14" height="14"') + '</summary><div class="faq-a" id="fa-' + esc(c.chunk_id.replace(/[^\w-]/g, '_')) + '">' + esc(ans).replace(/\n/g, '<br>') + '</div>' + (c.review_status && /사무국 확인/.test(c.review_status) ? '<div class="faq-warn">' + ic('alert', ' width="13" height="13"') + '문서마다 값이 달라요 · 사무국 확인 필요</div>' : '') + '</details>';
         }).join('') + '</div></section>';
@@ -1409,7 +1417,7 @@
       }
       var seen = {}, imgs = r.chunks.map(function (c) { return c.loc; }).filter(function (l) { return l && /^img\/[\w.-]+\.(png|jpg)$/.test(l) && !seen[l] && (seen[l] = 1); });
       if (imgs.length) h += '<section><div class="dv-h">그림 ' + imgs.length + '장</div>' + imgs.map(function (l) { return '<button type="button" class="img-thumb" data-imgv="' + esc(l) + '" data-alt="' + esc(d.title) + ' 도면"><img src="' + esc(l) + '" alt="' + esc(d.title) + ' 도면" loading="lazy"></button>'; }).join('') + '<div class="muted" style="font-size:12px;margin-top:4px">누르면 창 크기에 맞춰 열리고 + / − 로 확대·축소할 수 있어요. 본문 글은 이 도면을 읽어 적은 판독문이에요.</div></section>';
-      h += '<section><div class="dv-h">원문</div><div class="row" style="gap:8px">'
+      h += (fileOnly ? '<section hidden>' : '<section>') + '<div class="dv-h">원문</div><div class="row" style="gap:8px">'
         + (d.original_url ? '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc((d.original_name || '').replace(/^.*\./, '').toUpperCase() || '파일') + ' 열기 ↗</a>' : '')
         + (ext ? '<a class="btn sm' + (d.original_url ? ' ghost' : '') + '" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '')
         + (!d.original_url && !ext ? '<span class="muted" style="font-size:12.5px">원문 링크 없음' + (d.source_file ? ' · 파일: ' + esc(d.source_file) : '') + '</span>' : '') + '</div></section>'
