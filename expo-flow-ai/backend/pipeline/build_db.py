@@ -537,6 +537,25 @@ class Build:
         for d in self.rows["documents"]:
             if d["doc_id"] in self.layout_fixed_docs and tag not in (d.get("validation_status") or ""):
                 d["validation_status"] = (d.get("validation_status") or "") + tag
+        # 2026-11-16: 화면용 글의 '바로가기' 같은 글자에 원본 페이지의 실제 링크를 붙인다(layout_fixes.json의 links).
+        # - url은 source 파일(수집 원본 json)에 그대로 있어야 한다. 글자·숫자는 바꾸지 않는다(링크 주소의 숫자는 비교 제외).
+        for f in J(self.src(path)).get("links", []):
+            cid = f"{f['doc_id']}#{int(f['chunk']):03d}"
+            c = by_id.get(cid)
+            if not c:
+                self.layout_fix_log.append((cid, "실패", "청크 없음(링크)")); continue
+            shown = c.get("display") or c["content"]
+            src_txt = open(os.path.join(DATA, "sources", f["source"]), encoding="utf-8").read() if f.get("source") else ""
+            urls = re.findall(r"\]\((https?://[^)\s]+)\)", f["replace"])
+            plain = re.sub(r"\[([^\]]*)\]\(https?://[^)\s]+\)", r"\1", f["replace"])
+            if f["find"] not in shown:
+                self.layout_fix_log.append((cid, "실패", "find가 본문에 없음(링크)")); continue
+            if any(u not in src_txt for u in urls):
+                self.layout_fix_log.append((cid, "실패", "링크 주소가 수집 원본에 없음")); continue
+            if Counter(re.findall(r"\d+", f["find"])) != Counter(re.findall(r"\d+", plain)):
+                self.layout_fix_log.append((cid, "실패", "숫자가 달라짐(링크)")); continue
+            c["display"] = shown.replace(f["find"], f["replace"], 1)
+            self.layout_fix_log.append((cid, "적용", ""))
         # 2026-11-16: 글자 인식(OCR)이 깨진 쪽을 원본 쪽 그림을 보고 다시 옮긴 화면용 글(page_retranscriptions.json).
         # ★ 'OCR 전사 · 검토 전(검색 제외)' 청크에만 쓴다 → 검색·답변에는 영향이 없다. content는 그대로 둔다.
         self.retranscribed_docs = set()
