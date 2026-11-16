@@ -95,29 +95,45 @@ PII_LOG = {"lines": 0, "names": 0, "mobiles": 0, "emails": 0}
 
 def redact_person_contacts(text):
     """개인정보 원칙: '성명 + 직책'이 적힌 줄(담당자 연락망)에서 이름·휴대폰·개인 이메일을 가린다. 부서 대표번호(02-…)와 직책·담당 업무는 남긴다.
-    회사 대표번호로 실린 번호(협력업체 명부의 전화 칸)는 사람 이름과 함께 있지 않으면 건드리지 않는다."""
-    out = []
-    for line in (text or "").split("\n"):
-        personal_mail = [m for m in _EMAIL.findall(line) if m.split("@")[0].lower() not in _GENERIC_MAIL]
-        # 연락처(휴대폰·개인 이메일)가 같은 줄에 있을 때만 '성명 직책'으로 본다 — '안전관리 책임', '주차장'처럼 직책 낱말이 든 일반 문장을 건드리지 않게
-        if (_MOBILE.search(line) or personal_mail) and _PERSON.search(line):
-            PII_LOG["lines"] += 1
+    회사 대표번호로 실린 번호(협력업체 명부의 전화 칸)는 사람 이름과 함께 있지 않으면 건드리지 않는다.
+    연락처가 같은 줄이 아니라 위아래 두 줄 안('• 담당자 …' 다음 줄의 '• 연락처 …', '• 이메일 …')에 있어도 같은 담당자 묶음으로 본다."""
+    lines = (text or "").split("\n")
 
-            def name(m):
-                PII_LOG["names"] += 1
-                return "○○○" + m.group(2) + m.group(3)
-            line = _PERSON.sub(name, line)
-            line, n = _MOBILE.subn("010-****-****", line)
-            PII_LOG["mobiles"] += n
+    def contact(line):
+        return bool(_MOBILE.search(line)) or any(m.split("@")[0].lower() not in _GENERIC_MAIL for m in _EMAIL.findall(line))
 
-            def mail(m):
-                if m.group(0).split("@")[0].lower() in _GENERIC_MAIL:
-                    return m.group(0)
-                PII_LOG["emails"] += 1
-                return "(개인 이메일 가림)"
-            line = _EMAIL.sub(mail, line)
-        out.append(line)
-    return "\n".join(out)
+    def name(m):
+        PII_LOG["names"] += 1
+        return "○○○" + m.group(2) + m.group(3)
+
+    def mail(m):
+        if m.group(0).split("@")[0].lower() in _GENERIC_MAIL:
+            return m.group(0)
+        PII_LOG["emails"] += 1
+        return "(개인 이메일 가림)"
+
+    def hide_contacts(line):
+        line, n = _MOBILE.subn("010-****-****", line)
+        PII_LOG["mobiles"] += n
+        return _EMAIL.sub(mail, line)
+
+    src = list(lines)          # 판정은 고치기 전 글로 한다(앞줄에서 가린 연락처 때문에 다음 줄 판정이 달라지지 않게)
+    name_rows, contact_rows = [], set()
+    for i, line in enumerate(src):
+        if not _PERSON.search(line):
+            continue
+        # 연락처(휴대폰·개인 이메일)가 같은 줄이나 위아래 두 줄 안에 있을 때만 '성명 직책'으로 본다
+        # — '안전관리 책임', '주차장'처럼 직책 낱말이 든 일반 문장을 건드리지 않게
+        near = [k for k in range(max(0, i - 2), min(i + 3, len(src))) if contact(src[k])]
+        if near:
+            name_rows.append(i)
+            contact_rows.update(near)
+    for i in name_rows:
+        PII_LOG["lines"] += 1
+        lines[i] = _PERSON.sub(name, lines[i])
+    for k in sorted(contact_rows):
+        lines[k] = hide_contacts(lines[k])
+    return "\n".join(lines)
 
 
 def split_long(text, limit=MAX_CHARS):
@@ -135,9 +151,14 @@ def split_long(text, limit=MAX_CHARS):
                 buf = para
             else:
                 buf = ""
-                for sent in re.split(r"(?<=[.다요음함됨임])\s+|\n", para):
+                # 문장·줄 경계로 나누되, 원문에서 줄바꿈이던 자리는 줄바꿈으로 다시 잇는다
+                # (예전에는 모두 빈칸으로 이어 붙여, 긴 목록·표가 한 덩어리 문단으로 뭉개졌다 — 나누는 자리는 그대로다)
+                parts = re.split(r"((?<=[.다요음함됨임])\s+|\n)", para)
+                for k in range(0, len(parts), 2):
+                    sent = parts[k]
+                    sep = "\n" if (k > 0 and "\n" in parts[k - 1]) else " "
                     if len(buf) + len(sent) + 1 <= limit:
-                        buf = (buf + " " + sent) if buf else sent
+                        buf = (buf + sep + sent) if buf else sent
                     else:
                         if buf:
                             out.append(buf)
@@ -458,6 +479,50 @@ class Build:
             c["section"] = f["section"]
         self.table_fixed_docs.add(did)
         self.table_fix_log.append((did, "적용", f"{loc} 쪽 단위" + (" · 그림 글자 전사 포함" if glyph else "") + (f" · 겹쳐 찍힌 숫자 {sum(dropped.values())}개 제거" if dropped else "")))
+
+    def apply_layout_fixes(self):
+        """줄 정리(data/sources/corrections/layout_fixes.json): 도면·디자인 쪽처럼 글자가 낱말 단위로 흩어진 청크를
+        '항목 | 값' 표나 이어진 문장으로 다시 적는다. 모든 출처(매니페스트·코엑스 md·홈페이지)에 청크 단위로 적용한다.
+        - chunk(순번)의 본문에 find가 그대로 있어야 한다. 없으면 원본이 바뀐 것 → 적용하지 않고 점검 15 실패.
+        - find와 replace의 숫자 묶음이 같아야 한다(값을 더하거나 빼지 않음). dedup=true면 겹쳐 찍힌 중복 숫자만 뺄 수 있다.
+        - replace 안의 [[그림 전사: …]]는 글자층에 없는 그림 글자다(숫자 비교 제외, 표시를 남김).
+        - respace=true면 벌어진 숫자를 붙인 것이라 숫자 낱자 단위로 비교한다."""
+        self.layout_fix_log = []
+        self.layout_fixed_docs = set()
+        path = os.path.join(DATA, "sources", "corrections", "layout_fixes.json")
+        if not os.path.exists(path):
+            return
+        by_id = {c["chunk_id"]: c for c in self.rows["chunks"]}
+        for f in J(self.src(path)).get("fixes", []):
+            did = f["doc_id"]
+            cid = f"{did}#{int(f['chunk']):03d}"
+            c = by_id.get(cid)
+            if not c:
+                self.layout_fix_log.append((cid, "실패", "청크 없음")); continue
+            if f["find"] not in c["content"]:
+                self.layout_fix_log.append((cid, "실패", "find가 본문에 없음: " + f["find"][:40].replace("\n", " "))); continue
+            plain = self.GLYPH.sub("", f["replace"])
+            # respace=true: 원본 글자층에서 숫자 사이가 벌어진 것("2.8 7 m")을 붙인 경우 → 숫자 낱자 단위로 비교
+            pat = r"\d" if f.get("respace") else r"\d+"
+            a, b = Counter(re.findall(pat, f["find"])), Counter(re.findall(pat, plain))
+            dropped = a - b
+            if (b - a) or (dropped and not (f.get("dedup") and all(k in b for k in dropped))):
+                self.layout_fix_log.append((cid, "실패", "숫자가 달라짐: " + f["find"][:40].replace("\n", " "))); continue
+            rep = self.GLYPH.sub(lambda m: m.group(1) + " ※그림 글자 전사", f["replace"])
+            c["content"] = c["content"].replace(f["find"], rep, 1).strip()
+            c["char_count"] = len(c["content"])
+            if "|---" in c["content"] and c["content_type"] == "본문":
+                c["content_type"] = "표"
+            if f.get("heading"):
+                c["heading_path"] = f["heading"]
+            self.layout_fixed_docs.add(did)
+            self.layout_fix_log.append((cid, "적용", ""))
+        for did in self.layout_fixed_docs:
+            self.doc_text[did] = "\n".join(c["content"] for c in self.rows["chunks"] if c["doc_id"] == did)
+        tag = " · 줄 정리(숫자 보존 확인 · 사람 검수 전)"
+        for d in self.rows["documents"]:
+            if d["doc_id"] in self.layout_fixed_docs and tag not in (d.get("validation_status") or ""):
+                d["validation_status"] = (d.get("validation_status") or "") + tag
 
     # ------------------------------------------------------------ 4. data/raw (쪽 단위 json)
     def load_raw(self):
@@ -1145,6 +1210,10 @@ class Build:
         c.append((11, "홈페이지 1차·2차 수집본 숫자·날짜 일치", "통과" if not flagged else "경고",
                   f"{len(flagged)}/{len(self.hp_diff)}쪽에서 한쪽에만 있는 수치 발견 → build_report '홈페이지 수집본 비교' 참고"))
         c.append(self._check12)
+        lf = getattr(self, "layout_fix_log", [])
+        bad_lf = [f"{d}: {m}" for d, st, m in lf if st != "적용"]
+        c.append((15, "흩어진 줄 정리가 청크에 그대로 적용됨(숫자 보존)", "통과" if not bad_lf else "실패",
+                  f"{len(lf)}곳 · {len(getattr(self, 'layout_fixed_docs', ()))}개 문서" if not bad_lf else "; ".join(bad_lf[:8])))
         self.checks = [x for x in self.checks if x[0] != 0] + c
         self.warn0 = [x for x in self.checks if x[0] == 0]
 
@@ -1214,6 +1283,7 @@ class Build:
     def run(self):
         self.load_events(); self.load_coex_md(); self.load_manifest(); self.load_raw(); self.load_aisap(); self.load_team_v13(); self.load_homepage()
         self.load_rules(); self.load_team_attributes(); self.load_structured(); self.load_rental_table(); self.load_coex_conflicts(); self.load_forms(); self.load_eval()
+        self.apply_layout_fixes()
         self.verify_quotes(); self.run_checks()
         rep = self.report()
         if not self.check_only:
