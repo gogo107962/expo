@@ -1,0 +1,851 @@
+<title>EXPO DESK 사용자 시나리오</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Gaegu:wght@400;700&display=swap">
+<style>
+/* Layout: 한 장짜리 긴 문서. 위 고정 목차 → 1 한눈에 → 2 역할별 시나리오 → 3 서비스 맵 → 4 카툰 → 5 사업성 → 6 결정할 것 */
+:root{
+  --bg:#FFFFFF; --surface:#F7F6FF; --line:#E6E3F5; --fg:#1D1B2E; --muted:#5F5C78;
+  --accent:#5E51FF; --accent-soft:#ECEAFF; --accent-ink:#4337E0;
+  --exh:#5E51FF; --org:#C9741A; --ops:#16897A;
+  --exh-soft:#ECEAFF; --org-soft:#FCF1E4; --ops-soft:#E2F4F1;
+  --est:#B8560F; --est-soft:#FFF3E6;
+  --ok:#1E8A4C; --warn:#B8560F;
+  --font-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-comic:"Gaegu","IBM Plex Sans KR","Malgun Gothic",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14131C; --surface:#1C1B27; --line:#2E2C40; --fg:#ECEBF5; --muted:#A3A0BD;
+  --accent:#8F86FF; --accent-soft:#272450; --accent-ink:#B3ADFF;
+  --exh:#8F86FF; --org:#E79A47; --ops:#3BBFAC;
+  --exh-soft:#272450; --org-soft:#35281A; --ops-soft:#16312D;
+  --est:#F0A35E; --est-soft:#352718; --ok:#4FC27E; --warn:#F0A35E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14131C; --surface:#1C1B27; --line:#2E2C40; --fg:#ECEBF5; --muted:#A3A0BD;
+  --accent:#8F86FF; --accent-soft:#272450; --accent-ink:#B3ADFF;
+  --exh:#8F86FF; --org:#E79A47; --ops:#3BBFAC;
+  --exh-soft:#272450; --org-soft:#35281A; --ops-soft:#16312D;
+  --est:#F0A35E; --est-soft:#352718; --ok:#4FC27E; --warn:#F0A35E; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.3;margin:0}
+h1{font-size:clamp(26px,4.2vw,38px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:700}
+h4{font-size:15px;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent-ink);text-transform:uppercase}
+a{color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* top nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;color:var(--muted);font-size:13.5px;font-weight:500;padding:6px 12px;border-radius:999px}
+.nav a:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.nav .brand{color:var(--fg);font-weight:700;margin-right:6px}
+
+header.hero{padding-block:44px 28px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;color:var(--muted);font-size:13.5px}
+.hero .lead{margin-top:16px;max-width:68ch;font-size:16px}
+section{padding-block:36px;border-top:1px solid var(--line)}
+section > .wrap > .head{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}
+section > .wrap > .head p{max-width:70ch;color:var(--muted)}
+
+/* legend chips */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.chip.exh{background:var(--exh-soft);color:var(--exh)}
+.chip.org{background:var(--org-soft);color:var(--org)}
+.chip.ops{background:var(--ops-soft);color:var(--ops)}
+.chip.est{background:var(--est-soft);color:var(--est)}
+.chip.fact{background:var(--accent-soft);color:var(--accent-ink)}
+.grade{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;border:1.5px solid var(--accent)}
+.dot.real{background:var(--accent)}
+.dot.half{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
+.dot.mock{background:transparent}
+
+/* overview */
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.role{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.role .who{display:flex;align-items:center;gap:12px}
+.role .avatar{width:46px;height:46px;flex:none}
+.role dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px}
+.role dt{color:var(--muted)}
+.role dd{margin:0}
+.role.exh{border-top:3px solid var(--exh)}
+.role.org{border-top:3px solid var(--org)}
+.role.ops{border-top:3px solid var(--ops)}
+.spine{margin-top:18px;background:var(--surface);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:14px}
+.spine .arrow{color:var(--muted)}
+
+/* scenario per role */
+.scn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:22px;padding-block:22px}
+.scn + .scn{border-top:1px dashed var(--line)}
+.scn .side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--surface);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.box h4{display:flex;align-items:center;gap:8px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin:2px 0}
+.tag{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.flow li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.flow li:last-child{border-bottom:0}
+.flow .when{font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+.flow .what{display:flex;flex-direction:column;gap:3px;min-width:0}
+.flow .what b{font-weight:600}
+.flow .screen{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.quote{font-size:13.5px;border-left:3px solid var(--accent);padding:4px 10px;background:var(--accent-soft);border-radius:0 8px 8px 0;color:var(--fg)}
+.quote.hold{border-left-color:var(--warn);background:var(--est-soft)}
+.scn-title{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+/* service map */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.scroll svg{display:block}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:13px;color:var(--muted);align-items:center}
+.map-legend .ln{display:inline-flex;align-items:center;gap:6px}
+.m-stage{font:600 12.5px var(--font-ui);fill:var(--fg)}
+.m-sub{font:400 11px var(--font-ui);fill:var(--muted)}
+.m-lane{font:700 13px var(--font-ui)}
+.m-txt{font:500 11.2px var(--font-ui);fill:var(--fg)}
+.m-scr{font:400 10.5px var(--font-ui);fill:var(--muted)}
+.m-box{stroke-width:1}
+.m-exh{fill:var(--exh-soft);stroke:var(--exh)}
+.m-org{fill:var(--org-soft);stroke:var(--org)}
+.m-ops{fill:var(--ops-soft);stroke:var(--ops)}
+.m-shared{fill:var(--accent-soft);stroke:var(--accent)}
+.m-grid{stroke:var(--line);stroke-width:1}
+.m-flow{fill:none;stroke:var(--fg);stroke-width:1.8}
+.m-back{fill:none;stroke:var(--warn);stroke-width:1.8;stroke-dasharray:5 4}
+.m-lbl{font:600 10.5px var(--font-ui);fill:var(--fg)}
+.m-lbl-bg{fill:var(--bg)}
+.m-g-real{fill:var(--accent)}
+.m-g-half{fill:var(--accent)}
+.m-g-ring{fill:var(--bg);stroke:var(--accent);stroke-width:1.5}
+
+/* comics */
+.strip{margin-bottom:34px}
+.strip .s-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:12px}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.panel svg{width:100%;height:auto;border:2px solid #1D1B2E;border-radius:10px;background:#FFFDF8;display:block}
+.panel .cap{font-size:13px;color:var(--muted);display:flex;gap:6px}
+.panel .cap b{color:var(--fg);font-variant-numeric:tabular-nums}
+.c-say{font-family:var(--font-comic);font-size:15.5px;font-weight:700;fill:#1D1B2E}
+.c-ai{font-family:var(--font-ui);font-size:11.5px;font-weight:600;fill:#2A2370}
+.c-ui{font-family:var(--font-ui);font-size:10px;font-weight:600;fill:#1D1B2E}
+.c-uis{font-family:var(--font-ui);font-size:9px;fill:#5F5C78}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13.8px;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--surface);font-weight:600;font-size:13px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;text-align:center;font-weight:600}
+.src{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.est-box{border:1px dashed var(--est);background:var(--est-soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.est-box .calc{font-variant-numeric:tabular-nums;font-size:14px}
+.est-box .calc b{font-size:16px}
+.fact-box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fact-box ul{margin:0;padding-left:18px}
+.fact-box li{margin:3px 0}
+.verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.verdict .v{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.verdict .v.exh{background:var(--exh-soft)} .verdict .v.org{background:var(--org-soft)} .verdict .v.ops{background:var(--ops-soft)}
+.verdict .v strong{font-size:15px}
+.decide{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.decide li{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.decide .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+footer{padding-block:30px 50px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+
+@media (max-width:860px){
+  .roles,.verdict{grid-template-columns:minmax(0,1fr)}
+  .scn{grid-template-columns:minmax(0,1fr)}
+  .panels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:480px){
+  .panels{grid-template-columns:minmax(0,1fr)}
+  .flow li{grid-template-columns:62px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+</style>
+
+<nav class="nav" aria-label="목차"><div class="wrap">
+  <a class="brand" href="#top">EXPO DESK 시나리오</a>
+  <a href="#overview">한눈에</a>
+  <a href="#scenarios">역할별 시나리오</a>
+  <a href="#map">서비스 맵</a>
+  <a href="#cartoon">카툰</a>
+  <a href="#business">사업성</a>
+  <a href="#demo">시연</a>
+  <a href="#roadmap">로드맵</a>
+  <a href="#decide">결정할 것</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <p class="eyebrow">EXPO DESK · 전시 통합 Vertical AI 플랫폼 · 사용자 시나리오 v2</p>
+  <h1 style="margin-top:8px">참가사·주최사·운영사가 EXPO DESK를 쓰는 하루</h1>
+  <p class="lead"><b>EXPO DESK</b>는 참가사·주최사·운영사가 모두 쓰는 전시 통합 플랫폼이고, 그 중심에 전시산업 Vertical AI가 있어요. 따로 쓰던 EMS(참가 신청·서류 제출·결제·승인)의 기능을 모두 흡수해, 세 역할의 전시 업무를 한곳에서 AI와 함께 처리하게 만드는 하나의 브랜드 서비스예요. 이 문서는 전시 한 건(소싱인마켓 2026, 코엑스 3층 C홀, 11월 25~27일)을 따라가며 세 역할의 하루를 그리고, 서비스 기획·플로우·내용·사업성·로드맵을 함께 담았어요.</p>
+  <div class="meta">
+    <span>작성 2026-11-16</span>
+    <span>기준: 팀 저장소 main (11-16) · 서버 첫 화면 /desk/ · UI·UX·AX는 피처링에서 영감</span>
+    <span><span class="chip fact">사실</span> 출처 있는 숫자</span>
+    <span><span class="chip est">추정</span> 가정을 넣어 계산한 숫자</span>
+  </div>
+  <p class="muted" style="margin-top:10px;font-size:13px">등장 인물·회사·부스 번호는 EXPO DESK 데모에 들어 있는 가상 데이터와 같게 맞췄어요(팀원 시연 시나리오와 통일). COEX 시설 수치와 공고 내용은 프로젝트에서 수집한 공식 자료 그대로 썼어요.</p>
+</div></header>
+
+<!-- 1. 한눈에 -->
+<section id="overview"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">1 · 한눈에</p>
+    <h2>세 사람, 하나의 서류 흐름</h2>
+    <p>세 역할은 같은 근거 문서(주최사 매뉴얼, 코엑스 시설 규정·도면)를 함께 봐요. 서비스의 중심은 참가사가 낸 서류가 주최사와 운영사를 거쳐 다시 참가사에게 돌아오는 길이에요.</p>
+  </div>
+  <div class="roles">
+    <article class="role exh">
+      <div class="who">
+        <svg class="avatar" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="var(--exh-soft)"/><circle cx="23" cy="19" r="8" fill="#F6D7BE"/><path d="M15 18c0-6 4-9 8-9s8 3 8 9c-2-3-5-4-8-4s-6 1-8 4z" fill="#3B2F2F"/><path d="M10 40c1-8 6-12 13-12s12 4 13 12z" fill="var(--exh)"/><rect x="21" y="31" width="5" height="6" rx="1" fill="#fff"/></svg>
+        <div><span class="chip exh">참가사</span><h3 style="margin-top:4px">김서윤 매니저</h3></div>
+      </div>
+      <dl>
+        <dt>소속</dt><dd>㈜한빛로보틱스 마케팅팀, 전시 총괄·서류 담당 (산업용 협동로봇)</dd>
+        <dt>상황</dt><dd>소싱인마켓 2026, Hall C C-228~231(36㎡). 커피머신을 써서 급배수 신청이 필요하고, 부스 도면이 한 번 반려됨. 도면은 박정훈 님, 전기·급배수는 본인 담당</dd>
+        <dt>지금 쓰는 도구</dt><dd>행사 EMS(신청·결제), 매뉴얼 PDF, 사무국 메일·전화, 엑셀 할 일 표</dd>
+        <dt>한 줄 고민</dt><dd>"신청은 EMS, 규정은 PDF, 질문은 메일이라 뭘 언제까지 내야 하는지 한눈에 안 보여요."</dd>
+      </dl>
+    </article>
+    <article class="role org">
+      <div class="who">
+        <svg class="avatar" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="var(--org-soft)"/><circle cx="23" cy="19" r="8" fill="#F1CFB0"/><path d="M15 17c1-6 5-8 8-8s7 2 8 8c-3-2-6-3-8-3s-5 1-8 3z" fill="#2B2B2B"/><circle cx="19.5" cy="19.5" r="2.6" fill="none" stroke="#1D1B2E" stroke-width="1.2"/><circle cx="26.5" cy="19.5" r="2.6" fill="none" stroke="#1D1B2E" stroke-width="1.2"/><path d="M10 40c1-8 6-12 13-12s12 4 13 12z" fill="var(--org)"/></svg>
+        <div><span class="chip org">주최사</span><h3 style="margin-top:4px">정민아 매니저</h3></div>
+      </div>
+      <dl>
+        <dt>소속</dt><dd>소싱인마켓 2026 사무국</dd>
+        <dt>상황</dt><dd>참가사의 신청·서류·문의를 소수 인원이 처리. 데모에서는 참가사 12곳의 준비 상태를 관리</dd>
+        <dt>지금 쓰는 도구</dt><dd>EMS 관리자 화면(접수·승인·정산), 메일·전화 문의, 매뉴얼 작성 파일</dd>
+        <dt>한 줄 고민</dt><dd>"EMS에서 접수하고, 메일로 답하고, 운영사엔 따로 넘기느라 하루가 다 가요."</dd>
+      </dl>
+    </article>
+    <article class="role ops">
+      <div class="who">
+        <svg class="avatar" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="var(--ops-soft)"/><circle cx="23" cy="20" r="8" fill="#EFCBA9"/><path d="M14 18a9 9 0 0 1 18 0z" fill="#F2B632"/><rect x="13" y="17" width="20" height="2.6" rx="1.3" fill="#D99A1C"/><path d="M10 40c1-8 6-12 13-12s12 4 13 12z" fill="var(--ops)"/></svg>
+        <div><span class="chip ops">운영사</span><h3 style="margin-top:4px">오태준 매니저</h3></div>
+      </div>
+      <dl>
+        <dt>소속</dt><dd>전시장 운영본부 (코엑스 시나리오)</dd>
+        <dt>상황</dt><dd>여러 홀에서 열리는 9개 행사의 일정·최종 승인·현장 이슈를 함께 관리</dd>
+        <dt>지금 쓰는 도구</dt><dd>대관·작업신고 시스템, 행사별 메일 신청, 시설 규정 PDF</dd>
+        <dt>한 줄 고민</dt><dd>"행사마다 신청이 다른 길로 와서 반입 겹침과 시설 기준 위반을 놓치기 쉬워요."</dd>
+      </dl>
+    </article>
+  </div>
+  <div class="spine" aria-label="서류 한 건의 흐름">
+    <strong>서류 한 건의 길</strong>
+    <span class="chip exh">참가사 AI 점검 후 제출</span><span class="arrow">→</span>
+    <span class="chip org">주최사 검토·승인</span><span class="arrow">→</span>
+    <span class="chip ops">운영사 시설 승인</span><span class="arrow">→</span>
+    <span class="chip exh">참가사 체크리스트 완료</span>
+    <span class="muted" style="font-size:13px">모든 단계가 EXPO DESK 안에서 이어지고, 보완이 필요하면 사유와 근거 문서가 함께 돌아가요.</span>
+  </div>
+  <h3 style="margin:22px 0 10px">EMS 기능을 흡수한 통합 구조</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:20%">EMS에서 하던 일</th><th style="width:14%">주로 쓰는 역할</th><th style="width:36%">EXPO DESK에서 AI가 더하는 것</th><th style="width:15%">지금 상태</th><th>로드맵</th></tr></thead>
+    <tbody>
+      <tr><td>행사 개설·매뉴얼 배포</td><td>주최사</td><td>올린 매뉴얼·공지가 즉시 AI 근거가 되고, 문서 간 다른 값을 찾아 사무국에 알림</td><td><span class="grade"><span class="dot half"></span>반쯤 동작</span></td><td>1단계</td></tr>
+      <tr><td>가입·사업자 확인·담당자 관리</td><td>참가사</td><td>회사 정보로 참가 조건(부스 유형·품목)을 미리 채움</td><td><span class="grade"><span class="dot mock"></span>시연용</span></td><td>3단계</td></tr>
+      <tr><td>참가 신청·부스 선택(부킹)</td><td>참가사·주최사</td><td>고른 조건으로 필수 서류·마감·예상 비용을 바로 계산(조건별 필수 판정)</td><td><span class="grade"><span class="dot half"></span>판정은 동작</span></td><td>3단계</td></tr>
+      <tr><td>서류 제출·검토·승인·반려</td><td>세 역할</td><td>제출 전 AI 점검, 검토자에게 의심 항목 표시, 반려 사유에 근거 문서를 붙임</td><td><span class="grade"><span class="dot mock"></span>시연용</span></td><td>2~3단계</td></tr>
+      <tr><td>결제·계약(계약금·잔금·부대시설)</td><td>참가사·주최사</td><td>부스·전기·인터넷 단가를 근거와 함께 계산, 납부 마감 알림</td><td><span class="grade"><span class="dot mock"></span>시연용</span></td><td>4단계</td></tr>
+      <tr><td>출입증·상호간판·부대시설 신청</td><td>참가사</td><td>체크리스트에서 바로 신청, 마감이 문서마다 다르면 확답 보류</td><td><span class="grade"><span class="dot mock"></span>시연용</span></td><td>3단계</td></tr>
+      <tr><td>작업신고·시설 사용 승인</td><td>운영사</td><td>시설 규정(하중·전기·높이)과 자동 대조, 반입 일정 겹침 알림</td><td><span class="grade"><span class="dot mock"></span>시연용</span></td><td>4단계</td></tr>
+      <tr><td>알림·공지</td><td>세 역할</td><td>내 조건에 해당하는 공지만, 바뀐 규정은 할 일에 변경 표시</td><td><span class="grade"><span class="dot half"></span>공지 색인 동작</span></td><td>2단계</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src" style="margin-top:8px">EMS 기능을 따로 만들고 끝나는 게 아니라, 기능마다 AI가 근거·점검·판정을 얹는 것이 차별점이에요. 상태 데이터가 한곳에 모이면 AI가 "내 서류 승인됐어?" 같은 질문에도 답할 수 있어요(지금은 연동 전이라 모른다고 답해요).</p>
+  <div class="map-legend" style="margin-top:14px">
+    <span><strong style="color:var(--fg)">구현 등급</strong> (기획 기준)</span>
+    <span class="grade"><span class="dot real"></span>실제 동작 (AI 어시스턴트, 대시보드·체크리스트, Library)</span>
+    <span class="grade"><span class="dot half"></span>반쯤 동작 (매뉴얼 업로드→AI 근거, 참가 조건→체크리스트)</span>
+    <span class="grade"><span class="dot mock"></span>시연용 화면 (승인·배정·메일 같은 EMS 기능)</span>
+  </div>
+</div></section>
+
+<!-- 2. 역할별 시나리오 -->
+<section id="scenarios"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">2 · 역할별 시나리오</p>
+    <h2>누가, 언제, 어느 화면에서, 무엇을 하나</h2>
+    <p>왼쪽은 서비스 기획(왜 이 사람에게 필요한가)과 서비스 내용(쓰는 화면), 오른쪽은 서비스 플로우(시간 순서)예요. 날짜는 행사 첫날 11월 25일 기준이에요.</p>
+  </div>
+
+  <!-- 참가사 -->
+  <article class="scn" id="scn-exh">
+    <div class="side">
+      <div class="scn-title"><span class="chip exh">참가사</span><h3>김서윤 매니저의 전시 준비</h3></div>
+      <div class="box">
+        <h4>지금 막히는 곳 <span class="tag">기획 · 가설</span></h4>
+        <ul>
+          <li>신청·결제는 EMS, 규정은 매뉴얼 PDF, 질문은 메일로 흩어져 있고 행사마다 기준이 달라요.</li>
+          <li>공식 문서끼리 값이 다른 경우도 있어요. 소싱인마켓 2026 일반 신청 마감은 홈페이지·FAQ 10.23, 매뉴얼 주요일정 10.30이에요. 팀 지식 DB에 이런 '문서 간 다른 값'이 소싱인마켓에서만 28건 등록돼 있어요. <span class="chip fact">사실</span></li>
+          <li>무엇을 언제까지 누구(우리·시공사·주최측)가 해야 하는지 한 장으로 볼 수 없어요.</li>
+        </ul>
+        <p class="src">참가기업 1인칭 증언은 리서치에서 충분히 확보하지 못했어요. 실증(11-25~27) 인터뷰로 검증할 가설이에요.</p>
+      </div>
+      <div class="box">
+        <h4>EXPO DESK가 해 주는 것 <span class="tag">서비스 내용</span></h4>
+        <ul>
+          <li><b>대시보드</b>: 위 D-day, 왼쪽 달력 + 오른쪽 요약 숫자, '남은 할 일'은 눌러서 팝업</li>
+          <li><b>참가 신청·결제</b>: 부스 유형·품목 선택, 계약금·잔금·부대시설 비용을 같은 화면에서 (EMS 기능 흡수, 지금 시연용)</li>
+          <li><b>제출·신청 관리</b>: a. 제출 서류 체크리스트(필수 판정표 → '판정 완료' → 필요한 서류만), b. 제출 전 점검. 소싱인마켓 제출 항목 18개를 부스 유형·전기·중량물 같은 조건으로 판정하고, 모르는 조건은 짐작하지 않고 되물어요</li>
+          <li><b>AI 어시스턴트</b>: 화면마다 작은 AI 창, '크게 보기'로 대화 이어 가기. 답에는 늘 근거 문서</li>
+          <li><b>Library · 홀 맵·도면</b>: 코엑스 시설 자료와 행사 자료를 한곳에서</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>얻는 것과 사업성 <span class="tag">사업성</span></h4>
+        <ul>
+          <li>찾는 시간과 마감 누락이 줄고, 반려 후 재제출이 빨라져요.</li>
+          <li>EMS·PDF·메일을 오가던 일이 한 화면으로 모여요.</li>
+          <li>참가사는 <b>무료</b>로 쓰게 해서 사용자를 늘리고, 질문·신청 데이터가 쌓이게 해요. 돈은 주최사·운영사에서 받아요.</li>
+        </ul>
+      </div>
+    </div>
+    <ol class="flow" aria-label="참가사 플로우">
+      <li><span class="when">10-17<br>D-39</span><div class="what"><b>같은 화면에서 참가 신청과 계약금 결제</b><span>부스 유형·품목을 고르면 신청서에 그대로 들어가요. 계약금(부스비 30%)을 내면 체크리스트에 '잔금(부스비 70% + 부대시설) 납부'가 마감과 함께 생겨요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>시연용 → 로드맵 3~4단계</span>참가 신청 · 결제</span></div></li>
+      <li><span class="when">10-20<br>D-36</span><div class="what"><b>마감일을 AI에게 물어요</b><span class="quote hold">"문서마다 달라서 하나로 정하지 않았어요. 홈페이지·FAQ 10.23 / 매뉴얼 주요일정 10.30. 사무국 확인이 필요해요." 출처별 값 표가 함께 나와요.</span><span class="src">AI가 스스로 충돌을 찾는 게 아니라, 팀이 등록한 출처별 값을 비교해 확답을 보류하는 방식이에요.</span><span class="screen"><span class="grade"><span class="dot real"></span>실제 동작</span>작은 AI 창 → AI 어시스턴트</span></div></li>
+      <li><span class="when">11-05<br>D-20</span><div class="what"><b>오늘 먼저 할 일을 찾아요</b><span>대시보드 달력에서 '도면 재제출 11.06'과 남은 할 일을 보고 세부 일정표로 가요. 할 일마다 담당자·기한·반려 사유·근거 버튼이 있어요(도면은 박정훈, 전기·급배수는 김서윤).</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 상태</span>대시보드 · 세부 일정표</span></div></li>
+      <li><span class="when">11-05<br>D-20</span><div class="what"><b>우리 부스에 필요한 서류만 골라내요</b><span>필수 판정 5문항(물 사용 · 자체 인테리어 시공 · 가스·인화성 물질 · 통로·벽면 사인물 · 천장 매달기)에서 커피머신 때문에 물 사용만 '예' → '판정 완료'. '급배수 사용 신청 + 서약서'가 조건 필수로 추가돼 7건이 돼요.</span><span class="src">화면의 서류 목록은 데모 규칙이에요. 서버 AI가 판정하는 소싱인마켓 제출 항목(18개)과는 다른 목록이에요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 규칙</span>제출·신청 관리 › a. 제출 서류 체크리스트</span></div></li>
+      <li><span class="when">11-05<br>D-20</span><div class="what"><b>AI 답에서 원문까지 확인해요</b><span class="quote">"독립부스는 뭘 내야 해요?" → "꼭 내야 하는 항목은 모두 7가지예요" + 조건부 항목, 문서마다 필수 여부가 다른 항목. 근거 버튼 'EMS 매뉴얼 p.7'을 누르면 근거 서랍에 문장과 '원문 PDF 7쪽 열기'가 떠요.</span><span>이어서 Library에서 참가기업 매뉴얼의 요약·14절 목차·출처·검증 상태를 봐요.</span><span class="screen"><span class="grade"><span class="dot real"></span>실제 동작</span>AI 어시스턴트 · Library</span></div></li>
+      <li><span class="when">11-05<br>D-20</span><div class="what"><b>반려된 도면의 고칠 곳을 확인해요</b><span>'수정본 점검'을 누르면 통로 너비 누락, 벽면 이격거리 누락, 독립부스 색상 구분 누락, 부스 높이 추가 확인이 떠요. 기술지원 신청서는 계약자 직인 누락을 짚어 줘요.</span><span class="src">준비된 점검 예시예요. 실제 파일을 올려 새로 분석하는 기능은 연결 전이에요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>고정 예시</span>제출·신청 관리 › b. 제출 전 점검</span></div></li>
+      <li><span class="when">11-06<br>D-19</span><div class="what"><b>재제출하고, 며칠 뒤 '승인'을 확인해요</b><span>같은 도면을 '재제출'하면 '반려 → 제출됨'으로 바뀌고 주최사 검토 대기로 넘어가요. 주최사 통과, 운영사 승인을 거친 뒤 다시 로그인하면 같은 도면이 '승인'으로 보여요. 상태가 EXPO DESK에 있으니 앞으로는 "내 서류 승인됐어?"에도 AI가 답하게 돼요(지금 데모 AI는 연동 전이라 모른다고 답함).</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 상태</span>제출 서류 체크리스트</span></div></li>
+      <li><span class="when">11-24<br>D-1</span><div class="what"><b>반입 전날, 출입증과 화물 동선을 확인해요</b><span>"11월 24일 14시 이후 출입증 발급대"처럼 근거 문장이 나와요. 화물 출입구 크기는 매뉴얼(6M×5M)과 Hall C 도면 설명(W5.4m×H5.0m)이 달라 어느 값도 고르지 않아요. 홀 맵에서 Hall C → '화물 1' 길찾기 → 3D로 부스까지 경로를 봐요(데모 배치 경로, 실제 차량 진입 판단 아님).</span><span class="screen"><span class="grade"><span class="dot real"></span>AI 실제 동작</span><span class="grade"><span class="dot mock"></span>지도 데모</span>작은 AI 창 · 홀 맵·도면</span></div></li>
+      <li><span class="when">11-25~27<br>행사</span><div class="what"><b>현장에서는 부스 App과 AI로</b><span>부스 App에서 오늘의 공지·시연 일정·마감 점검, 방문자 리드, 현장 요청을 봐요(수치는 예시). "전기는 얼마예요?" → 주간 60,000원 / 24시간 80,000원(1kW), "인터넷은요?" → 150,000원 / 1port. 문서에 없는 것(예: 도시락)은 보류하고 사무국 질문함으로 넘겨요.</span><span class="screen"><span class="grade"><span class="dot real"></span>AI 실제 동작</span><span class="grade"><span class="dot mock"></span>부스 App 데모</span>부스 App · AI 어시스턴트</span></div></li>
+      <li><span class="when">11-27<br>철거</span><div class="what"><b>철거 시간을 확인해요</b><span>매뉴얼 안에서도 주요일정 21:00~23:59, 일반 준비사항 17:00~24:00으로 달라요. AI는 두 값을 보여 주고 사무국 확인을 권해요.</span><span class="screen"><span class="grade"><span class="dot real"></span>실제 동작</span>AI 어시스턴트 · 대시보드</span></div></li>
+    </ol>
+  </article>
+
+  <!-- 주최사 -->
+  <article class="scn" id="scn-org">
+    <div class="side">
+      <div class="scn-title"><span class="chip org">주최사</span><h3>정민아 매니저의 사무국 운영</h3></div>
+      <div class="box">
+        <h4>지금 막히는 곳 <span class="tag">기획 · 가설</span></h4>
+        <ul>
+          <li>매뉴얼에 이미 있는 질문이 전화·메일로 반복돼요.</li>
+          <li>접수·승인·정산은 EMS 관리자 화면, 문의는 메일, 운영사 협의는 또 따로라 같은 참가사 정보를 여러 번 봐요.</li>
+          <li>서류를 한 장씩 열어 기준과 대조해야 하고, 전시장 규정(하중·전기·높이)은 운영사 확인이 따로 필요해요.</li>
+          <li>답한 내용이 개인 메일함에 남아 다음 회차에 다시 써먹기 어려워요.</li>
+          <li>공식 문서끼리 값이 달라도 알아차리기 어려워요. 팀이 소싱인마켓 자료를 모으면서 찾은 것만 마감·잔금·입장료·철거 시간 등 28건이에요. <span class="chip fact">사실</span></li>
+        </ul>
+        <p class="src">문의 응대 부담을 숫자로 보여 주는 공개 자료는 찾지 못했어요. 실증에서 문의 건수와 응대 시간을 직접 재야 해요.</p>
+      </div>
+      <div class="box">
+        <h4>EXPO DESK가 해 주는 것 <span class="tag">서비스 내용</span></h4>
+        <ul>
+          <li><b>주최사 대시보드</b>: 제출률, 새 문의, 운영사 신청 카드(누르면 신청서 팝업)</li>
+          <li><b>참가사 현황</b>: 참가사명·담당자·상태·문의만, 상세는 오른쪽 창. 완료사는 독려 버튼 꺼짐, 문의 있으면 빨간 점</li>
+          <li><b>문의 관리 · 사무국 질문함</b>: AI가 매뉴얼 근거로 먼저 답하고, 근거가 없거나 문서끼리 다른 질문만 질문함으로. 사무국이 답을 승인하면 승인 FAQ로 바로 색인돼 다음 답의 근거가 돼요</li>
+          <li><b>관리자 모드</b>: 매뉴얼 PDF·공지를 올리면 즉시 검색 대상이 됨, 질문-답변 기록</li>
+          <li><b>서류 1차 검토</b>: 위 요약 카드(의심·마감 임박), 아래 표 + 마감일·참가사 필터, AI 의심 아이콘. 승인·반려를 여기서 바로</li>
+          <li><b>접수·정산</b>: 참가 신청 접수, 계약금·잔금 납부 현황 (EMS 기능 흡수, 지금 시연용)</li>
+          <li><b>부스 배정 맵 · 콜드메일</b>: 시연용</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>얻는 것과 사업성 <span class="tag">사업성</span></h4>
+        <ul>
+          <li>반복 문의를 AI가 먼저 받아 사무국은 판단이 필요한 건만 봐요.</li>
+          <li>접수·승인·정산·문의가 한 화면이라 같은 참가사 정보를 여러 번 찾지 않아요.</li>
+          <li>사무국이 한 답은 Library에 쌓여 다음 회차의 근거가 돼요. 행사를 거듭할수록 좋아져요.</li>
+          <li><b>돈을 내는 첫 고객</b>: 행사당 라이선스로 과금하는 안을 제안해요(5장).</li>
+        </ul>
+      </div>
+    </div>
+    <ol class="flow" aria-label="주최사 플로우">
+      <li><span class="when">08-27<br>D-90</span><div class="what"><b>행사를 열고 매뉴얼과 공지를 올려요</b><span>매뉴얼 PDF·공지를 올리면 바로 검색 대상이 되어 AI 답변의 근거가 돼요. 참가사·운영사가 같은 문서를 봐요. (업로드·색인은 관리자 모드에서 동작, 행사 개설 화면은 시연용)</span><span class="screen"><span class="grade"><span class="dot half"></span>반쯤 동작</span>관리자 모드 · Library</span></div></li>
+      <li><span class="when">09-26<br>D-60</span><div class="what"><b>섭외·접수·계약금 확인·부스 배정</b><span>콜드메일 3단계(수신 거부·회신 업체 제외 → 개인화 미리보기 → 확인·발송)로 참가사를 모으고, 신청 접수와 계약금 납부를 확인한 뒤 부스 배정 맵에서 '공실만' 보기로 빈 부스를 배정해요. EMS 관리자 화면을 따로 열 필요가 없어요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>시연용(메일 실제 발송 없음)</span>콜드메일 · 참가사 현황 · 부스 배정 맵</span></div></li>
+      <li><span class="when">10-20<br>D-36</span><div class="what"><b>답할 수 있는 문의와 확인이 필요한 문의를 나눠요</b><span class="quote">세온비전 "부스에서 커피머신 써도 돼요?" → 근거가 붙은 답변 초안. 도담테크 "출입증을 8매 넘게 추가 발급받을 수 있나요?" → 기준을 찾지 못해 확정 보류.</span><span>보류 건만 사무국이 답하고, 승인한 답은 승인 FAQ로 바로 색인돼 다음 답의 근거가 돼요.</span><span class="screen"><span class="grade"><span class="dot real"></span>질문함 실제 동작</span><span class="grade"><span class="dot mock"></span>문의 화면 초안은 예시</span>문의 관리 · 사무국 질문함</span></div></li>
+      <li><span class="when">10-28<br>D-28</span><div class="what"><b>문서 간 다른 값을 바로잡아요</b><span>질문함에 쌓인 '사무국 확인 필요' 건에서 마감일(10.23 / 10.30)·철거 시간 차이를 보고 공지를 하나로 고쳐요. 새 공지는 즉시 색인돼 다시 AI 근거가 돼요.</span><span class="screen"><span class="grade"><span class="dot half"></span>반쯤 동작</span>문의 관리 → Library</span></div></li>
+      <li><span class="when">11-05<br>D-20</span><div class="what"><b>전체 현황에서 집중할 참가사를 찾아요</b><span>주최사 대시보드에서 참가사 수(12곳), 검토 대기, 새 문의, 단계별 제출 현황, AI 브리핑을 보고, 참가사 현황에서 한빛로보틱스 상세 창으로 내려가요.</span><span class="src">'실시간' 배지는 같은 브라우저의 데모 상태 연결이에요. 여러 사용자 실시간 시스템은 아직 아니에요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 상태</span>주최사 대시보드 · 참가사 현황</span></div></li>
+      <li><span class="when">11-06<br>D-19</span><div class="what"><b>다시 낸 같은 도면을 검토해 넘겨요</b><span>서류 1차 검토에 한빛로보틱스 부스 디자인 도면이 다시 올라와요. 근거와 마감을 보고 '통과 · 운영사로'를 누르면 운영사 승인 대기로 넘어가요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 상태</span>서류 1차 검토</span></div></li>
+      <li><span class="when">11-06<br>D-19</span><div class="what"><b>의심되는 신청은 근거를 붙여 반려해요</b><span class="quote">케이드라이브 '천장 배너 설치(로고 배너 2개 · 각 180kg)' → '1Point 150kg 초과 의심'. 반려 사유 창에 고칠 수 있는 AI 초안과 함께 보낼 근거가 떠요.</span><span>AI가 자동 승인하지 않고, 담당자가 근거를 보고 판단해요.</span><span class="src">하중 문구는 데모 화면의 경고 예시예요. 안전 설계 해법으로 보증하지 않아요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>고정 예시</span>서류 1차 검토 · 반려 사유 창</span></div></li>
+      <li><span class="when">11-18<br>D-7</span><div class="what"><b>운영사에 낸 신청과 미제출·미납을 챙겨요</b><span>대시보드 '운영사에 낸 신청' 카드에서 기술지원 취합본·반입 시간대 배정표·광고시설물 신청을 팝업으로 확인하고, 미제출·잔금 미납 참가사는 상태 필터로 골라 독려 알림(선택·일괄)을 보내요. 완료한 곳에는 보내지 않아요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>시연용</span>주최사 대시보드 · 참가사 현황</span></div></li>
+      <li><span class="when">11-25~27<br>행사</span><div class="what"><b>현장 문의를 운영사로 이관</b><span>전기 차단, 반입 동선 같은 시설 건은 '운영사로 이관'을 눌러 운영사 통합 승인함의 '현장 이슈·이관 문의' 칸으로 보내요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>시연용</span>문의 관리</span></div></li>
+      <li><span class="when">행사 후</span><div class="what"><b>다음 회차 준비</b><span>올해 쌓인 문답과 반려 사유가 Library에 남아 내년 매뉴얼과 FAQ의 재료가 돼요.</span><span class="screen"><span class="grade"><span class="dot real"></span>실제 동작</span>Library</span></div></li>
+    </ol>
+  </article>
+
+  <!-- 운영사 -->
+  <article class="scn" id="scn-ops">
+    <div class="side">
+      <div class="scn-title"><span class="chip ops">운영사</span><h3>오태준 매니저의 전시장 관리</h3></div>
+      <div class="box">
+        <h4>지금 막히는 곳 <span class="tag">기획 · 가설</span></h4>
+        <ul>
+          <li>같은 기간 여러 행사가 열려 반입·설치·철거 일정이 겹쳐요.</li>
+          <li>시설 기준(바닥 하중, 전기 용량, 높이)을 행사마다 같은 질문으로 다시 설명하고, 한 건의 처리 과정이 주최사와 운영사 사이에서 끊겨요.</li>
+          <li>주최사를 거쳐 오는 작업신고·시설 신청과 현장 이슈가 메일·전화·별도 시스템으로 흩어져 있어요.</li>
+          <li>2027.7~2028.12 COEX 리뉴얼로 전시공간 약 60%가 닫히고 약 120개 전시가 옮겨 갈 것으로 업계가 예상해요. 낯선 전시장 규정 문의가 늘 수 있어요. <span class="chip fact">사실</span> <span class="chip est">추론</span></li>
+        </ul>
+        <p class="src">리뉴얼 수치는 업계 단체 주장(산업일보 2026-03-19). 문의 증가는 AI 추론이에요.</p>
+      </div>
+      <div class="box">
+        <h4>EXPO DESK가 해 주는 것 <span class="tag">서비스 내용</span></h4>
+        <ul>
+          <li><b>행사 선택 탭</b>: 처음 '전체', 고르면 그 행사의 승인·일정·이슈만</li>
+          <li><b>통합 관제 · 전시장 일정</b>: 겹치는 날 알림, 이번 주 반입·설치·철거 표, 선택한 행사 카드</li>
+          <li><b>통합 승인함</b>: 주최사 통과분과 작업신고의 시설 기준 최종 승인 + '현장 이슈·이관 문의' 칸 (EMS·작업신고 기능 흡수)</li>
+          <li><b>홀 맵 · 처리 이력 · 협력업체 메일</b>, AI 어시스턴트·Library 공통</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>얻는 것과 사업성 <span class="tag">사업성</span></h4>
+        <ul>
+          <li>시설 규정을 한 번 올리면 모든 행사의 답과 점검에 쓰여요.</li>
+          <li>운영사는 <b>공식 규정 데이터를 공급</b>하는 쪽이에요. 전시장 단위 연간 라이선스를 제안해요(5장).</li>
+        </ul>
+      </div>
+    </div>
+    <ol class="flow" aria-label="운영사 플로우">
+      <li><span class="when">연중</span><div class="what"><b>시설 규정·도면을 올려 둬요</b><span>전시장 이용 안내서 2026(54쪽), 시설운영규정, Hall A~D·THE PLATZ 규격과 도면, 서비스 협력업체 705곳이 Library에 들어가 세 역할 모두의 근거가 돼요.</span><span class="screen"><span class="grade"><span class="dot real"></span>실제 동작</span>Library · 홀 맵·도면</span></div></li>
+      <li><span class="when">11-05<br>D-20</span><div class="what"><b>여러 홀의 상황을 한눈에 봐요</b><span>통합 관제에서 9개 행사의 승인 대기, 주최사 검토 중, 현장 이슈, 홀별 일정을 한 화면으로 봐요. 행사 선택 탭은 처음 '전체'예요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 상태</span>행사 선택 탭 · 통합 관제</span></div></li>
+      <li><span class="when">11-05<br>D-20</span><div class="what"><b>일정이 겹치는 날을 확인해요</b><span>전시장 일정에서 소싱인마켓 2026을 고르면 '11.23 Hall C·D 동시 설치', '11.27 동시 철거' 알림이 떠요. 겹침을 알려 주는 데까지이고, 일정 자동 조정은 아니에요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 상태</span>전시장 일정</span></div></li>
+      <li><span class="when">11-07<br>D-18</span><div class="what"><b>주최사가 넘긴 같은 도면을 최종 승인해요</b><span>통합 승인함의 '승인 대기' 탭에서 한빛로보틱스 '부스 디자인 도면(Lay-out)'의 근거와 처리 단계를 보고 '승인'을 눌러요. 반려라면 사유와 근거를 붙여 돌려보내요. 작업신고도 같은 승인함에서 받아요(EMS·작업신고 기능 흡수).</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 상태</span>통합 승인함</span></div></li>
+      <li><span class="when">11-07<br>D-18</span><div class="what"><b>누가 어떻게 처리했는지 확인해요</b><span>처리 이력에 같은 도면의 '주최사 1차 검토 통과 → 운영사'와 '운영사 승인' 기록이 이어서 남아요. 참가사 재제출부터 운영사 승인까지 한 건의 이야기가 닫혀요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>데모 상태</span>처리 이력</span></div></li>
+      <li><span class="when">행사 중</span><div class="what"><b>현장 문제의 담당 팀을 정해요</b><span>현장 이슈·이관 문의 칸에서 긴급·미배정인 'B-214 부스 급배수 누수'(데모의 다른 행사 Hall B 사건)를 골라 담당 팀 '설비(급배수) 협력업체'를 지정하면 처리 중이 돼요. 협력업체 메일로 긴급 점검 협조를 요청하고, 조치가 끝난 뒤 완료로 기록해요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>시연용(메일 실제 발송 없음)</span>통합 승인함 · 협력업체 메일</span></div></li>
+      <li><span class="when">행사 후</span><div class="what"><b>처리 이력으로 규정을 다듬어요</b><span>자주 반려된 항목과 자주 나온 질문을 보고 시설 안내문을 고쳐요. 고친 규정은 다음 행사부터 바로 AI 근거가 돼요.</span><span class="screen"><span class="grade"><span class="dot mock"></span>시연용</span>처리 이력 → Library</span></div></li>
+    </ol>
+  </article>
+</div></section>
+
+<!-- 3. 서비스 맵 -->
+<section id="map"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">3 · 서비스 맵</p>
+    <h2>역할별 흐름도</h2>
+    <p>가로는 행사 준비 단계, 세로는 역할이에요. 굵은 화살표는 서류가 넘어가는 길, 주황 점선은 보완 사유와 근거가 돌아오는 길이에요. 맨 아래 줄은 세 역할이 함께 쓰는 기반이에요. 화면이 좁으면 옆으로 밀어 보세요.</p>
+  </div>
+  <div class="scroll" role="img" aria-label="참가사, 주최사, 운영사의 7단계 서비스 흐름도"><svg id="svcmap" width="1050" height="640" viewBox="0 0 1050 640"></svg></div>
+  <div class="map-legend">
+    <span class="ln"><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" class="m-flow"/></svg>서류·업무가 넘어가는 길</span>
+    <span class="ln"><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" class="m-back"/></svg>반려·결과가 돌아오는 길</span>
+    <span class="grade"><span class="dot real"></span>실제 동작</span>
+    <span class="grade"><span class="dot half"></span>반쯤 동작</span>
+    <span class="grade"><span class="dot mock"></span>시연용</span>
+  </div>
+</div></section>
+
+<!-- 4. 카툰 -->
+<section id="cartoon"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">4 · 카툰</p>
+    <h2>네 컷으로 보는 EXPO DESK</h2>
+    <p>역할마다 네 컷, 마지막은 세 역할이 한 플랫폼으로 모이는 장면이에요. 1컷은 지금의 불편, 2~3컷은 EXPO DESK를 쓰는 장면, 4컷은 달라진 결과예요. 보라색 말풍선이 EXPO DESK AI예요.</p>
+  </div>
+  <div id="strips"></div>
+</div></section>
+
+<!-- 5. 사업성 -->
+<section id="business"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">5 · 서비스 시장 효용성 · 사업성 평가</p>
+    <h2>누가 쓰고, 누가 돈을 내나</h2>
+    <p>확인된 사실과 추정을 나눠 적었어요. <span class="chip est">추정</span> 표시가 있는 숫자는 가정을 넣어 계산한 것이라 팀 검토와 실증 측정으로 바꿔야 해요.</p>
+  </div>
+
+  <h3 style="margin-bottom:10px">역할별 가치와 과금안 <span class="chip est">추천안 · 팀장 확인 전</span></h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:12%">역할</th><th style="width:28%">얻는 가치</th><th style="width:22%">과금안 (추천안, 팀장 확인 전)</th><th style="width:22%">비교 대상</th><th>사업 속 역할</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip exh">참가사</span></td><td>신청·결제·서류·질문을 한 화면에서, 마감 누락·추가 비용 줄이기, 근거 있는 답</td><td><b>무료</b></td><td>행사 EMS + 매뉴얼 PDF + 사무국 전화·메일</td><td>사용량과 질문 데이터를 늘리는 확산 엔진</td></tr>
+      <tr><td><span class="chip org">주최사</span></td><td>EMS 관리 기능(접수·승인·정산) + 반복 문의 자동 응대 + 서류 검토 시간 단축 + 회차별 지식 축적</td><td><b>행사당 라이선스</b> <span class="chip est">추정</span> 300만 원 가정</td><td>기존 EMS 사용료 <span class="chip est">미확인</span>, 이벤터스 행사당 10만·30만 원 <span class="chip fact">사실</span> (등록·중개 중심, 근거 답변 없음)</td><td><b>첫 유료 고객</b></td></tr>
+      <tr><td><span class="chip ops">운영사</span></td><td>작업신고·시설 승인 통합, 규정 한 번 등록으로 모든 행사에 적용, 반입 겹침·기준 위반 조기 발견</td><td><b>전시장 연간 라이선스</b> <span class="chip est">추정</span> 3,000만 원 가정</td><td>자체 홈페이지 안내, 홀매니저 개별 응대</td><td>공식 규정 데이터 공급자, 장기 계약</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src" style="margin-top:8px">이전 기획(10월)의 수익 구조는 참가기업 무료 + 주최측·지원기관·협력업체 과금이었고, 제안 대상이 참가사·주최사·운영사로 바뀌면서 재정리가 미결이었어요. 위 표는 그 재정리 제안이에요. EMS 기능을 흡수하면 주최사는 EMS 비용을 EXPO DESK로 옮기는 셈이라, 행사당 라이선스를 기존 EMS 사용료 이상으로 잡을 여지가 있어요(EMS 시장 가격은 아직 조사 전, 검증 필요).</p>
+
+  <div class="grid2" style="margin-top:20px">
+    <div class="fact-box">
+      <h4><span class="chip fact">사실</span> 시장 근거</h4>
+      <ul>
+        <li>국내 전시회 개최 2019년 650건, 2021년 593건 <span class="src">· 산업일보 2024-01-23 (전시산업진흥회·한국관광공사 통계 인용)</span></li>
+        <li>2016년 전시회당 평균 출품사 151개사 <span class="src">· 산업일보 2017-11-28</span></li>
+        <li>전시장 면적 KINTEX 121,869㎡ · BEXCO 54,934㎡ · COEX 52,170㎡ <span class="src">· 매일신문 2026-05-28</span></li>
+        <li>COEX 리뉴얼 2027.7~2028.12, 전시공간 약 60% 폐쇄, 약 120개 전시 이전 예상 <span class="src">· 산업일보 2026-03-19, 업계 주장</span></li>
+        <li>COEX 직접 주최 36개 전시, 약 35,640 참가 기업·회 <span class="src">· 팀 제안서</span></li>
+        <li>Hall C: 3층, 10,348㎡, 520부스(3m×3m), 바닥 하중 1.5ton/m² <span class="src">· COEX 공식, 11-02 수집</span></li>
+      </ul>
+      <h4 style="margin-top:6px"><span class="chip fact">사실</span> 만들 수 있다는 근거 (팀 저장소)</h4>
+      <ul>
+        <li>지식 DB: 문서 226 · 청크 2,350 · 제출 항목 38 · 사실값 419 · 문서 간 다른 값 32건 등록 <span class="src">· README</span></li>
+        <li>평가: 정답 문구가 든 답 81/84, 답이 없어야 하는 질문 보류 26/26 (LLM 켬, 11-16) <span class="src">· 질문은 Claude가 쓴 것이고 사람 판정은 아직 없음</span></li>
+        <li>AI 비용: 평가 1회(약 83회 호출)에 약 $0.81, 질문 1건에 약 1센트 <span class="src">· NEXT_STEPS 11-16 측정</span></li>
+      </ul>
+    </div>
+    <div class="est-box">
+      <h4><span class="chip est">추정</span> 규모 계산 (가정 포함)</h4>
+      <p class="calc">주최사 시장: 연 600건 × 도입 가능 30% × 300만 원 ≈ <b>연 54억 원</b></p>
+      <p class="calc">1년차 목표: 행사 10~20건 × 300만 원 ≈ <b>3,000만~6,000만 원</b></p>
+      <p class="calc">운영사: 주요 전시장 15곳 × 연 3,000만 원 ≈ <b>연 4.5억 원</b></p>
+      <p class="calc">사무국 시간 절감(행사 1건): 151곳 × 5건 문의 × AI 1차 해결 60% × 5분 ≈ <b>약 38시간</b></p>
+      <p class="calc">AI 운영비(행사 1건): 151곳 × 질문 20건 × 질문당 약 1센트 ≈ <b>약 30달러(약 4만 원)</b></p>
+      <p class="src">가정: 연 600건(2019·2021 평균 근처), 도입 가능 비율 30%(중·대형 B2B 전시), 행사당 300만 원, 전시장 15곳, 참가사당 문의 5건·질문 20건, AI 해결률 60%, 건당 5분, 1달러 1,400원. 서버비는 지금 무료 플랜이라 빼고 계산했어요. 모두 팀 검토와 실증 측정이 필요해요.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:26px 0 10px">시장 효용성 점수 <span class="chip est">AI 추정</span></h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>평가 기준 (1~5점)</th><th style="text-align:center">참가사</th><th style="text-align:center">주최사</th><th style="text-align:center">운영사</th><th>판단 근거</th></tr></thead>
+    <tbody>
+      <tr><td>문제가 자주 생기나</td><td class="num">4</td><td class="num">5</td><td class="num">4</td><td>주최사는 참가사 수만큼 같은 문의를 받음</td></tr>
+      <tr><td>안 풀면 손해가 큰가 (비용·사고)</td><td class="num">3</td><td class="num">4</td><td class="num">4</td><td>하중·전기 위반은 현장 사고·지연으로 이어짐</td></tr>
+      <tr><td>지금 대안이 약한가</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td>EMS는 신청·기록만, AI 판단·근거 답변은 없음</td></tr>
+      <tr><td>돈을 낼 사람이 있나</td><td class="num">1</td><td class="num">4</td><td class="num">3</td><td>참가사는 무료가 전제, 주최사가 예산 보유</td></tr>
+      <tr><td>도입이 쉬운가 (데이터·습관)</td><td class="num">4</td><td class="num">3</td><td class="num">2</td><td>EMS를 갈아타야 해서 주최사·운영사 전환 부담이 큼</td></tr>
+      <tr><td><b>합계 (25점)</b></td><td class="num">16</td><td class="num">19</td><td class="num">16</td><td>주최사가 가장 먼저 팔 수 있는 고객</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="verdict">
+    <div class="v exh"><span class="chip exh">참가사</span><strong>많이 쓰게 만드는 쪽</strong><p>무료로 열어 질문을 모아요. 실증 지표: 팀이 6주차에 하는 시간 비교 실험(문서 직접 검색 vs 어시스턴트, 질문 10개 × 5~8명)의 평균 시간·정답률, 근거 표시율.</p></div>
+    <div class="v org"><span class="chip org">주최사</span><strong>먼저 돈을 내는 쪽</strong><p>행사당 라이선스. 실증 지표: 사무국 문의 감소율, 서류 1차 검토 시간, 확답 보류 정확도.</p></div>
+    <div class="v ops"><span class="chip ops">운영사</span><strong>규정을 공급하는 쪽</strong><p>전시장 연간 라이선스. 실증 지표: 시설 기준 위반 사전 발견 건수, 반입 겹침 알림 정확도.</p></div>
+  </div>
+
+  <h3 style="margin:26px 0 10px">위험과 대비</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:28%">위험</th><th>대비</th></tr></thead>
+    <tbody>
+      <tr><td>AI가 틀린 답을 단정</td><td>공식 문서만 근거로, 근거가 없거나 문서끼리 다르면 확답 보류 + 담당 창구 안내</td></tr>
+      <tr><td>주최사가 매뉴얼을 늦게 주거나 안 줌</td><td>행사 개설 때 매뉴얼 업로드를 필수 단계로. 운영사 시설 규정은 행사와 무관하게 먼저 확보</td></tr>
+      <tr><td>EMS 업체와 정면 경쟁</td><td>EMS 기능은 "똑같이"가 아니라 AI가 붙은 형태로만 차별화. 처음엔 AI 메인 룸(질의응답·판정·점검)으로 들어가고, EMS 기능은 단계적으로 흡수. 기존 EMS 데이터 가져오기(엑셀 업로드)로 전환 부담을 낮춤</td></tr>
+      <tr><td>결제·사업자 확인·개인정보</td><td>결제대행(PG)·사업자 진위 확인 API·개인정보 처리는 외부 서비스·비용·보안 결정이라 도입 전 팀 승인 필요. 과제 기간에는 시연용으로 유지</td></tr>
+      <tr><td>공개 자료에 한정</td><td>지금 데이터는 공식 홈페이지·매뉴얼·코엑스 공개 자료. 주최사 내부 자료를 받으려면 제휴가 필요해요(실제 제휴·도입은 아직 정해지지 않음)</td></tr>
+      <tr><td>운영사 도입이 느림</td><td>처음엔 공개 시설 자료(이미 수집한 COEX 10페이지·도면)로 시작해 가치를 먼저 보여 줌</td></tr>
+      <tr><td>개인정보·보안</td><td>저장소 비공개, API 키는 서버 환경 변수에만(팀장 지시). 참가사 서류는 행사별 접근 권한</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<!-- 6. 시연 -->
+<section id="demo"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">6 · 시연 시나리오</p>
+    <h2>도면 한 건으로 세 역할을 잇는 12분</h2>
+    <p>팀원이 배포 화면(/desk/)을 직접 눌러 보고 쓴 시연 기획(11-16)을 합쳤어요. 같은 도면 한 건이 참가사 재제출 → 주최사 통과 → 운영사 승인 → 참가사 확인으로 이어지는 흐름이 중심이에요.</p>
+  </div>
+  <div class="grid2">
+    <div class="box"><h4>시연 첫 문장</h4><p>"AI 어시스턴트와 Library는 실제 팀 지식 DB에 연결되어 있습니다. 지금 보여 드릴 서류 제출·검토·승인과 현장 운영은 EXPO DESK가 흡수하는 EMS 업무를 가상 데이터로 구성한 흐름입니다."</p></div>
+    <div class="box"><h4>관객이 답할 수 있으면 성공</h4><ul><li>참가사: 지금 무엇을, 왜 준비해야 하나?</li><li>주최사: 누구의 어떤 건을 먼저 검토하고 무엇을 넘기나?</li><li>운영사: 무엇을 최종 판단하고, 현장 문제를 누구에게 맡겼나?</li></ul></div>
+  </div>
+  <div class="tbl-wrap" style="margin-top:16px"><table>
+    <thead><tr><th style="width:12%">시간</th><th style="width:11%">역할</th><th>장면</th></tr></thead>
+    <tbody>
+      <tr><td>00:00–00:30</td><td>시작</td><td>실제 서버 연결 영역과 데모 영역 설명</td></tr>
+      <tr><td>00:30–01:10</td><td><span class="chip exh">참가사</span></td><td>대시보드·세부 일정표에서 도면 보완 업무 확인</td></tr>
+      <tr><td>01:10–02:00</td><td><span class="chip exh">참가사</span></td><td>필수 판정 5문항 → 급배수 서류 추가</td></tr>
+      <tr><td>02:00–03:10</td><td><span class="chip exh">참가사</span></td><td>실제 AI 질문 → 근거 서랍 → Library</td></tr>
+      <tr><td>03:10–04:30</td><td><span class="chip exh">참가사</span></td><td>반려 도면 점검, 수정 완료를 가정해 재제출</td></tr>
+      <tr><td>04:30–05:20</td><td><span class="chip org">주최사</span></td><td>역할 전환, 대시보드·참가사 현황</td></tr>
+      <tr><td>05:20–06:10</td><td><span class="chip org">주최사</span></td><td>같은 도면 '통과 · 운영사로'</td></tr>
+      <tr><td>06:10–07:30</td><td><span class="chip org">주최사</span></td><td>케이드라이브 하중 의심·반려 사유 창(보내지 않고 닫기), 근거 없는 문의의 확정 보류</td></tr>
+      <tr><td>07:30–09:30</td><td><span class="chip ops">운영사</span></td><td>통합 관제 → 같은 도면 최종 승인 → 처리 이력</td></tr>
+      <tr><td>09:30–10:15</td><td><span class="chip ops">운영사</span></td><td>현장 이슈 배정 또는 전시장 일정 겹침 중 하나</td></tr>
+      <tr><td>10:15–11:00</td><td><span class="chip exh">참가사</span></td><td>다시 로그인 → 같은 도면 '승인' 확인</td></tr>
+      <tr><td>11:00–12:00</td><td>마무리</td><td>"참가사는 할 일을 알고, 주최사는 검토할 근거를 갖고, 운영사는 최종 판단과 현장 책임을 관리합니다. 이 모든 게 EXPO DESK 하나에서 일어납니다."</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src" style="margin-top:8px">8분으로 줄일 때는 세부 일정표·Library 상세·배너 반려 창·현장 이슈를 빼고, 실제 AI와 같은 도면의 세 역할 연결은 남겨요. 15~18분이면 홀 맵·부스 App·콜드메일을 더해요.</p>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="box"><h4>시연 전 준비</h4><ul>
+      <li>주소 https://expo-flow-ai.onrender.com/desk/ · 무료 서버라 5분 전에 한 번 열어 깨워 두기</li>
+      <li>한 브라우저·한 탭에서 '다른 역할로 로그인'으로 전환 (데모 상태는 브라우저에 저장돼 다른 PC와 공유되지 않음)</li>
+      <li>시작 상태: 참가사 '신청 승인 완료', 한빛로보틱스 도면 '반려', 주최사 검토 대기 3건, 운영사 승인 대기 5건</li>
+      <li>리허설로 상태가 바뀌었으면 시연용 브라우저 프로필을 따로 쓰거나, 시작 전에만 '데모 데이터 초기화'</li>
+      <li>화면 기준일은 11월 5일 고정, 부스 App은 전시 2일차 11월 26일 → "시간을 전시 당일로 넘겨 보겠습니다"</li>
+      <li>본 시연은 소싱인마켓 2026으로 통일, 운영사 이슈는 행사 필터 '전체'</li>
+    </ul></div>
+    <div class="box"><h4>지금 구현 상태 (말할 때 구분)</h4><ul>
+      <li><b>실제 서버 연결</b>: AI 어시스턴트 질문·답변·근거, Library 자료</li>
+      <li><b>브라우저 상태 데모</b>: 판정·재제출·검토·승인, 처리 이력, 역할별 현황, 공실 배정, 현장 이슈, 메일 상태</li>
+      <li><b>고정 결과 예시</b>: 도면·전기 신청서 점검, 주최사 AI 브리핑·문의 초안, 현장 방문·리드 통계</li>
+      <li><b>연결 전 버튼</b>: 양식 일괄 다운로드, 원본 보기, 다른 파일 점검, 점검 요약 공유, 담당자 초대, 명함 스캔, 부스 App 현장 요청 (성공 장면으로 쓰지 않기)</li>
+    </ul></div>
+  </div>
+  <h3 style="margin:22px 0 10px">현장에서 걸릴 수 있는 차이</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:24%">차이</th><th>이렇게 말하기</th></tr></thead>
+    <tbody>
+      <tr><td>도면 파일명 (점검 v3_draft, 승인 카드 v2)</td><td>실제 파일 교체·재분석을 했다고 말하지 않기</td></tr>
+      <tr><td>점검 점수 3/6과 항목 표시 불일치</td><td>점수 대신 고칠 항목 중심으로 보여 주기</td></tr>
+      <tr><td>완료 집계에 '제출됨' 포함</td><td>완료 수치를 '최종 승인 건수'라고 부르지 않기</td></tr>
+      <tr><td>데모 서류 7개 vs 서버 AI 필수 7개</td><td>숫자가 같아도 같은 목록이라고 하지 않기</td></tr>
+      <tr><td>Hall C 지도 자료 차이를 '결정됨'으로 표시</td><td>'문서가 다르면 확답 보류' 원칙과 다르니 자동 충돌 해결 사례로 쓰지 않기</td></tr>
+      <tr><td>한빛로보틱스 문의 수(요약 1건, 상세 0건)</td><td>문의 수치 일치를 성과로 쓰지 않기</td></tr>
+      <tr><td>차량 진입·하중 초안</td><td>담당자 검토를 돕는 예시로만, 안전 보증으로 말하지 않기</td></tr>
+      <tr><td>'참가 신청 전' 2027 가상 행사</td><td>그 행사의 마감·승인을 실제 챗봇에 묻지 않기 (서버 지식은 소싱인마켓 2026 중심)</td></tr>
+      <tr><td>B-214 누수(Hall B)와 커피머신 누수 요청</td><td>서로 다른 사건, 같은 건으로 잇지 않기</td></tr>
+      <tr><td>리허설 뒤 상태 누적</td><td>승인 후 도면이 검토 대기에서 사라지는 건 정상, 시연 중간에 초기화하지 않기</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<!-- 7. 로드맵 -->
+<section id="roadmap"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">7 · 히스토리와 로드맵</p>
+    <h2>지나온 길, 그리고 통합 플랫폼까지</h2>
+    <p>두 저장소(개인 AISAP, 팀 expo)의 커밋 기록과 기획 문서를 다시 읽고 정리했어요. 앞으로의 단계는 오늘 정한 'EMS 흡수형 통합 플랫폼' 방향으로 다시 짰어요.</p>
+  </div>
+  <h3 style="margin-bottom:10px">지나온 길</h3>
+  <ol class="flow" aria-label="히스토리">
+    <li><span class="when">10월 중순<br>~11-02</span><div class="what"><b>ExpoReady 기획</b><span>국내외 리서치(EMS 차별화, 4주 MVP 전략), 추가 서비스 11개 평가, 기능별 만화·통합 시나리오 맵. 11-02 제품 정의: 대상 3(참가사·주최사·운영사), 핵심 3(챗봇·대시보드·Library), EMS 기능은 시연용. 코칭: "큰 플랫폼처럼 보이되 메인 룸을 확보하라"</span></div></li>
+    <li><span class="when">10-26</span><div class="what"><b>팀 프로토타입 EXPO FLOW</b><span>주최사·참가기업 포털(행사 만들기, 필수 서류, 공지, 참가 조건·예상 비용)</span></div></li>
+    <li><span class="when">11-02~03</span><div class="what"><b>AI 어시스턴트 MVP와 공식 데이터</b><span>소싱인마켓 규칙(인용 검증), COEX 10페이지 RAG 데이터셋 v1, 팀 데이터 가이드 기준 정제</span></div></li>
+    <li><span class="when">11-05</span><div class="what"><b>EXPO DESK 데모 v1→v3</b><span>피처링 디자인 언어(화이트+보라), 3역할 로그인·승인 흐름·홀 맵, 피처링 목록 패턴·콜드메일. CAD 도면 정제 v1</span></div></li>
+    <li><span class="when">11-08~10</span><div class="what"><b>Lite와 서버 연결</b><span>Lite v1·v2(개발자 모드), 백엔드 v0.3~v0.8(판정·점검·Library·원문 PDF), Render 무료 배포, LLM 연결 코드</span></div></li>
+    <li><span class="when">11-11~13</span><div class="what"><b>정확도 다지기</b><span>저장소 비공개·Vercel 이전, 임베딩 검색, 구어체 질문 처리, LLM 켬, 평가 81/84 · 보류 26/26</span></div></li>
+    <li><span class="when">11-16</span><div class="what"><b>v3 결합판과 팀 피드백 31건</b><span>/desk/ = v3 화면 + 서버 AI·Library, 제출·신청 관리에 AI 사전 점검 합침, 자동 동기화(AISAP → expo). 그리고 오늘 <b>EMS 흡수형 통합 플랫폼</b>으로 서비스 정의 확정</span></div></li>
+  </ol>
+
+  <h3 style="margin:26px 0 10px">앞으로 (재구성안)</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:17%">단계</th><th style="width:15%">언제</th><th>할 일</th><th style="width:24%">끝났다고 볼 기준</th></tr></thead>
+    <tbody>
+      <tr><td><b>1. AI 메인 룸 완성</b></td><td>11-17~11-25<br>(실증까지)</td><td>11-20 데모(질문 12개), 시간 비교 실험(문서 검색 vs 어시스턴트), 화면 문구를 '통합 플랫폼'으로 정리, EMS 흡수 기능은 시연용 화면으로 흐름이 끊기지 않게</td><td>실증에서 근거 표시·확답 보류가 의도대로 동작, 시간 비교 결과표</td></tr>
+      <tr><td><b>2. 통합 스토리로 마무리</b></td><td>11-26~12-06<br>(과제 마감)</td><td>보고서·발표를 '전시 통합 Vertical AI 플랫폼'으로, 이 시나리오·서비스 맵·카툰 활용. 상태 흐름 문서(팀 할 일 1-11)를 EXPO DESK 자체 상태(접수·검토·승인·반려)로 다시 정의. 서류 사전검증 1종, 공지 변경 알림</td><td>발표 리허설 2회, 팀 문서(README·NEXT_STEPS)의 EMS 방향 갱신</td></tr>
+      <tr><td><b>3. EMS 핵심 흡수</b></td><td>과제 이후<br><span class="chip est">가설</span></td><td>가입·사업자 확인, 참가 신청·부스 부킹, 서류 제출·검토·승인 실제 기능. 상태 데이터가 생기면 AI가 "내 서류 승인됐어?"에 답함. 기존 EMS 명단 엑셀 가져오기</td><td>행사 1건을 EXPO DESK만으로 접수~승인</td></tr>
+      <tr><td><b>4. 거래·현장까지</b></td><td>그다음<br><span class="chip est">가설</span></td><td>결제·계약(PG), 운영사 작업신고·시설 승인 실제 연동, 협력업체 견적 연결, 회차별 답변 창고로 다음 행사 자동 준비</td><td>유료 행사 1건 + 전시장 1곳 도입</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src" style="margin-top:8px">팀 저장소 문서는 아직 옛 방향이에요. README는 "EMS를 대체하지 않고 앞단을 맡는다", NEXT_STEPS 4장은 "EMS 업무 재구현은 범위 밖"이라고 적혀 있어요. 오늘 정한 방향과 맞추려면 팀 문서도 고쳐야 해요.</p>
+</div></section>
+
+<!-- 7. 결정할 것 -->
+<section id="decide"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">8 · 팀이 정할 것</p>
+    <h2>이 시나리오를 확정하려면</h2>
+  </div>
+  <ol class="decide">
+    <li><span class="n">1</span><div><b>수익 구조안을 채택할까요?</b><p class="muted">참가사 무료 / 주최사 행사당 라이선스 / 운영사 전시장 연간 라이선스. 이전 안(지원기관·협력업체 과금)은 빼거나 부가 수익으로 내려요.</p></div></li>
+    <li><span class="n">2</span><div><b>가정 숫자를 팀이 검토해 주세요.</b><p class="muted">행사당 300만 원, 전시장 연 3,000만 원, 도입 가능 30%, AI 해결률 60%. 팀장 판단이나 업계 지인 확인으로 바꿀 수 있어요.</p></div></li>
+    <li><span class="n">3</span><div><b>실증(11-25~27)에서 잴 지표를 정해 주세요.</b><p class="muted">추천: 근거 표시율, 확답 보류 정확도, 사무국 문의 감소율, 서류 검토 시간, 참가사 인터뷰 4~6명.</p></div></li>
+    <li><span class="n">4</span><div><b>팀 저장소 문서를 새 방향으로 고칠까요?</b><p class="muted">README("EMS 앞단")와 NEXT_STEPS 4장("EMS 재구현은 범위 밖")이 오늘 정한 EMS 흡수 방향과 달라요. 팀장 확인 후 고치는 것을 추천해요.</p></div></li>
+    <li><span class="n">5</span><div><b>EMS 기능 흡수 순서</b><p class="muted">추천 순서: 서류 제출·승인 → 참가 신청·부킹 → 알림 → 결제·계약 → 작업신고. AI가 가장 많이 도울 수 있는 곳부터예요.</p></div></li>
+  </ol>
+</div></section>
+
+<footer><div class="wrap">
+  근거 자료: 팀원 시연 시나리오(EXPO_DESK_역할별_시연시나리오, 11-16, 배포 화면 직접 탐색), 팀 저장소 trewqyu/expo(README, expo-flow-ai/README·NEXT_STEPS·DEMO_20261120, data/rules/sourcing2026.json, 11-16 main), 프로젝트 인수인계 문서(AX개발_작업정리_20261111), ExpoReady 기획 자료와 시장 조사(10-29), EXPO DESK 팀 피드백·인터뷰·서비스 플로우 문서(11-16), COEX 공식 페이지 데이터셋 v1(11-02 수집).
+</div></footer>
+
+<script>
+(function(){
+/* ---------- 서비스 맵 ---------- */
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('svcmap');
+const stages=[
+  ['행사 개설·자료','D-90~'],['참가 신청·조건','D-60'],['준비·서류 제출','D-40~D-21'],
+  ['검토·승인','D-20~D-7'],['반입·설치','D-4~D-1'],['행사 운영','11-25~27'],['마무리','행사 후']
+];
+const lanes=[
+  {key:'exh',name:'참가사',cls:'m-exh',color:'var(--exh)'},
+  {key:'org',name:'주최사',cls:'m-org',color:'var(--org)'},
+  {key:'ops',name:'운영사',cls:'m-ops',color:'var(--ops)'}
+];
+// [text lines], screen, grade
+const cells={
+ exh:[
+  [['가입·사업자 확인','초대 링크 로그인'],'로그인','mock'],
+  [['참가 신청·부스 선택','계약금 결제'],'참가 신청·결제','half'],
+  [['필수 판정 → 체크리스트','제출 전 점검 → 업로드'],'제출·신청 관리','real'],
+  [['반려 사유·근거 확인','수정본 점검·재제출'],'체크리스트','mock'],
+  [['출입증·화물 출입구','AI에게 질문'],'작은 AI 창','real'],
+  [['전기·인터넷 단가','이어 묻기'],'AI 어시스턴트','real'],
+  [['철거 시간 확인','(문서 간 다른 값)'],'AI · 대시보드','real']
+ ],
+ org:[
+  [['매뉴얼·공지 업로드','즉시 색인=AI 근거'],'관리자 모드','half'],
+  [['접수·계약금 확인','부스 배정'],'참가사 현황·배정 맵','mock'],
+  [['AI가 먼저 답','보류 건만 질문함'],'문의 관리','real'],
+  [['서류 검토·승인','AI 의심 표시'],'서류 1차 검토','mock'],
+  [['미제출·미납 독려','잔금 정산'],'주최사 대시보드','mock'],
+  [['현장 문의','→ 운영사 이관'],'문의 관리','mock'],
+  [['승인 FAQ 즉시 색인','다음 회차 재사용'],'질문함 · Library','real']
+ ],
+ ops:[
+  [['시설 규정·도면','등록'],'Library·홀 맵','real'],
+  [['행사 탭','일정 겹침 알림'],'전시장 일정','mock'],
+  [['작업신고 접수','협력업체 안내'],'통합 승인함·메일','mock'],
+  [['시설 기준','최종 승인·반려'],'통합 승인함','mock'],
+  [['이번 주 반입·','설치·철거 표'],'전시장 일정','mock'],
+  [['이관 이슈 처리','통합 관제'],'통합 승인함','mock'],
+  [['처리 이력으로','규정 개선'],'처리 이력','mock']
+ ]
+};
+const X0=80, CW=138, Y0=58, LH=128, BW=126, BH=100, PAD=6;
+function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e}
+function boxXY(li,si){return {x:X0+si*CW+PAD,y:Y0+li*LH+14}}
+// defs
+const defs=document.createElementNS(NS,'defs');
+defs.innerHTML='<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--fg)"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warn)"/></marker>';
+svg.appendChild(defs);
+// stage headers
+stages.forEach((s,i)=>{
+  const cx=X0+i*CW+CW/2;
+  el('text',{x:cx,y:24,'text-anchor':'middle',class:'m-stage'},s[0]);
+  el('text',{x:cx,y:40,'text-anchor':'middle',class:'m-sub'},s[1]);
+  if(i>0) el('line',{x1:X0+i*CW,y1:50,x2:X0+i*CW,y2:Y0+3*LH+86,class:'m-grid','stroke-dasharray':'2 4'});
+});
+// lanes
+lanes.forEach((ln,li)=>{
+  const y=Y0+li*LH;
+  el('line',{x1:8,y1:y,x2:X0+7*CW,y2:y,class:'m-grid'});
+  const t=el('text',{x:14,y:y+LH/2+4,class:'m-lane'},ln.name); t.style.fill=ln.color;
+  cells[ln.key].forEach((c,si)=>{
+    const {x,y:by}=boxXY(li,si);
+    el('rect',{x,y:by,width:BW,height:BH,rx:10,class:'m-box '+ln.cls});
+    c[0].forEach((line,k)=>el('text',{x:x+10,y:by+24+k*16,class:'m-txt'},line));
+    el('text',{x:x+10,y:by+BH-12,class:'m-scr'},c[1]);
+    // grade dot
+    const gx=x+BW-12, gy=by+12;
+    if(c[2]==='real') el('circle',{cx:gx,cy:gy,r:4.5,class:'m-g-real'});
+    else if(c[2]==='half'){el('circle',{cx:gx,cy:gy,r:4.5,class:'m-g-ring'});el('path',{d:`M${gx} ${gy-4.5}A4.5 4.5 0 0 0 ${gx} ${gy+4.5}Z`,class:'m-g-half'})}
+    else el('circle',{cx:gx,cy:gy,r:4.5,class:'m-g-ring'});
+  });
+});
+// shared layer
+const sy=Y0+3*LH+8;
+el('line',{x1:8,y1:Y0+3*LH,x2:X0+7*CW,y2:Y0+3*LH,class:'m-grid'});
+const st=el('text',{x:16,y:sy+34,class:'m-lane'},'공통'); st.style.fill='var(--accent-ink)';
+const shared=[
+  ['AI 어시스턴트','근거 표시 · 확답 보류 · 조건 반영 · 질문함',0,3],
+  ['Library','문서 226 · 매뉴얼 · 코엑스 규정·도면',3,2],
+  ['대시보드','일정 · 체크리스트 · 담당 3분류',5,2]
+];
+shared.forEach(s=>{
+  const x=X0+s[2]*CW+PAD, w=s[3]*CW-PAD*2;
+  el('rect',{x,y:sy,width:w,height:58,rx:10,class:'m-box m-shared'});
+  el('text',{x:x+12,y:sy+24,class:'m-txt','font-weight':'700'},s[0]);
+  el('text',{x:x+12,y:sy+42,class:'m-scr'},s[1]);
+  el('circle',{cx:x+w-12,cy:sy+12,r:4.5,class:'m-g-real'});
+});
+// EMS 흡수 기반
+const ey=sy+70;
+const et=el('text',{x:16,y:ey+26,class:'m-lane'},'통합 업무'); et.style.fill='var(--accent-ink)';
+el('text',{x:16,y:ey+42,class:'m-sub'},'(EMS 흡수)');
+const emsRow=[['계정·사업자 확인',0,1],['참가 신청·부스 부킹',1,1],['제출·검토·승인·반려',2,2],['결제·계약',4,1],['작업신고·시설 승인',5,1],['알림·공지',6,1]];
+emsRow.forEach(s=>{const x=X0+s[1]*CW+PAD,w=s[2]*CW-PAD*2;el('rect',{x,y:ey,width:w,height:44,rx:10,class:'m-box m-shared','stroke-dasharray':'4 3'});el('text',{x:x+10,y:ey+27,class:'m-txt'},s[0]);});
+el('text',{x:X0+PAD,y:ey+68,class:'m-sub'},'공식 문서가 세 역할 모든 답의 근거예요. 점선 줄은 EMS에서 흡수한 업무 기능으로, 지금은 시연용이고 로드맵 3~4단계에서 실제 기능이 돼요.');
+// arrows
+function c(li,si,side){const {x,y}=boxXY(li,si);return side==='r'?[x+BW,y+BH/2]:side==='l'?[x,y+BH/2]:side==='t'?[x+BW/2,y]:side==='b'?[x+BW/2,y+BH]:[x,y]}
+function label(x,y,txt){const w=txt.length*10.5+10;el('rect',{x:x-w/2,y:y-11,width:w,height:16,rx:4,class:'m-lbl-bg'});el('text',{x,y:y+1,'text-anchor':'middle',class:'m-lbl'},txt)}
+// 1 exh S2 -> S3 (조건 잠금 → 체크리스트)
+{const [x1,y1]=c(0,1,'r'),[x2,y2]=c(0,2,'l');el('path',{d:`M${x1} ${y1}L${x2-2} ${y2}`,class:'m-flow','marker-end':'url(#ah)'})}
+// 2 exh S3 -> org S4 (서류 제출)
+{const [x1,y1]=c(0,2,'b'),[x2,y2]=c(1,3,'l');el('path',{d:`M${x1} ${y1}C${x1} ${y1+40} ${x2-40} ${y2} ${x2-2} ${y2}`,class:'m-flow','marker-end':'url(#ah)'});label(x1+38,y1+16,'서류 제출')}
+// 3 org S4 -> ops S4 (통과분)
+{const [x1,y1]=c(1,3,'b'),[x2,y2]=c(2,3,'t');el('path',{d:`M${x1-20} ${y1}L${x2-20} ${y2-2}`,class:'m-flow','marker-end':'url(#ah)'});label(x1-20,y1+14,'시설 기준 확인')}
+// 4 ops S4 -> exh S4 (반려 사유+근거) dashed, right gutter
+{const {x,y}=boxXY(2,3);const gx=x+BW+8;const y1=y+BH/2;const t=boxXY(0,3);const y2=t.y+BH/2;
+ el('path',{d:`M${x+BW} ${y1}L${gx} ${y1}L${gx} ${y2}L${x+BW+2} ${y2}`,class:'m-back','marker-end':'url(#ahb)'});}
+// 5 org S6 -> ops S6 (이관)
+{const [x1,y1]=c(1,5,'b'),[x2,y2]=c(2,5,'t');el('path',{d:`M${x1} ${y1}L${x2} ${y2-2}`,class:'m-flow','marker-end':'url(#ah)'});label(x1,y1+14,'이관')}
+// 6 exh S6 -> org S6 (현장 문의)
+{const [x1,y1]=c(0,5,'b'),[x2,y2]=c(1,5,'t');el('path',{d:`M${x1} ${y1}L${x2} ${y2-2}`,class:'m-flow','marker-end':'url(#ah)'})}
+
+/* ---------- 카툰 ---------- */
+const INK='#1D1B2E', AI='#5E51FF', AIS='#ECEAFF';
+const roleColor={exh:'#5E51FF',org:'#C9741A',ops:'#16897A'};
+function person(x,y,role,mood,s){s=s||1;
+  const col=roleColor[role];
+  const skin={exh:'#F6D7BE',org:'#F1CFB0',ops:'#EFCBA9'}[role];
+  let g=`<g transform="translate(${x} ${y}) scale(${s})">`;
+  // body
+  g+=`<path d="M-30 70 C-28 40 -16 30 0 30 C16 30 28 40 30 70 Z" fill="${col}" stroke="${INK}" stroke-width="2"/>`;
+  if(role==='exh') g+=`<path d="M-8 32 L0 48 L8 32" fill="none" stroke="#fff" stroke-width="2"/><rect x="-6" y="46" width="12" height="15" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
+  if(role==='org') g+=`<path d="M-6 31 L0 40 L6 31" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
+  if(role==='ops') g+=`<rect x="-26" y="44" width="52" height="6" fill="#F2D24B" opacity=".9"/>`;
+  // head
+  g+=`<circle cx="0" cy="0" r="24" fill="${skin}" stroke="${INK}" stroke-width="2"/>`;
+  // hair / helmet
+  if(role==='exh') g+=`<path d="M-24 -2 C-26 -22 -10 -28 0 -28 C14 -28 26 -20 24 -2 C20 -14 8 -16 -2 -15 C-12 -14 -20 -10 -24 -2Z" fill="#3B2F2F" stroke="${INK}" stroke-width="2"/><path d="M22 -4 C30 6 28 18 22 22" fill="#3B2F2F" stroke="${INK}" stroke-width="2"/>`;
+  if(role==='org') g+=`<path d="M-24 -4 C-22 -24 -8 -27 2 -27 C16 -27 25 -18 24 -4 C16 -12 6 -15 -4 -14 C-14 -13 -20 -10 -24 -4Z" fill="#2B2B2B" stroke="${INK}" stroke-width="2"/><circle cx="-9" cy="2" r="7" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="9" cy="2" r="7" fill="none" stroke="${INK}" stroke-width="2"/><line x1="-2" y1="2" x2="2" y2="2" stroke="${INK}" stroke-width="2"/>`;
+  if(role==='ops') g+=`<path d="M-26 -6 A26 26 0 0 1 26 -6 Z" fill="#F2B632" stroke="${INK}" stroke-width="2"/><rect x="-29" y="-8" width="58" height="6" rx="3" fill="#D99A1C" stroke="${INK}" stroke-width="2"/><line x1="0" y1="-31" x2="0" y2="-8" stroke="${INK}" stroke-width="2"/>`;
+  // eyes
+  if(mood==='happy') g+=`<path d="M-12 3 Q-8 -2 -4 3" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3 Q8 -2 12 3" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`;
+  else if(mood==='surprise') g+=`<circle cx="-8" cy="2" r="3.2" fill="${INK}"/><circle cx="8" cy="2" r="3.2" fill="${INK}"/>`;
+  else g+=`<circle cx="-8" cy="2" r="2.4" fill="${INK}"/><circle cx="8" cy="2" r="2.4" fill="${INK}"/>`;
+  if(mood==='worry') g+=`<path d="M-14 -7 L-4 -4 M14 -7 L4 -4" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+  // mouth
+  if(mood==='happy') g+=`<path d="M-8 11 Q0 20 8 11 Z" fill="#C2414B" stroke="${INK}" stroke-width="1.8"/>`;
+  else if(mood==='worry') g+=`<path d="M-7 15 Q-3 11 0 14 Q3 17 7 13" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M20 -14 q4 6 0 9 q-4 -3 0 -9z" fill="#7CC6F2" stroke="${INK}" stroke-width="1.2"/>`;
+  else if(mood==='surprise') g+=`<ellipse cx="0" cy="14" rx="4" ry="5" fill="#C2414B" stroke="${INK}" stroke-width="1.8"/>`;
+  else g+=`<path d="M-6 13 L6 13" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+  // cheeks
+  if(mood==='happy') g+=`<circle cx="-15" cy="9" r="3.5" fill="#F19BA0" opacity=".7"/><circle cx="15" cy="9" r="3.5" fill="#F19BA0" opacity=".7"/>`;
+  return g+'</g>';
+}
+function bubble(x,y,w,lines,opt){opt=opt||{};
+  const lh=opt.ai?15:19, h=lines.length*lh+(opt.ai?16:14);
+  const fill=opt.ai?AIS:'#fff', stroke=opt.ai?AI:INK;
+  let g='';
+  if(opt.think){
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2>22?22:h/2}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-dasharray="1 0"/>`;
+    if(opt.tail){const [tx,ty]=opt.tail;g+=`<circle cx="${tx}" cy="${ty}" r="4" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="${(tx+x+w/2)/2}" cy="${(ty+y+h)/2}" r="6" fill="#fff" stroke="${INK}" stroke-width="2"/>`}
+  } else {
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+    if(opt.tail){const [tx,ty]=opt.tail;const bx=Math.min(Math.max(tx,x+18),x+w-18);const by=ty>y?y+h:y;
+      g+=`<path d="M${bx-9} ${by} L${tx} ${ty} L${bx+9} ${by}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><line x1="${bx-7}" y1="${by}" x2="${bx+7}" y2="${by}" stroke="${fill}" stroke-width="3"/>`}
+  }
+  if(opt.ai) g+=`<path d="M${x+12} ${y+8} l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2z" fill="${AI}"/>`;
+  lines.forEach((t,i)=>{g+=`<text x="${x+(opt.ai?24:12)}" y="${y+(opt.ai?20:22)+i*lh}" class="${opt.ai?'c-ai':'c-say'}">${t}</text>`});
+  return g;
+}
+function laptop(x,y,inner){return `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="120" height="78" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="0" y="0" width="120" height="14" rx="6" fill="${AIS}" stroke="${INK}" stroke-width="2"/><text x="8" y="10.5" class="c-ui" style="font-size:8px;fill:${AI}">EXPO DESK</text><path d="M-10 78 L130 78 L136 88 L-16 88 Z" fill="#D9D6EA" stroke="${INK}" stroke-width="2"/>${inner||''}</g>`}
+function desk(y){return `<rect x="0" y="${y}" width="320" height="${220-y}" fill="#EFE7DA"/><line x1="0" y1="${y}" x2="320" y2="${y}" stroke="${INK}" stroke-width="2"/>`}
+function papers(x,y,n){let g='';for(let i=0;i<n;i++)g+=`<rect x="${x+(i%2?3:-2)}" y="${y-i*7}" width="54" height="9" rx="1.5" fill="#fff" stroke="${INK}" stroke-width="1.6" transform="rotate(${i%2?2:-3} ${x+27} ${y-i*7})"/>`;return g}
+function panel(bg,content){return `<svg viewBox="0 0 320 220" role="img"><rect width="320" height="220" fill="${bg}"/>${content}</svg>`}
+function sparkle(x,y,s,c){return `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6Z" fill="${c||AI}"/>`}
+
+const strips=[
+ {role:'exh',chip:'참가사',title:'마감이 23일이야, 30일이야?',panels:[
+  {cap:'지금: 공고마다 마감일이 달라 헷갈려요.',svg:panel('#FFF8EC',desk(150)+papers(212,140,6)+person(120,112,'exh','worry',1)+bubble(14,14,170,['공고마다 마감이','다르게 써 있네…?'],{think:true,tail:[112,78]})+`<text x="238" y="60" class="c-say" style="font-size:22px;fill:#C2414B">10.23?</text><text x="244" y="90" class="c-say" style="font-size:22px;fill:#C2414B">10.30?</text>`)},
+  {cap:'EXPO DESK 작은 AI 창에 물어봐요.',svg:panel('#F5F3FF',desk(160)+person(78,118,'exh','normal',1)+laptop(176,76,`<text x="10" y="32" class="c-uis">소싱인마켓 2026</text><rect x="10" y="40" width="100" height="14" rx="7" fill="${AIS}" stroke="${AI}"/><text x="16" y="50" class="c-uis" style="fill:${AI}">신청 마감 언제예요?</text>`)+bubble(12,12,196,['신청 마감이','정확히 언제예요?'],{tail:[86,84]}))},
+  {cap:'문서끼리 다르면 고르지 않고 사무국 확인으로.',svg:panel('#F5F3FF',person(270,150,'exh','surprise',.82)+bubble(10,14,236,['문서마다 달라 정하지 않았어요.','· 홈페이지·FAQ: 10.23','· 매뉴얼 주요일정: 10.30','사무국 확인 필요 · 질문함에 전달'],{ai:true,tail:[244,120]})+`<g transform="translate(14 112)"><rect width="200" height="92" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">사무국 질문함 · 소싱인마켓</text><text x="12" y="42" class="c-uis">일반 신청 마감일이 홈페이지·FAQ와</text><text x="12" y="56" class="c-uis">매뉴얼에서 달라 확인 부탁드려요.</text><rect x="12" y="66" width="62" height="18" rx="9" fill="${AI}"/><text x="22" y="79" class="c-ui" style="fill:#fff">보내기</text></g>`)},
+  {cap:'사무국이 답을 승인하면 체크리스트·달력에 들어가요.',svg:panel('#EFFBF4',person(84,120,'exh','happy',1)+sparkle(30,40,.9,'#F2B632')+sparkle(140,30,.6,'#F2B632')+`<g transform="translate(168 30)"><rect width="136" height="150" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">제출 서류 체크리스트</text>${['참가 신청서','장치공사 신고','전기 신청','중량물 신고서'].map((t,i)=>`<rect x="12" y="${36+i*26}" width="13" height="13" rx="3" fill="${i<2?'#1E8A4C':'#fff'}" stroke="${INK}" stroke-width="1.5"/>${i<2?`<path d="M15 ${42+i*26} l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/>`:''}<text x="32" y="${47+i*26}" class="c-uis" style="font-size:10px;fill:${INK}">${t}</text>`).join('')}</g>`+bubble(10,12,150,['이제 안 놓친다!'],{tail:[80,84]}))}
+ ]},
+ {role:'org',chip:'주최사',title:'같은 질문, 또 같은 질문',panels:[
+  {cap:'지금: 매뉴얼에 있는 질문이 전화·메일로 반복돼요.',svg:panel('#FFF8EC',desk(158)+person(160,120,'org','worry',1)+bubble(8,10,120,['전기는','얼마예요?'],{tail:[130,80]})+bubble(196,10,116,['출입증 언제','받아요?'],{tail:[186,80]})+bubble(8,86,96,['주차는요?'],{tail:[128,108]})+`<g transform="translate(232 120)"><rect width="52" height="34" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="8" y="22" class="c-say" style="font-size:13px">따르릉</text></g>`)},
+  {cap:'AI가 매뉴얼 근거로 먼저 답하고, 보류 건만 사무국으로 와요.',svg:panel('#FBF5EC',`<g transform="translate(14 18)"><rect width="188" height="150" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">문의 관리 · 새 문의</text>${[['전기 단가 (1kW)','AI 답 완료'],['출입증 수령','AI 답 완료'],['타카 사용','AI 답 완료'],['철거 시간','사무국 확인'],['점심 도시락','확답 보류']].map((r,i)=>`<text x="12" y="${46+i*22}" class="c-uis" style="font-size:10px;fill:${INK}">${r[0]}</text><rect x="110" y="${36+i*22}" width="68" height="15" rx="7.5" fill="${r[1]!=='AI 답 완료'?'#FFF3E6':AIS}" stroke="${r[1]!=='AI 답 완료'?'#B8560F':AI}"/><text x="118" y="${47+i*22}" class="c-uis" style="fill:${r[1]!=='AI 답 완료'?'#B8560F':AI}">${r[1]}</text>`).join('')}</g>`+person(262,150,'org','surprise',.85)+bubble(206,14,108,['내가 볼 건','2건뿐?'],{tail:[256,112]}))},
+  {cap:'서류 1차 검토에서 AI 의심 표시를 먼저 보고, 근거를 붙여 반려해요.',svg:panel('#FBF5EC',bubble(10,12,210,['천장 배너 180kg × 2개','1Point 150kg 초과 의심','반려 사유 초안 + 근거 첨부'],{ai:true,tail:[100,100]})+`<g transform="translate(22 92)"><rect width="150" height="58" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="10" y="20" class="c-ui">케이드라이브 · 천장 배너</text><rect x="10" y="30" width="86" height="16" rx="8" fill="#FFF3E6" stroke="#B8560F"/><text x="18" y="42" class="c-uis" style="fill:#B8560F">⚠ 하중 초과 의심</text></g>`+person(250,130,'org','normal',1)+bubble(226,40,88,['근거 붙여','반려하자'],{tail:[250,102]}))},
+  {cap:'승인한 답은 바로 FAQ로 색인돼 다음 답과 다음 회차에 쓰여요.',svg:panel('#EFFBF4',person(86,118,'org','happy',1)+sparkle(150,40,.7,'#F2B632')+`<g transform="translate(176 46)"><rect x="0" y="0" width="30" height="110" rx="3" fill="#5E51FF" stroke="${INK}" stroke-width="2"/><rect x="34" y="10" width="26" height="100" rx="3" fill="#C9741A" stroke="${INK}" stroke-width="2"/><rect x="64" y="4" width="30" height="106" rx="3" fill="#16897A" stroke="${INK}" stroke-width="2"/><rect x="98" y="16" width="26" height="94" rx="3" fill="#F2B632" stroke="${INK}" stroke-width="2"/><text x="6" y="130" class="c-ui">Library · 답변 창고</text></g>`+bubble(8,12,170,['내년엔 더 편하겠다'],{tail:[90,86]}))}
+ ]},
+ {role:'ops',chip:'운영사',title:'반입이 겹치는 날',panels:[
+  {cap:'지금: 행사별 일정이 따로 와서 겹침을 놓치기 쉬워요.',svg:panel('#FFF8EC',person(76,124,'ops','worry',1)+`<g transform="translate(150 30)"><rect width="156" height="110" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><rect width="156" height="20" rx="8" fill="#E2F4F1" stroke="${INK}" stroke-width="2"/><text x="10" y="14" class="c-ui">11월 셋째 주</text>${[0,1,2,3,4].map(i=>`<line x1="${12+i*30}" y1="28" x2="${12+i*30}" y2="102" stroke="#E6E3F5"/>`).join('')}<rect x="14" y="40" width="80" height="14" rx="4" fill="#5E51FF" opacity=".8"/><rect x="60" y="62" width="80" height="14" rx="4" fill="#C9741A" opacity=".8"/><text x="70" y="96" class="c-say" style="font-size:14px;fill:#C2414B">겹침?!</text></g>`+`<g transform="translate(176 160)"><rect width="56" height="30" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="56" y="10" width="22" height="20" rx="3" fill="#D9D6EA" stroke="${INK}" stroke-width="2"/><circle cx="16" cy="34" r="7" fill="${INK}"/><circle cx="64" cy="34" r="7" fill="${INK}"/></g>`)},
+  {cap:'전시장 일정이 겹치는 날을 먼저 알려 줘요.',svg:panel('#EEF8F6',`<g transform="translate(14 18)"><rect width="196" height="96" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="12" y="12" width="172" height="34" rx="8" fill="#FFF3E6" stroke="#B8560F"/><text x="22" y="28" class="c-ui" style="fill:#B8560F">⚠ 반입 겹침 알림</text><text x="22" y="40" class="c-uis">11.23 Hall C·D 동시 설치</text><text x="12" y="66" class="c-uis" style="fill:${INK};font-size:10px">이번 주 반입·설치·철거 표</text><rect x="12" y="74" width="172" height="10" rx="5" fill="#E2F4F1"/></g>`+person(254,140,'ops','surprise',.9)+bubble(18,140,150,['시간대를','나눠 안내하자!'],{tail:[230,150]}))},
+  {cap:'주최사를 통과한 같은 도면을 근거와 함께 보고 최종 승인해요.',svg:panel('#EEF8F6',bubble(10,12,226,['한빛로보틱스 부스 도면 v2','주최사 1차 검토 통과','통로 너비·이격거리 보완 확인'],{ai:true,tail:[250,110]})+person(266,150,'ops','normal',.85)+`<g transform="translate(16 100)"><rect width="196" height="100" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">통합 승인함 · 승인 대기</text><text x="12" y="42" class="c-uis">소싱인마켓 2026 · C-228 · 부스 디자인 도면</text><rect x="12" y="56" width="74" height="22" rx="11" fill="#fff" stroke="#16897A" stroke-width="1.5"/><text x="34" y="71" class="c-ui" style="fill:#16897A">승인</text><rect x="94" y="56" width="90" height="22" rx="11" fill="#FFF3E6" stroke="#B8560F" stroke-width="1.5"/><text x="104" y="71" class="c-ui" style="fill:#B8560F">보완 요청</text></g>`)},
+  {cap:'처리 이력이 이어져 참가사도 같은 도면의 \'승인\'을 바로 봐요.',svg:panel('#EFFBF4',person(64,128,'ops','happy',.9)+person(160,128,'org','happy',.9)+person(256,128,'exh','happy',.9)+sparkle(112,40,.7,'#F2B632')+sparkle(208,36,.7,'#F2B632')+bubble(30,10,260,['같은 근거를 보니까 말이 통하네!'],{tail:[160,82]}))}
+ ]}
+];
+function win(x,y,w,h,title,col){return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/><rect width="${w}" height="14" rx="6" fill="${col}" stroke="${INK}" stroke-width="2"/><text x="6" y="10.5" class="c-ui" style="font-size:8px">${title}</text><line x1="8" y1="26" x2="${w-10}" y2="26" stroke="#D9D6EA" stroke-width="3"/><line x1="8" y1="36" x2="${w-24}" y2="36" stroke="#D9D6EA" stroke-width="3"/></g>`}
+strips.push({role:'exh',chip:'세 역할 모두',title:'창 다섯 개를 하나로',panels:[
+  {cap:'지금: EMS, 매뉴얼 PDF, 메일, 엑셀을 오가요.',svg:panel('#FFF8EC',win(150,14,100,52,'EMS 신청','#E6E3F5')+win(206,58,100,52,'매뉴얼.pdf','#FCF1E4')+win(160,110,96,50,'메일함 (37)','#E2F4F1')+win(222,150,88,48,'할일.xlsx','#EFFBF4')+person(76,128,'exh','worry',1)+bubble(8,12,132,['어디서 뭘','봐야 하지?'],{tail:[70,90]}))},
+  {cap:'EXPO DESK 하나에 신청·결제·서류·AI가 모여요.',svg:panel('#F5F3FF',`<g transform="translate(18 16)"><rect width="284" height="150" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><rect width="284" height="20" rx="10" fill="${AIS}" stroke="${INK}" stroke-width="2"/><text x="10" y="14" class="c-ui" style="fill:${AI}">EXPO DESK</text>${['대시보드','참가 신청·결제','제출·신청 관리','AI 어시스턴트','Library'].map((t,i)=>`<rect x="10" y="${30+i*23}" width="96" height="17" rx="5" fill="${i===3?AI:'#F7F6FF'}"/><text x="16" y="${42+i*23}" class="c-uis" style="fill:${i===3?'#fff':INK};font-size:9.5px">${t}</text>`).join('')}<text x="120" y="42" class="c-ui">소싱인마켓 2026 · D-9</text><rect x="120" y="52" width="150" height="10" rx="5" fill="#E6E3F5"/><rect x="120" y="52" width="104" height="10" rx="5" fill="${AI}"/><text x="120" y="80" class="c-uis">제출 5/7 · 잔금 납부 대기 · 문의 1</text></g>`+sparkle(290,190,.8,'#F2B632'))},
+  {cap:'상태가 한곳에 있으니 AI가 내 진행 상황까지 답해요.',svg:panel('#F5F3FF',person(60,140,'exh','normal',.9)+bubble(10,10,140,['내 서류','다 승인됐어?'],{tail:[60,104]})+bubble(118,96,192,['7개 중 5개 완료 · 1개 반려','반려: 부스 디자인 도면','사유: 통로 너비 표기 누락','잔금 마감은 사무국 확인 중'],{ai:true,tail:[90,150]}))},
+  {cap:'세 역할이 같은 데이터·같은 근거로 일해요.',svg:panel('#EFFBF4',`<g transform="translate(110 14)"><rect width="100" height="40" rx="10" fill="${AIS}" stroke="${AI}" stroke-width="2"/>${sparkle(18,20,.8)}<text x="30" y="25" class="c-ui" style="fill:${AI}">EXPO DESK</text></g><path d="M130 56 L64 92 M160 56 L160 92 M190 56 L256 92" stroke="${AI}" stroke-width="2" stroke-dasharray="4 3"/>`+person(64,130,'exh','happy',.85)+person(160,130,'org','happy',.85)+person(256,130,'ops','happy',.85))}
+]});
+const host=document.getElementById('strips');
+host.innerHTML=strips.map(s=>`<div class="strip"><div class="s-head"><span class="chip ${s.role}">${s.chip}</span><h3>${s.title}</h3></div><div class="panels">${s.panels.map((p,i)=>`<figure class="panel" style="margin:0">${p.svg}<figcaption class="cap"><b>${i+1}</b><span>${p.cap}</span></figcaption></figure>`).join('')}</div></div>`).join('');
+})();
+</script>
