@@ -1098,26 +1098,39 @@
       }).join('') + '</tbody></table></div></div>';
     return h;
   }
+  /* 2026-11-16: 문의 관리 = 채팅방. 문의마다 방이 하나 있고, 답을 주고받다가 '대화 완료'를 누르면 '완료된 대화'로 옮겨진다(다시 열 수 있다) */
+  function inqMsgs(q) {
+    var s = S.inq[q.id] || {}, M = [{ r: 'ex', t: q.q, at: q.at }];
+    if (s.msgs && s.msgs.length) M = M.concat(s.msgs); else if (s.reply) M.push({ r: 'org', t: s.reply, at: '' });
+    if (inqSt(q) === 'escalated') M.push({ r: 'sys', t: '운영사 현장 이슈로 넘겼어요. 운영사 화면에서 처리돼요.' });
+    else if (inqSt(q) === 'answered') M.push({ r: 'sys', t: '대화를 완료했어요.' });
+    return M;
+  }
   function viewOrgInbox() {
-    var A = allInq(), ic2 = { all: A.length, new: 0, answered: 0, escalated: 0 }; A.forEach(function (q) { ic2[inqSt(q)]++; });
-    /* 2026-11-16 결정(Q11): 새 문의만 목록에, 끝난 대화는 오른쪽 '완료된 대화' 칸으로 */
-    var L = A.filter(function (q) { return inqSt(q) === 'new'; }), Dn = A.filter(function (q) { return inqSt(q) !== 'new'; });
-    var tabs = '';
-    var doneAside = '<details class="card inq-done"' + (S.inqDoneOpen === false ? '' : ' open') + '><summary class="card-h"><h2>완료된 대화</h2><span class="muted tnum" style="font-size:12px">' + Dn.length + '건</span></summary><div>' + (Dn.length ? Dn.map(function (x) { return '<button class="inq' + (x.id === inqSel ? ' on' : '') + '" data-inq="' + x.id + '"><span class="top"><span>' + esc(x.co) + '</span><span class="tnum">' + x.at + '</span></span><span style="font-size:13px">' + esc(x.q) + '</span><span>' + { answered: '<span class="pill ok">답변 완료</span>', escalated: '<span class="pill warn">운영사 이관</span>' }[inqSt(x)] + '</span></button>'; }).join('') : '<p class="muted" style="padding:0 16px 14px;font-size:12.5px;margin:0">아직 끝난 대화가 없어요.</p>') + '</div></details>';
-    if (!inqSel || !A.filter(function (q) { return q.id === inqSel; }).length) inqSel = (L[0] || Dn[0] || {}).id;
-    if (!inqSel) return '<div class="page-h"><div><h1>문의 관리</h1><p>참가사 문의에 AI가 근거 문서로 답변 초안을 써 둬요.</p></div></div><div class="card">' + emptyState('chat', '아직 문의가 없어요', '새 문의가 오면 알림으로 알려 드려요.', []) + '</div>';
-    var q = A.filter(function (x) { return x.id === inqSel; })[0], st = inqSt(q);
-    var stp = function (s) { return { new: '<span class="pill bad">새 문의</span>', answered: '<span class="pill ok">답변 완료</span>', escalated: '<span class="pill warn">운영사 이관</span>' }[s]; };
-    var res = answer(q.ask), draft = (S.inq[q.id] || {}).reply || q.draft || (res.html || '').replace(/<[^>]+>/g, '').replace(/\[\d\]/g, '').replace(/\s+/g, ' ').trim();
-    var h = '<div class="page-h"><div><h1>문의 관리</h1><p>참가사 문의에 AI가 근거 문서로 답변 초안을 써 둬요. 확인하고 보내거나, 시설 문제는 운영사로 넘겨요.</p></div></div>' + tabs;
-    h += '<div class="inbox inbox3"><div class="card" style="overflow:hidden;align-self:start"><div class="card-h"><h2>새 문의</h2><span class="pill bad tnum">' + L.length + '</span></div>' + (L.length ? '' : '<p class="muted" style="padding:0 16px 14px;font-size:12.5px;margin:0">새 문의를 모두 처리했어요.</p>') + L.map(function (x) { return '<button class="inq' + (x.id === inqSel ? ' on' : '') + '" data-inq="' + x.id + '"><span class="top"><span>' + esc(x.co) + ' · ' + esc(x.who) + '</span><span class="tnum">' + x.at + '</span></span><span style="font-size:13.5px;font-weight:' + (inqSt(x) === 'new' ? 700 : 400) + '">' + esc(x.q) + '</span><span>' + stp(inqSt(x)) + '</span></button>'; }).join('') + '</div>';
-    h += '<div class="card"><div class="card-h"><h2>' + esc(q.co) + ' · ' + esc(q.who) + '</h2>' + stp(st) + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:14px"><div class="msg-u" style="align-self:flex-start;max-width:100%">' + esc(q.q) + '</div>'
-      + '<div class="msg-a" style="max-width:100%">' + (res.steps ? '<div class="muted" style="font-size:12px">AI가 ' + res.steps.length + '가지 업무를 진행했어요 · ' + esc(res.steps.map(function (s) { return s[0]; }).join(' → ')) + '</div>' : '') + (res.hold ? '<div class="hold">' + ic('alert', ' width="16" height="16" style="flex:none;margin-top:2px"') + '<span><b>확정 보류</b> · ' + esc(res.hold) + ' 운영사 이관을 권해요.</span></div>' : '') + '</div>'
-      + '<div class="field"><label for="inq-reply">답변 <span class="tag">AI 초안</span></label><textarea id="inq-reply" rows="6"' + (st !== 'new' ? ' readonly' : '') + '>' + esc(draft) + '</textarea></div>'
-      + (res.cites && res.cites.length ? '<div class="row"><span class="muted" style="font-size:12px">함께 보낼 근거</span>' + res.cites.map(function (c, i) { return cite(c, String(i + 1)); }).join('') + '</div>' : '')
-      + (st === 'new' ? '<div class="row" style="justify-content:flex-end"><button class="btn" data-inqesc="' + q.id + '">운영사로 이관</button><button class="btn primary" data-inqok="' + q.id + '">' + ic('send') + '답변 보내기</button></div>' : '<p class="muted" style="margin:0;font-size:12.5px">' + (st === 'answered' ? '참가사에게 답변을 보냈어요.' : '운영사 현장 이슈로 넘겼어요. 운영사 화면에서 처리돼요.') + '</p>')
-      + '</div></div>' + doneAside + '</div>';
-    return h;
+    var A = allInq(), open = A.filter(function (q) { return inqSt(q) === 'new'; }), done = A.filter(function (q) { return inqSt(q) !== 'new'; });
+    if (inboxTab !== 'done') inboxTab = 'new';
+    var L = inboxTab === 'done' ? done : open;
+    var head = '<div class="page-h"><div><h1>문의 관리</h1><p>문의마다 채팅방이 하나씩 있어요. 답을 주고받다가 끝나면 ‘대화 완료’를 눌러 완료된 대화로 옮겨요.</p></div></div>';
+    if (!A.length) return head + '<div class="card">' + emptyState('chat', '아직 문의가 없어요', '새 문의가 오면 알림으로 알려 드려요.', []) + '</div>';
+    if (!inqSel || !L.some(function (q) { return q.id === inqSel; })) inqSel = (L[0] || {}).id || null;
+    var stp = function (x) { var st = inqSt(x), replied = ((S.inq[x.id] || {}).msgs || []).some(function (m) { return m.r === 'org'; }); return st === 'escalated' ? '<span class="pill warn">운영사 이관</span>' : st === 'answered' ? '<span class="pill ok">대화 완료</span>' : replied ? '<span class="pill acc">답변함 · 진행 중</span>' : '<span class="pill bad">새 문의</span>'; };
+    var rooms = '<div class="card chat-rooms">' + utabs([['new', '새 문의', open.length], ['done', '완료된 대화', done.length]], inboxTab, 'ibtab')
+      + '<div class="chat-list">' + (L.length ? L.map(function (x) { var M = inqMsgs(x).filter(function (m) { return m.r !== 'sys'; }), last = M[M.length - 1];
+        return '<button class="inq' + (x.id === inqSel ? ' on' : '') + '" data-inq="' + x.id + '"><span class="top"><span><b>' + esc(x.co) + '</b> · ' + esc(x.who) + '</span><span class="tnum">' + esc(last.at || x.at) + '</span></span><span class="inq-prev">' + (last.r === 'org' ? '<span class="muted">나: </span>' : '') + esc(last.t) + '</span><span>' + stp(x) + '</span></button>'; }).join('')
+        : '<p class="muted" style="padding:14px 16px;font-size:12.5px;margin:0">' + (inboxTab === 'done' ? '아직 완료된 대화가 없어요.' : '새 문의를 모두 처리했어요.') + '</p>') + '</div></div>';
+    if (!inqSel) return head + '<div class="inbox chat">' + rooms + '<div class="card">' + emptyState('chat', inboxTab === 'done' ? '완료된 대화가 없어요' : '열려 있는 문의가 없어요', inboxTab === 'done' ? '대화를 완료하면 여기에서 다시 볼 수 있어요.' : '완료된 대화 탭에서 지난 대화를 볼 수 있어요.', []) + '</div></div>';
+    var q = A.filter(function (x) { return x.id === inqSel; })[0], st = inqSt(q), M = inqMsgs(q), replied = M.some(function (m) { return m.r === 'org'; });
+    var res = answer(q.ask), draft = replied ? '' : (q.draft || (res.html || '').replace(/<[^>]+>/g, '').replace(/\[\d\]/g, '').replace(/\s+/g, ' ').trim());
+    var room = '<div class="card chat-room"><div class="card-h"><div style="min-width:0"><h2>' + esc(q.co) + ' · ' + esc(q.who) + '</h2></div><div class="row" style="flex-wrap:nowrap;gap:6px">' + stp(q)
+      + (st === 'new' ? '<button class="btn sm" data-inqesc="' + q.id + '">운영사로 이관</button><button class="btn sm" data-inqclose="' + q.id + '">' + ic('check', ' width="14" height="14"') + '대화 완료</button>' : '<button class="btn sm" data-inqreopen="' + q.id + '">다시 열기</button>') + '</div></div>'
+      + '<div class="chat-thread" id="chat-thread">' + M.map(function (m) {
+        if (m.r === 'sys') return '<div class="chat-sys">' + esc(m.t) + '</div>';
+        return '<div class="chat-msg ' + (m.r === 'org' ? 'me' : 'them') + '"><div class="chat-who">' + (m.r === 'org' ? '주최사(나)' : esc(q.who)) + (m.at ? ' · <span class="tnum">' + esc(m.at) + '</span>' : '') + '</div><div class="chat-bub">' + esc(m.t).replace(/\n/g, '<br>') + '</div></div>'; }).join('') + '</div>';
+    if (st === 'new') room += '<div class="chat-compose">'
+      + (replied ? '' : '<div class="chat-ai">' + ic('spark', ' width="14" height="14"') + '<span>' + (res.hold ? '<b>확정 보류</b> · ' + esc(res.hold) + ' 운영사 이관을 권해요.' : 'AI가 근거 문서로 답변 초안을 써 뒀어요. 확인하고 고쳐서 보내세요.') + '</span></div>')
+      + (res.cites && res.cites.length && !replied ? '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">근거</span>' + res.cites.map(function (c, i) { return cite(c, String(i + 1)); }).join('') + '</div>' : '')
+      + '<div class="chat-input"><label class="sr" for="inq-reply">답변 입력</label><textarea id="inq-reply" rows="' + (draft ? 4 : 2) + '" placeholder="답변을 입력하세요">' + esc(draft) + '</textarea><button class="btn primary" data-inqok="' + q.id + '">' + ic('send') + '보내기</button></div></div>';
+    return head + '<div class="inbox chat">' + rooms + room + '</div></div>';
   }
   function viewOrgMap() {
     var h = '<div class="page-h"><div><h1>부스 배정 맵</h1><p>Hall C 입실·공실 현황이에요. 공실을 누르면 참가사를 배정할 수 있어요.</p></div></div>';
@@ -1669,8 +1682,10 @@
     if (ds.rjgo) { decide(ds.rjgo, false, $('#rj-text').value.trim() || '보완이 필요합니다.'); closeDrawer(); soft(); toast('반려 사유와 근거를 보냈어요.'); return; }
     if (ds.optab) { opTab = ds.optab; opSel = {}; render(); return; }
     if (ds.inq) { inqSel = ds.inq; soft(); return; }
-    if (ds.inqok) { S.inq[ds.inqok] = { st: 'answered', reply: $('#inq-reply').value }; logPush('문의 답변 · ' + (allInq().filter(function (q) { return q.id === ds.inqok; })[0] || {}).co); save(); soft(); toast('참가사에게 답변을 보냈어요.'); return; }
-    if (ds.inqesc) { S.inq[ds.inqesc] = { st: 'escalated' }; logPush('문의 이관 → 운영사 · ' + (allInq().filter(function (q) { return q.id === ds.inqesc; })[0] || {}).co); save(); soft(); toast('운영사 현장 이슈로 넘겼어요.'); return; }
+    if (ds.inqok) { var iv = $('#inq-reply').value.trim(); if (!iv) { $('#inq-reply').focus(); return; } var io = S.inq[ds.inqok] = S.inq[ds.inqok] || {}; io.st = 'new'; io.msgs = (io.msgs || []).concat([{ r: 'org', t: iv, at: nowStr() }]); io.reply = iv; logPush('문의 답변 · ' + (allInq().filter(function (q) { return q.id === ds.inqok; })[0] || {}).co); save(); soft(); toast('참가사에게 답변을 보냈어요. 대화가 끝나면 ‘대화 완료’를 눌러 주세요.'); return; }
+    if (ds.inqclose) { var ic0 = S.inq[ds.inqclose] = S.inq[ds.inqclose] || {}; ic0.st = 'answered'; logPush('문의 대화 완료 · ' + (allInq().filter(function (q) { return q.id === ds.inqclose; })[0] || {}).co); save(); inqSel = null; soft(); toast('완료된 대화로 옮겼어요.'); return; }
+    if (ds.inqreopen) { var ir = S.inq[ds.inqreopen] = S.inq[ds.inqreopen] || {}; ir.st = 'new'; save(); inboxTab = 'new'; inqSel = ds.inqreopen; soft(); toast('대화를 다시 열었어요.'); return; }
+    if (ds.inqesc) { S.inq[ds.inqesc] = Object.assign(S.inq[ds.inqesc] || {}, { st: 'escalated' }); inqSel = null; logPush('문의 이관 → 운영사 · ' + (allInq().filter(function (q) { return q.id === ds.inqesc; })[0] || {}).co); save(); soft(); toast('운영사 현장 이슈로 넘겼어요.'); return; }
     if (ds.inqdone) { S.inq[ds.inqdone] = { st: 'answered' }; logPush('이관 문의 답변 완료'); save(); soft(); return; }
     if (ds.issdone) { S.iss[ds.issdone] = Object.assign({}, S.iss[ds.issdone], { st: 'done' }); logPush('이슈 완료 · ' + D.issues.filter(function (i) { return i.id === ds.issdone; })[0].title); save(); soft(); return; }
     if (ds.nudge) { logPush('독려 알림 · ' + ds.nudge); save(); toast(ds.nudge + '에 서류 제출 독려 알림을 보냈어요. (데모)'); return; }
