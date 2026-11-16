@@ -111,7 +111,7 @@
     booth: { t: '부스 App', icon: 'phone', group: '현장' }
   };
   var ORG_ROUTES = {
-    'org-home': { t: '주최 대시보드', icon: 'home', group: '전시 운영' },
+    'org-home': { t: '주최사 대시보드', icon: 'home', group: '전시 운영' },
     'org-exhibitors': { t: '참가사 현황', icon: 'users', group: '전시 운영' },
     'org-review': { t: '서류 1차 검토', icon: 'check', group: '전시 운영', badge: function () { return reqCount('org'); } },
     'org-inbox': { t: '문의 관리', icon: 'chat', group: '전시 운영', badge: function () { return allInq().filter(function (q) { return inqSt(q) === 'new'; }).length; } },
@@ -952,13 +952,13 @@
       ]) + '</section>';
     return h;
   }
-  var exSel = {}, exQ = '', revTab = 'org', inboxTab = 'all', issQ = '';
+  var exSel = {}, exQ = '', revQ = '', revTab = 'org', inboxTab = 'all', issQ = '';
   var EXST = { late: ['bad', '지연'], fix: ['warn', '보완 중'], prog: ['n', '진행 중'], done: ['ok', '완료'] };
   function exStatus(e) { var d = exDocs(e), rj = exRejected(e); return e.late ? 'late' : rj ? 'fix' : d[0] === d[1] ? 'done' : 'prog'; }
   function viewOrgExhibitors() {
     var all = D.exhibitorsList, cnt = { late: 0, fix: 0, prog: 0, done: 0 }; all.forEach(function (e) { cnt[exStatus(e)]++; });
     var L = all.filter(function (e) { return fpass('ex', 'st', exStatus(e)) && fpass('ex', 'inq', e.inq ? 'y' : 'n') && (!exQ || (e.co + e.mgr + e.booth).indexOf(exQ) >= 0); });
-    var nsel = Object.keys(exSel).filter(function (k) { return exSel[k]; }).length, allOn = L.length && L.every(function (e) { return exSel[e.co]; });
+    var nsel = Object.keys(exSel).filter(function (k) { return exSel[k]; }).length, allOn = L.length && L.every(function (e) { return exSel[e.co] || exStatus(e) === 'done'; });
     var h = '<div class="page-h"><div><h1>참가사 현황</h1><p>참가사별 서류 진행률과 반려·문의를 한눈에 봐요.</p></div><button class="btn" data-act="nudgeall">' + ic('bell') + '지연 참가사 일괄 독려</button></div>';
     h += kstrip([{ l: '참가사', v: all.length, u: '곳' }, { l: '지연', v: cnt.late, u: '곳', c: 'bad' }, { l: '보완 중', v: cnt.fix, u: '곳', c: 'warn' }, { l: '진행 중', v: cnt.prog, u: '곳', c: 'n' }, { l: '완료', v: cnt.done, u: '곳', c: 'ok' }], '<span class="muted" style="font-size:12px">도면 마감 11.06 · 기술지원 11.16</span>');
     h += '<div class="toolbar">' + fchip('ex', 'st', '상태', Object.keys(EXST).map(function (k) { return [k, EXST[k][1], EXST[k][0], cnt[k]]; })) + fchip('ex', 'inq', '문의', [['y', '문의 있음'], ['n', '문의 없음']])
@@ -969,7 +969,7 @@
     h += '<div class="card"><div class="table-wrap tall freeze"><table class="stack hov"><thead><tr><th class="cbx"><input type="checkbox" data-exall="1" aria-label="전체 선택"' + (allOn ? ' checked' : '') + '></th><th>참가사</th><th>부스</th><th>담당</th><th>필수 서류</th><th>반려</th><th>문의</th><th>상태</th><th></th></tr></thead><tbody>'
       + L.map(function (e) {
         var d = exDocs(e), rj = exRejected(e), k = exStatus(e), on = !!exSel[e.co];
-        return '<tr class="' + (on ? 'sel' : '') + '"><td class="cbx"><input type="checkbox" data-exsel="' + esc(e.co) + '" aria-label="' + esc(e.co) + ' 선택"' + (on ? ' checked' : '') + '></td><td><div class="t-title">' + esc(e.co) + (e.live ? ' <span class="pill acc">실시간</span>' : '') + '</div></td><td data-l="부스" class="tnum">' + esc(e.booth) + ' · ' + e.size + '㎡</td><td data-l="담당">' + esc(e.mgr) + '</td><td data-l="서류" style="min-width:140px">' + pctBar(d[0], d[1]) + '</td><td data-l="반려" class="tnum">' + (rj || '—') + '</td><td data-l="문의" class="tnum">' + (e.inq || '—') + '</td><td data-l="상태"><span class="pill ' + (EXST[k][0] === 'n' ? '' : EXST[k][0]) + '">' + EXST[k][1] + '</span></td><td><button class="rowmenu" data-rowmenu="ex|' + esc(e.co) + '" aria-label="' + esc(e.co) + ' 더 보기">' + ic('more') + '</button></td></tr>';
+        return '<tr class="' + (on ? 'sel' : '') + '"><td class="cbx"><input type="checkbox" data-exsel="' + esc(e.co) + '" aria-label="' + esc(e.co) + ' 선택"' + (on ? ' checked' : '') + (k === 'done' ? ' disabled title="완료한 참가사는 독려할 필요가 없어요"' : '') + '></td><td><div class="t-title">' + esc(e.co) + (e.live ? ' <span class="pill acc">실시간</span>' : '') + '</div></td><td data-l="부스" class="tnum">' + esc(e.booth) + ' · ' + e.size + '㎡</td><td data-l="담당">' + esc(e.mgr) + '</td><td data-l="서류" style="min-width:140px">' + pctBar(d[0], d[1]) + '</td><td data-l="반려" class="tnum">' + (rj || '—') + '</td><td data-l="문의" class="tnum">' + (e.inq ? '<span class="inq-blink" title="답하지 않은 문의가 있어요"></span>' + e.inq : '—') + '</td><td data-l="상태"><span class="pill ' + (EXST[k][0] === 'n' ? '' : EXST[k][0]) + '">' + EXST[k][1] + '</span></td><td><button class="rowmenu" data-rowmenu="ex|' + esc(e.co) + '" aria-label="' + esc(e.co) + ' 더 보기">' + ic('more') + '</button></td></tr>';
       }).join('') + '</tbody></table></div></div>'
       + '<p class="muted" style="font-size:12.5px;margin:0">㈜한빛로보틱스는 참가사 화면의 실제 상태가 반영돼요.</p>';
     return h;
@@ -977,10 +977,12 @@
   function viewOrgReview() {
     var ex = reqAll().filter(function (r) { return r.from === 'ex'; }), stg = function (r) { var s = reqState(r).stage; return s === 'op' || s === 'approved' ? 'pass' : s; };
     var cnt = { org: 0, pass: 0, rejected: 0 }; ex.forEach(function (r) { cnt[stg(r)]++; });
-    var L = ex.filter(function (r) { return stg(r) === revTab; });
-    var h = '<div class="page-h"><div><h1>서류 1차 검토</h1><p>참가사 서류를 근거 문서와 대조해 운영사로 넘기거나 반려해요. 반려 사유는 AI가 근거와 함께 초안을 써 둬요.</p></div></div>';
+    var L = ex.filter(function (r) { return stg(r) === revTab && (!revQ || (r.co + ' ' + r.title + ' ' + r.booth).indexOf(revQ) >= 0); });
+    var h = '';
     h += kstrip([{ l: '검토 대기', v: cnt.org, u: '건', c: 'info' }, { l: '통과', v: cnt.pass, u: '건', c: 'ok' }, { l: '반려', v: cnt.rejected, u: '건', c: 'bad' }, { l: 'AI 의심 표시', v: ex.filter(function (r) { return r.flag && stg(r) === 'org'; }).length, u: '건', c: 'warn' }]);
     h += utabs([['org', '검토 대기', cnt.org], ['pass', '통과', cnt.pass], ['rejected', '반려', cnt.rejected]], revTab, 'rvtab');
+    h += '<div class="toolbar"><label class="search grow-s">' + ic('search', ' width="14" height="14"') + '<span class="sr">참가 회사 검색</span><input id="rv-q" placeholder="참가 회사·서류명·부스 검색" value="' + esc(revQ) + '"></label></div>';
+    if (revQ && !L.length) return h + '<div class="card">' + emptyState('search', '‘' + esc(revQ) + '’에 맞는 서류가 없어요', '다른 회사명으로 찾아보세요.', []) + '</div>';
     var es = { org: ['검토할 서류가 없어요', '참가사가 서류를 내면 여기로 들어와요.'], pass: ['통과시킨 서류가 없어요', ''], rejected: ['반려한 서류가 없어요', ''] }[revTab];
     return h + (L.length ? L.map(function (r) { return reqCard(r, 'org'); }).join('') : '<div class="card">' + emptyState('check', es[0], es[1], ['<a class="btn sm" href="#org-exhibitors">참가사 현황 보기</a>']) + '</div>');
   }
@@ -1017,11 +1019,11 @@
   function gantt(compact) {
     var start = new Date('2026-11-01T00:00:00'), N = 61, pos = function (d) { return (new Date(d + 'T00:00:00') - start) / 864e5 / N * 100; };
     var h = '<div class="gantt"><div class="gh">홀</div><div class="gh row" style="justify-content:space-between"><span>11월</span><span>12월</span><span>12.31</span></div>';
-    D.venueSchedule.forEach(function (row) {
-      h += '<div class="gl">' + row.hall + '</div><div class="gr">' + row.items.map(function (it) {
+    D.venueSchedule.forEach(function (row, ri) {
+      h += '<div class="gl">' + row.hall + '</div><div class="gr">' + row.items.map(function (it, ii) {
         var sd = new Date(new Date(it.s + 'T00:00:00') - it.setup * 864e5), sIso = sd.getFullYear() + '-' + String(sd.getMonth() + 1).padStart(2, '0') + '-' + String(sd.getDate()).padStart(2, '0');
         var a = pos(sIso), b = pos(it.s), c = pos(it.e) + 100 / N;
-        return '<div class="bar setup" style="left:' + a + '%;width:' + (b - a) + '%" title="설치 ' + it.setup + '일"></div><div class="bar' + (it.ours ? ' ours' : '') + '" style="left:' + b + '%;width:' + (c - b) + '%" title="' + esc(it.n) + ' ' + md(it.s) + '~' + md(it.e) + '">' + (compact ? '' : esc(it.n)) + '</div>';
+        return '<div class="bar setup" style="left:' + a + '%;width:' + (b - a) + '%" title="설치 ' + it.setup + '일"></div><div class="bar' + (it.ours ? ' ours' : '') + '"' + (compact ? '' : ' data-opev="' + ri + '|' + ii + '" role="button" tabindex="0" style="cursor:pointer;') + (compact ? ' style="' : '') + 'left:' + b + '%;width:' + (c - b) + '%" title="' + esc(it.n) + ' ' + md(it.s) + '~' + md(it.e) + '">' + (compact ? '' : esc(it.n)) + '</div>';
       }).join('') + '<div class="today-line" style="left:' + pos(D.today) + '%" title="오늘 11.05"></div></div>';
     });
     return h + '</div><div class="legend-row" style="margin-top:8px"><span><i style="background:var(--warn-weak)"></i>설치</span><span><i style="background:var(--accent-weak)"></i>전시</span><span><i style="background:var(--accent)"></i>스마트제조 엑스포</span><span><i style="background:var(--bad)"></i>오늘</span></div>';
@@ -1056,8 +1058,52 @@
     if (opTab !== 'done') h += '<div class="bulkbar' + (nsel ? ' on' : '') + '"><span><b class="tnum">' + nsel + '건</b> 선택' + (nsel ? '' : ' · 카드의 체크박스를 눌러 고르세요') + '</span><div class="row"><button class="btn sm" data-act="selnone"' + (nsel ? '' : ' disabled') + '>선택 해제</button><button class="btn sm primary" data-act="batchok"' + (nsel ? '' : ' disabled') + '>' + ic('check') + nsel + '건 일괄 승인</button></div></div>';
     return h + (L.length ? L.map(function (r) { return reqCard(r, opTab === 'done' ? 'view' : 'op'); }).join('') : '<div class="card">' + emptyState('check', opTab === 'op' ? '승인할 신청이 없어요' : '해당하는 신청이 없어요', factive('ap') ? '필터 때문에 안 보일 수 있어요.' : '새 신청이 오면 알림으로 알려 드려요.', factive('ap') ? ['<button class="btn sm" data-freset="ap">필터 초기화</button>'] : []) + '</div>');
   }
+  /* 전시장 일정 보강 (2026-11-16 팀 피드백): 겹치는 날 알림 · 이번 주 반입·설치·철거 · 선택한 행사 */
+  var opEv = null;
+  function isoAdd(iso, n) { var d = new Date(new Date(iso + 'T00:00:00').getTime() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function wdK(iso) { return '일월화수목금토'[new Date(iso + 'T00:00:00').getDay()]; }
+  function venueJobs() {
+    var J = [];
+    D.venueSchedule.forEach(function (row, ri) {
+      row.items.forEach(function (it, ii) {
+        var key = ri + '|' + ii;
+        for (var k = it.setup; k >= 1; k--) J.push({ d: isoAdd(it.s, -k), hall: row.hall, n: it.n, job: '설치', t: '08:00 ~ 20:00', key: key });
+        for (var d = it.s; d <= it.e; d = isoAdd(d, 1)) J.push({ d: d, hall: row.hall, n: it.n, job: '전시', t: '10:00 ~ 18:00', key: key });
+        J.push({ d: it.e, hall: row.hall, n: it.n, job: '철거', t: '17:00 ~ 24:00', key: key });
+      });
+    });
+    var O = { 설치: 0, 전시: 1, 철거: 2 };
+    return J.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : O[a.job] - O[b.job]; });
+  }
   function viewOpSchedule() {
-    return '<div class="page-h"><div><h1>전시장 일정</h1><p>2026년 11~12월 홀별 행사와 설치 기간이에요. 행사명은 스마트제조 엑스포를 빼고 모두 가상이에요.</p></div></div><div class="card"><div class="card-b table-wrap">' + gantt(false) + '</div></div>';
+    var J = venueJobs(), JP = { 설치: 'warn', 전시: 'acc', 철거: '' };
+    var h = '<div class="page-h"><div><h1>전시장 일정</h1><p>2026년 11~12월 홀별 행사와 설치 기간이에요. 막대를 누르면 아래 ‘선택한 행사’가 바뀌어요. 행사명은 스마트제조 엑스포를 빼고 모두 가상이에요.</p></div></div><div class="card"><div class="card-b table-wrap">' + gantt(false) + '</div></div>';
+    var byD = {}; J.forEach(function (j) { if (j.job !== '전시' && j.d >= D.today) (byD[j.d] = byD[j.d] || []).push(j); });
+    var clash = Object.keys(byD).sort().filter(function (d) { var hs = {}; byD[d].forEach(function (j) { hs[j.hall] = 1; }); return Object.keys(hs).length >= 2; }).slice(0, 3);
+    h += '<section class="card"><div class="card-h"><h2>겹치는 날 알림</h2><span class="muted" style="font-size:12px">같은 날 여러 홀에서 반입·반출이 있는 날</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
+      + (clash.length ? clash.map(function (d) {
+        var L = byD[d], ours = L.some(function (j) { return /스마트제조/.test(j.n); });
+        return '<div class="clash"><span style="flex:none">' + ic('alert', ' width="18" height="18"') + '</span><span style="flex:1;min-width:0"><b>' + md(d) + '(' + wdK(d) + ') · ' + L.map(function (j) { return esc(j.hall) + ' ' + j.job; }).join(' + ') + '</b><br><span class="muted" style="font-size:12.5px">' + L.map(function (j) { return esc(j.n); }).join(' · ') + ' — 화물 출입 동선이 겹쳐요. 반입·반출 시간대를 나눠 안내해 주세요.</span></span>'
+          + (ours ? '<a class="btn sm" data-q="' + esc(md(d) + ' 화물 반입 차량 주차와 대기 동선 안내해줘') + '" href="#">주차 안내 보기</a>' : '<a class="btn sm" href="#op-mail">두 주최사에 메일 쓰기</a>') + '</div>';
+      }).join('') : '<p class="muted" style="margin:0">앞으로 겹치는 반입·반출 일정이 없어요.</p>') + '</div></section>';
+    var wEnd = isoAdd(D.today, 6), W = J.filter(function (j) { return j.d >= D.today && j.d <= wEnd; });
+    h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>이번 주 반입·설치·철거</h2><span class="muted tnum" style="font-size:12px">' + md(D.today) + ' ~ ' + md(wEnd) + '</span></div><div class="table-wrap"><table class="stack hov"><thead><tr><th>날짜</th><th>홀</th><th>행사</th><th>작업</th><th>시간</th></tr></thead><tbody>'
+      + (W.length ? W.map(function (j) { return '<tr data-opev="' + j.key + '" style="cursor:pointer"><td class="tnum">' + md(j.d) + '(' + wdK(j.d) + ')</td><td data-l="홀">' + esc(j.hall) + '</td><td data-l="행사">' + esc(j.n) + '</td><td data-l="작업"><span class="pill ' + JP[j.job] + '">' + j.job + '</span></td><td data-l="시간" class="tnum">' + j.t + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="muted">이번 주에는 작업이 없어요.</td></tr>')
+      + '</tbody></table></div></div>';
+    var key = opEv, row, it;
+    if (!key) D.venueSchedule.forEach(function (r, ri) { r.items.forEach(function (x, ii) { if (x.ours) key = ri + '|' + ii; }); });
+    row = D.venueSchedule[+key.split('|')[0]]; it = row.items[+key.split('|')[1]];
+    var su = isoAdd(it.s, -it.setup), iss = D.issues.filter(function (i) { return i.hall === row.hall && issueSt(i) !== 'done' && it.n.indexOf(i.ex.replace('(데모)', '')) >= 0; }).length;
+    var kv = function (k, v) { return '<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span class="muted">' + k + '</span><b class="tnum" style="font-weight:600">' + v + '</b></div>'; };
+    h += '<div class="card"><div class="card-h"><h2>선택한 행사</h2></div><div class="card-b"><div style="font-size:16px;font-weight:700;margin-bottom:6px">' + esc(it.n) + ' <span class="pill acc">' + esc(row.hall) + '</span></div>'
+      + kv('설치', md(su) + '(' + wdK(su) + ') ~ ' + md(isoAdd(it.s, -1)) + '(' + wdK(isoAdd(it.s, -1)) + ')')
+      + kv('전시', md(it.s) + '(' + wdK(it.s) + ') ~ ' + md(it.e) + '(' + wdK(it.e) + ')')
+      + kv('철거', md(it.e) + '(' + wdK(it.e) + ') 17:00 ~ 24:00')
+      + (it.ours ? kv('참가사', D.exhibitorsList.length + '곳') + kv('승인 대기', reqCount('op') + '건') : '')
+      + kv('현장 이슈', iss + '건')
+      + '<div class="row" style="margin-top:12px;flex-wrap:wrap">' + (it.ours ? '<a class="btn sm primary" href="#op-approvals">통합 승인함에서 보기</a>' : '') + '<a class="btn sm" href="#op-map">홀 맵</a><a class="btn sm" href="#op-mail">주최사에 메일</a></div>'
+      + '<p class="muted" style="font-size:12px;margin:8px 0 0">위 간트 막대나 이번 주 표의 줄을 누르면 여기 내용이 바뀌어요.</p></div></div></section>';
+    return h;
   }
   function viewOpMap() {
     if (!hallSel || !HallMap.HALLS[hallSel]) hallSel = 'c';
@@ -1254,7 +1300,7 @@
 
   /* ---------- 행 ··· 메뉴 ---------- */
   function rowMenuPop(kind, id) {
-    if (kind === 'ex') return '<div class="menu"><button data-nudge="' + esc(id) + '">' + ic('bell') + '독려 알림 보내기</button><button data-exmap="' + esc(id) + '">' + ic('map') + '부스 위치 보기</button><button data-go="org-review">' + ic('check') + '서류 검토로 가기</button></div>';
+    if (kind === 'ex') { var exDone = D.exhibitorsList.some(function (e) { return e.co === id && exStatus(e) === 'done'; }); return '<div class="menu"><button data-nudge="' + esc(id) + '"' + (exDone ? ' disabled title="서류를 모두 낸 참가사예요"' : '') + '>' + ic('bell') + '독려 알림 보내기' + (exDone ? ' (완료)' : '') + '</button><button data-exmap="' + esc(id) + '">' + ic('map') + '부스 위치 보기</button><button data-go="org-review">' + ic('check') + '서류 검토로 가기</button></div>'; }
     if (kind === 'mail') return '<div class="menu"><button data-mopen="' + id + '">' + ic('doc') + '열기</button><button class="danger" data-mdel="' + id + '">' + ic('x') + '삭제</button></div>';
     return '';
   }
@@ -1418,7 +1464,7 @@
 
   /* ---------- 이벤트 ---------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('button,a,[data-src],sup.n,[data-booth],[data-poi],[data-mopen]'); if (!t) return;
+    var t = ev.target.closest('button,a,[data-src],sup.n,[data-booth],[data-poi],[data-mopen],[data-opev]'); if (!t) return;
     var ds = t.dataset;
     if (t.closest('#pop .menu')) setTimeout(closePop, 0);
     if (ds.help) { ev.preventDefault(); openPop(t, helpPop(ds.help), 'help-pop'); return; }
@@ -1430,6 +1476,7 @@
     if (ds.noti) { S.notiRead[ds.noti] = true; save(); closePop(); paintBell(); if (ds.ngo) go(ds.ngo); return; }
     if (ds.nudgego) { nudgeGo(); return; }
     if (ds.rvtab) { revTab = ds.rvtab; render(); return; }
+    if (ds.opev) { opEv = ds.opev; soft(); return; }
     if (ds.ibtab) { inboxTab = ds.ibtab; inqSel = null; render(); return; }
     if (ds.mtab) { mailTab = ds.mtab; render(); return; }
     if (ds.mx) { mailAct(ds.mx); return; }
@@ -1531,7 +1578,7 @@
     if (t.dataset.selall) { document.querySelectorAll('[data-rqsel]').forEach(function (c) { opSel[c.dataset.rqsel] = t.checked; }); soft(); }
     if (t.dataset.fopt) { var fa = t.dataset.fopt.split('|'), fk = fa[0] + '|' + fa[1]; FL[fa[0]] = FL[fa[0]] || {}; FL[fa[0]][fa[1]] = FL[fa[0]][fa[1]] || {}; FL[fa[0]][fa[1]][fa.slice(2).join('|')] = t.checked; soft(); var na = $('[data-fchip="' + fk + '"]'); if (na) { openPop(na, fchipPop(fk), 'fpop'); popJust = false; } }
     if (t.dataset.exsel) { exSel[t.dataset.exsel] = t.checked; soft(); }
-    if (t.dataset.exall) { document.querySelectorAll('[data-exsel]').forEach(function (c) { exSel[c.dataset.exsel] = t.checked; }); soft(); }
+    if (t.dataset.exall) { document.querySelectorAll('[data-exsel]').forEach(function (c) { if (!c.disabled) exSel[c.dataset.exsel] = t.checked; }); soft(); }
     if (t.dataset.mto) { mailEd.to[t.dataset.mto] = t.checked; soft(); }
     if (t.dataset.mall) { document.querySelectorAll('[data-mto]:not(:disabled)').forEach(function (c) { mailEd.to[c.dataset.mto] = t.checked; }); soft(); }
     if (t.dataset.mexcl) { mailEd.excl = t.checked; if (t.checked) edTo().forEach(function (id) { if (cst(contactOf(id)) === 'replied') delete mailEd.to[id]; }); soft(); }
@@ -1555,7 +1602,7 @@
   });
   document.addEventListener('input', function (ev) {
     var id = ev.target.id;
-    if (id === 'ex-q' || id === 'mr-q') { var v = ev.target.value; clearTimeout(qT); qT = setTimeout(function () { if (id === 'ex-q') exQ = v.trim(); else if (mailEd) mailEd.q = v.trim(); soft(); refocus(id); }, 250); }
+    if (id === 'ex-q' || id === 'mr-q' || id === 'rv-q') { var v = ev.target.value; clearTimeout(qT); qT = setTimeout(function () { if (id === 'ex-q') exQ = v.trim(); else if (id === 'rv-q') revQ = v.trim(); else if (mailEd) mailEd.q = v.trim(); soft(); refocus(id); }, 250); }
     if (id === 'ed-title' && mailEd) { mailEd.title = ev.target.value; edSaved(); }
     if (id === 'ed-subj' && mailEd) { mailEd.subject = ev.target.value; paintPv(); edSaved(); }
     if (id === 'ed-body' && mailEd) { mailEd.body = ev.target.value; paintPv(); edSaved(); }
