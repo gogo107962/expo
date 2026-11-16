@@ -691,3 +691,14 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 .embed-host{width:100%;min-height:360px;background:var(--bg)}
 .embed-host[hidden]{display:none}
 .embed-host iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+/* 참가사 현황: 답하지 않은 문의 깜빡임 (2026-11-16 팀 피드백) */
+.inq-blink{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle;animation:inqBlink 1.1s ease-in-out infinite}
+@keyframes inqBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 55%,transparent)}50%{opacity:.25;box-shadow:0 0 0 5px transparent}}
+@media (prefers-reduced-motion:reduce){.inq-blink{animation:none}}
+.menu button[disabled]{opacity:.45;cursor:not-allowed}
+.menu button[disabled]:hover{background:none}
+/* 운영사 전시장 일정: 겹치는 날 알림 */
+.clash{display:flex;gap:12px;align-items:center;background:var(--warn-weak);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:var(--r);padding:12px 14px;font-size:13.5px}
+.clash>span:first-child{color:var(--warn)}
+.clash .btn{flex:none;background:var(--surface)}
+@media (max-width:640px){.clash{flex-wrap:wrap}}
