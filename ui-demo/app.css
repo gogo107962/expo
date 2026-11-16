@@ -903,4 +903,3 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .nt-n{flex:none;color:var(--text-3);font-size:12px}
 @keyframes nt-up{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:1240px){.nt-bar{display:none}}
-@media (min-width:768px){.crumb.crumb-ex{display:none}.crumb.crumb-ex + .nt-bar{margin-left:0}}
