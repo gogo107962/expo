@@ -220,7 +220,7 @@
       h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0;flex:1"><div class="ws-name">' + esc(role === 'organizer' ? D.exhibitions.approved.name : '전시장 통합 관제') + '</div><div class="ws-sub">' + esc(role === 'organizer' ? 'Hall C · 참가사 ' + D.exhibitorsList.length + '곳' : 'Hall A·B·C·D · THE PLATZ') + '</div></div></div>'
         + '<div class="row"><span class="role-pill ' + (role === 'organizer' ? 'org' : 'op') + '">' + rr.label + '</span><span class="pill demo">' + esc(rr.scen) + ' · 데모</span></div></div>';
     }
-    h += '<label class="search">' + ic('search', ' width="16" height="16"') + '<span class="sr">검색</span><input id="side-search" placeholder="규정, 서류, 연락처 검색"></label><nav class="nav" aria-label="주 메뉴">';
+    h += '<nav class="nav" aria-label="주 메뉴">';   /* 2026-11-16: 사이드바 검색창(규정, 서류, 연락처 검색) 삭제 */
     Object.keys(groups).forEach(function (g) {
       h += '<div class="nav-h">' + g + '</div>';
       groups[g].forEach(function (k) {
@@ -231,9 +231,8 @@
       });
     });
     h += '</nav><div class="side-foot">';
-    if (role === 'exhibitor') h += '<div class="mode"><div class="mode-row"><span>데모 계정 상태</span><span class="muted">기준 11.05</span></div><div class="seg" role="group" aria-label="데모 계정 상태">'
-      + '<button data-mode="pre" class="' + (isPre() ? 'on' : '') + '">참가 신청 전</button><button data-mode="approved" class="' + (!isPre() ? 'on' : '') + '">신청 승인 완료</button></div></div>'
-      + (isPre() ? '' : '<a class="side-link" href="#booth" title="부스 App 열기">' + ic('phone', ' width="16" height="16"') + '<span>부스 App 열기</span> <span class="tag n" style="margin-left:auto">전시 기간</span></a>');
+    /* 2026-11-16: '데모 계정 상태'(참가 신청 전 / 신청 승인 완료)는 사이드바 탭 대신 위쪽 알림 옆 '계정 상태' 단추로 옮김 → acctBtn() */
+    if (role === 'exhibitor') h += (isPre() ? '' : '<a class="side-link" href="#booth" title="부스 App 열기">' + ic('phone', ' width="16" height="16"') + '<span>부스 App 열기</span> <span class="tag n" style="margin-left:auto">전시 기간</span></a>');
     h += '<button class="side-link" id="reset" title="데모 데이터 초기화">' + ic('reset', ' width="16" height="16"') + '<span>데모 데이터 초기화</span></button>'
       + '<button class="side-link" data-act="logout" title="다른 역할로 로그인">' + ic('users', ' width="16" height="16"') + '<span>다른 역할로 로그인</span></button>'
       + '<div class="me"><div class="avatar">' + esc(rr.name.charAt(0)) + '</div><div><div style="font-weight:600;font-size:13px">' + esc(rr.name) + ' 매니저</div><div class="muted" style="font-size:11.5px">' + esc(rr.org) + ' · ' + rr.label + '</div></div></div></div>';
@@ -307,7 +306,7 @@
     syncSub();
     var cur = route(), R = routesFor(), changed = cur !== lastRoute; lastRoute = cur;
     if (changed && cur !== 'org-mail' && cur !== 'op-mail') mailEd = null;
-    $('#side').innerHTML = renderSide(cur);
+    $('#side').innerHTML = renderSide(cur); acctBtn();
     $('.app').classList.toggle('side-mini', !!S.sideMini);   /* Lite v2: 사이드바 접기 */
     $('#side').classList.remove('open');
     var title = S.role === 'exhibitor' ? ex().name : S.role === 'organizer' ? D.exhibitions.approved.name : '전시장 운영본부';
@@ -434,6 +433,20 @@
     return { bad: pc.items.filter(function (i) { return i.ok === false; }).length, warn: pc.items.filter(function (i) { return i.ok !== true && i.ok !== false; }).length };
   }
   function precheckLine(id) { var c = precheckCount(id); return [c.bad ? '고칠 항목 ' + c.bad + '개' : '', c.warn ? '확인 필요 ' + c.warn + '개' : ''].filter(Boolean).join(' · '); }
+  /* 위쪽 알림 아이콘 옆 '계정 상태' 단추(참가사만). 누르면 참가 신청 전 / 신청 승인 완료를 고르는 작은 창 */
+  function acctBtn() {
+    var b = $('#acct-btn'), noti = document.querySelector('.topbar [data-act="noti"]');
+    if (!b && noti) { b = document.createElement('button'); b.type = 'button'; b.id = 'acct-btn'; b.className = 'acct-btn'; b.setAttribute('data-act', 'acctpop'); b.setAttribute('aria-haspopup', 'dialog'); noti.parentNode.insertBefore(b, noti); }
+    if (!b) return;
+    b.hidden = S.role !== 'exhibitor';
+    b.innerHTML = '<span class="acct-l">계정 상태</span><b>' + (isPre() ? '참가 신청 전' : '신청 승인 완료') + '</b>' + ic('chev', ' width="14" height="14"');
+  }
+  function acctPopHtml() {
+    var row = function (m, t, d) { var on = (m === 'pre') === isPre(); return '<button type="button" class="acct-opt' + (on ? ' on' : '') + '" data-mode="' + m + '" aria-pressed="' + on + '"><span><b>' + t + '</b><small>' + d + '</small></span>' + (on ? ic('check', ' width="16" height="16"') : '') + '</button>'; };
+    return '<div class="pop-h"><b>데모 계정 상태</b><button class="icon-btn" data-act="popclose" aria-label="닫기">' + ic('x') + '</button></div>'
+      + '<div class="acct-list">' + row('pre', '참가 신청 전', esc(D.exhibitions.pre.name)) + row('approved', '신청 승인 완료', esc(D.exhibitions.approved.name)) + '</div>'
+      + '<div class="muted" style="font-size:12px;padding:6px 6px 2px">데모용 전환이에요 · 기준 11.05</div>';
+  }
   function kpi(href, l, v, small, sub, ratio, ai) {
     return '<a class="card kpi" href="' + href + '"><span class="k-l">' + l + (ai ? ' <span class="tag">AI</span>' : '') + '</span><span class="k-v">' + v + ' <small>' + small + '</small></span>'
       + (ratio != null ? '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(ratio * 100) + '%"></div></div>' : '') + '<span class="k-s">' + sub + '</span></a>';
@@ -1621,7 +1634,7 @@
     if (ds.exmap) { var ee = D.exhibitorsList.filter(function (x) { return x.co === ds.exmap; })[0], bid = ee.booth.split('~')[0]; MS.sel = bid; MS.dest = 'booth:' + bid; go('org-map'); return; }
     if (ds.src) { ev.preventDefault(); openSrc(JSON.parse(ds.src)); return; }
     if (ds.ci) { var p = ds.ci.split(':'), ch = activeChat(); if (ch && ch.msgs[p[0]] && ch.msgs[p[0]].res.cites[p[1]]) openSrc(ch.msgs[p[0]].res.cites[p[1]]); return; }
-    if (ds.mode) { S.mode = ds.mode; hallSel = null; save(); location.hash = ds.mode === 'pre' ? 'apply' : 'home'; render(); return; }
+    if (ds.mode) { closePop(); S.mode = ds.mode; hallSel = null; save(); location.hash = ds.mode === 'pre' ? 'apply' : 'home'; render(); return; }
     if (ds.flow) { homeFlow = +ds.flow; render(); return; }
     if (ds.go) { ev.preventDefault(); go(ds.go); return; }
     if (ds.q) { ev.preventDefault(); var r = route(); if (r !== 'assistant' && !NAV_FOLLOW[ds.q]) { if (!miniOpen) { miniOpen = true; S.active = null; renderFab(r); } ask(ds.q, { fresh: !EMB.on }); } else ask(ds.q); return; }   /* 2026-11-16 Q7: 화면 안의 질문은 그 화면의 작은 창에서 */
@@ -1686,6 +1699,7 @@
     else if (a === 'judgefold') { judgeSt().open = false; save(); soft(); }
     else if (a === 'todopop') openPop(t, todoPopHtml(), 'todo-pop');
     else if (a === 'reqpop') openPop(t, reqPopHtml(), 'todo-pop');
+    else if (a === 'acctpop') openPop(t, acctPopHtml(), 'acct-pop');
     else if (a === 'relaylist') openModal(relayListHtml(), 'wide');
     else if (a === 'selnone') { opSel = {}; soft(); }
     else if (a === 'exnudge') { var cs2 = Object.keys(exSel).filter(function (k) { return exSel[k]; }); logPush('선택 독려 · ' + cs2.join(', ')); exSel = {}; save(); soft(); toast(cs2.length + '곳에 서류 제출 독려 알림을 보냈어요. (데모)'); }
