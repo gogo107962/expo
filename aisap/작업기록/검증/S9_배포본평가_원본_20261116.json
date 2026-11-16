@@ -1,0 +1,78 @@
+{
+ "state": "done",
+ "started_at": "2026-11-16 07:46:10 UTC",
+ "finished_at": "2026-11-16 07:50:23 UTC",
+ "error": null,
+ "sets": {
+  "기존 평가": {
+   "n": 25,
+   "direct": 25,
+   "head": 24,
+   "full": 25,
+   "related": 0,
+   "related_ok": 0,
+   "held": 0,
+   "n_abs": 5,
+   "abs_held": 5
+  },
+  "말 바꾼 질문": {
+   "n": 29,
+   "direct": 1,
+   "head": 1,
+   "full": 1,
+   "related": 28,
+   "related_ok": 28,
+   "held": 0,
+   "n_abs": 11,
+   "abs_held": 11
+  },
+  "구어 홀드아웃": {
+   "n": 30,
+   "direct": 9,
+   "head": 9,
+   "full": 9,
+   "related": 20,
+   "related_ok": 19,
+   "held": 1,
+   "n_abs": 10,
+   "abs_held": 10
+  }
+ },
+ "total": {
+  "n": 84,
+  "direct": 35,
+  "head": 34,
+  "full": 35,
+  "related": 48,
+  "related_ok": 47,
+  "held": 1,
+  "n_abs": 26,
+  "abs_held": 26
+ },
+ "contains_answer": 82,
+ "answerable": 84,
+ "not_correct": [
+  {
+   "tag": "뒤쪽",
+   "set": "기존 평가",
+   "q": "독립부스 장치공사 신고서는 누가 제출하나요?",
+   "first": "「독립부스 장치공사 신고·설계도면 제출」은 해당하는 참가기업은 꼭 내야 하는 항목이에요. [1]"
+  },
+  {
+   "tag": "관련✗",
+   "set": "구어 홀드아웃",
+   "q": "부스 바닥이 무거운 기계를 버틸 수 있어요? 얼마까지 올려도 돼요?",
+   "first": "전시장 바닥 하중은 1.5톤/㎡로 안내돼 있어요. [1] 다만 이건 전시장 바닥 기준 수치이고, 개별 기계 한 대의 최대 허용 중량이나 부스별 하중 기준은 공식 "
+  },
+  {
+   "tag": "보류",
+   "set": "구어 홀드아웃",
+   "q": "행사 끝나고 남은 짐을 본국으로 돌려보내려면 어떻게 신청해요?",
+   "first": "이 내용은 등록된 공식 문서에서 찾지 못했어요. 추측해서 답하지 않고, 질문을 사무국 질문함에 전달해 둘게요."
+  }
+ ],
+ "elapsed_s": 253.1,
+ "note": "질문·정답 문구는 Claude 초안(사람 검토 전). contains_answer = 직접 답 전체 정답 + 관련 문서 내용 안의 정답.",
+ "search": "hybrid (키워드 + 임베딩)",
+ "knowledge_db_built_at": "2026-11-16 06:59:59"
+}
