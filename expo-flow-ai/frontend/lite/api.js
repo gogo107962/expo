@@ -46,6 +46,7 @@
     addMyTask: function (date, title) { return API.post('/api/my_tasks', { session: API.session, event_id: API.event, date: date, title: title }); },
     delMyTask: function (id) { return (window.EXPO_FETCH || fetch)(API.base + '/api/my_tasks/' + encodeURIComponent(id) + '?session=' + encodeURIComponent(API.session) + '&event_id=' + API.event, { method: 'DELETE', headers: { Accept: 'application/json' } }).then(API._res); },
     chunk: function (id) { return API.get('/api/chunk?chunk_id=' + encodeURIComponent(id)); },
+    partners: function () { return API.get('/api/partners'); },   /* 2026-11-16: 협력업체 리스트(코엑스 전시장 등록업체) */
     contacts: function () { return API.get('/api/facts?event_id=' + API.event + '&kind=' + encodeURIComponent('연락처')).then(function (r) { return r.rows || []; }); },
     feedback: function (logId, fb) { return API.post('/api/ask_log/' + logId + '/feedback', { feedback: fb }); },
 

@@ -704,7 +704,7 @@
 
   /* ---------- 화면: AI 사전 점검 (제출 전 점검 + 조건별 필수 판정) ---------- */
   /* [SERVER] Library: 분류·검색 상태 */
-  var LIB = { summary: null, category: '', q: '', docs: null, busy: false, contacts: null };
+  var LIB = { summary: null, category: '', q: '', docs: null, busy: false, contacts: null, partners: null, pcat: '', pq: '' };   /* partners: 협력업체 리스트(2026-11-16) */
   function loadLib() {
     if (!(window.EXPO_API && EXPO_API.on)) return;
     LIB.busy = true;
@@ -816,6 +816,29 @@
     (LIB_REC[S.role] || []).forEach(function (re) { var d = L.filter(function (x) { return re.test(x.title) && out.indexOf(x) < 0; })[0]; if (d) out.push(d); });
     return out;
   }
+  /* [SERVER] 협력업체 리스트: '전체'에서는 한 장 요약, '협력업체 리스트'를 고르면 업종 고르기 + 검색 + 업체 카드(회사명·전화·홈페이지 — 엑셀에 적힌 값 그대로) */
+  function partnersHtml(summary) {
+    var P = LIB.partners, head = '협력업체 리스트 <span class="muted" style="font-weight:500;font-size:12.5px">' + esc(P.title || '코엑스 전시장 등록업체') + ' · ' + P.categories.length + '개 업종 ' + P.total + '개사</span>';
+    if (summary) return '<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:15px">' + head + '</h2><div class="grid g-3"><div class="doc"><span class="kind">XLSX · 코엑스 공통</span><b>' + esc(P.title || '코엑스 전시장 등록업체') + '</b><p>'
+      + esc(P.categories.slice(0, 6).map(function (c) { return c.category; }).join(' · ')) + ' 등 ' + P.categories.length + '개 업종</p><div class="row"><button class="btn sm" data-lf="partners">업체 목록 보기</button></div></div></div></section>';
+    var q = (LIB.pq || '').replace(/\s+/g, '').toLowerCase();
+    var L = P.items.filter(function (x) { return (!LIB.pcat || x.category === LIB.pcat) && (!q || (x.company + (x.company_en || '') + (x.phone || '') + (x.homepage || '') + (x.alt || '')).replace(/\s+/g, '').toLowerCase().indexOf(q) >= 0); });
+    var CAP = 90, cut = !LIB.pcat && !q && L.length > CAP;
+    var h = '<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:15px">' + head + '</h2>'
+      + '<div class="row" style="gap:8px"><div class="composer" style="flex:1;min-width:220px"><input id="part-q" type="search" placeholder="회사명·전화 검색 (예: 전기, 02-743)" value="' + esc(LIB.pq || '') + '" style="font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-sm);width:100%;background:var(--surface);color:var(--text)"></div></div>'
+      + '<div class="filters" role="group" aria-label="업종"><button data-pcat="" class="' + (!LIB.pcat ? 'on' : '') + '">전체 업종<em class="tnum">' + P.total + '</em></button>'
+      + P.categories.map(function (c) { return '<button data-pcat="' + esc(c.category) + '" class="' + (LIB.pcat === c.category ? 'on' : '') + '">' + esc(c.category) + '<em class="tnum">' + c.count + '</em></button>'; }).join('') + '</div>'
+      + '<p class="muted" style="font-size:12.5px">' + L.length + '개사' + (cut ? ' 중 ' + CAP + '개만 보여요 — 업종을 고르거나 검색하면 모두 볼 수 있어요' : '') + ' · 값은 엑셀에 적힌 그대로예요'
+      + ((P.sheet_differences || []).length ? ' · 엑셀 안에서 표기가 다른 업체 ' + P.sheet_differences.length + '곳은 카드에 표시했어요' : '') + '</p>';
+    if (!L.length) return h + '<div class="doc"><p>맞는 업체가 없어요. 검색어나 업종을 바꿔 보세요.</p></div></section>';
+    return h + '<div class="grid g-3">' + (cut ? L.slice(0, CAP) : L).map(function (x) {
+      var hp = String(x.homepage || '').trim(), ok = /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/[^\s"'<>]*)?$/i.test(hp), href = ok ? (/^https?:/i.test(hp) ? hp : 'http://' + hp) : '';
+      return '<div class="doc"><span class="kind">' + esc(x.category) + ' · ' + esc(x.no) + '</span><b>' + esc(x.company) + '</b><p>' + esc(x.company_en && x.company_en !== x.company ? x.company_en : '') + '</p>'
+        + (x.alt ? '<p class="muted" style="font-size:12px">엑셀 \'전체\' 시트 표기: ' + esc(x.alt) + '</p>' : '')
+        + '<div class="row">' + (x.phone ? '<span class="mono" style="user-select:all;font-size:13px">' + esc(x.phone) + '</span><button class="btn sm" data-copy="' + esc(x.phone) + '">복사</button>' : '<span class="muted" style="font-size:12.5px">전화 없음</span>')
+        + (href ? '<a class="btn sm" href="' + esc(href) + '" target="_blank" rel="noopener">홈페이지 ↗</a>' : '') + '</div></div>';
+    }).join('') + '</div></section>';
+  }
   function viewLibrary() {
     var srvOn = !!(window.EXPO_API && EXPO_API.on);
     if (!libSrc) libSrc = S.role === 'operator' ? 'coex' : 'event';
@@ -831,6 +854,10 @@
     var nGuide = srvOn ? 0 : D.guides.length;
     var srvC = srvOn && LIB.contacts && LIB.contacts.length ? LIB.contacts.filter(function (c) { return inSrc(c.event_scope); }) : null, nTel = srvC ? srvC.length : contacts.length;
     var tabs = [['all', '전체', nGuide + kb.length + dw.length + nTel + rw.length + dbN]].concat(og.length ? [['orig', '원문 파일', og.length]] : []).concat(dbN ? [['db', '공식 문서', dbN]] : []).concat(srvOn ? [] : [['guide', '안내서·규정', D.guides.length]]).concat(kb.length ? [['web', 'COEX 웹 지식', kb.length]] : []).concat(dw.length ? [['dwg', '도면', dw.length]] : []).concat(nTel ? [['tel', '연락처', nTel]] : []).concat(rw.length ? [['raw', 'RAW 삽입', rw.length]] : []);
+    /* [SERVER] 2026-11-16: 협력업체 리스트(2026년 코엑스 전시장 등록업체, 15개 업종) — 참가사·주최사 화면의 카테고리. 서버(/api/partners)에서 받는다 */
+    var showPartners = srvOn && (S.role === 'exhibitor' || S.role === 'organizer');
+    if (showPartners && LIB.partners === null) { LIB.partners = false; EXPO_API.partners().then(function (r) { LIB.partners = r; if (route() === 'library') render(); }).catch(function () { LIB.partners = { total: 0, categories: [], items: [], sheet_differences: [] }; }); }
+    if (showPartners) tabs.push(['partners', '협력업체 리스트', LIB.partners ? LIB.partners.total : '…']);
     if (!tabs.some(function (t) { return t[0] === libFilter; })) libFilter = 'all';
     var h = '<div class="page-h"><div><h1>Library</h1><p>AI 답변의 근거가 되는 공식 자료예요. 카드를 누르면 요약·본문·원문을 한 번에 볼 수 있어요.</p></div><span class="muted" style="font-size:12.5px">AISAP 정제 데이터셋 · 청크 ' + CH.length + '개</span></div>';
     h += '<div class="src-tabs" role="tablist" aria-label="출처">' + [['event', ex().short + ' 공식 자료', '주최사 매뉴얼·공지·FAQ'], ['coex', '코엑스 규정·안내', '이용안내서·시설 규정·도면·연락처'], ['all', '전체', '두 출처 모두']].map(function (s) { return '<button role="tab" data-lsrc="' + s[0] + '" aria-selected="' + (libSrc === s[0]) + '" class="' + (libSrc === s[0] ? 'on' : '') + '"><b>' + esc(s[1]) + '</b><small>' + s[2] + '</small></button>'; }).join('') + '</div>';
@@ -868,6 +895,7 @@
       }).join(''));
     } else
     if (contacts.length && (libFilter === 'all' || libFilter === 'tel')) h += grid('연락처', contacts.map(function (c) { return '<div class="doc"><span class="kind">TEL</span><b>' + esc(c.name) + '</b><p>' + esc(c.what) + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.tel) + '</span><button class="btn sm" data-copy="' + esc(c.tel) + '">복사</button></div></div>'; }).join(''));
+    if (showPartners && LIB.partners && LIB.partners.total && (libFilter === 'all' || libFilter === 'partners')) h += partnersHtml(libFilter === 'all');
     return h;
   }
 
@@ -1252,9 +1280,17 @@
       + T.map(function (m) { var on = m.name === cur; return '<label class="own' + (on ? ' on' : '') + '"><input type="radio" name="own" value="' + esc(m.name) + '"' + (on ? ' checked' : '') + '><span class="avatar">' + esc(m.name.charAt(0)) + '</span><span class="own-tx"><b>' + esc(m.name) + (m.name === meName() ? ' <span class="pill">나</span>' : '') + '</b><span>' + esc(m.role) + '</span></span><button type="button" class="mono own-tel" data-copy="' + esc(m.phone) + '">' + esc(m.phone) + '</button></label>'; }).join('')
       + '</div></div><div class="modal-f"><button class="btn" data-act="mclose">취소</button><button class="btn primary" data-ownsave="' + c.id + '">담당자 저장</button></div>', 'own-modal');
   }
+  /* [SERVER] 2026-11-16: 입력란 위에 늘 보이는 '자주 묻는 질문' — 서버가 있을 때만. 실제 사용 기록에서 뽑은 것이 아니라, 참가기업이 물을 법한 주제(일정·서류·비용·규정·주차) 가운데
+     배포본에서 답을 문서와 대조해 둔 질문(docs/QUESTION_LIST_20261116.md)에서 골랐다. 사용 기록이 쌓이면 /api/ask_log 통계로 바꾼다. */
+  var SUGGEST_SRV = ['전시회 언제 어디서 열려요?', '출입증은 언제 어디서 받아요?', '독립부스는 뭘 내야 해요?', '전기는 얼마예요?', '잔금은 언제까지 내요?', '철거는 몇 시부터 해요?', '타카 써도 돼요?',
+    '화물차량 주차 할인은 어떻게 받나요?', '부스에서 공유기를 써도 되나요?', '참가비 낸 거 세금계산서는 언제 끊어 줘요?'];
+  function suggestHtml() {
+    if (!(window.EXPO_API && EXPO_API.on)) return '';
+    return '<div class="sugg" role="group" aria-label="자주 묻는 질문"><span class="muted">자주 묻는 질문</span>' + SUGGEST_SRV.map(function (q) { return '<button data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+  }
   function viewAssistant() {
     return '<div class="asst"><aside class="asst-list"><button class="btn primary" data-act="newchat" style="justify-content:center">+ 새 대화</button><div id="conv-list">' + convList() + '</div></aside>'
-      + '<section class="asst-main"><div class="thread" id="thread" aria-live="polite"></div><div class="asst-input">' + composerHtml('asst-q', '진행할 업무를 문장으로 적어 주세요') + '</div></section><aside class="ctx" id="ctx"></aside></div>';
+      + '<section class="asst-main"><div class="thread" id="thread" aria-live="polite"></div><div class="asst-input">' + suggestHtml() + composerHtml('asst-q', '진행할 업무를 문장으로 적어 주세요') + '</div></section><aside class="ctx" id="ctx"></aside></div>';
   }
 
   /* ---------- 플로팅 AI ---------- */
@@ -2056,6 +2092,7 @@
     if (ds.stg != null) { schStage = ds.stg && ds.stg !== schStage ? ds.stg : null; render(); var pn = ds.stg && document.getElementById('stg-panel'); if (pn && pn.getBoundingClientRect().top > innerHeight - 120) pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (!schStage) { var c = document.querySelector('[data-stg="' + ds.stg + '"]') || document.querySelector('.stg-cards'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); } return; }
     if (ds.subf) { subFilter = ds.subf; render(); return; }
     if (ds.lf) { libFilter = ds.lf; render(); return; }
+    if (ds.pcat !== undefined) { LIB.pcat = ds.pcat; render(); return; }   /* 협력업체 리스트: 업종 고르기 */
     if (ds.lsrc) { libSrc = ds.lsrc; libFilter = 'all'; render(); return; }
     if (ds.chk) { checkSel = ds.chk; render(); return; }
     if (ds.precheck) { checkSel = ds.precheck; go('check'); return; }
@@ -2202,6 +2239,7 @@
   });
   var libT;
   document.addEventListener('input', function (ev) { /* [SERVER] Library 검색 */
+    if (ev.target.id === 'part-q') { var pv = ev.target.value; clearTimeout(libT); libT = setTimeout(function () { LIB.pq = pv.trim(); render(); var el = $('#part-q'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 250); }   /* 협력업체 리스트: 검색 */
     if (ev.target.id === 'lib-q') { var v = ev.target.value; clearTimeout(libT); libT = setTimeout(function () { LIB.q = v.trim(); loadLib(); }, 350); }
   });
   document.addEventListener('change', function (ev) { /* [SERVER] 조건 select·숫자 */
