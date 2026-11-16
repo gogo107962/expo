@@ -762,6 +762,15 @@ def test_item_and_conflict_matching_needs_topic_word():
     t = qa.strip_collector_notes("| 10 | 압축공기 | 150,000 | 개소 | - 버튼: [제출] - (참고) 24시간 전기는 대체 품목으로 보임 (화면 구조 기준 추론) - (정정) 단위 표기가 없음")
     assert t == "| 10 | 압축공기 | 150,000 | 개소 | - 버튼: [제출]", t
     assert qa.strip_collector_notes("전시 종료 30분 후 차단 - 수량(- +) 입력 - 다음 항목") == "전시 종료 30분 후 차단 - 수량(- +) 입력 - 다음 항목"
+    # '문서마다 다른 값'의 한쪽만 적은 문장은 LLM 글에서 뺀다(둘 다 적은 문장은 남긴다)
+    from backend.core import llm
+    cf = [{"topic": "계약금 납부 7일의 기산점", "values": [("인보이스 발행일로부터 7일", "매뉴얼"), ("신청서 접수 후 7일 이내", "FAQ")]}]
+    t, n = llm.drop_one_sided("잔금은 부가서비스 사용료와 함께 내요. [3]\n계약금은 신청서 접수 후 7일 이내에 내야 해요. [3]", cf)
+    assert n == 1 and t == "잔금은 부가서비스 사용료와 함께 내요. [3]", (n, t)
+    both = "계약금 기한은 문서마다 달라요: 인보이스 발행일로부터 7일, 신청서 접수 후 7일 이내. [1][3]"
+    assert llm.drop_one_sided(both, cf) == (both, 0)
+    two = "매뉴얼에는 인보이스 발행일로부터 7일로 적혀 있어요. [1] FAQ에는 신청서 접수 후 7일 이내로 적혀 있어요. [3]"
+    assert llm.drop_one_sided(two, cf) == (two, 0)
 
 
 def test_todo():

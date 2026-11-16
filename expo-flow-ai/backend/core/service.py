@@ -936,6 +936,10 @@ class Service:
         text, n_guess = llm.drop_guesses(text, "\n".join(t for _, _, t in ctx))
         if n_guess:
             res["debug"] = {**(res.get("debug") or {}), "llm_guess_sentences_dropped": n_guess}
+        # '문서마다 다른 값'(글로 된 값)의 한쪽만 적은 문장도 뺀다 — 값은 확정 답·출처별 값 표에서만 보이게 한다
+        text, n_side = llm.drop_one_sided(text, conflicts)
+        if n_side:
+            res["debug"] = {**(res.get("debug") or {}), "llm_one_sided_sentences_dropped": n_side}
         if not re.search(r"\[\d{1,2}\]", text):      # 남은 글에 출처가 붙은 문장이 없다 → LLM 글을 쓰지 않는다
             res["mode"] = "extractive (LLM: 덧붙일 내용 없음)" if head else "extractive (LLM 답변 폐기: 추측 문장을 빼면 남는 내용 없음)"
             return

@@ -290,6 +290,39 @@ def drop_guesses(text, source_text=""):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip(), dropped
 
 
+def drop_one_sided(text, conflicts):
+    """LLM 글에서 '문서마다 다른 값'의 한쪽 값만 적은 문장을 뺀다 → (남은 글, 뺀 문장 수).
+    conflicts = [{'topic', 'values': [(값, 출처)…]}] — 값이 글로 된 차이(예: 계약금 기산점 '인보이스 발행일로부터 7일' / '신청서 접수 후 7일 이내')를 다룬다.
+    날짜·금액처럼 숫자로 된 값은 service._drop_unconfirmed_values 와 '하나만 단정' 검사가 맡는다.
+    — 2026-11-16 배포본: "잔금은 언제까지 내요?" 덧붙임이 '계약금은 신청서 접수 후 7일 이내'만 적었다(매뉴얼·홈페이지는 '인보이스 발행일로부터 7일')."""
+    groups = []
+    for c in conflicts or []:
+        vals = {re.sub(r"\s+", "", str(v)) for v, _ in c.get("values") or []} - {""}
+        if len(vals) >= 2 and any(len(v) >= 6 for v in vals):
+            groups.append(vals)
+    whole = re.sub(r"\s+", "", text or "")
+    groups = [vals for vals in groups if not all(v in whole for v in vals)]      # 글 전체에 값이 모두 나오면(문장을 나눠 둘 다 적음) 건드리지 않는다
+    if not groups:
+        return (text or "").strip(), 0
+    out, dropped = [], 0
+    for line in (text or "").split("\n"):
+        if not line.strip():
+            out.append(line)
+            continue
+        bullet = "• " if line.startswith("• ") else ""
+        keep = []
+        for sent in _SENT_SPLIT.split(line[len(bullet):].strip()):
+            flat = re.sub(r"\s+", "", sent)
+            one_sided = any(any(len(v) >= 6 and v in flat for v in vals) for vals in groups)
+            if one_sided:
+                dropped += 1
+            elif sent:
+                keep.append(sent)
+        if keep:
+            out.append(bullet + " ".join(keep))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip(), dropped
+
+
 def clean(answer):
     """굵게 표시·남는 공백 정리, 글머리표를 '• '로 통일."""
     t = (answer or "").replace("**", "")
