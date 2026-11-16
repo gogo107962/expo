@@ -856,3 +856,11 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 @media (max-width:640px){.acct-btn .acct-l{display:none}}
 
 .acct-btn svg{transform:rotate(90deg);color:var(--text-3)}
+
+/* [체크리스트 범주 묶음] 2026-11-16 */
+.todo-grp{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.todo-grp-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12.5px}
+.todo-grp-h b{font-size:14px}
+.todo-grp-h .grow{flex:1}
+.todo-grp>.todo{padding-left:14px;padding-right:14px}
+.todo-grp>.todo:last-child{border-bottom:0}

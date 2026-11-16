@@ -52,22 +52,22 @@ window.DEMO = {
   ],
 
   /* 승인 후: 할 일 (세부 일정표·대시보드 공용) */
-  tasks: [
-    { id: 't-layout', title: '부스 디자인 도면 재제출', desc: '통로 너비·벽면 이격거리 표기 누락으로 반려', owner: '박정훈', due: '2026-11-06', badge: 'rejected', sub: 'sub-layout', src: { label: '이용안내서 p.26' } },
-    { id: 't-contractor', title: '시공업체 계약', desc: '코엑스 등록 서비스협력업체 중에서 선정', owner: '박정훈', due: '2026-11-13', src: { label: '이용안내서 p.10~11' } },
-    { id: 't-waste', title: '폐기물 수거 조건 계약서 반영', desc: '장치 업체가 공사 폐기물을 모두 수거하도록 명시', owner: '박정훈', due: '2026-11-13', src: { label: '이용안내서 p.11' } },
-    { id: 't-power', title: '전기 사용 신청 (단상 220V 5kW)', desc: '기술지원 신청서 · 주최사 취합', owner: '김서윤', due: '2026-11-16', badge: 'draft', sub: 'sub-power', src: { label: '이용안내서 p.26' } },
-    { id: 't-water', title: '급배수 신청 + 사용 서약서', desc: '커피머신 1대 · 공사업체 날인 필요', owner: '김서윤', due: '2026-11-16', sub: 'sub-water', src: { label: '급배수 주의사항 서약 1~2항' } },
-    { id: 't-net', title: '유선 인터넷 신청 (KTNET)', desc: '02-6000-2356~7', owner: '이도현', due: '2026-11-20', sub: 'sub-net', src: { label: '이용안내서 p.11~12' } },
-    { id: 't-worknotice', title: '시공업체 온라인 작업신고 확인', desc: '협력업체가 사용개시 14일 전까지 코엑스에 신고', owner: '박정훈', due: '2026-11-23', sub: 'sub-work', src: { label: '협력업체 매뉴얼 p.7' } },
-    { id: 't-pass', title: '출입증 사전 등록', desc: '부스당 최대 8매', owner: '이도현', due: '2026-11-25', src: { label: '주최사 매뉴얼 p.12' } },
-    { id: 't-loading', title: '전시품 운송·반입 예약', desc: 'Hall C 화물출입구 W5.4×H5.0m 기준 차량·장비 확인', owner: '이도현', due: '2026-11-17', src: { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' } },
-    { id: 't-truck', title: '화물차 무료주차 대상 확인', desc: '준비·철거일 1톤 이상 화물차 1일 1회 3시간', owner: '이도현', due: '2026-11-20', src: { chunk: 'coex-parking-information#03-truck-free-parking' } },
-    { id: 't-parkpass', title: '전시기간 주차권 사전구매', desc: '카카오 T 주차 For Manager 계정 · 3일 연속 일자만', owner: '최유진', due: '2026-11-20', src: { chunk: 'coex-parking-information#05-parking-pass-prepurchase' } },
-    { id: 't-app', title: '부스 App 스태프 계정 등록', desc: '정하늘 외 2명 App 권한 확인', owner: '김서윤', due: '2026-11-20' },
-    { id: 't-fee', title: '참가비 잔금 납부', desc: '세금계산서 수령', owner: '최유진', due: '2026-10-31', done: true, src: { label: '주최사 매뉴얼 p.5' } },
-    { id: 't-fire', title: '방염필증 업로드', desc: '목재·카펫·패브릭', owner: '박정훈', due: '2026-11-03', done: true, src: { label: '이용안내서 p.57' } },
-    { id: 't-dir', title: '참가업체 디렉토리 정보 등록', desc: '회사 소개·전시 품목·로고', owner: '김서윤', due: '2026-11-04', done: true, src: { label: '주최사 매뉴얼 p.8' } }
+  tasks: [   /* cat: 체크리스트를 묶는 큰 범주(2026-11-16) — 부스 시공 / 부대시설 신청 / 반입·운송·주차 / 인력·출입 / 참가 등록·정산 */
+    { id: 't-layout', cat: '부스 시공', title: '부스 디자인 도면 재제출', desc: '통로 너비·벽면 이격거리 표기 누락으로 반려', owner: '박정훈', due: '2026-11-06', badge: 'rejected', sub: 'sub-layout', src: { label: '이용안내서 p.26' } },
+    { id: 't-contractor', cat: '부스 시공', title: '시공업체 계약', desc: '코엑스 등록 서비스협력업체 중에서 선정', owner: '박정훈', due: '2026-11-13', src: { label: '이용안내서 p.10~11' } },
+    { id: 't-waste', cat: '부스 시공', title: '폐기물 수거 조건 계약서 반영', desc: '장치 업체가 공사 폐기물을 모두 수거하도록 명시', owner: '박정훈', due: '2026-11-13', src: { label: '이용안내서 p.11' } },
+    { id: 't-power', cat: '부대시설 신청', title: '전기 사용 신청 (단상 220V 5kW)', desc: '기술지원 신청서 · 주최사 취합', owner: '김서윤', due: '2026-11-16', badge: 'draft', sub: 'sub-power', src: { label: '이용안내서 p.26' } },
+    { id: 't-water', cat: '부대시설 신청', title: '급배수 신청 + 사용 서약서', desc: '커피머신 1대 · 공사업체 날인 필요', owner: '김서윤', due: '2026-11-16', sub: 'sub-water', src: { label: '급배수 주의사항 서약 1~2항' } },
+    { id: 't-net', cat: '부대시설 신청', title: '유선 인터넷 신청 (KTNET)', desc: '02-6000-2356~7', owner: '이도현', due: '2026-11-20', sub: 'sub-net', src: { label: '이용안내서 p.11~12' } },
+    { id: 't-worknotice', cat: '부스 시공', title: '시공업체 온라인 작업신고 확인', desc: '협력업체가 사용개시 14일 전까지 코엑스에 신고', owner: '박정훈', due: '2026-11-23', sub: 'sub-work', src: { label: '협력업체 매뉴얼 p.7' } },
+    { id: 't-pass', cat: '인력·출입', title: '출입증 사전 등록', desc: '부스당 최대 8매', owner: '이도현', due: '2026-11-25', src: { label: '주최사 매뉴얼 p.12' } },
+    { id: 't-loading', cat: '반입·운송·주차', title: '전시품 운송·반입 예약', desc: 'Hall C 화물출입구 W5.4×H5.0m 기준 차량·장비 확인', owner: '이도현', due: '2026-11-17', src: { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' } },
+    { id: 't-truck', cat: '반입·운송·주차', title: '화물차 무료주차 대상 확인', desc: '준비·철거일 1톤 이상 화물차 1일 1회 3시간', owner: '이도현', due: '2026-11-20', src: { chunk: 'coex-parking-information#03-truck-free-parking' } },
+    { id: 't-parkpass', cat: '반입·운송·주차', title: '전시기간 주차권 사전구매', desc: '카카오 T 주차 For Manager 계정 · 3일 연속 일자만', owner: '최유진', due: '2026-11-20', src: { chunk: 'coex-parking-information#05-parking-pass-prepurchase' } },
+    { id: 't-app', cat: '인력·출입', title: '부스 App 스태프 계정 등록', desc: '정하늘 외 2명 App 권한 확인', owner: '김서윤', due: '2026-11-20' },
+    { id: 't-fee', cat: '참가 등록·정산', title: '참가비 잔금 납부', desc: '세금계산서 수령', owner: '최유진', due: '2026-10-31', done: true, src: { label: '주최사 매뉴얼 p.5' } },
+    { id: 't-fire', cat: '부스 시공', title: '방염필증 업로드', desc: '목재·카펫·패브릭', owner: '박정훈', due: '2026-11-03', done: true, src: { label: '이용안내서 p.57' } },
+    { id: 't-dir', cat: '참가 등록·정산', title: '참가업체 디렉토리 정보 등록', desc: '회사 소개·전시 품목·로고', owner: '김서윤', due: '2026-11-04', done: true, src: { label: '주최사 매뉴얼 p.8' } }
   ],
   calendarEvents: [
     { date: '2026-11-16', title: '주최사 기술지원 신청 취합 마감', who: 'host' },

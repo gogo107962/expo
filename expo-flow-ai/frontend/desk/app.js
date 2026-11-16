@@ -482,10 +482,21 @@
     var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>체크하면 대시보드와 캘린더에 바로 반영돼요.</p></div></div>'
       + utabs([['all', '전체', openAll.length], ['mine', '내 할 일', openAll.filter(function (t) { return t.owner === D.user.name; }).length], ['week', '7일 내 마감', openAll.filter(function (t) { return days(t.due) <= 7; }).length]], schedFilter, 'sf');
     h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>체크리스트</h2><span class="muted tnum">' + done.length + ' / ' + list.length + ' 완료</span></div><div class="card-b">'
-      + open.map(todoRow).join('') + (open.length ? '' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
+      + todoGroups(open, list) + (open.length ? '' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
       + '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') + '</div></div>'
       + '<div class="card"><div class="card-h"><h2>2026년 11월</h2><span class="pill acc">오늘 11.05</span></div><div class="card-b">' + calendar(2026, 10) + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div></section>';
     return h;
+  }
+  /* 2026-11-16: 체크리스트를 담당자·날짜 한 줄이 아니라 '무슨 일인지'(큰 범주)로 묶는다.
+     묶음 제목 줄에 진행(끝낸 수 / 전체)과 가장 급한 마감을 보여 주고, 급한 묶음이 위로 온다. 묶음 안은 마감일 순. */
+  function todoGroups(open, all) {
+    var order = [], by = {};
+    open.forEach(function (t) { var c = t.cat || '기타'; if (!by[c]) { by[c] = []; order.push(c); } by[c].push(t); });   /* open은 마감일 순 → 급한 묶음이 먼저 */
+    return order.map(function (c) {
+      var whole = all.filter(function (t) { return (t.cat || '기타') === c; }), dn = whole.filter(function (t) { return S.done[t.id]; }).length;
+      return '<section class="todo-grp"><div class="todo-grp-h"><b>' + esc(c) + '</b><span class="muted tnum">' + dn + ' / ' + whole.length + ' 완료</span><span class="grow"></span><span class="muted">가장 급한 마감</span>' + ddayHtml(by[c][0].due) + '</div>'
+        + by[c].map(todoRow).join('') + '</section>';
+    }).join('');
   }
   function todoRow(t) {
     var d = !!S.done[t.id];
