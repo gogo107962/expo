@@ -35,6 +35,8 @@
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
     chev: '<path d="m9 6 6 6-6 6"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
     expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
     upload: '<path d="M12 16V4M7 8.5 12 4l5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
@@ -973,7 +975,12 @@
   function viewOrgHome() {
     var e = D.exhibitions.approved, L = D.exhibitorsList, late = L.filter(function (x) { return x.late; });
     var newInq = allInq().filter(function (q) { return inqSt(q) === 'new'; }).length, mine = reqAll().filter(function (r) { return r.from === 'org'; });
-    var h = '';   /* Lite v2: 인사·AI 입력창 구역 삭제 */
+    var h = '', dd = days(e.open);   /* Lite v2: 인사·AI 입력창 구역 삭제 */
+    /* 2026-11-16: 참가사 대시보드처럼 개막까지 남은 날을 맨 위에 */
+    h += '<section class="card"><div class="event"><div><div class="muted" style="font-size:12px">전시 개막까지</div><div class="dbig">' + (dd > 0 ? 'D-' + dd : dd === 0 ? 'D-DAY' : '개막 +' + (-dd)) + '</div><div class="muted tnum" style="font-size:12px">' + e.open.replace(/-/g, '.') + ' (' + '일월화수목금토'.charAt(new Date(e.open + 'T00:00:00').getDay()) + ')</div></div>'
+      + '<div style="min-width:0"><div class="row"><h2 style="font-size:18px">' + esc(e.name) + '</h2><span class="pill demo">데모</span></div>'
+      + '<div class="ev-meta"><span>장소<b>코엑스 ' + esc(e.hall) + '</b></span><span>참가사<b class="tnum">' + L.length + '곳</b></span><span>설치<b class="tnum">' + e.install + '</b></span><span>전시<b class="tnum">' + e.show + '</b></span><span>철거<b class="tnum">' + e.teardown + '</b></span></div></div>'
+      + '<a class="btn" href="#org-map">' + ic('map') + '부스 배정 맵</a></div></section>';
     h += '<section class="grid g-4">' + kpi('#org-exhibitors', '참가사', L.length, '곳', '독려 필요 ' + late.length + '곳', null)
       + kpi('#org-review', '서류 1차 검토', reqCount('org'), '건 대기', 'AI 의심 표시 1건', null, true)
       + kpi('#org-inbox', '새 문의', newInq, '건', 'AI 답변 초안 준비됨', null, true)
@@ -998,7 +1005,7 @@
     var d = exDocs(e), rj = exRejected(e), k = exStatus(e), done = k === 'done';
     var R = reqAll().filter(function (r) { return r.co === e.co; }), Q = allInq().filter(function (q) { return q.co === e.co; });
     return '<div class="exd-h"><div style="min-width:0"><div class="row"><h2 style="font-size:' + (full ? 22 : 17) + 'px">' + esc(e.co) + '</h2><span class="pill st-big ' + (EXST[k][0] === 'n' ? '' : EXST[k][0]) + '">' + EXST[k][1] + '</span></div><div class="muted" style="font-size:12.5px;margin-top:2px">담당 ' + esc(e.mgr) + ' · 부스 ' + esc(e.booth) + ' · ' + e.size + '㎡</div></div>'
-      + (full ? '' : '<a class="icon-btn" href="#org-exdetail:' + encodeURIComponent(e.co) + '" target="_blank" rel="noopener" title="전체 화면으로 (새 탭)" aria-label="전체 화면으로 새 탭에서 열기">' + ic('expand', ' width="16" height="16"') + '</a>') + '</div>'
+      + (full ? '' : '<button type="button" class="icon-btn" data-act="mclose" title="닫기" aria-label="닫기">' + ic('x', ' width="16" height="16"') + '</button>') + '</div>'
       + '<div class="exd-kv"><div><span class="muted">필수 서류</span>' + pctBar(d[0], d[1]) + '</div><div><span class="muted">반려</span><b class="tnum">' + (rj || 0) + '건</b></div><div><span class="muted">문의</span><b class="tnum">' + (e.inq ? '<span class="inq-blink"></span>' : '') + (e.inq || 0) + '건</b></div></div>'
       + '<div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm primary" data-nudge="' + esc(e.co) + '"' + (done ? ' disabled title="서류를 모두 낸 참가사예요"' : '') + '>' + ic('bell') + '독려 알림 보내기</button><button class="btn sm" data-exmap="' + esc(e.co) + '">' + ic('map') + '부스 위치 보기</button><a class="btn sm" href="#org-review">서류 검토로</a></div>'
       + '<div class="exd-sec"><h3>제출한 서류 ' + R.length + '건</h3>' + (R.length ? R.map(function (r) { var st = reqState(r); return '<div class="sum-row"><span class="sum-t">' + esc(r.title) + '</span>' + chainHtml(st) + '</div>'; }).join('') : '<p class="muted" style="font-size:12.5px;margin:0">아직 낸 서류가 없어요.</p>') + '</div>'
@@ -1011,42 +1018,46 @@
     var all = D.exhibitorsList, cnt = { late: 0, fix: 0, prog: 0, done: 0 }; all.forEach(function (e) { cnt[exStatus(e)]++; });
     var L = all.filter(function (e) { return fpass('ex', 'st', exStatus(e)) && fpass('ex', 'inq', e.inq ? 'y' : 'n') && (!exQ || (e.co + e.mgr + e.booth).indexOf(exQ) >= 0); });
     var nsel = Object.keys(exSel).filter(function (k) { return exSel[k]; }).length, allOn = L.length && L.every(function (e) { return exSel[e.co] || exStatus(e) === 'done'; });
-    if (!exPick || !all.some(function (e) { return e.co === exPick; })) exPick = (L[0] || all[0]).co;
-    var h = '<div class="page-h"><div><h1>참가사 현황</h1><p>줄을 누르면 오른쪽에 상세가 떠요.</p></div><button class="btn" data-act="nudgeall">' + ic('bell') + '지연 참가사 일괄 독려</button></div>';
-    h += kstrip([{ l: '참가사', v: all.length, u: '곳' }, { l: '지연', v: cnt.late, u: '곳', c: 'bad' }, { l: '보완 중', v: cnt.fix, u: '곳', c: 'warn' }, { l: '진행 중', v: cnt.prog, u: '곳', c: 'n' }, { l: '완료', v: cnt.done, u: '곳', c: 'ok' }], '<span class="muted" style="font-size:12px">도면 마감 11.06 · 기술지원 11.16</span>');
-    h += '<div class="toolbar">' + fchip('ex', 'st', '상태', Object.keys(EXST).map(function (k) { return [k, EXST[k][1], EXST[k][0], cnt[k]]; })) + fchip('ex', 'inq', '문의', [['y', '문의 있음'], ['n', '문의 없음']])
-      + '<label class="search grow-s">' + ic('search', ' width="14" height="14"') + '<span class="sr">참가사 검색</span><input id="ex-q" placeholder="참가사·담당자·부스 검색" value="' + esc(exQ) + '"></label>'
+    var h = '<div class="page-h"><div><h1>참가사 현황</h1><p>줄을 누르면 참가사 카드가 떠요. 도면 마감 11.06 · 기술지원 11.16</p></div><button class="btn" data-act="nudgeall">' + ic('bell') + '지연 참가사 일괄 독려</button></div>';
+    h += kstrip([{ l: '참가사', v: all.length, u: '곳' }, { l: '지연', v: cnt.late, u: '곳', c: 'bad' }, { l: '보완 중', v: cnt.fix, u: '곳', c: 'warn' }, { l: '진행 중', v: cnt.prog, u: '곳', c: 'n' }, { l: '완료', v: cnt.done, u: '곳', c: 'ok' }], null, true);
+    /* 2026-11-16: 필터는 눌러서 펼치는 드롭다운 대신, 항목 아래에 선택지를 바로 펼쳐 둔다 */
+    h += '<div class="frows">' + frow('ex', 'st', '상태', Object.keys(EXST).map(function (k) { return [k, EXST[k][1], EXST[k][0], cnt[k]]; }))
+      + frow('ex', 'inq', '문의', [['y', '문의 있음', null, all.filter(function (e) { return e.inq; }).length], ['n', '문의 없음', null, all.filter(function (e) { return !e.inq; }).length]]) + '</div>';
+    h += '<div class="toolbar"><label class="search grow-s">' + ic('search', ' width="14" height="14"') + '<span class="sr">참가사 검색</span><input id="ex-q" placeholder="참가사·담당자·부스 검색" value="' + esc(exQ) + '"></label>'
       + '<div class="row" style="margin-left:auto"><button class="btn sm" data-act="exnudge"' + (nsel ? '' : ' disabled') + '>' + ic('bell') + '선택 ' + nsel + '곳 독려</button></div></div>';
     h += fsum(L.length, all.length, '곳', 'ex');
     if (!L.length) return h + '<div class="card">' + emptyState('search', '조건에 맞는 참가사가 없어요', '필터를 바꾸거나 초기화해 보세요.', ['<button class="btn sm" data-freset="ex">필터 초기화</button>']) + '</div>';
-    h += '<div class="ex-split"><div class="card"><div class="table-wrap tall freeze"><table class="stack hov ex-tbl"><thead><tr><th class="cbx"><input type="checkbox" data-exall="1" aria-label="전체 선택"' + (allOn ? ' checked' : '') + '></th><th>참가사</th><th>담당자</th><th>상태</th><th>문의</th></tr></thead><tbody>'
+    h += '<div class="card"><div class="table-wrap tall freeze"><table class="stack hov ex-tbl"><thead><tr><th class="cbx"><input type="checkbox" data-exall="1" aria-label="전체 선택"' + (allOn ? ' checked' : '') + '></th><th>참가사</th><th>담당자</th><th>상태</th><th>문의</th></tr></thead><tbody>'
       + L.map(function (e) {
         var k = exStatus(e), on = !!exSel[e.co];
-        return '<tr class="' + (on ? 'sel ' : '') + (e.co === exPick ? 'pick' : '') + '" data-exrow="' + esc(e.co) + '"><td class="cbx"><input type="checkbox" data-exsel="' + esc(e.co) + '" aria-label="' + esc(e.co) + ' 선택"' + (on ? ' checked' : '') + (k === 'done' ? ' disabled title="완료한 참가사는 독려할 필요가 없어요"' : '') + '></td><td><div class="t-title">' + esc(e.co) + (e.live ? ' <span class="pill acc">실시간</span>' : '') + '</div></td><td data-l="담당자">' + esc(e.mgr) + '</td><td data-l="상태"><span class="pill st-big ' + (EXST[k][0] === 'n' ? '' : EXST[k][0]) + '">' + EXST[k][1] + '</span></td><td data-l="문의" class="tnum">' + (e.inq ? '<span class="inq-blink" title="답하지 않은 문의가 있어요"></span><b class="inq-n">' + e.inq + '</b>' : '<span class="muted">—</span>') + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>'
-      + '<aside class="card exd" aria-label="참가사 상세"><div class="card-b">' + exDetailHtml(exPick) + '</div></aside></div>';
+        return '<tr class="' + (on ? 'sel ' : '') + '" data-exrow="' + esc(e.co) + '"><td class="cbx"><input type="checkbox" data-exsel="' + esc(e.co) + '" aria-label="' + esc(e.co) + ' 선택"' + (on ? ' checked' : '') + (k === 'done' ? ' disabled title="완료한 참가사는 독려할 필요가 없어요"' : '') + '></td><td><div class="t-title">' + esc(e.co) + (e.live ? ' <span class="pill acc">실시간</span>' : '') + '</div></td><td data-l="담당자">' + esc(e.mgr) + '</td><td data-l="상태"><span class="pill st-big ' + (EXST[k][0] === 'n' ? '' : EXST[k][0]) + '">' + EXST[k][1] + '</span></td><td data-l="문의" class="tnum">' + (e.inq ? '<span class="inq-blink" title="답하지 않은 문의가 있어요"></span><b class="inq-n">' + e.inq + '</b>' : '<span class="muted">—</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
     return h;
   }
   /* 2026-11-16 결정(Q10): 서류 1차 검토 = 위에 요약 카드(챙길 서류), 아래 표. 마감일·참가사로 거르고 회사 검색 */
-  var revDue = 'all', revCo = '';
+  var revDue = 'all', revCo = '', revView = 'card';
   function viewOrgReview() {
     var ex = reqAll().filter(function (r) { return r.from === 'ex'; }), stg = function (r) { var s = reqState(r).stage; return s === 'op' || s === 'approved' ? 'pass' : s; };
     var cnt = { org: 0, pass: 0, rejected: 0 }; ex.forEach(function (r) { cnt[stg(r)]++; });
     var cos = {}; ex.forEach(function (r) { cos[r.co] = 1; });
     var L = ex.filter(function (r) { return stg(r) === revTab && (!revQ || (r.co + ' ' + r.title + ' ' + r.booth).indexOf(revQ) >= 0) && (!revCo || r.co === revCo) && (revDue === 'all' || (revDue === 'week' ? days(r.due) <= 7 : days(r.due) > 7)); })
       .sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-    var h = kstrip([{ l: '검토 대기', v: cnt.org, u: '건', c: 'info' }, { l: '통과', v: cnt.pass, u: '건', c: 'ok' }, { l: '반려', v: cnt.rejected, u: '건', c: 'bad' }, { l: 'AI 의심 표시', v: ex.filter(function (r) { return r.flag && stg(r) === 'org'; }).length, u: '건', c: 'warn' }]);
+    var h = kstrip([{ l: '검토 대기', v: cnt.org, u: '건', c: 'info' }, { l: '통과', v: cnt.pass, u: '건', c: 'ok' }, { l: '반려', v: cnt.rejected, u: '건', c: 'bad' }, { l: 'AI 의심 표시', v: ex.filter(function (r) { return r.flag && stg(r) === 'org'; }).length, u: '건', c: 'warn' }], null, true);
     h += utabs([['org', '검토 대기', cnt.org], ['pass', '통과', cnt.pass], ['rejected', '반려', cnt.rejected]], revTab, 'rvtab');
     h += '<div class="toolbar"><label class="search grow-s">' + ic('search', ' width="14" height="14"') + '<span class="sr">참가 회사 검색</span><input id="rv-q" placeholder="참가 회사·서류명·부스 검색" value="' + esc(revQ) + '"></label>'
       + '<label class="sel-l"><span class="sr">마감</span><select id="rv-due"><option value="all"' + (revDue === 'all' ? ' selected' : '') + '>마감 전체</option><option value="week"' + (revDue === 'week' ? ' selected' : '') + '>7일 안 마감</option><option value="later"' + (revDue === 'later' ? ' selected' : '') + '>8일 이후 마감</option></select></label>'
-      + '<label class="sel-l"><span class="sr">참가사</span><select id="rv-co"><option value="">참가사 전체</option>' + Object.keys(cos).map(function (c) { return '<option' + (revCo === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label></div>';
+      + '<label class="sel-l"><span class="sr">참가사</span><select id="rv-co"><option value="">참가사 전체</option>' + Object.keys(cos).map(function (c) { return '<option' + (revCo === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>'
+      + '<div class="seg view-seg" role="group" aria-label="보기 방식" style="margin-left:auto"><button type="button" data-rvview="card" class="' + (revView === 'card' ? 'on' : '') + '" aria-pressed="' + (revView === 'card') + '">' + ic('grid', ' width="14" height="14"') + '카드</button><button type="button" data-rvview="table" class="' + (revView !== 'card' ? 'on' : '') + '" aria-pressed="' + (revView !== 'card') + '">' + ic('list', ' width="14" height="14"') + '표</button></div></div>';
     var es = { org: ['검토할 서류가 없어요', '참가사가 서류를 내면 여기로 들어와요.'], pass: ['통과시킨 서류가 없어요', ''], rejected: ['반려한 서류가 없어요', ''] }[revTab];
     if (!L.length) return h + '<div class="card">' + emptyState(revQ || revCo || revDue !== 'all' ? 'search' : 'check', revQ || revCo || revDue !== 'all' ? '조건에 맞는 서류가 없어요' : es[0], es[1], ['<a class="btn sm" href="#org-exhibitors">참가사 현황 보기</a>']) + '</div>';
-    var hot = revTab === 'org' ? L.filter(function (r) { return r.flag || days(r.due) <= 7; }).slice(0, 3) : [];
-    if (hot.length) h += '<section class="rv-cards">' + hot.map(function (r) {
-      return '<div class="card rv-card' + (r.flag ? ' flag' : '') + '"><div class="card-b"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b class="t-title" style="min-width:0">' + esc(r.co) + '</b>' + ddayHtml(r.due) + '</div><div style="font-size:13.5px;margin:4px 0 8px">' + esc(r.title) + '</div>'
-        + (r.flag ? '<div class="rv-flag">' + ic('alert', ' width="14" height="14"') + 'AI · ' + esc(r.flag) + '</div>' : '<div class="muted" style="font-size:12.5px">마감 ' + md(r.due) + ' · ' + esc(r.type) + '</div>')
-        + '<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sm" data-rqno="' + r.id + '">반려</button><button class="btn sm primary" data-rqok="' + r.id + '">통과</button></div></div></div>';
+    h += '<div class="fsum"><span><b class="tnum">' + L.length + '건</b> · 마감이 빠른 순</span></div>';
+    /* 2026-11-16: 카드와 표를 함께 두지 않고, 같은 목록을 카드 또는 표로 바꿔 본다 */
+    if (revView === 'card') return h + '<section class="rv-cards">' + L.map(function (r) { var st = reqState(r);
+      return '<div class="card rv-card' + (r.flag && st.stage === 'org' ? ' flag' : '') + '"><div class="card-b"><div class="rv-top"><b class="t-title">' + esc(r.co) + '</b>' + ddayHtml(r.due, st.stage !== 'org') + '</div><div class="rv-title">' + esc(r.title) + '</div>'
+        + '<div class="rv-meta"><span class="tnum">마감 ' + md(r.due) + '</span><span>' + esc(r.type) + '</span><span>부스 ' + esc(r.booth) + '</span></div>'
+        + (r.flag ? '<div class="rv-flag">' + ic('alert', ' width="14" height="14"') + 'AI · ' + esc(r.flag) + '</div>' : '')
+        + (st.stage === 'rejected' && st.reason ? '<div class="rv-reason">' + esc(st.reason) + '</div>' : '')
+        + '<div class="rv-foot"><span class="rv-src">' + cite(r.src) + '</span>' + (st.stage === 'org' ? '<span class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn sm" data-rqno="' + r.id + '">반려</button><button class="btn sm primary" data-rqok="' + r.id + '">통과</button></span>' : chainHtml(st)) + '</div></div></div>';
     }).join('') + '</section>';
     h += '<div class="card"><div class="table-wrap"><table class="stack hov"><thead><tr><th>참가사</th><th>서류명</th><th>마감</th><th>근거</th><th>' + (revTab === 'org' ? '' : '상태') + '</th></tr></thead><tbody>'
       + L.map(function (r) { var st = reqState(r);
@@ -1233,8 +1244,8 @@
     return '<div class="utabs" role="tablist">' + list.map(function (t) { return '<button role="tab" aria-selected="' + (t[0] === cur) + '" data-' + attr + '="' + t[0] + '" class="' + (t[0] === cur ? 'on' : '') + '">' + t[1] + (t[2] != null ? '<em class="tnum">' + t[2] + '</em>' : '') + '</button>'; }).join('') + '</div>';
   }
   /* KPI 상태 스트립: 색 점 + 건수 한 줄 */
-  function kstrip(items, extra) {
-    return '<div class="kstrip">' + items.map(function (x) { return '<div class="ks"><span class="ks-l">' + (x.c ? '<i class="sdot ' + x.c + '"></i>' : '') + x.l + '</span><b class="tnum">' + x.v + (x.u ? '<small>' + x.u + '</small>' : '') + '</b></div>'; }).join('') + (extra ? '<div class="ks-x">' + extra + '</div>' : '') + '</div>';
+  function kstrip(items, extra, even) {
+    return '<div class="kstrip' + (even ? ' even' : '') + '"' + (even ? ' style="--ks-n:' + items.length + '"' : '') + '>' + items.map(function (x) { return '<div class="ks"><span class="ks-l">' + (x.c ? '<i class="sdot ' + x.c + '"></i>' : '') + x.l + '</span><b class="tnum">' + x.v + (x.u ? '<small>' + x.u + '</small>' : '') + '</b></div>'; }).join('') + (extra ? '<div class="ks-x">' + extra + '</div>' : '') + '</div>';
   }
   function quota(a, b, l) { var p = a / b; return '<span class="quota' + (p > .9 ? ' bad' : p > .7 ? ' warn' : '') + '">' + l + ' <b class="tnum">' + a + '</b><span class="tnum">/' + b + '</span></span>'; }
   /* 빈 상태: 아이콘 + 제목 + 선행 조건 안내 + 바로가기 */
@@ -1253,6 +1264,12 @@
     FOPT[pg + '|' + key] = { label: label, opts: opts };
     var s = fsel(pg, key), n = opts.filter(function (o) { return s[o[0]]; }).length;
     return '<button class="fchip' + (n ? ' on' : '') + '" data-fchip="' + pg + '|' + key + '" aria-haspopup="true">' + label + (n ? '<b class="tnum">' + n + '</b>' : '') + ic('chev', ' class="cv" width="12" height="12"') + '</button>';
+  }
+  /* 펼쳐 둔 필터 줄: 항목 이름 + 선택지 버튼(여러 개 선택). '전체'는 선택을 모두 푼다 */
+  function frow(pg, key, label, opts) {
+    var s = fsel(pg, key), any = opts.some(function (o) { return s[o[0]]; });
+    return '<div class="frow" role="group" aria-label="' + label + '"><span class="frow-l">' + label + '</span><div class="filters"><button type="button" data-ftog="' + pg + '|' + key + '|*" class="' + (any ? '' : 'on') + '" aria-pressed="' + !any + '">전체</button>'
+      + opts.map(function (o) { return '<button type="button" data-ftog="' + pg + '|' + key + '|' + o[0] + '" class="' + (s[o[0]] ? 'on' : '') + '" aria-pressed="' + !!s[o[0]] + '">' + (o[2] ? '<i class="sdot ' + o[2] + '"></i> ' : '') + o[1] + (o[3] != null ? '<em class="tnum">' + o[3] + '</em>' : '') + '</button>'; }).join('') + '</div></div>';
   }
   function fsum(shown, total, unit, pg) {
     return '<div class="fsum"><span>현재 조건 기준 <b class="tnum">' + shown + unit + '</b> / 전체 ' + total + unit + ' · 기준일 11.05</span>' + (pg && factive(pg) ? '<button class="link-row" data-freset="' + pg + '">' + ic('reset', ' width="13" height="13"') + ' 필터 초기화</button>' : '') + '</div>';
@@ -1569,7 +1586,9 @@
     if (ds.rvtab) { revTab = ds.rvtab; render(); return; }
     if (ds.opev) { opEv = ds.opev; soft(); return; }
     if (ds.opevt) { S.opEvt = ds.opevt; save(); if (ds.opevt !== 'all') D.venueSchedule.forEach(function (r, ri) { r.items.forEach(function (it, ii) { if (it.n === ds.opevt) opEv = ri + '|' + ii; }); }); soft(); return; }
-    if (ds.exrow) { if (ev.target.closest('input')) return; exPick = ds.exrow; soft(); return; }
+    if (ds.exrow) { if (ev.target.closest('input')) return; exPick = ds.exrow; openModal('<div class="modal-b exd-card">' + exDetailHtml(ds.exrow) + '</div>', 'wide exd-modal'); return; }
+    if (ds.ftog) { var ft = ds.ftog.split('|'); FL[ft[0]] = FL[ft[0]] || {}; FL[ft[0]][ft[1]] = FL[ft[0]][ft[1]] || {}; if (ft[2] === '*') FL[ft[0]][ft[1]] = {}; else FL[ft[0]][ft[1]][ft[2]] = !FL[ft[0]][ft[1]][ft[2]]; soft(); return; }
+    if (ds.rvview) { revView = ds.rvview; soft(); return; }
     if (ds.ibtab) { inboxTab = ds.ibtab; inqSel = null; render(); return; }
     if (ds.mtab) { mailTab = ds.mtab; render(); return; }
     if (ds.mx) { mailAct(ds.mx); return; }
@@ -1718,6 +1737,7 @@
     'org-home': viewOrgHome, 'org-exdetail': viewOrgExDetail, 'org-exhibitors': viewOrgExhibitors, 'org-review': viewOrgReview, 'org-inbox': viewOrgInbox, 'org-map': viewOrgMap, 'org-relay': viewOrgRelay,
     'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'org-mail': viewMail, 'op-mail': viewMail };
   var AFTER = { assistant: paintThreads, halls: mapAfter, 'org-map': mapAfter, 'op-map': mapAfter };
+  window.addEventListener('hashchange', function () { var m = $('#modal'); if (m && !m.hidden && /exd-modal/.test(m.className)) closeDrawer(); });
   window.addEventListener('hashchange', render);
   window.addEventListener('scroll', function () {
     var n = $('#nudge'); if (n && nudgesFor(n.dataset.r)) { var L = nudgesFor(n.dataset.r), i = window.scrollY > 280 && L[1] ? 1 : 0; if (+n.dataset.i !== i) { n.dataset.i = i; var tx = n.querySelector('.nudge-t'); tx.textContent = L[i][0]; tx.classList.remove('swap'); void tx.offsetWidth; tx.classList.add('swap'); } }
