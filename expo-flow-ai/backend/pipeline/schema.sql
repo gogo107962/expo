@@ -59,6 +59,7 @@ CREATE TABLE chunks (
   loc               TEXT,                   -- 쪽이 없을 때 위치 설명(URL·게시글 번호 등)
   content           TEXT NOT NULL,          -- 검색·답변이 쓰는 글
   display           TEXT,                   -- Library 화면용 글(줄바꿈 복원 + 줄 정리 layout_fixes). 비어 있으면 content와 같다. 검색·답변은 쓰지 않는다
+  display_title     TEXT,                   -- Library 화면용 소제목(쪽 번호 대신 내용을 읽고 붙인 제목, chunk_titles.json). 검색·답변은 쓰지 않는다
   content_type      TEXT NOT NULL,          -- 본문 / 표 / 사람 전사 / OCR / 사무국 답변
   human_transcribed INTEGER NOT NULL DEFAULT 0,
   review_status     TEXT NOT NULL,          -- 원문 대조 완료 / 사람 검수 필요 / 검수 완료 / 지난 회차
