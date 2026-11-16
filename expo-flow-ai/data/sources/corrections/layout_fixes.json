@@ -759,5 +759,31 @@
    "why": "쪽 번호와 낱말이 흩어져 있었음 → 목록으로",
    "basis": "원본 PDF 해당 쪽 그림과 대조(글자·숫자는 그대로, 줄 순서와 줄바꿈만 정리)"
   }
+ ],
+ "links": [
+  {
+   "doc_id": "sourcing2026-web-sub-15",
+   "chunk": 1,
+   "find": "| 소싱인 HOT ITEMS (인터뷰) | 참가업체의 브랜드와 제품을 소개하는 홍보 콘텐츠를 제작하여 공식 블로그에 기사화합니다. | 바로가기 |",
+   "replace": "| 소싱인 HOT ITEMS (인터뷰) | 참가업체의 브랜드와 제품을 소개하는 홍보 콘텐츠를 제작하여 공식 블로그에 기사화합니다. | [바로가기](https://docs.google.com/forms/d/e/1FAIpQLSfVgOaJI5YUwBNGEm8FIKjrXf65czp_5PqUdXqSZhU5YY10Eg/viewform) |",
+   "source": "sourcing/homepage/sub-15.json",
+   "basis": "공식 홈페이지 지원프로그램 쪽의 첫 번째 '바로가기' 링크(수집 원본 links)"
+  },
+  {
+   "doc_id": "sourcing2026-web-sub-15",
+   "chunk": 1,
+   "find": "| AI 쇼호스트(KCI) | 참가업체에 e-커머스 기회를 제공하여 합리적인 가격으로 온라인 시장으로의 유통 확대를 지원합니다. | 바로가기 |",
+   "replace": "| AI 쇼호스트(KCI) | 참가업체에 e-커머스 기회를 제공하여 합리적인 가격으로 온라인 시장으로의 유통 확대를 지원합니다. | 바로가기 — 공식 홈페이지에서 '준비 중입니다'로 나옴 |",
+   "source": "sourcing/homepage/sub-15.json",
+   "basis": "수집 원본 links의 두 번째 '바로가기'는 '준비 중입니다' 알림"
+  },
+  {
+   "doc_id": "sourcing2026-web-sub-15",
+   "chunk": 1,
+   "find": "| 전시 성과 분석 서비스(EMI) | 참가업체는 전시 종료 후, EMI를 통해 3일간의 상담·계약 등 데이터 기반으로 전시 성과를 분석할 수 있습니다. | 바로가기 |",
+   "replace": "| 전시 성과 분석 서비스(EMI) | 참가업체는 전시 종료 후, EMI를 통해 3일간의 상담·계약 등 데이터 기반으로 전시 성과를 분석할 수 있습니다. | 바로가기 — 링크 주소가 수집되지 않음(공식 홈페이지에서 확인) |",
+   "source": "sourcing/homepage/sub-15.json",
+   "basis": "수집 원본 links에 세 번째 '바로가기' 주소가 없음"
+  }
  ]
 }
