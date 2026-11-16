@@ -784,6 +784,38 @@
    "replace": "| 전시 성과 분석 서비스(EMI) | 참가업체는 전시 종료 후, EMI를 통해 3일간의 상담·계약 등 데이터 기반으로 전시 성과를 분석할 수 있습니다. | 바로가기 — 링크 주소가 수집되지 않음(공식 홈페이지에서 확인) |",
    "source": "sourcing/homepage/sub-15.json",
    "basis": "수집 원본 links에 세 번째 '바로가기' 주소가 없음"
+  },
+  {
+   "doc_id": "sourcing2026-manual-30",
+   "chunk": 5,
+   "find": "www.tradeshowroi.co.kr",
+   "replace": "[www.tradeshowroi.co.kr](http://www.tradeshowroi.co.kr/)",
+   "source": "sourcing/oopy/32029d78-ee68-830b-bb8d-018dc5039e78.json",
+   "basis": "매뉴얼 페이지 수집 원본의 external_links에 있는 주소"
+  },
+  {
+   "doc_id": "sourcing2026-manual-35",
+   "chunk": 1,
+   "find": "굿플랜 포토폴리오 바로가기",
+   "replace": "[굿플랜 포토폴리오 바로가기](https://www.goodplan-coex.com/300234cf-3e26-4400-b50d-679a5bb81881)",
+   "source": "sourcing/oopy/3f429d78-ee68-8027-9d48-fff5d305e893.json",
+   "basis": "매뉴얼 페이지 수집 원본의 external_links에 있는 주소"
+  },
+  {
+   "doc_id": "sourcing2026-manual-37",
+   "chunk": 1,
+   "find": "소싱인마켓 2026 인터뷰 신청하기",
+   "replace": "[소싱인마켓 2026 인터뷰 신청하기](https://docs.google.com/forms/d/e/1FAIpQLSfVgOaJI5YUwBNGEm8FIKjrXf65czp_5PqUdXqSZhU5YY10Eg/viewform)",
+   "source": "sourcing/oopy/58029d78-ee68-8355-8b41-810bebf7ff66.json",
+   "basis": "매뉴얼 페이지 수집 원본의 external_links에 있는 주소"
+  },
+  {
+   "doc_id": "sourcing2026-manual-38",
+   "chunk": 1,
+   "find": "• 신청 : 11/13(금)까지 구글폼 통해 신청",
+   "replace": "• 신청 : 11/13(금)까지 [구글폼](https://forms.gle/dc99u8jRwMkr628K9) 통해 신청",
+   "source": "sourcing/oopy/3f729d78-ee68-806b-a2a7-f832b21a5f27.json",
+   "basis": "매뉴얼 페이지 수집 원본의 external_links에 있는 주소"
   }
  ]
 }
