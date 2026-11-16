@@ -1479,7 +1479,7 @@
           + '</div></section>';
       }
       var seen = {}, imgs = r.chunks.map(function (c) { return c.loc; }).filter(function (l) { return l && /^img\/[\w.-]+\.(png|jpg)$/.test(l) && !seen[l] && (seen[l] = 1); });
-      if (imgs.length) h += '<section><div class="dv-h">그림 ' + imgs.length + '장</div>' + imgs.map(function (l) { return '<button type="button" class="img-thumb" data-imgv="' + esc(l) + '" data-alt="' + esc(d.title) + ' 도면"><img src="' + esc(l) + '" alt="' + esc(d.title) + ' 도면" loading="lazy"></button>'; }).join('') + '<div class="muted" style="font-size:12px;margin-top:4px">누르면 창 크기에 맞춰 열리고 + / − 로 확대·축소할 수 있어요. 본문 글은 이 도면을 읽어 적은 판독문이에요.</div></section>';
+      if (imgs.length) h += '<section><div class="dv-h">그림 ' + imgs.length + '장</div>' + imgs.map(function (l) { return '<button type="button" class="img-thumb" data-imgv="' + esc(l) + '" data-alt="' + esc(d.title) + ' 도면"><img src="' + esc(l) + '" alt="' + esc(d.title) + ' 도면" loading="lazy"></button>'; }).join('') + '<div class="muted" style="font-size:12px;margin-top:4px">처음엔 전체가 보여요. 오른쪽 위 − / + 로 확대·축소할 수 있어요. 본문 글은 이 도면을 읽어 적은 판독문이에요.</div></section>';
       h += (fileOnly ? '<section hidden>' : '<section>') + '<div class="dv-h">원문</div><div class="row" style="gap:8px">'
         + (d.original_url ? '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc((d.original_name || '').replace(/^.*\./, '').toUpperCase() || '파일') + ' 열기 ↗</a>' : '')
         + (ext ? '<a class="btn sm' + (d.original_url ? ' ghost' : '') + '" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '')
@@ -1502,7 +1502,7 @@
   function openDoc(id) {
     var d = docOf(id), cs = CH.filter(function (c) { return c.doc === id; });
     $('#drawer').innerHTML = '<div class="drawer-h"><div><div class="row">' + (d.ds === 'dwg' ? '<span class="pill info">도면</span>' : d.ds === 'raw' ? '<span class="pill warn">RAW 삽입</span>' : '<span class="pill acc">COEX 웹</span>') + valPill(d.ds === 'dwg' ? 'vision_extracted_needs_review' : d.status) + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2><div class="muted" style="font-size:12.5px">' + esc(d.type) + ' · 수집 ' + d.date + ' · 청크 ' + cs.length + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'
-      + '<div class="drawer-b">' + (srvOrigUrl('aisap-' + id) ? '<div>' + srvOrigLink('aisap-' + id, null, '원본 도면 파일 열기 ↗') + '</div>' : '') + (d.img ? '<button type="button" class="img-thumb" data-imgv="' + esc(d.img) + '" data-alt="' + esc(d.title) + '"><img src="' + d.img + '" alt="' + esc(d.title) + '"></button><div class="muted" style="font-size:12px;margin-top:4px">누르면 창 크기에 맞춰 열리고 + / − 로 확대·축소할 수 있어요.</div>' : '') + cs.map(function (c) { return '<div class="chunk"><div class="row"><b style="font-size:13px">' + esc(c.sec) + '</b><span class="mono muted" style="font-size:10.5px">' + esc(c.id.split('#')[1]) + '</span></div><p>' + hl(c.text) + '</p></div>'; }).join('')
+      + '<div class="drawer-b">' + (srvOrigUrl('aisap-' + id) ? '<div>' + srvOrigLink('aisap-' + id, null, '원본 도면 파일 열기 ↗') + '</div>' : '') + (d.img ? '<button type="button" class="img-thumb" data-imgv="' + esc(d.img) + '" data-alt="' + esc(d.title) + '"><img src="' + d.img + '" alt="' + esc(d.title) + '"></button><div class="muted" style="font-size:12px;margin-top:4px">처음엔 전체가 보여요. 오른쪽 위 − / + 로 확대·축소할 수 있어요.</div>' : '') + cs.map(function (c) { return '<div class="chunk"><div class="row"><b style="font-size:13px">' + esc(c.sec) + '</b><span class="mono muted" style="font-size:10.5px">' + esc(c.id.split('#')[1]) + '</span></div><p>' + hl(c.text) + '</p></div>'; }).join('')
       + (d.url ? '<p class="muted" style="font-size:12px;margin:0;word-break:break-all">출처 · ' + (d.url.indexOf('http') === 0 ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a>' : esc(d.url)) + '</p>' : '') + '</div>';
     $('#drawer').hidden = false; $('#scrim').hidden = false;
   }
@@ -2366,6 +2366,13 @@
     var b = box.querySelectorAll('.zm-ctl button'); if (b[0]) b[0].disabled = (+box.dataset.zi || 0) === 0; if (b[1]) b[1].disabled = (+box.dataset.zi || 0) === STEPS.length - 1;
   }
   function enhance() {
+    /* 서버 연결판의 도면 미리보기(.img-thumb: 눌러야 큰 창이 열리던 것)도 같은 방식으로 바꾼다 — 그 자리에서 전체 보기 + − / + */
+    var T = document.querySelectorAll('button.img-thumb'), k, t, im, bx;
+    for (k = 0; k < T.length; k++) {
+      t = T[k]; im = t.querySelector('img'); if (!im) continue;
+      bx = document.createElement('div'); bx.className = 'drawing'; bx.style.maxHeight = '340px'; bx.style.marginTop = '10px';
+      im.removeAttribute('loading'); bx.appendChild(im); t.parentNode.replaceChild(bx, t);
+    }
     var L = document.querySelectorAll('.drawing:not([data-zm]):not(#drawing)');
     for (var i = 0; i < L.length; i++) {
       var box = L[i], img = box.querySelector('img'); if (!img) continue;

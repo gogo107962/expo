@@ -1754,6 +1754,13 @@
     var b = box.querySelectorAll('.zm-ctl button'); if (b[0]) b[0].disabled = (+box.dataset.zi || 0) === 0; if (b[1]) b[1].disabled = (+box.dataset.zi || 0) === STEPS.length - 1;
   }
   function enhance() {
+    /* 서버 연결판의 도면 미리보기(.img-thumb: 눌러야 큰 창이 열리던 것)도 같은 방식으로 바꾼다 — 그 자리에서 전체 보기 + − / + */
+    var T = document.querySelectorAll('button.img-thumb'), k, t, im, bx;
+    for (k = 0; k < T.length; k++) {
+      t = T[k]; im = t.querySelector('img'); if (!im) continue;
+      bx = document.createElement('div'); bx.className = 'drawing'; bx.style.maxHeight = '340px'; bx.style.marginTop = '10px';
+      im.removeAttribute('loading'); bx.appendChild(im); t.parentNode.replaceChild(bx, t);
+    }
     var L = document.querySelectorAll('.drawing:not([data-zm]):not(#drawing)');
     for (var i = 0; i < L.length; i++) {
       var box = L[i], img = box.querySelector('img'); if (!img) continue;
