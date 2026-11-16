@@ -783,6 +783,15 @@ def test_partners():
     st, r = call("GET", "/api/partners?q=" + urllib.parse.quote("한일데코"))
     assert r["count"] >= 1 and all("한일데코" in i["company"] for i in r["items"]) and r["items"][0]["category"] == "카펫/파이텍스", r["items"][:2]
     assert len(r["sheet_differences"]) == 3      # 엑셀 안에서 '전체' 시트와 업종 시트의 표기가 다른 3곳 — 고르지 않고 함께 보여 준다
+    # 챗봇: 협력업체를 찾는 말에는 명단에서 그대로 답한다(추천하지 않는다). 규정을 묻는 말은 가로채지 않는다
+    st, r = call("POST", "/api/ask", {"question": "전기 공사 업체 알려줘", "event_id": "sourcing2026"})
+    assert r.get("chat_kind") == "partners" and "‘전기시설’ 업종은 60곳" in r["answer"] and "추천 순서가 아니에요" in r["answer"] and r["answer"].count("• ") == 8, r["answer"][:300]
+    st, r = call("POST", "/api/ask", {"question": "협력업체 목록 어디서 봐요?", "event_id": "sourcing2026"})
+    assert r.get("chat_kind") == "partners" and "15개 업종 707개사" in r["answer"], r["answer"][:200]
+    st, r = call("POST", "/api/ask", {"question": "급배수 업체 연락처 알려주세요", "event_id": "sourcing2026"})
+    assert "고려가스산업(주)" in r["answer"] and "케이디엔지니어링" in r["answer"], r["answer"]
+    st, r = call("POST", "/api/ask", {"question": "급배수 공사는 아무 업체나 해도 되나요?", "event_id": "sourcing2026"})
+    assert r.get("chat_kind") != "partners" and r["status"] != "안내", (r.get("chat_kind"), r["answer"][:120])
 
 
 def test_todo():

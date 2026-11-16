@@ -27,9 +27,11 @@
     /* prev = 같은 대화의 바로 앞 질문(서버가 이해한 문장). 주면 "그럼 독립부스는요?" 같은 이어 묻는 질문을 서버가 앞 질문과 합쳐 이해한다 */
     ask: function (q, conditions, prev) {
       var cond = {}; Object.keys(conditions || {}).forEach(function (k) { if (conditions[k] != null && conditions[k] !== '') cond[k] = conditions[k]; });
-      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null, today: (window.DEMO || {}).today || null, prev: prev || null });
+      return API.post('/api/ask', { question: q, event_id: API.event, session: API.session, conditions: Object.keys(cond).length ? cond : null, today: API.realToday(), prev: prev || null });
     },
     condLabel: function (a) { var v = a.value === true ? '예' : a.value === false ? '아니오' : a.value; return a.label + ' ' + v + (a.key === 'power_kw' ? 'kW' : ''); },
+    /* 챗봇 답의 기준일은 데모 날짜(11.05)가 아니라 실제 오늘(이 컴퓨터 날짜)이다 — "지금 신청할 수 있어요?" 같은 물음에 지난 날짜를 지난 것으로 답하게 */
+    realToday: function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); },
     judge: function (conditions, today) { return API.post('/api/judge', { event_id: API.event, conditions: conditions || {}, today: today || null }); },
     checklist: function (profile, today) { return API.post('/api/checklist', { event_id: API.event, profile: profile || {}, today: today || null }); },
     put: function (p, body) { return (window.EXPO_FETCH || fetch)(API.base + p, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },

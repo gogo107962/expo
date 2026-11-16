@@ -426,7 +426,7 @@
     var h = '<div class="page-h"><div><h1>참가 신청 준비</h1><p>' + esc(e.name) + ' · 신청 마감 ' + md(e.applyDue) + ' ' + ddayHtml(e.applyDue).replace('class="dday', 'class="dday') + '</p></div>'
       + '<button class="btn primary" id="apply-submit"' + (all ? '' : ' disabled style="opacity:.5;cursor:not-allowed"') + '>' + ic('send') + '신청서 제출</button></div>';
     h += '<section class="hero" style="padding:24px 20px"><h1 style="font-size:19px">신청 전에도 물어볼 수 있어요</h1>' + composerHtml('home-q', '예) Hall A 화물출입구 높이가 어떻게 돼?')
-      + '<div class="follow" style="justify-content:center"><button data-q="Hall A 분할 사용 가능해?">Hall A 분할 사용 가능해?</button><button data-q="코엑스 정기대관 절차 알려줘">정기대관 절차</button><button data-q="Hall A 화물출입구 크기는?">Hall A 화물출입구</button></div></section>';
+      + (EMB.on ? '' : '<div class="follow" style="justify-content:center"><button data-q="Hall A 분할 사용 가능해?">Hall A 분할 사용 가능해?</button><button data-q="코엑스 정기대관 절차 알려줘">정기대관 절차</button><button data-q="Hall A 화물출입구 크기는?">Hall A 화물출입구</button></div>') + '</section>';   /* [SERVER] 서버 연결 시 가상 시나리오 질문 버튼은 숨긴다(실제 챗봇은 소싱인마켓 문서로 답한다) */
     h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>신청 서류 체크리스트</h2><span class="muted tnum">필수 ' + reqDone + ' / ' + req.length + '</span></div><div class="card-b"><div class="bar-track" style="margin-bottom:8px"><div class="bar-fill" style="width:' + Math.round(reqDone / req.length * 100) + '%"></div></div>'
       + items.map(function (i) {
         return '<label class="todo' + (S.pre[i.id] ? ' done' : '') + '"><input type="checkbox" id="pre-' + i.id + '" data-pre="' + i.id + '"' + (S.pre[i.id] ? ' checked' : '') + '><div class="tx"><div class="t-title">' + esc(i.title) + ' ' + (i.req ? '<span class="pill acc">필수</span>' : '<span class="pill">선택</span>') + '</div><div class="t-desc">' + esc(i.desc) + '</div><div style="margin-top:6px">' + cite(i.src) + '</div></div></label>';
@@ -495,7 +495,7 @@
       + '<div class="drop">' + ic('doc', ' width="22" height="22" style="color:var(--accent)"') + '<div style="flex:1;min-width:0"><b class="mono">' + esc(pc.file) + '</b><div class="t-desc">' + esc(sub.title) + ' · 데모 파일</div></div><button class="btn sm" data-act="reupload">' + ic('upload') + '다른 파일</button></div>'
       + '<div style="display:flex;gap:14px;align-items:center"><div class="score-ring" style="--p:' + pct + '"><span>' + pc.score + '/' + pc.total + '</span></div><div><b>' + (pc.score === pc.total ? '제출해도 좋아요' : '고칠 항목 ' + pc.items.filter(function (i) { return i.ok !== true; }).length + '개가 있어요') + '</b><div class="t-desc">점검 기준: ' + esc(sub.src ? srcLabel(sub.src) : '') + ' · 반려 이력 · 홀 규격</div></div></div><div>'
       + pc.items.map(function (i) { var cls = i.ok === true ? 'ok' : i.ok === 'warn' ? 'warn' : 'no'; return '<div class="check-item"><span class="ck ' + cls + '">' + (i.ok === true ? '✓' : i.ok === 'warn' ? '!' : '✕') + '</span><div style="flex:1;min-width:0"><div style="font-size:13.5px">' + esc(i.text) + '</div>' + (i.src ? '<div style="margin-top:4px">' + cite(i.src) + '</div>' : '') + '</div></div>'; }).join('')
-      + '</div><div class="row"><button class="btn primary" data-q="' + (checkSel === 'sub-layout' ? '도면 반려 사유 고치려면?' : '전기 신청서에 뭐가 빠졌어?') + '">' + ic('spark') + 'AI에게 고치는 법 묻기</button><button class="btn" data-act="report">점검 결과 공유용 요약</button></div></div></div>';
+      + '</div><div class="row">' + (EMB.on ? '' : '<button class="btn primary" data-q="' + (checkSel === 'sub-layout' ? '도면 반려 사유 고치려면?' : '전기 신청서에 뭐가 빠졌어?') + '">' + ic('spark') + 'AI에게 고치는 법 묻기</button>') + '<button class="btn" data-act="report">점검 결과 공유용 요약</button></div></div></div>';
     return h.replace(/<h2>① 제출 전 점검<\/h2>/, '<h2>제출 전 점검</h2>');
   }
   function judgeCard() {
@@ -682,7 +682,7 @@
         + B.requests.map(function (r) { return '<div class="ph-card"><div class="row" style="justify-content:space-between"><b style="font-size:13px">' + esc(r.title) + '</b><span class="pill ' + (r.state === '완료' ? 'ok' : 'warn') + '">' + r.state + '</span></div><div class="t-desc">' + esc(r.who) + ' · ' + r.time + '</div></div>'; }).join('')
         + '<div class="ph-card" style="font-size:12.5px">홀매니저실 <span class="mono" style="user-select:all">02-6000-1143~5</span></div>';
     } else {
-      body = '<div class="ph-card" style="font-size:13px">현장 AI는 웹 어시스턴트와 같은 근거를 써요.</div><div class="follow">' + ['전시 기간 중 급배수 점검은?', '의무실이랑 물품보관소 어디야?', '홀매니저실 연락처'].map(function (q) { return '<button data-q="' + q + '">' + q + '</button>'; }).join('') + '</div>';
+      body = '<div class="ph-card" style="font-size:13px">현장 AI는 웹 어시스턴트와 같은 근거를 써요.</div><div class="follow">' + (EMB.on ? ['출입증은 언제 어디서 받아요?', '철거는 몇 시부터 해요?', '타카 써도 돼요?'] : ['전시 기간 중 급배수 점검은?', '의무실이랑 물품보관소 어디야?', '홀매니저실 연락처']).map(function (q) { return '<button data-q="' + q + '">' + q + '</button>'; }).join('') + '</div>';
     }
     var tabs = [['today', 'home', '오늘'], ['leads', 'users', '리드'], ['scan', 'scan', '스캔'], ['req', 'alert', '요청'], ['ai', 'spark', 'AI']];
     return '<div class="page-h"><div><h1>부스 App</h1><p>전시 기간에 부스 스태프가 휴대폰으로 쓰는 화면이에요.</p></div><a class="btn" href="#home">← 웹 대시보드로</a></div><div class="phone-wrap"><div class="phone"><div class="ph-status"><span class="tnum">10:52</span><span>LTE ▮▮▮</span></div>'
@@ -1174,7 +1174,7 @@
       + (clash.length ? clash.map(function (d) {
         var L = byD[d], ours = L.some(function (j) { return /스마트제조/.test(j.n); });
         return '<div class="clash"><span style="flex:none">' + ic('alert', ' width="18" height="18"') + '</span><span style="flex:1;min-width:0"><b>' + md(d) + '(' + wdK(d) + ') · ' + L.map(function (j) { return esc(j.hall) + ' ' + j.job; }).join(' + ') + '</b><br><span class="muted" style="font-size:12.5px">' + L.map(function (j) { return esc(j.n); }).join(' · ') + ' — 화물 출입 동선이 겹쳐요. 반입·반출 시간대를 나눠 안내해 주세요.</span></span>'
-          + (ours ? '<a class="btn sm" data-q="' + esc(md(d) + ' 화물 반입 차량 주차와 대기 동선 안내해줘') + '" href="#">주차 안내 보기</a>' : '<a class="btn sm" href="#op-mail">두 주최사에 메일 쓰기</a>') + '</div>';
+          + (ours ? (EMB.on ? '' : '<a class="btn sm" data-q="' + esc(md(d) + ' 화물 반입 차량 주차와 대기 동선 안내해줘') + '" href="#">주차 안내 보기</a>') : '<a class="btn sm" href="#op-mail">두 주최사에 메일 쓰기</a>') + '</div>';
       }).join('') : '<p class="muted" style="margin:0">앞으로 겹치는 반입·반출 일정이 없어요.</p>') + '</div></section>';
     var wEnd = isoAdd(D.today, 6), W = J.filter(function (j) { return j.d >= D.today && j.d <= wEnd; });
     h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>이번 주 반입·설치·철거</h2><span class="muted tnum" style="font-size:12px">' + md(D.today) + ' ~ ' + md(wEnd) + '</span></div><div class="table-wrap"><table class="stack hov"><thead><tr><th>날짜</th><th>홀</th><th>행사</th><th>작업</th><th>시간</th></tr></thead><tbody>'
