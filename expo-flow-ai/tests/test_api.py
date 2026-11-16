@@ -416,7 +416,7 @@ def test_llm_compose_guards():
         # 구어 질문(관련 문서)에 붙은 검수된 답 머리(규칙·출처별 값)도 LLM이 다시 쓰지 않는다 — 덧붙임만 쓴다(배포본에서 '10.23 / 10.30'이 "문서마다 달라요"로 줄던 것)
         llm.call = fake("잔금은 부스비의 70%예요. [1]")
         st, r = call("POST", "/api/ask", {"question": "나머지 참가비는 며칠까지 입금하면 돼요?", "event_id": "sourcing2026"})
-        assert r["direct_kind"] == "related" and r["mode"] == "llm" and "10.23 / 10.30" in r["answer"] and r["answer"].endswith("덧붙임\n잔금은 부스비의 70%예요. [1]"), r["answer"][-200:]
+        assert r["direct_kind"] == "related" and r["mode"] == "llm" and "10.23 / 10.30" in r["answer"] and re.search(r"덧붙임\n잔금은 부스비의 70%예요\. \[\d\]$", r["answer"]), r["answer"][-200:]   # 출처 번호는 답에 나온 순서로 다시 매겨진다
         assert "[이미 사용자에게 보여준 확정 답]" in seen["user"] and "하나도 빼지 말고 출처와 함께 모두" in seen["user"]
         # 덧붙임에는 날짜·금액을 새로 쓰지 않는다: 다른 항목의 마감일을 하나로 단정한 문장은 빠지고 절차 문장만 남는다
         # (배포본에서 '참가 접수 마감' 답의 덧붙임이 "잔금 납부 마감은 10월 30일"이라고 썼다 — 이 값은 문서마다 10.23 / 10.30으로 다르다)

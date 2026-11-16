@@ -388,7 +388,9 @@ class Service:
                 res["conflicts"].append({**c, "origin": "DB(검수됨)"})
         if res["conflicts"] and res["status"] == "근거 있음":
             res["status"] = "사무국 확인 필요"
-            res["answer"] += "\n\n⚠ 관련 항목의 값이 공식 문서마다 다릅니다. 임의로 고르지 않으니 아래 출처를 보고 사무국에 확인하세요."
+            names = list(dict.fromkeys(c["topic"] for c in res["conflicts"] if c.get("topic")))[:2]
+            what = " · ".join(f"「{t}」" for t in names) if names else "관련 항목"
+            res["answer"] += f"\n\n⚠ {what}의 값이 공식 문서마다 다릅니다. 임의로 고르지 않으니 아래 출처를 보고 사무국에 확인하세요."
         ctx = res.pop("_ctx", [])
         dbg = res.get("debug") or {}
         if (res["status"] == "확인 필요" and glossary.expand(question) and not dbg.get("reason")
@@ -465,6 +467,7 @@ class Service:
         # 말투만 구어체(해요체)로: 문장 끝 어미만 바꾼다. 근거 카드의 원문(evidence)은 그대로 둔다.
         # LLM이 쓴 답도 같은 말투로 맞춘다(해요체로 쓰라고 시키지만 '~습니다'가 섞여 나올 때를 대비).
         res["answer"] = talk.to_haeyo(res["answer"])
+        self._tidy(res)
         if not str(res.get("mode") or "").startswith("llm"):
             res["style"] = "구어체(문장 끝 어미만 바꿈 · 근거 원문은 그대로)"
         if interpreted:
@@ -775,8 +778,11 @@ class Service:
         if head is None and topic_conflicts:
             c = topic_conflicts[0]
             by = {}
-            for sc in c.get("sources") or []:
-                by.setdefault(sc["value"], []).append((sc.get("title") or sc.get("doc_id") or "").split(" · ")[-1][:24])
+            srcs = c.get("sources") or []
+            one_doc = len({(sc.get("title") or sc.get("doc_id") or "") for sc in srcs}) == 1      # 한 문서 안에서 쪽마다 값이 다른 경우: 쪽을 적어야 구별된다
+            for sc in srcs:
+                t = (sc.get("title") or sc.get("doc_id") or "").split(" · ")[-1][:24]
+                by.setdefault(sc["value"], []).append(t + (f" {sc['loc']}쪽" if one_doc and t and str(sc.get("loc") or "").isdigit() else ""))
             if len(by) >= 2:
                 head = f"「{c['topic']}」{self._eun(c['topic'])} 공식 문서마다 다르게 적혀 있어 하나로 답할 수 없어요.\n" + "\n".join(
                     f"• {v} — {', '.join(dict.fromkeys(t for t in ts if t))}" for v, ts in by.items()) + "\n어느 값이 맞는지는 사무국 확인이 필요합니다."
@@ -793,6 +799,46 @@ class Service:
             res["direct_kind"] = "fact" if head.startswith("공식 자료에 적힌") else "rule" if "※" in head else "conflict"
         else:
             res["direct_kind"] = "quote" if res.get("direct") else None
+
+    @staticmethod
+    def _bullets(text):
+        """덧붙임 글의 줄 모양을 맞춘다: 두 줄 이상이면 모든 줄을 '• '로 시작하게(':'로 끝나 아래 목록을 여는 줄은 그대로)."""
+        lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
+        if len(lines) < 2:
+            return "\n".join(lines)
+        return "\n".join(ln if ln.startswith(("•", "-", "※", "⚠")) or ln.endswith(":") else "• " + ln for ln in lines)
+
+    _CITE_RUN = re.compile(r"(?:\[\d{1,2}\])+")
+
+    def _tidy(self, res):
+        """답 글의 겉모양만 다듬는다(내용·근거는 바꾸지 않는다).
+        - 검수된 값(규칙·사실값)을 앞에 둔 답에서는 '확정 답은 아니에요' 안내를 빼고 질문을 어떻게 이해했는지만 남긴다.
+        - 출처 번호를 답에 나온 순서대로 [1], [2], … 로 다시 매긴다(근거 목록도 같은 순서로).
+        - '…요 [1].' 과 '…요. [1]' 이 섞이지 않게 뒤쪽 모양으로 맞추고, 빈 줄이 셋 이상 이어지지 않게 한다."""
+        ans = res.get("answer") or ""
+        if res.get("related_head") in ("rule", "fact") or res.get("direct_kind") in ("rule", "fact"):
+            ans = re.sub(r"(이해하고 찾았어요\.) 문서와 표현이 달라 확정 답은 아니에요 — 관련된 공식 문서 내용이니 근거 문서를 함께 확인해 주세요\.", r"\1", ans)
+            ans = re.sub(r"^문서와 표현이 달라 확정 답은 아니에요 — 관련된 공식 문서 내용이니 근거 문서를 함께 확인해 주세요\.\n", "", ans)
+        ans = re.sub(r"[ \t]+((?:\[\d{1,2}\])+)([.!?])(?=\s|$)", r"\2 \1", ans)
+        ans = re.sub(r"\n{3,}", "\n\n", ans).strip()
+        cites = res.get("citations") or []
+        order = []
+        for m in re.finditer(r"\[(\d{1,2})\]", ans):
+            n = int(m.group(1))
+            if 1 <= n <= len(cites) and n not in order:
+                order.append(n)
+        rest = [n for n in range(1, len(cites) + 1) if n not in order]
+        new = {old: i + 1 for i, old in enumerate(order + rest)}
+        if order and any(k != v for k, v in new.items()):
+            sub = lambda t: re.sub(r"\[(\d{1,2})\]", lambda m: f"[{new.get(int(m.group(1)), int(m.group(1)))}]", t)
+            ans = sub(ans)
+            if isinstance(res.get("direct"), str):
+                res["direct"] = sub(res["direct"])
+            res["citations"] = [cites[old - 1] for old in order + rest]
+            for e in res.get("evidence") or []:
+                if isinstance(e.get("cite"), int) and e["cite"] in new:
+                    e["cite"] = new[e["cite"]]
+        res["answer"] = ans
 
     _DEADLINE_Q = re.compile(r"마감|기한|까지|납부|제출 ?기간|신청 ?기간")
     _DATE_PATS = [re.compile(r"(?<!\d)(20\d\d)\s?[-./]\s?(\d{1,2})\s?[-./]\s?(\d{1,2})(?!\d)"),          # 2026-10-23, 2026. 10. 30.
@@ -964,7 +1010,7 @@ class Service:
             if not text:
                 res["mode"] = "extractive (LLM: 덧붙일 내용 없음)"
                 return
-            res["answer"] = head + "\n\n덧붙임\n" + text + warn
+            res["answer"] = head + "\n\n덧붙임\n" + self._bullets(text) + warn
         else:
             res["answer"] = text + warn
             res["direct"] = text.split("\n")[0]
@@ -1068,7 +1114,9 @@ class Service:
             if kind == "연락처":
                 val, key = "☎ " + f["value_raw"], (re.sub(r"\D", "", f["value_raw"]), "")
             elif re.fullmatch(r"\d{3,}", norm):                # 정규화된 금액이 있으면 그 값을(표 한 행에 여러 금액이 있어도 헷갈리지 않게)
-                val, key = f"{int(norm):,}원" + (f" / {unit}" if unit else ""), (norm, unit)
+                # 같은 값이 단위 표기만 달리("1kW"/"kW", "1port"/"port(VAT 별도)"/"포트") 여러 번 나오면 한 줄만 보여 준다
+                ukey = re.sub(r"\(.*?\)|\s", "", unit).lower().lstrip("1").replace("포트", "port")
+                val, key = f"{int(norm):,}원" + (f" / {unit}" if unit else ""), (norm, ukey)
             else:
                 val = re.sub(r"\s*\|\s*", " · ", f["quote"]).strip(" ·")
                 key = (re.sub(r"\D", "", val), "")
