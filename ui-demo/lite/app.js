@@ -861,13 +861,13 @@
     if (showPartners && LIB.partners === null) { LIB.partners = false; EXPO_API.partners().then(function (r) { LIB.partners = r; if (route() === 'library') render(); }).catch(function () { LIB.partners = { total: 0, categories: [], items: [], sheet_differences: [] }; }); }
     if (showPartners) tabs.push(['partners', '협력업체 리스트', LIB.partners ? LIB.partners.total : '…']);
     if (!tabs.some(function (t) { return t[0] === libFilter; })) libFilter = 'all';
-    /* 2026-11-16: 윗부분 정리 — 큰 출처 카드 3장·자주 쓰는 자료·종류 필터를 한 상자 안의 세 줄(출처 / 종류 / 자주 쓰는 자료)로 */
-    var h = '<div class="page-h"><div><h1>Library</h1><p>AI 답변의 근거가 되는 공식 자료예요. 카드를 누르면 요약·본문·원문을 볼 수 있어요.</p></div></div>';
+    /* 2026-11-16: 윗부분 정리(2차) — 출처는 제목 아래 밑줄 탭, 그 아래 종류 칩 한 줄, 자주 쓰는 자료는 오른쪽에 붙인 작은 바로가기 */
     var recs = srvOn ? libRecs() : [];
-    h += '<div class="lib-bar"><div class="lib-row"><span class="lib-l">출처</span><div class="lib-seg" role="tablist" aria-label="출처">'
-      + [['event', ex().short, '주최사 매뉴얼·공지·FAQ'], ['coex', '코엑스 규정·안내', '이용안내서·시설 규정·도면·연락처'], ['all', '전체', '두 출처 모두']].map(function (s) { return '<button role="tab" data-lsrc="' + s[0] + '" aria-selected="' + (libSrc === s[0]) + '" class="' + (libSrc === s[0] ? 'on' : '') + '" title="' + s[2] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div></div>'
-      + '<div class="lib-row"><span class="lib-l">종류</span><div class="filters">' + tabs.map(function (t) { return '<button data-lf="' + t[0] + '" class="' + (libFilter === t[0] ? 'on' : '') + '">' + t[1] + '<em class="tnum">' + t[2] + '</em></button>'; }).join('') + '</div></div>'
-      + (recs.length ? '<div class="lib-row lib-recrow"><span class="lib-l">자주 쓰는 자료</span><div class="lib-rec">' + recs.map(function (d) { return '<button class="lib-link" data-srvdoc="' + esc(d.doc_id) + '">' + ic('book', ' width="13" height="13"') + '<span>' + esc(d.title.replace(/\s*\(Sourcing in Market 2026\)/, '')) + '</span></button>'; }).join('') + '</div></div>' : '')
+    var h = '<div class="page-h lib-head"><div><h1>Library</h1><p>AI 답변의 근거가 되는 공식 자료예요. 카드를 누르면 요약·본문·원문을 볼 수 있어요.</p></div></div>';
+    h += '<div class="lib-top"><div class="utabs lib-tabs" role="tablist" aria-label="출처">'
+      + [['event', ex().short, '주최사 매뉴얼·공지·FAQ'], ['coex', '코엑스 규정·안내', '이용안내서·시설 규정·도면·연락처'], ['all', '전체', '두 출처 모두']].map(function (s) { return '<button role="tab" data-lsrc="' + s[0] + '" aria-selected="' + (libSrc === s[0]) + '" class="' + (libSrc === s[0] ? 'on' : '') + '" title="' + s[2] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>'
+      + '<div class="filters lib-kinds">' + tabs.map(function (t) { return '<button data-lf="' + t[0] + '" class="' + (libFilter === t[0] ? 'on' : '') + '">' + t[1] + '<em class="tnum">' + t[2] + '</em></button>'; }).join('') + '</div>'
+      + (recs.length ? '<div class="lib-quick"><span class="lib-quick-l">' + ic('spark', ' width="14" height="14"') + '자주 쓰는 자료</span>' + recs.map(function (d) { return '<button class="lib-qcard" data-srvdoc="' + esc(d.doc_id) + '"><span>' + esc(d.title.replace(/\s*\(Sourcing in Market 2026\)/, '')) + '</span>' + ic('chev', ' width="13" height="13"') + '</button>'; }).join('') + '</div>' : '')
       + '</div>';
     function grid(title, items) { return '<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:15px">' + title + '</h2><div class="grid g-3">' + items + '</div></section>'; }
     if (og.length && (libFilter === 'all' || libFilter === 'orig')) h += grid('원문 파일 <span class="muted" style="font-weight:500;font-size:12.5px">공식 자료 원본 ' + og.length + '건 · 「원문 열기 ↗」를 누르면 새 탭에서 열려요</span>', og.map(function (d) {
