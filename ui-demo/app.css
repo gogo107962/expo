@@ -856,3 +856,11 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 @media (max-width:1000px){.inbox.chat{grid-template-columns:minmax(0,1fr)}.chat-list{max-height:260px}.chat-thread{max-height:none}}
 .chat-input textarea{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:9px 12px;font:inherit;font-size:13.5px;line-height:1.5;background:var(--surface);color:var(--text)}
 .chat-input textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+
+/* [체크리스트 범주 묶음] 2026-11-16 */
+.todo-grp{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.todo-grp-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12.5px}
+.todo-grp-h b{font-size:14px}
+.todo-grp-h .grow{flex:1}
+.todo-grp>.todo{padding-left:14px;padding-right:14px}
+.todo-grp>.todo:last-child{border-bottom:0}
