@@ -322,6 +322,30 @@
       { i: 'phone', t: '부스 App 미리보기', d: '리드 수집·현장 요청·현장 AI', go: 'booth' },
       { i: 'building', t: '편의시설 위치', d: '의무실·물품보관소·휠체어 대여', q: '의무실이랑 물품보관소 어디야?' } ] }
   ];
+  /* [SERVER] 서버가 있을 때의 홈 질문 카드: 소싱인마켓 2026 실제 질문(서버 연결판 lite/app.js 의 FLOWS_SRV 문구를 옮김, 2026-11-16).
+     가상 행사 시나리오 질문(위 FLOWS)을 서버에 그대로 물으면 엉뚱한 답이 나오거나 보류돼서 바꿨다. 서버가 없으면 위 FLOWS 그대로. */
+  var FLOWS_SRV = [
+    { t: '서류 점검', i: 'check', cards: [
+      { i: 'check', t: '독립부스 필수 서류', d: '부대시설 신청서·장치공사 신고서·자체시공 서류', q: '독립부스는 어떤 서류를 꼭 내야 하나요?' },
+      { i: 'cal', t: '참가신청·잔금 마감 확인', d: '문서마다 다른 마감일은 고르지 않고 출처별로 보여줍니다', q: '일반 참가신청 마감일은 언제인가요?' },
+      { i: 'doc', t: '출입증 수령', d: '언제 어디서 받는지', q: '출입증은 언제 어디서 받나요?' },
+      { i: 'book', t: '보세 전시품 처리', d: '해외 반입 전시품의 전시 후 처리', q: '보세통관으로 전시품을 들여오면 전시가 끝난 뒤 어떻게 처리하나요?' } ] },
+    { t: '규정 확인', i: 'book', cards: [
+      { i: 'plug', t: '전기·인터넷 비용', d: '부대시설 공식 단가(VAT 별도)', q: '24시간 전기는 kW당 얼마인가요?' },
+      { i: 'plug', t: '급배수 시공 규정', d: '코엑스 등록 협력업체만 시공', q: '급배수 공사는 아무 업체나 해도 되나요?' },
+      { i: 'ruler', t: '조립부스 높이', d: '홈페이지와 매뉴얼이 달라 확정하지 않습니다', q: '조립부스 높이는 얼마인가요?' },
+      { i: 'alert', t: '화재·정전 시 행동요령', d: '코엑스 비상 시 운영 매뉴얼', q: '전시장에서 화재가 나면 어디로 신고하나요?' } ] },
+    { t: '반입·주차', i: 'truck', cards: [
+      { i: 'truck', t: '화물차 무료주차 조건', d: '준비·철거 기간 1톤 이상 화물차 3시간', q: '화물차량 주차 할인은 어떻게 받나요?' },
+      { i: 'map', t: '화물출입구 규격', d: '전시장 반입 차량 높이 기준', q: '전시장 화물출입구 규격은 얼마인가요?' },
+      { i: 'truck', t: '철거 시간', d: '주요일정과 준비사항 표기가 다릅니다', q: '철거는 몇 시부터 할 수 있나요?' },
+      { i: 'phone', t: '20시 이후 야간작업', d: '준비 기간 연장 작업 신청', q: '준비 기간에 20시 이후 야간작업을 하려면 어떻게 하나요?' } ] },
+    { t: '현장 운영', i: 'phone', cards: [
+      { i: 'doc', t: '공유기 사용 가능 여부', d: '부스 내 무선 공유기 규정', q: '부스에서 공유기를 써도 되나요?' },
+      { i: 'building', t: '비상 연락처', d: '안전상황실·홀매니저실', q: '비상 시 코엑스 안전상황실 전화번호는?' },
+      { i: 'check', t: '참관객 명단 제공', d: 'RF 시스템 신청 업체만', q: '참관객 명단(DB)을 받을 수 있나요?' },
+      { i: 'alert', t: '타카·피스 사용', d: '기본부스 합판 규정', q: '타카 써도 돼요?' } ] }
+  ];
   function composerHtml(id, ph) {
     return '<div class="composer"><div class="chips"><span class="chip on"># 이 전시회 매뉴얼</span><span class="chip on"># COEX 규정·시설</span><span class="chip">@ ' + esc(S.role === 'exhibitor' ? ex().hall : S.role === 'organizer' ? 'Hall C' : '전 홀') + '</span></div>'
       + '<label class="sr" for="' + id + '">질문</label><textarea id="' + id + '" rows="2" placeholder="' + esc(ph) + '"></textarea>'
@@ -334,9 +358,9 @@
     var tasks = D.tasks.filter(function (t) { return !S.done[t.id]; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
     var total = D.tasks.length, doneN = total - tasks.length;
     var week = tasks.filter(function (t) { return days(t.due) <= 7; }).length;
-    var f = FLOWS[homeFlow];
-    var h = '<section class="hero"><h1>' + esc(D.user.name) + '님, 개막까지 ' + dd + '일 남았어요.<br>무엇을 확인해 드릴까요?</h1>' + composerHtml('home-q', '진행할 업무를 문장으로 적어 주세요 · 예) 커피머신 쓰려면 뭘 신청해야 해?')
-      + '<div class="flows" role="tablist">' + FLOWS.map(function (x, i) { return '<button class="flow' + (i === homeFlow ? ' on' : '') + '" data-flow="' + i + '" role="tab" aria-selected="' + (i === homeFlow) + '">' + ic(x.i, ' width="15" height="15"') + x.t + '</button>'; }).join('') + '</div>'
+    var FL = EMB.on ? FLOWS_SRV : FLOWS, f = FL[homeFlow] || FL[0];   /* [SERVER] 서버가 있으면 소싱인마켓 질문 카드 */
+    var h = '<section class="hero"><h1>' + esc(D.user.name) + '님, 개막까지 ' + dd + '일 남았어요.<br>무엇을 확인해 드릴까요?</h1>' + composerHtml('home-q', EMB.on ? '소싱인마켓 2026 준비에서 궁금한 점을 적어 주세요 · 예) 출입증은 언제 어디서 받아요?' : '진행할 업무를 문장으로 적어 주세요 · 예) 커피머신 쓰려면 뭘 신청해야 해?')
+      + '<div class="flows" role="tablist">' + FL.map(function (x, i) { return '<button class="flow' + (i === homeFlow ? ' on' : '') + '" data-flow="' + i + '" role="tab" aria-selected="' + (i === homeFlow) + '">' + ic(x.i, ' width="15" height="15"') + x.t + '</button>'; }).join('') + '</div>'
       + '<div class="scen">' + f.cards.map(function (c) { return '<button data-q="' + esc(c.q || '') + '" data-go="' + (c.go || '') + '"><span class="ic">' + ic(c.i) + '</span><span><b>' + esc(c.t) + '</b><span>' + esc(c.d) + '</span></span></button>'; }).join('') + '</div></section>';
 
     h += '<section class="card"><div class="event"><div><div class="muted" style="font-size:12px">전시 개막까지</div><div class="dbig">D-' + dd + '</div><div class="muted tnum" style="font-size:12px">' + e.open.replace(/-/g, '.') + ' (수)</div></div>'
@@ -1213,13 +1237,15 @@
     'op-map': [['화물출입구 규격을 알려 드릴까요?', { q: 'Hall C 화물출입구 크기는?' }]],
     'op-mail': [['협력업체 회신 현황을 알려 드릴까요?', { q: '협력업체 회신 현황 알려줘' }]]
   };
+  /* [SERVER] 서버가 있으면 가상 행사 시나리오 질문을 던지는 넛지는 띄우지 않는다(서버 챗봇은 소싱인마켓 자료로만 답한다). 화면 이동·동작 넛지는 그대로. */
+  function nudgesFor(r) { var L = NUDGES[r]; if (L && EMB.on) L = L.filter(function (x) { return !x[1].q; }); return L && L.length ? L : null; }
   function nudgeHtml(cur) {
-    var L = NUDGES[cur]; if (!L || S.nudgeOff[cur] || miniOpen) return '';
+    var L = nudgesFor(cur); if (!L || S.nudgeOff[cur] || miniOpen) return '';
     var i = window.scrollY > 280 && L[1] ? 1 : 0;
     return '<div class="nudge" id="nudge" data-i="' + i + '" data-r="' + cur + '">' + ic('spark', ' width="15" height="15" style="flex:none"') + '<button class="nudge-t" data-nudgego="1">' + esc(L[i][0]) + '</button><button data-act="nudge-x" aria-label="이 화면에서 닫기">' + ic('x', ' width="14" height="14"') + '</button></div>';
   }
   function nudgeGo() {
-    var n = $('#nudge'); if (!n) return; var a = NUDGES[n.dataset.r][+n.dataset.i][1];
+    var n = $('#nudge'); if (!n) return; var NL = nudgesFor(n.dataset.r); if (!NL || !NL[+n.dataset.i]) return; var a = NL[+n.dataset.i][1];
     if (a.q) { S.active = null; go('assistant'); setTimeout(function () { ask(a.q, { fresh: true }); }, 30); }
     else if (a.go) go(a.go);
     else if (a.act === 'nudgeall') $('[data-act=nudgeall]') && $('[data-act=nudgeall]').click();
@@ -1544,7 +1570,7 @@
   var AFTER = { assistant: paintThreads, halls: mapAfter, 'org-map': mapAfter, 'op-map': mapAfter };
   window.addEventListener('hashchange', render);
   window.addEventListener('scroll', function () {
-    var n = $('#nudge'); if (n) { var L = NUDGES[n.dataset.r], i = window.scrollY > 280 && L[1] ? 1 : 0; if (+n.dataset.i !== i) { n.dataset.i = i; var tx = n.querySelector('.nudge-t'); tx.textContent = L[i][0]; tx.classList.remove('swap'); void tx.offsetWidth; tx.classList.add('swap'); } }
+    var n = $('#nudge'); if (n && nudgesFor(n.dataset.r)) { var L = nudgesFor(n.dataset.r), i = window.scrollY > 280 && L[1] ? 1 : 0; if (+n.dataset.i !== i) { n.dataset.i = i; var tx = n.querySelector('.nudge-t'); tx.textContent = L[i][0]; tx.classList.remove('swap'); void tx.offsetWidth; tx.classList.add('swap'); } }
     placePop();
   }, { passive: true });
   window.addEventListener('resize', placePop);
