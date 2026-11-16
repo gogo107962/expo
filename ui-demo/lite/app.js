@@ -826,47 +826,69 @@
     'coex-dwg-hall-a-floor-2024', 'coex-dwg-hall-a-ceiling-2024', 'coex-dwg-hall-a-banner-2024', 'coex-dwg-hall-b-floor-2024', 'coex-dwg-hall-d-floor-2024', 'coex-dwg-the-platz-floor-2010'];
   var LIB_PKG = [['sourcing2026-manual-28'], ['sourcing2026-manual-29'], ['sourcing2026-manual-30', 'sourcing2026-att-emi-performance-service'], ['sourcing2026-manual-31'], ['sourcing2026-manual-34'],
     ['sourcing2026-manual-35', 'sourcing2026-att-goodplan-furniture-rental'], ['sourcing2026-manual-36'], ['sourcing2026-manual-37'], ['sourcing2026-manual-38']];
-  var LIB_PKG_SET = {}; LIB_PKG.forEach(function (g) { g.forEach(function (id) { LIB_PKG_SET[id] = 1; }); });
+  /* 2026-11-16(4차): 큰 항목 → 작은 항목 묶음. 참가기업 매뉴얼의 실제 구조(Section → 하위 페이지, 수집 원본의 parent 관계)와 공식 홈페이지 쪽들을 그대로 묶는다.
+     num: 카드에 순번 표시 · sort: 가나다순(없으면 적은 순서 = 매뉴얼 순서) */
+  var M = function (n) { return ['sourcing2026-manual-' + n]; }, W = function (n) { return ['sourcing2026-web-' + n]; }, H = function (n) { return ['hp2026-' + n]; };
+  var LIB_GROUPS = [
+    { id: 'sec1', title: '주요 체크리스트', note: '참가기업 매뉴얼 Section 1', items: [M('19'), M('20'), M('21'), M('04'), M('32'), M('22'), M('02'), M('33')] },
+    { id: 'sec2', title: '각종신청 및 이용안내', note: '참가기업 매뉴얼 Section 2', items: [M('23'), M('03')] },
+    { id: 'sec3', title: '장치공사 및 전시품 반/출입', note: '참가기업 매뉴얼 Section 3', items: [M('24'), M('25'), M('26')] },
+    { id: 'pkg', title: '참가업체 마케팅 지원 패키지', note: '참가기업 매뉴얼 Section 4', index: 'sourcing2026-manual-12', num: true, sort: true, items: LIB_PKG },
+    { id: 'sec6', title: '참가업체 프로모션 가이드', note: '참가기업 매뉴얼 Section 6', items: [M('39'), M('40')] },
+    { id: 'sec7', title: '선적/운송/통관', note: '참가기업 매뉴얼 Section 7', items: [M('41'), M('42'), M('43'), M('44'), M('45')] },
+    { id: 'sec8', title: '교통 · 주차 안내', note: '참가기업 매뉴얼 Section 8', items: [M('46'), M('47')] },
+    { id: 'cal', title: '전시회 일정 캘린더', note: '참가기업 매뉴얼 · 사전등록일 · 장치공사일 · 전시일 · 철거일', items: [M('05'), M('06'), M('07'), M('08')] },
+    { id: 'hp', title: '공식 홈페이지', note: 'sourcinginmarket.co.kr 쪽별 수집본', num: true, items: [H('home'), W('sub-01'), W('sub-02'), H('sub-14'), W('sub-03'), H('sub-13'), W('sub-15'), H('sub-18'), H('sub-05'), H('sub-08'), W('sub-09'), W('sub-10'), W('sub-11'), W('sub-16'), H('product-directories'), H('booth-events'), H('souring-story'), W('notices'), H('board-136')] }
+  ];
+  var LIB_PKG_SET = {}; LIB_GROUPS.forEach(function (G) { G.items.forEach(function (g) { g.forEach(function (id) { LIB_PKG_SET[id] = G.id; }); }); });
   function libHidden(d) { var id = String(d.doc_id || d.id || '').replace(/^aisap-/, ''); return LIB_HIDE_ALL.indexOf(id) >= 0 || (S.role === 'exhibitor' && LIB_HIDE_EX.indexOf(id) >= 0); }
   /* 묶음 안 업체 한 줄 설명: 그 문서 본문의 첫 문장을 그대로 가져온다(지어내지 않음) */
   function libPkgDesc(id) {
     LIB.pkgDesc = LIB.pkgDesc || {};
     if (LIB.pkgDesc[id] === undefined) { LIB.pkgDesc[id] = '';
-      EXPO_API.document(id).then(function (r) { var pv = String(((r.chunks || [])[0] || {}).preview || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.length >= 12 && /[가-힣]/.test(l) && !/^\[/.test(l) && !/\(로고\)/.test(l); })[0] || '';
+      EXPO_API.document(id).then(function (r) { var pv = String(((r.chunks || [])[0] || {}).preview || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.length >= 12 && /[가-힣]/.test(l) && !/^\[/.test(l) && !/\(로고\)/.test(l) && !/^[|#■]/.test(l); })[0] || '';
         LIB.pkgDesc[id] = pv; if (pv && route() === 'library') render(); }).catch(function () {}); }
     return LIB.pkgDesc[id];
   }
-  /* 2026-11-16(3차): 묶음은 목록의 한 줄(다른 문서와 같은 모양). 누르면 오른쪽 창이 열리고 그 안에 업체가 카드로 나뉘어 있다(순번 + 가나다순).
-     업체 카드를 누르면 그 업체의 원문 내용이 바로 보이는 창으로 바뀐다(openSrvDoc의 bodyInline) — 본문 안의 주소·바로가기는 누르면 새 탭으로 열린다 */
-  function libPkgGroups() {
+  /* 묶음은 목록 안의 한 줄(다른 문서와 같은 상자 안, 같은 간격). 누르면 오른쪽 창에 작은 항목이 카드로 나뉘어 있고,
+     카드를 누르면 그 문서의 원문이 바로 보인다(openSrvDoc의 bodyInline) — 본문 안의 주소·바로가기는 새 탭으로 열린다 */
+  function libGroupDocs(G) {
     var by = {}; (EXPO_API.documents || []).forEach(function (d) { by[d.doc_id] = d; });
-    return LIB_PKG.filter(function (g) { return by[g[0]]; }).map(function (g) { return g.map(function (id) { return by[id]; }).filter(Boolean); }).sort(function (a, b) { return libTitle(a[0].title).localeCompare(libTitle(b[0].title), 'ko'); });
+    var L = G.items.filter(function (g) { return by[g[0]]; }).map(function (g) { return g.map(function (id) { return by[id]; }).filter(Boolean); });
+    return G.sort ? L.sort(function (a, b) { return libTitle(a[0].title).localeCompare(libTitle(b[0].title), 'ko'); }) : L;
   }
-  function libPkgHtml() {
-    var G = libPkgGroups(); if (!G.length) return '';
-    return '<div class="lrows"><button type="button" class="lrow" data-lpkg="1"><span class="lrow-k">웹</span><span class="lrow-t"><b>참가업체 마케팅 지원 패키지</b></span><span class="lrow-m">행사 정보</span><span class="lrow-m">' + esc(ex().short) + '</span><span class="pill ok lrow-s">확인됨</span><span class="lrow-o"></span></button></div>';
+  function libGroupTitle(d) { return libTitle(d.title).replace(/^공식 홈페이지 · /, '').replace(/\s*-\s*소싱인마켓 2026$/, ''); }
+  /* shown: 지금 목록에 있는 문서들 → 그 문서가 든 묶음만 한 줄씩 */
+  function libGroupRows(shown, card) {
+    var has = {}; shown.forEach(function (d) { if (LIB_PKG_SET[d.doc_id]) has[LIB_PKG_SET[d.doc_id]] = 1; });
+    return LIB_GROUPS.filter(function (G) { return has[G.id]; }).map(function (G) {
+      var n = libGroupDocs(G).length; if (!n) return '';
+      return card ? '<button class="doc" data-lgrp="' + G.id + '"><span class="kind">묶음 · ' + esc(ex().short) + '</span><b>' + esc(G.title) + '</b><p>' + esc(G.note) + '</p><span class="row"><span class="pill acc">문서 ' + n + '개</span></span></button>'
+        : '<button type="button" class="lrow" data-lgrp="' + G.id + '"><span class="lrow-k f">묶음</span><span class="lrow-t"><b>' + esc(G.title) + '</b><small>' + esc(G.note) + '</small></span><span class="lrow-m">문서 ' + n + '개</span><span class="lrow-m">' + esc(ex().short) + '</span><span class="lrow-o">' + ic('chev', ' width="14" height="14"') + '</span></button>';
+    }).join('');
   }
-  function openPkg() {
-    var G = libPkgGroups(), idx = (EXPO_API.documents || []).filter(function (x) { return x.doc_id === 'sourcing2026-manual-12'; })[0];
-    var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(ex().short) + ' 공식 자료</span><span class="pill">행사 정보</span></div><h2 style="font-size:17px;margin-top:8px">참가업체 마케팅 지원 패키지</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
-      + '<section><div class="dv-h">업체 ' + G.length + '곳 <span class="muted" style="font-weight:500">· 누르면 그 업체의 안내 원문이 열려요</span></div><div style="display:flex;flex-direction:column;gap:6px">'
-      + G.map(function (g, i) { var d = g[0], ds = libPkgDesc(d.doc_id); return '<button class="src-card" style="text-align:left" data-srvdoc="' + esc(d.doc_id) + '"><div class="h"><span class="tnum muted" style="margin-right:6px">' + (i + 1) + '</span>' + esc(libTitle(d.title)) + (g.length > 1 ? ' <span class="pill">첨부 ' + esc((g[1].original_ext || '').toUpperCase()) + '</span>' : '') + '</div>' + (ds ? '<div class="q">' + esc(ds) + '</div>' : '') + '</button>'; }).join('')
+  function openGroup(id) {
+    var G = LIB_GROUPS.filter(function (x) { return x.id === id; })[0]; if (!G) return;
+    var L = libGroupDocs(G), idx = G.index ? (EXPO_API.documents || []).filter(function (x) { return x.doc_id === G.index; })[0] : null;
+    var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(ex().short) + ' 공식 자료</span><span class="pill">' + esc(G.note.split(' · ')[0]) + '</span></div><h2 style="font-size:17px;margin-top:8px">' + esc(G.title) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
+      + '<section><div class="dv-h">문서 ' + L.length + '개 <span class="muted" style="font-weight:500">· 누르면 그 문서의 원문이 열려요</span></div><div style="display:flex;flex-direction:column;gap:6px">'
+      + L.map(function (g, i) { var d = g[0], ds = libPkgDesc(d.doc_id); return '<button class="src-card" style="text-align:left" data-srvdoc="' + esc(d.doc_id) + '"><div class="h">' + (G.num ? '<span class="tnum muted" style="margin-right:6px">' + (i + 1) + '</span>' : '') + esc(libGroupTitle(d)) + (g.length > 1 ? ' <span class="pill">첨부 ' + esc((g[1].original_ext || '').toUpperCase()) + '</span>' : '') + '</div>' + (ds ? '<div class="q">' + esc(ds) + '</div>' : '') + '</button>'; }).join('')
       + '</div></section>'
       + (idx && /^https?:/.test(idx.source_url || '') ? '<section><div class="dv-h">원문</div><div class="row" style="gap:8px"><a class="btn sm" href="' + esc(String(idx.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a></div></section>' : '') + '</div>';
-    $('#drawer').innerHTML = h; $('#drawer').hidden = false; $('#scrim').hidden = false; LIB.pkgIn = true;
-    if (G.some(function (g) { return LIB.pkgDesc && LIB.pkgDesc[g[0].doc_id] === ''; })) setTimeout(function () { if (LIB.pkgIn && !$('#drawer').hidden && /마케팅 지원 패키지/.test(($('#drawer h2') || {}).textContent || '')) openPkg(); }, 900);
+    $('#drawer').innerHTML = h; $('#drawer').hidden = false; $('#scrim').hidden = false; LIB.grpIn = id;
+    if (L.some(function (g) { return LIB.pkgDesc && LIB.pkgDesc[g[0].doc_id] === ''; })) setTimeout(function () { if (LIB.grpIn === id && !$('#drawer').hidden && (($('#drawer h2') || {}).textContent || '') === G.title) { var sc = $('#drawer .drawer-b'), y = sc ? sc.scrollTop : 0; openGroup(id); sc = $('#drawer .drawer-b'); if (sc) sc.scrollTop = y; } }, 1100);
   }
   /* 2026-11-16: 목록 보기 방식 — 리스트(기본) / 카드 */
   function libCard(d, sub) {
     var ext = (d.original_ext || '').toUpperCase(), vs = d.validation_status || '', vcls = /2025|지난/.test(vs) ? 'n' : vStatusOk(vs) ? 'ok' : 'warn';
     var u = d.original ? EXPO_API.base + '/api/documents/' + encodeURIComponent(d.doc_id) + '/file' : '';
     var src = d.event_id === 'coex' ? '코엑스 공통' : d.event_id === EXPO_API.event ? ex().short : d.event_id === 'foodweek2026' ? '푸드위크 2026' : '다른 전시회';
-    return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc([ext, d.category, src].filter(Boolean).join(' · ')) + '</span><b>' + esc(libTitle(d.title)) + '</b><p>' + esc(String(sub || '').replace(/\|(\s*-{3,}\s*\|)+/g, ' ').replace(/\s*\|\s*/g, ' · ')) + '</p><span class="row"><span class="pill ' + vcls + '" title="' + esc(vs) + '">' + (vcls === 'ok' ? '확인됨' : vcls === 'n' ? '지난 자료' : '검수 전') + '</span>'
+    return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc([ext, d.category, src].filter(Boolean).join(' · ')) + '</span><b>' + esc(libTitle(d.title)) + '</b><p>' + esc(String(sub || '').replace(/\|(\s*-{3,}\s*\|)+/g, ' ').replace(/\s*\|\s*/g, ' · ')) + '</p><span class="row">'
       + (u ? '<span class="pill acc" data-orig="' + esc(u) + '" title="원문 파일을 새 탭에서 열기">원문 ' + esc(ext) + ' 열기 ↗</span>' : '') + '</span></button>';
   }
-  function libList(docs, subFn) {
-    if (!docs.length) return '';
-    return LIB.view === 'card' ? '<div class="grid g-3">' + docs.map(function (d) { return libCard(d, subFn ? subFn(d) : ''); }).join('') + '</div>' : '<div class="lrows">' + docs.map(function (d) { return libRow(d, subFn ? subFn(d) : ''); }).join('') + '</div>';
+  function libList(docs, subFn, head) {
+    if (!docs.length && !head) return '';
+    return LIB.view === 'card' ? '<div class="grid g-3">' + (head || '') + docs.map(function (d) { return libCard(d, subFn ? subFn(d) : ''); }).join('') + '</div>' : '<div class="lrows">' + (head || '') + docs.map(function (d) { return libRow(d, subFn ? subFn(d) : ''); }).join('') + '</div>';
   }
   function libViewTg() { var v = LIB.view === 'card' ? 'card' : 'list'; return '<div class="lib-view" role="group" aria-label="보기 방식"><button type="button" data-lview="card" aria-pressed="' + (v === 'card') + '" class="' + (v === 'card' ? 'on' : '') + '">카드별</button><button type="button" data-lview="list" aria-pressed="' + (v === 'list') + '" class="' + (v === 'list' ? 'on' : '') + '">리스트별</button></div>'; }
   /* '기타' 탭: 이 행사·코엑스가 아닌 자료(푸드위크 2026, 다른 전시회 FAQ)를 따로 모아 둔다 */
@@ -918,12 +940,11 @@
     return '<button class="lrow" data-srvdoc="' + esc(d.doc_id) + '"><span class="lrow-k' + (ext ? ' f' : '') + '">' + esc(ext || (web ? '웹' : '문서')) + '</span>'
       + '<span class="lrow-t"><b>' + esc(libTitle(d.title)) + '</b>' + (sub ? '<small>' + esc(String(sub).replace(/\|(\s*-{3,}\s*\|)+/g, ' ').replace(/\s*\|\s*/g, ' · ').replace(/^(본문:)\s*·\s*/, '$1 ').replace(/(\s*·\s*){2,}/g, ' · ')) + '</small>' : '') + '</span>'
       + '<span class="lrow-m">' + esc(d.category || '') + '</span><span class="lrow-m">' + esc(d.event_id === 'coex' ? '코엑스 공통' : d.event_id === EXPO_API.event ? ex().short : d.event_id === 'foodweek2026' ? '푸드위크 2026' : '다른 전시회') + '</span>'
-      + '<span class="pill ' + vcls + ' lrow-s" title="' + esc(vs) + '">' + esc(vcls === 'ok' ? '확인됨' : vcls === 'n' ? '지난 자료' : '검수 전') + '</span>'
       + (u ? '<span class="pill acc lrow-o" data-orig="' + esc(u) + '" title="원문 파일을 새 탭에서 열기">원문 ↗</span>' : '<span class="lrow-o"></span>') + '</button>';
   }
   function telCard(c) {
     var tp = String(c.topic || '').split(' — '), src = { srv: { doc_id: c.doc_id, title: c.ref_title, page: c.loc, quote: c.quote } };
-    return '<div class="doc"><span class="kind">TEL · ' + esc(c.event_scope === 'coex' ? '코엑스 공통' : ex().short) + '</span><b>' + esc(tp[1] || tp[0]) + '</b><p>' + esc(tp[1] ? tp[0] : '') + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.value_raw) + '</span><button class="btn sm" data-copy="' + esc(c.value_raw) + '">복사</button>' + (c.conflict_ids ? '<span class="pill warn">문서마다 다름</span>' : '') + (c.doc_id ? '<button class="btn sm ghost" data-src="' + esc(JSON.stringify(src)) + '">근거</button>' : '') + '</div></div>';
+    return '<div class="doc"><span class="kind">TEL · ' + esc(c.event_scope === 'coex' ? '코엑스 공통' : ex().short) + '</span><b>' + esc(tp[1] || tp[0]) + '</b><p>' + esc(tp[1] ? tp[0] : '') + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.value_raw) + '</span><button class="btn sm" data-copy="' + esc(c.value_raw) + '">복사</button>' + '</div></div>';   /* 2026-11-16: '문서마다 다름'·'근거' 표시는 뺌 */
   }
   /* 2026-11-16: 맨 위 검색 한 칸으로 문서(제목·본문)·연락처·협력업체·도면을 한꺼번에 찾는다(출처 탭과 상관없이 전부) */
   function libSearchHtml() {
@@ -937,7 +958,7 @@
     if (docs.length) h += sec('문서', docs.length + '건 · 제목이 맞는 문서가 먼저 나와요', '<div class="lrows">' + docs.map(function (d) { return libRow(d, d.match || ''); }).join('') + '</div>');
     if (tel.length) h += sec('연락처', tel.length + '건', '<div class="grid g-3">' + tel.map(telCard).join('') + '</div>');
     if (P.length) h += sec('협력업체', P.length + '개사' + (P.length > 30 ? ' 중 30개만 보여요 — 검색어를 더 적으면 좁혀져요' : ''), '<div class="grid g-3">' + P.slice(0, 30).map(partCard).join('') + '</div>');
-    if (loc.length) h += sec('도면·코엑스 웹 지식', loc.length + '건', '<div class="lrows">' + loc.map(function (d) { return '<button class="lrow" data-doc="' + esc(d.id) + '"><span class="lrow-k">' + (d.ds === 'dwg' ? '도면' : '웹') + '</span><span class="lrow-t"><b>' + esc(d.title) + '</b><small>' + esc(d.ds === 'dwg' ? d.facility + ' · ' + d.year : d.type) + '</small></span><span class="lrow-m"></span><span class="lrow-m">코엑스 공통</span><span class="lrow-s"></span><span class="lrow-o"></span></button>'; }).join('') + '</div>');
+    if (loc.length) h += sec('도면·코엑스 웹 지식', loc.length + '건', '<div class="lrows">' + loc.map(function (d) { return '<button class="lrow" data-doc="' + esc(d.id) + '"><span class="lrow-k">' + (d.ds === 'dwg' ? '도면' : '웹') + '</span><span class="lrow-t"><b>' + esc(d.title) + '</b><small>' + esc(d.ds === 'dwg' ? d.facility + ' · ' + d.year : d.type) + '</small></span><span class="lrow-m"></span><span class="lrow-m">코엑스 공통</span><span class="lrow-o"></span></button>'; }).join('') + '</div>');
     if (!LIB.busy && !docs.length && !tel.length && !P.length && !loc.length) h += '<div class="doc"><p>맞는 자료가 없어요. 검색어를 바꿔 보세요.</p></div>';
     return h;
   }
@@ -990,8 +1011,7 @@
         + '<div class="row" style="gap:8px;flex-wrap:wrap"><div class="filters">' + catBtns.map(function (c) { return '<button data-lcat="' + esc(c[0]) + '" class="' + (LIB.category === c[0] ? 'on' : '') + '">' + esc(c[1]) + '<em class="tnum">' + c[2] + '</em></button>'; }).join('') + '</div>'
         + '</div>'
         + (LIB.busy ? '<p class="muted" style="font-size:12.5px">불러오는 중…</p>' : '')
-        + ((LIB.docs || []).some(function (d) { return LIB_PKG_SET[d.doc_id] && inSrc(d.event_id); }) ? libPkgHtml() : '')
-        + libList((LIB.docs || []).filter(function (d) { return inSrc(d.event_id) && !libHidden(d) && !LIB_PKG_SET[d.doc_id]; }), function (d) { return d.match || ''; }) + '<div>' + ((LIB.docs || []).filter(function (d) { return inSrc(d.event_id); }).length ? '' : '<p class="muted" style="font-size:12.5px">맞는 문서가 없어요.</p>') + '</div></section>';
+        + libList((LIB.docs || []).filter(function (d) { return inSrc(d.event_id) && !libHidden(d) && !LIB_PKG_SET[d.doc_id]; }), function (d) { return d.match || ''; }, libGroupRows((LIB.docs || []).filter(function (d) { return inSrc(d.event_id) && !libHidden(d); }), LIB.view === 'card')) + '<div>' + ((LIB.docs || []).filter(function (d) { return inSrc(d.event_id); }).length ? '' : '<p class="muted" style="font-size:12.5px">맞는 문서가 없어요.</p>') + '</div></section>';
     }
     if (srvOn && LIB.contacts === null) { LIB.contacts = []; EXPO_API.contacts().then(function (rows) { LIB.contacts = rows; if (route() === 'library') render(); }).catch(function () {}); }
     if (srvC) { /* [SERVER] 연락처: 팀 DB 사실값(공식 문서의 부서·업체 대표번호, 근거 문서로 이동). 문서마다 번호가 다른 항목은 값마다 따로 보여준다 */
@@ -1555,11 +1575,12 @@
       /* 내려받을 주소: 저장소에 있는 원문 파일, 없으면 출처가 파일 주소(…/리스트.xlsx)일 때 그 주소 */
       var dlUrl = d.original_url ? EXPO_API.base + d.original_url : (isSheet && srcExt === oext ? srcU : ''), fileOnly = isSheet && !!dlUrl;
       /* 워드(DOCX): 읽을 내용이 있는 문서 → 조각 목록 대신 본문 전체를 바로 펼쳐 보여 준다(조각이 많지 않을 때) */
-      var pkgDoc = !!LIB_PKG_SET[d.doc_id] && !d.original_url && r.n_chunks <= 12;   /* 마케팅 지원 패키지 업체 문서: 요약·목차 없이 본문을 바로 */
+      var grp = LIB_GROUPS.filter(function (x) { return x.id === LIB_PKG_SET[d.doc_id]; })[0];
+      var pkgDoc = !!grp && !d.original_url && !isFaq && r.n_chunks <= 12;   /* 마케팅 지원 패키지 업체 문서: 요약·목차 없이 본문을 바로 */
       var bodyInline = (isWord && !isFaq && r.n_chunks <= 12) || pkgDoc;
       if (fileOnly) summary = [d.doc_type || d.category, aud ? aud + ' 대상' : '', oext.toUpperCase() + ' 서식 파일', tp ? '주제 ' + tp : ''].filter(Boolean).join(' · ');
       var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(d.event_scope === 'coex' ? '코엑스 규정·안내' : ex().short + ' 공식 자료') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
-        + (pkgDoc ? '<section class="dv-sum" hidden>' : '<section class="dv-sum">') + '<div class="dv-h">' + (d.overview ? '요약' : '한 줄 요약') + (d.overview && d.overview.basis ? ' <span class="muted" style="font-weight:500;font-size:12px">· ' + esc(d.overview.basis) + '</span>' : '') + '</div>'
+        + (grp ? '<div><button type="button" class="link-row" data-lgrp="' + grp.id + '">← ' + esc(grp.title) + '</button></div>' : '') + (pkgDoc ? '<section class="dv-sum" hidden>' : '<section class="dv-sum">') + '<div class="dv-h">' + (d.overview ? '요약' : '한 줄 요약') + (d.overview && d.overview.basis ? ' <span class="muted" style="font-weight:500;font-size:12px">· ' + esc(d.overview.basis) + '</span>' : '') + '</div>'
         + (d.overview ? '<p>' + esc(d.overview.text) + '</p><p class="muted" style="font-size:12.5px;margin-top:2px">' + esc(summary) + '</p>' : '<p>' + esc(summary) + '</p>')
         + '<span class="pill ' + (vOk ? 'ok' : 'warn') + '">' + esc(d.validation_status || '검증 상태 미확인') + '</span></section>';
       if (fileOnly) {
@@ -1567,8 +1588,8 @@
           + '<a class="btn primary sm" href="' + esc(dlUrl) + '" target="_blank" rel="noopener">원문 ' + esc(oext.toUpperCase()) + ' 내려받기 ↓</a>'
           + (ext && srcU !== dlUrl ? '<a class="btn sm ghost" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '') + '</div></section>';
       } else if (bodyInline) {
-        var att = pkgDoc ? (LIB_PKG.filter(function (g) { return g[0] === d.doc_id; })[0] || []).slice(1).map(function (id) { return (EXPO_API.documents || []).filter(function (x) { return x.doc_id === id; })[0]; }).filter(Boolean) : [];
-        h += '<section>' + (pkgDoc ? '<div style="margin-bottom:10px"><button type="button" class="link-row" data-lpkg="1">← 참가업체 마케팅 지원 패키지</button></div>' : '<div class="dv-h">본문</div>') + (att.length ? '<div class="row" style="gap:8px;margin-bottom:10px">' + att.map(function (a) { return '<a class="btn sm" href="' + esc(EXPO_API.base + '/api/documents/' + encodeURIComponent(a.doc_id) + '/file') + '" target="_blank" rel="noopener">첨부 ' + esc((a.original_ext || '').toUpperCase()) + ' · ' + esc(libTitle(a.title)) + ' ↗</a>'; }).join('') + '</div>' : '') + r.chunks.map(function (c) {
+        var att = pkgDoc ? (grp.items.filter(function (g) { return g[0] === d.doc_id; })[0] || []).slice(1).map(function (id) { return (EXPO_API.documents || []).filter(function (x) { return x.doc_id === id; })[0]; }).filter(Boolean) : [];
+        h += '<section>' + (pkgDoc ? '' : '<div class="dv-h">본문</div>') + (att.length ? '<div class="row" style="gap:8px;margin-bottom:10px">' + att.map(function (a) { return '<a class="btn sm" href="' + esc(EXPO_API.base + '/api/documents/' + encodeURIComponent(a.doc_id) + '/file') + '" target="_blank" rel="noopener">첨부 ' + esc((a.original_ext || '').toUpperCase()) + ' · ' + esc(libTitle(a.title)) + ' ↗</a>'; }).join('') + '</div>' : '') + r.chunks.map(function (c) {
           var hd = (c.heading_path || '').replace(/^\[.*?\]\s*/, '');
           return (hd && !pkgDoc && !/^절 ?\d+$/.test(hd) ? '<div class="dv-h" style="margin-top:14px;font-size:13.5px">' + esc(hd) + '</div>' : '') + '<div class="dv" data-inl="' + esc(c.chunk_id) + '"><p class="muted" style="font-size:12.5px">불러오는 중…</p></div>';
         }).join('') + '</section>';
@@ -2237,7 +2258,7 @@
     if (ds.sf) { schedFilter = ds.sf; render(); return; }
     if (ds.stg != null) { schStage = ds.stg && ds.stg !== schStage ? ds.stg : null; render(); var pn = ds.stg && document.getElementById('stg-panel'); if (pn && pn.getBoundingClientRect().top > innerHeight - 120) pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (!schStage) { var c = document.querySelector('[data-stg="' + ds.stg + '"]') || document.querySelector('.stg-cards'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); } return; }
     if (ds.subf) { subFilter = ds.subf; render(); return; }
-    if (ds.lpkg) { openPkg(); return; }
+    if (ds.lgrp) { openGroup(ds.lgrp); return; }
     if (ds.lview) { LIB.view = ds.lview; render(); return; }
     if (ds.lgclear) { LIB.gq = ''; LIB.q = ''; LIB.docs = null; loadLib(); render(); return; }
     if (ds.lf) { libFilter = ds.lf; render(); return; }

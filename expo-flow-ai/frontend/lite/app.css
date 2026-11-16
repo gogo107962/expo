@@ -1034,3 +1034,6 @@ html.embed-mini .sugg{display:none}
 .lpkg-i{display:grid;grid-template-columns:28px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .lpkg-i:hover{background:var(--surface-2)}
 .lpkg-n{font-size:12.5px;font-weight:700;color:var(--text-3);text-align:center}
+/* 2026-11-16: 목록에서 상태 표시(검수 전·확인됨)를 뺌 → 칸 하나 줄임 */
+.lrow{grid-template-columns:52px minmax(0,1fr) 130px 120px 62px}
+@media (max-width:900px){.lrow{grid-template-columns:44px minmax(0,1fr) 62px}}
