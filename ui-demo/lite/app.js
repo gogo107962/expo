@@ -2348,3 +2348,44 @@
   if (window.EXPO_API) EXPO_API.init().then(bootstrap, bootstrap); else render();
   RawStore.all().then(function (L) { rawRecs = L || []; if (rawRecs.length) { rawApply(rawRecs); render(); } else if (!S.role) render(); }, function () {});
 })();
+
+/* ---------- [도면 확대·축소] 2026-11-16 ----------
+   도면 그림(.drawing)을 처음에는 칸 크기에 맞춰 전체가 보이게 하고, 오른쪽 위 − / + 단추로 확대·축소한다.
+   (예전: 그림이 칸보다 크게 나와 잘리고, 사용자가 스크롤로 옮겨 가며 봐야 했다.) 홀 맵의 큰 도면(#drawing)은 그대로 둔다. */
+(function () {
+  var STEPS = [1, 1.5, 2, 3, 4];
+  function fit(box) {
+    var img = box.querySelector('.zm-vp img'), z = STEPS[+box.dataset.zi || 0], lab = box.querySelector('.zm-lab');
+    if (!img) return;
+    if (z === 1) { img.style.width = ''; img.style.maxWidth = ''; img.style.maxHeight = ''; box.dataset.bw = ''; }
+    else {
+      if (!box.dataset.bw) box.dataset.bw = img.getBoundingClientRect().width || img.clientWidth || 0;
+      if (+box.dataset.bw) { img.style.maxWidth = 'none'; img.style.maxHeight = 'none'; img.style.width = Math.round(+box.dataset.bw * z) + 'px'; }
+    }
+    if (lab) lab.textContent = Math.round(z * 100) + '%';
+    var b = box.querySelectorAll('.zm-ctl button'); if (b[0]) b[0].disabled = (+box.dataset.zi || 0) === 0; if (b[1]) b[1].disabled = (+box.dataset.zi || 0) === STEPS.length - 1;
+  }
+  function enhance() {
+    var L = document.querySelectorAll('.drawing:not([data-zm]):not(#drawing)');
+    for (var i = 0; i < L.length; i++) {
+      var box = L[i], img = box.querySelector('img'); if (!img) continue;
+      var h = parseInt(box.style.maxHeight, 10) || 360;
+      box.setAttribute('data-zm', '1'); box.dataset.zi = '0'; box.style.maxHeight = 'none';
+      var vp = document.createElement('div'); vp.className = 'zm-vp'; vp.style.height = h + 'px';
+      box.insertBefore(vp, img); vp.appendChild(img); img.style.setProperty('--zm-h', h + 'px');
+      var ctl = document.createElement('div'); ctl.className = 'zm-ctl';
+      ctl.innerHTML = '<button type="button" data-zmb="-" aria-label="축소" title="축소">−</button><span class="zm-lab">100%</span><button type="button" data-zmb="+" aria-label="확대" title="확대">+</button>';
+      box.appendChild(ctl); fit(box);
+    }
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-zmb]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var box = b.closest('.drawing'), vp = box.querySelector('.zm-vp'), zi = +box.dataset.zi || 0;
+    var cx = vp.scrollWidth ? (vp.scrollLeft + vp.clientWidth / 2) / vp.scrollWidth : 0.5, cy = vp.scrollHeight ? (vp.scrollTop + vp.clientHeight / 2) / vp.scrollHeight : 0.5;
+    zi = Math.max(0, Math.min(STEPS.length - 1, zi + (b.dataset.zmb === '+' ? 1 : -1))); box.dataset.zi = zi; fit(box);
+    vp.scrollLeft = cx * vp.scrollWidth - vp.clientWidth / 2; vp.scrollTop = cy * vp.scrollHeight - vp.clientHeight / 2;   /* 보던 가운데를 유지 */
+  }, true);
+  if (window.MutationObserver) new MutationObserver(enhance).observe(document.documentElement, { childList: true, subtree: true });
+  enhance();
+})();
