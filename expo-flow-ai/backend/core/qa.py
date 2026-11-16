@@ -256,6 +256,15 @@ def _cite(c):
             "review_status": c.get("review_status"), "source_url": c.get("source_url"), "quote": (c.get("text") or "")[:240]}
 
 
+# 수집한 사람이 붙인 해설('- (참고) …로 보임(추론)', '- (정정) …', '- → …로 추정')은 공식 문서 내용이 아니다 → LLM에 주는 근거에서 뺀다.
+# — 2026-11-16 배포본: "전기는 얼마예요?" 덧붙임이 팀 수집본의 '(참고) 24시간 전기는 … 대체 품목으로 보임(화면 구조 기준 추론)'을 사실처럼 옮겼다(지시문 7번만으로는 막히지 않음).
+_COLLECTOR_NOTE = re.compile(r"(?:^|\s)-\s*(?:\((?:참고|정정)\)|→)\s.*?(?=\s-\s|$)", re.S)
+
+
+def strip_collector_notes(text):
+    return _COLLECTOR_NOTE.sub("", text or "").strip()
+
+
 def _ctx(chunks, seen):
     """LLM에 줄 근거: [(출처 번호, 라벨, 본문)] 번호 순. 같은 문서·쪽(=같은 번호)의 청크는 본문을 이어 붙인다."""
     by = {}
@@ -267,7 +276,7 @@ def _ctx(chunks, seen):
         ent = by.setdefault(n, {"label": _label(c), "ids": set(), "text": []})
         if c["id"] not in ent["ids"]:
             ent["ids"].add(c["id"])
-            ent["text"].append(c.get("text") or "")
+            ent["text"].append(strip_collector_notes(c.get("text") or ""))
     return [(n, by[n]["label"], "\n".join(by[n]["text"])[:2600]) for n in sorted(by)]
 
 
