@@ -974,17 +974,18 @@ html.embed-mini .sugg{display:none}
 .zm-ctl button:focus-visible{outline:2px solid var(--accent,#5b4df0);outline-offset:1px}
 .zm-lab{min-width:42px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-2,#5d6676)}
 
-/* ── 2026-11-16 Library 윗부분 정리: 출처 / 종류 / 자주 쓰는 자료를 한 상자 세 줄로 ── */
-.lib-bar{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:4px 16px}
-.lib-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0}
-.lib-row+.lib-row{border-top:1px solid var(--line)}
-.lib-l{font-size:12.5px;font-weight:600;color:var(--text-3);white-space:nowrap}
-.lib-seg{display:inline-flex;flex-wrap:wrap;gap:3px;background:var(--surface-2);border-radius:var(--r-sm);padding:3px;justify-self:start}
-.lib-seg button{border:0;background:transparent;border-radius:6px;padding:6px 14px;font-size:13px;color:var(--text-2);white-space:nowrap}
-.lib-seg button:hover{color:var(--text)}
-.lib-seg button.on{background:var(--surface);color:var(--accent-ink);font-weight:700;box-shadow:var(--shadow)}
-.lib-rec{gap:4px 16px}
-.lib-link{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:2px 0;font-size:12.5px;color:var(--text-2);max-width:100%;min-width:0}
-.lib-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lib-link:hover{color:var(--accent-ink);text-decoration:underline}
-@media (max-width:640px){.lib-row{grid-template-columns:minmax(0,1fr);gap:6px}}
+/* ── 2026-11-16 Library 윗부분 정리(2차): 밑줄 탭(출처) → 종류 칩 → 자주 쓰는 자료 띠 ── */
+.lib-top{display:flex;flex-direction:column;gap:14px}
+.lib-tabs{gap:6px}
+.lib-tabs button{font-size:15px;padding:10px 4px 12px;margin-right:18px;font-weight:600}
+.lib-tabs button::after{left:0;right:0;background:var(--accent)}
+.lib-tabs button.on{color:var(--text)}
+.lib-tabs button.on::after{transform:scaleX(1)}
+.lib-kinds{gap:8px}
+.lib-kinds button{padding:6px 14px;font-size:13px}
+.lib-quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--accent-weak);border-radius:var(--r);padding:10px 14px}
+.lib-quick-l{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--accent-ink);margin-right:6px;white-space:nowrap}
+.lib-qcard{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--surface);border-radius:var(--r-pill);padding:6px 10px 6px 14px;font-size:12.5px;color:var(--text);max-width:100%;min-width:0;box-shadow:var(--shadow)}
+.lib-qcard span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-qcard svg{color:var(--text-3);flex:none}
+.lib-qcard:hover{color:var(--accent-ink)}
