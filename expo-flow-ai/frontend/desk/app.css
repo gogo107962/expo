@@ -702,3 +702,77 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 .clash>span:first-child{color:var(--warn)}
 .clash .btn{flex:none;background:var(--surface)}
 @media (max-width:640px){.clash{flex-wrap:wrap}}
+/* ===== 2026-11-16 결합판: Lite v2 수정사항 + 인터뷰 결정 ===== */
+/* 우하단 AI 버튼: 반짝임 아이콘만 (Lite v2 · Q16) */
+.fab-btn.icon-only{width:54px;height:54px;padding:0;justify-content:center;border-radius:50%}
+.fab-btn.icon-only svg{width:24px;height:24px}
+/* 작은 창에 서버 챗봇 끼우기 (Q7) */
+.mini.mini-emb{padding:0;overflow:hidden;height:min(600px,calc(100% - 140px));width:min(400px,calc(100% - 32px))}
+.mini.mini-emb iframe{display:block;width:100%;height:100%;border:0}
+/* 사이드바 접기·펴기 (Lite v2) */
+.side-tg{display:grid}
+.side-tg svg{transition:transform var(--dur-2,.2s) var(--ease,ease)}
+.app.side-mini .side-tg svg{transform:scaleX(-1)}
+@media (max-width:767px){.side-tg{display:none}}
+@media (min-width:768px){
+  .app{transition:grid-template-columns var(--dur-2,.2s) var(--ease,ease)}
+  .app.side-mini{grid-template-columns:68px minmax(0,1fr)}
+  .app.side-mini .side{padding-left:10px;padding-right:10px;align-items:center}
+  .app.side-mini .ws{padding:8px;border:0;background:transparent}
+  .app.side-mini .ws-top>div:not(.logo),.app.side-mini .ws>.row,.app.side-mini .search,.app.side-mini .nav-h,.app.side-mini .nav a>span,.app.side-mini .nav a .tag,.app.side-mini .side-link>span,.app.side-mini .me>div:not(.avatar),.app.side-mini .mode{display:none}
+  .app.side-mini .nav{width:100%}
+  .app.side-mini .nav a,.app.side-mini .side-link{justify-content:center;padding:10px 0}
+  .app.side-mini .me{padding:6px 0;justify-content:center}
+}
+/* 예/아니오 한 줄 (1차 피드백 #1) */
+.q-row .yn{flex:none;white-space:nowrap}
+.q-row .yn button{white-space:nowrap}
+/* 참가사 대시보드 (Lite v2 홈) */
+.home-main{align-items:start}
+.home-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.kpi-pair{gap:12px}
+.kpi-btn{font:inherit;text-align:left;cursor:pointer;border:1px solid var(--line)}
+.kpi-btn:hover{border-color:var(--accent)}
+.k-more{color:var(--accent-ink);font-weight:600}
+.sum-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.sum-row:last-child{border-bottom:0}
+.sum-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todo-pop{width:min(380px,calc(100vw - 32px));padding:12px}
+details.xpbox{display:block}
+details.xpbox summary{display:flex;gap:8px;align-items:flex-start;cursor:pointer;list-style:none}
+details.xpbox summary::-webkit-details-marker{display:none}
+details.xpbox[open] summary{margin-bottom:6px}
+details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
+@media (max-width:1100px){.home-main{grid-template-columns:minmax(0,1fr)}.home-side{order:-1}}
+.modal.wide{width:min(760px,calc(100vw - 32px))}
+/* 주최사 · 참가사 현황 (Q9) */
+.ex-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:16px;align-items:start}
+.ex-tbl tbody tr{cursor:pointer}
+.ex-tbl tr.pick td{background:var(--accent-weak)}
+.pill.st-big{font-size:12.5px;padding:3px 10px;font-weight:700}
+.inq-n{color:var(--bad)}
+.exd{position:sticky;top:76px}
+.exd .card-b{display:flex;flex-direction:column;gap:14px}
+.exd-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.exd-kv{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;font-size:13px}
+.exd-kv>div{display:flex;flex-direction:column;gap:4px}
+.exd-sec h3{font-size:13px;margin:0 0 4px}
+.exd-full{max-width:880px}
+@media (max-width:1100px){.ex-split{grid-template-columns:minmax(0,1fr)}.exd{position:static}}
+/* 서류 1차 검토 (Q10) */
+.rv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.rv-card.flag{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.rv-flag{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--bad);background:var(--bad-weak);border-radius:var(--r-sm);padding:3px 8px}
+.sel-l select{height:36px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--text);padding:0 10px;font:inherit;font-size:13px}
+/* 문의 관리 (Q11) */
+.inbox.inbox3{grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,260px)}
+.inq-done summary{list-style:none;cursor:pointer}
+.inq-done summary::-webkit-details-marker{display:none}
+.inq-done:not([open]) summary{border-bottom:0}
+@media (max-width:1200px){.inbox.inbox3{grid-template-columns:minmax(0,1fr)}}
+/* 운영사 행사 선택 탭 (Q14) */
+.ev-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin;margin-bottom:-4px}
+.ev-tabs button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--text-2);border-radius:var(--r-pill);padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.ev-tabs button em{font-style:normal;color:var(--text-3);font-size:11.5px;margin-left:2px}
+.ev-tabs button.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.ev-tabs button.on em{color:inherit;opacity:.75}

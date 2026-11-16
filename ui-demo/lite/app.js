@@ -14,6 +14,7 @@
   var EMBED = /[?&]embed=1(&|$)/.test(location.search) && window.parent !== window;
   var EQ = {}; location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function (_, k, v) { try { EQ[k] = decodeURIComponent(v); } catch (e) {} });
   var EMBED_ON = { assistant: 1, library: 1 };
+  var EMBED_MINI = EMBED && EQ.mini === '1';   /* [EMBED] 2026-11-16 인터뷰 Q7: 각 화면의 작은 AI 창(/desk/ 우하단)도 이 챗봇을 쓴다. 대화는 큰 화면과 같은 저장소라 '크게 보기'로 그대로 이어진다 */
   var KEY = EMBED ? 'expo-desk-ax-lite-v1-embed' : 'expo-desk-ax-lite-v1';
 
   /* ---------- 저장 (브라우저 개인 저장, 실패해도 동작) ---------- */
@@ -146,6 +147,7 @@
     S.role = { exhibitor: 1, organizer: 1, operator: 1 }[EQ.role] ? EQ.role : (S.role || 'exhibitor');
     if (EQ.theme) S.theme = EQ.theme === 'dark' ? 'dark' : 'light';
     document.documentElement.classList.add('embed');
+    if (EMBED_MINI) document.documentElement.classList.add('embed-mini');
   }
   S.mode = 'approved';
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -1304,7 +1306,7 @@
   }
   function viewAssistant() {
     return '<div class="asst"><aside class="asst-list"><button class="btn primary" data-act="newchat" style="justify-content:center">+ 새 대화</button><div id="conv-list">' + convList() + '</div></aside>'
-      + '<section class="asst-main"><div class="thread" id="thread" aria-live="polite"></div><div class="asst-input">' + suggestHtml() + composerHtml('asst-q', '진행할 업무를 문장으로 적어 주세요') + '</div></section><aside class="ctx" id="ctx"></aside></div>';
+      + '<section class="asst-main">' + (EMBED_MINI ? '<div class="mini-h"><b>AI 어시스턴트 <span class="tag">BETA</span></b><span class="row" style="gap:4px"><button class="btn sm" data-act="newchat">새 대화</button><button class="btn sm" data-act="expand">크게 보기 →</button></span></div>' : '') + '<div class="thread" id="thread" aria-live="polite"></div><div class="asst-input">' + suggestHtml() + composerHtml('asst-q', '진행할 업무를 문장으로 적어 주세요') + '</div></section><aside class="ctx" id="ctx"></aside></div>';
   }
 
   /* ---------- 플로팅 AI ---------- */
@@ -2207,6 +2209,7 @@
     else if (a === 'selnone') { opSel = {}; soft(); }
     else if (a === 'exnudge') { var cs2 = Object.keys(exSel).filter(function (k) { return exSel[k]; }); logPush('선택 독려 · ' + cs2.join(', ')); exSel = {}; save(); soft(); toast(cs2.length + '곳에 서류 제출 독려 알림을 보냈어요. (데모)'); }
     else if (a === 'newchat') { S.active = null; save(); paintThreads(); }
+    else if (a === 'expand') { save(); try { window.parent.postMessage({ type: 'expo-lite-expand' }, location.origin); } catch (e) {} }
     else if (a === 'menu') { $('#side').classList.toggle('open'); }
     else if (a === 'sidetg') { S.sideMini = !S.sideMini; save(); $('.app').classList.toggle('side-mini', S.sideMini); t.setAttribute('aria-label', S.sideMini ? '사이드바 펴기' : '사이드바 접기'); t.title = t.getAttribute('aria-label'); t.setAttribute('aria-expanded', String(!S.sideMini)); }
     else if (a === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); if (mapRedraw) mapRedraw(); }
@@ -2328,6 +2331,12 @@
       render();
     }
   }
+  /* [EMBED] 작은 창과 큰 화면이 같은 대화 저장소를 쓴다: 한쪽이 저장하면 다른 쪽이 다시 읽는다 */
+  if (EMBED) window.addEventListener('storage', function (ev) {
+    if (ev.key !== KEY || !ev.newValue) return;
+    try { var p2 = JSON.parse(ev.newValue); S.chats = p2.chats || []; S.active = p2.active || null; } catch (e) { return; }
+    var cl = $('#conv-list'); if (cl) cl.innerHTML = convList(); paintThreads();
+  });
   /* [EMBED] 바깥 화면(/desk/)이 보내는 테마·화면 전환·질문 */
   if (EMBED) window.addEventListener('message', function (ev) {
     if (ev.origin !== location.origin || ev.source !== window.parent) return;
