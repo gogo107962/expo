@@ -311,7 +311,7 @@
     $('.app').classList.toggle('side-mini', !!S.sideMini);   /* Lite v2: 사이드바 접기 */
     $('#side').classList.remove('open');
     var title = S.role === 'exhibitor' ? ex().name : S.role === 'organizer' ? D.exhibitions.approved.name : '전시장 운영본부';
-    $('#crumb').innerHTML = '<span class="role-pill ' + { exhibitor: 'ex', organizer: 'org', operator: 'op' }[S.role] + '">' + D.roles[S.role].label + '</span><span>' + esc(title) + '</span><span>/</span><b>' + R[cur].t + '</b>';
+    $('#crumb').innerHTML = '<span class="role-pill ' + { exhibitor: 'ex', organizer: 'org', operator: 'op' }[S.role] + '">' + D.roles[S.role].label + '</span><b>' + R[cur].t + '</b>';   /* 2026-11-16: 모든 화면에서 행사명은 빼고 화면 이름만(행사명은 왼쪽 위 카드에 있음) */
     var c = $('#content');
     c.className = 'content';
     $('#main').dataset.route = cur;
@@ -399,12 +399,16 @@
     var rej = D.submissions.filter(function (s) { return S.sub[s.id] === 'rejected'; }).length;
     var kTodo = '<button type="button" class="card kpi kpi-btn" data-act="todopop" aria-haspopup="dialog"><span class="k-l">남은 할 일</span><span class="k-v">' + tasks.length + ' <small>/ ' + total + '건</small></span>'
       + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(doneN / Math.max(1, total) * 100) + '%"></div></div><span class="k-s">완료 ' + doneN + ' · 7일 내 마감 ' + week + ' · <span class="k-more">눌러서 요약 보기</span></span></button>';
-    var kReq = kpi('#submissions', '필수 제출 서류', reqDone, '/ ' + reqs.length + ' 완료', (rej ? '<span style="color:var(--bad)">반려 ' + rej + '건</span>' : '마감 임박 1건'), reqDone / reqs.length);
+    /* 2026-11-16: 반려가 있으면 '남은 할 일'처럼 눌러서 반려된 서류 요약을 본다 */
+    var kReq = rej
+      ? '<button type="button" class="card kpi kpi-btn" data-act="reqpop" aria-haspopup="dialog"><span class="k-l">필수 제출 서류</span><span class="k-v">' + reqDone + ' <small>/ ' + reqs.length + ' 완료</small></span>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(reqDone / reqs.length * 100) + '%"></div></div><span class="k-s"><span style="color:var(--bad)">반려 ' + rej + '건</span> · <span class="k-more">눌러서 요약 보기</span></span></button>'
+      : kpi('#submissions', '필수 제출 서류', reqDone, '/ ' + reqs.length + ' 완료', '마감 임박 1건', reqDone / reqs.length);
     h += '<section class="grid g-main home-main"><div class="card"><div class="card-h"><h2>2026년 11월 일정</h2><div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#schedule">세부 일정표 →</a></div></div><div class="card-b">' + calendar(2026, 10)
       + '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div>'
       + '<div class="home-side"><div class="grid g-2 kpi-pair">' + kTodo + kReq + '</div>'
       + '<div class="card"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
-      + '<details class="verdict need xpbox"><summary>' + ic('alert', ' width="18" height="18" style="color:var(--bad);flex:none"') + '<b>도면 수정본에 반려 사유 3개가 그대로 남아 있어요</b></summary><div class="t-desc">통로 너비·벽면 이격거리·독립부스 색상 구분</div><a class="link-row" href="#check">제출 전 점검 결과 보기 →</a></details>'
+      + '<details class="verdict need xpbox"><summary>' + ic('alert', ' width="18" height="18" style="color:var(--bad);flex:none"') + '<b>도면 수정본에 ' + precheckLine('sub-layout') + '가 남아 있어요</b></summary><div class="t-desc">통로 너비·벽면 이격거리·독립부스 색상 구분</div><a class="link-row" href="#check">제출 전 점검 결과 보기 →</a></details>'
       + '<details class="verdict xpbox"><summary>' + ic('truck', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>HB-7 시연 장비 높이를 화물출입구와 비교해 보세요</b></summary><div class="t-desc">Hall C 북측 화물출입구 4개소는 모두 W 5.4m × H 5.0m입니다.</div><div>' + cite({ chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }) + '</div></details>'
       + '</div></div></div></section>';
     return h;
@@ -412,9 +416,24 @@
   function todoPopHtml() {
     var open = D.tasks.filter(function (t) { return !S.done[t.id]; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
     return '<div class="pop-h"><b>미완료 할 일 ' + open.length + '건</b><button class="icon-btn" data-act="popclose" aria-label="닫기">' + ic('x') + '</button></div>'
-      + '<div class="pop-list">' + (open.length ? open.slice(0, 6).map(function (t) { return '<div class="sum-row"><span class="sum-t">' + esc(t.title) + '</span><span class="tnum muted" style="font-size:12px">' + md(t.due) + '</span>' + ddayHtml(t.due) + '</div>'; }).join('') : '<p class="muted">남은 할 일이 없어요.</p>') + '</div>'
+      + '<div class="pop-list">' + (open.length ? open.slice(0, 6).map(function (t) { return '<div class="sum-row"><span class="sum-t">' + esc(t.title) + '</span><span class="sum-d tnum muted">' + md(t.due) + '</span>' + ddayHtml(t.due) + '</div>'; }).join('') : '<p class="muted">남은 할 일이 없어요.</p>') + '</div>'
       + '<a class="btn primary sm" href="#schedule" style="margin-top:10px;width:100%;justify-content:center">상세 내용 보기 · 세부 일정표 →</a>';
   }
+  function reqPopHtml() {
+    var L = D.submissions.filter(function (x) { return S.sub[x.id] === 'rejected'; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+    return '<div class="pop-h"><b>반려된 서류 ' + L.length + '건</b><button class="icon-btn" data-act="popclose" aria-label="닫기">' + ic('x') + '</button></div>'
+      + '<div class="pop-list">' + (L.length ? L.map(function (x) {
+        return '<div class="sum-row"><span class="sum-t">' + esc(x.title) + '</span><span class="sum-d tnum muted">' + md(x.due) + '</span>' + ddayHtml(x.due) + '</div>'
+          + (x.reject ? '<div class="sum-why"><b>반려 사유' + (x.rejectDate ? ' · ' + esc(x.rejectDate) : '') + '</b> ' + esc(x.reject) + '</div>' : '');
+      }).join('') : '<p class="muted">반려된 서류가 없어요.</p>') + '</div>'
+      + '<a class="btn primary sm" href="#submissions" style="margin-top:10px;width:100%;justify-content:center">상세 내용 보기 · 제출·신청 관리 →</a>';
+  }
+  /* 2026-11-16: 제출 전 점검 결과를 세는 기준을 한 곳에 — 대시보드와 점검 화면이 같은 숫자를 쓴다(고칠 항목 = ✕, 확인 필요 = △) */
+  function precheckCount(id) {
+    var pc = D.precheck[id] || { items: [] };
+    return { bad: pc.items.filter(function (i) { return i.ok === false; }).length, warn: pc.items.filter(function (i) { return i.ok !== true && i.ok !== false; }).length };
+  }
+  function precheckLine(id) { var c = precheckCount(id); return [c.bad ? '고칠 항목 ' + c.bad + '개' : '', c.warn ? '확인 필요 ' + c.warn + '개' : ''].filter(Boolean).join(' · '); }
   function kpi(href, l, v, small, sub, ratio, ai) {
     return '<a class="card kpi" href="' + href + '"><span class="k-l">' + l + (ai ? ' <span class="tag">AI</span>' : '') + '</span><span class="k-v">' + v + ' <small>' + small + '</small></span>'
       + (ratio != null ? '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(ratio * 100) + '%"></div></div>' : '') + '<span class="k-s">' + sub + '</span></a>';
@@ -495,7 +514,7 @@
     var pct = Math.round(pc.score / pc.total * 100);
     var h = '<div class="card"><div class="card-h"><h2>① 제출 전 점검</h2><div class="filters">' + Object.keys(D.precheck).map(function (k) { var s = D.submissions.filter(function (x) { return x.id === k; })[0]; return '<button data-chk="' + k + '" class="' + (k === checkSel ? 'on' : '') + '">' + esc(s.title.replace(/\s*\(.*\)/, '')) + '</button>'; }).join('') + '</div></div><div class="card-b" style="display:flex;flex-direction:column;gap:14px">'
       + '<div class="drop">' + ic('doc', ' width="22" height="22" style="color:var(--accent)"') + '<div style="flex:1;min-width:0"><b class="mono">' + esc(pc.file) + '</b><div class="t-desc">' + esc(sub.title) + ' · 데모 파일</div></div><button class="btn sm" data-act="reupload">' + ic('upload') + '다른 파일</button></div>'
-      + '<div style="display:flex;gap:14px;align-items:center"><div class="score-ring" style="--p:' + pct + '"><span>' + pc.score + '/' + pc.total + '</span></div><div><b>' + (pc.score === pc.total ? '제출해도 좋아요' : '고칠 항목 ' + pc.items.filter(function (i) { return i.ok !== true; }).length + '개가 있어요') + '</b><div class="t-desc">점검 기준: ' + esc(sub.src ? srcLabel(sub.src) : '') + ' · 반려 이력 · 홀 규격</div></div></div><div>'
+      + '<div style="display:flex;gap:14px;align-items:center"><div class="score-ring" style="--p:' + pct + '"><span>' + pc.score + '/' + pc.total + '</span></div><div><b>' + (pc.score === pc.total ? '제출해도 좋아요' : precheckLine(checkSel) + '가 있어요') + '</b><div class="t-desc">점검 기준: ' + esc(sub.src ? srcLabel(sub.src) : '') + ' · 반려 이력 · 홀 규격</div></div></div><div>'
       + pc.items.map(function (i) { var cls = i.ok === true ? 'ok' : i.ok === 'warn' ? 'warn' : 'no'; return '<div class="check-item"><span class="ck ' + cls + '">' + (i.ok === true ? '✓' : i.ok === 'warn' ? '!' : '✕') + '</span><div style="flex:1;min-width:0"><div style="font-size:13.5px">' + esc(i.text) + '</div>' + (i.src ? '<div style="margin-top:4px">' + cite(i.src) + '</div>' : '') + '</div></div>'; }).join('')
       + '</div><div class="row">' + (EMB.on ? '' : '<button class="btn primary" data-q="' + (checkSel === 'sub-layout' ? '도면 반려 사유 고치려면?' : '전기 신청서에 뭐가 빠졌어?') + '">' + ic('spark') + 'AI에게 고치는 법 묻기</button>') + '<button class="btn" data-act="report">점검 결과 공유용 요약</button></div></div></div>';
     return h.replace(/<h2>① 제출 전 점검<\/h2>/, '<h2>제출 전 점검</h2>');
@@ -1666,6 +1685,7 @@
     else if (a === 'judgeopen') { judgeSt().open = true; save(); soft(); }
     else if (a === 'judgefold') { judgeSt().open = false; save(); soft(); }
     else if (a === 'todopop') openPop(t, todoPopHtml(), 'todo-pop');
+    else if (a === 'reqpop') openPop(t, reqPopHtml(), 'todo-pop');
     else if (a === 'relaylist') openModal(relayListHtml(), 'wide');
     else if (a === 'selnone') { opSel = {}; soft(); }
     else if (a === 'exnudge') { var cs2 = Object.keys(exSel).filter(function (k) { return exSel[k]; }); logPush('선택 독려 · ' + cs2.join(', ')); exSel = {}; save(); soft(); toast(cs2.length + '곳에 서류 제출 독려 알림을 보냈어요. (데모)'); }
