@@ -431,7 +431,13 @@
     renderFab(cur);
     document.title = R[cur].t + ' · EXPO DESK';
     window.scrollTo(0, 0);
-    if (EMBED) { try { window.parent.postMessage({ type: 'expo-lite-route', route: cur }, location.origin); } catch (e) {} }   /* [EMBED] */
+    if (EMBED) {   /* [EMBED] 바깥 화면에 지금 화면을 알린다. 이 모드에 없는 화면(대시보드·세부 일정표·AI 사전 점검…)으로 가는 링크를 누르면 바깥 화면이 그 화면을 연다 */
+      var want = (location.hash || '').replace('#', '').split(':')[0];
+      try {
+        window.parent.postMessage({ type: 'expo-lite-route', route: cur }, location.origin);
+        if (want && !EMBED_ON[want] && R[want]) { history.replaceState(null, '', location.pathname + location.search + '#' + cur); window.parent.postMessage({ type: 'expo-lite-go', route: want }, location.origin); }
+      } catch (e) {}
+    }
   }
 
   /* ---------- 화면: 홈 ---------- */

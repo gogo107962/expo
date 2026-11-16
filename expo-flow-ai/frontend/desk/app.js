@@ -263,6 +263,7 @@
   window.addEventListener('message', function (ev) {
     if (ev.origin !== location.origin || !EMB.frame || ev.source !== EMB.frame.contentWindow) return;
     var d = ev.data || {};
+    if (d.type === 'expo-lite-go') { if (S.role && routesFor()[d.route] && !EMB_ROUTES[d.route]) go(d.route); return; }   // 안쪽의 '바로 가기'(대시보드·세부 일정표…)는 바깥 화면이 연다
     if (d.type !== 'expo-lite-route') return;
     if (!EMB.ready) { EMB.ready = true; var q = EMB.queue; EMB.queue = []; q.forEach(embPost); }
     if (EMB_ROUTES[d.route] && d.route !== EMB.cur) { EMB.cur = d.route; if (S.role && route() !== d.route) location.hash = d.route; }   // 안쪽에서 화면을 옮기면(예: Library → AI 어시스턴트) 바깥 메뉴도 따라간다
