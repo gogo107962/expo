@@ -927,6 +927,13 @@ class Service:
             llm.note_rejected()
             res["mode"] = f"extractive (LLM 답변 폐기: {why})"
             return
+        # 문서에 없는 짐작("…일 가능성이 높아요", "…로 보여요")이 든 문장은 뺀다. 문서가 그렇게 적은 표현은 남긴다(llm.drop_guesses).
+        text, n_guess = llm.drop_guesses(text, "\n".join(t for _, _, t in ctx))
+        if n_guess:
+            res["debug"] = {**(res.get("debug") or {}), "llm_guess_sentences_dropped": n_guess}
+        if not re.search(r"\[\d{1,2}\]", text):      # 남은 글에 출처가 붙은 문장이 없다 → LLM 글을 쓰지 않는다
+            res["mode"] = "extractive (LLM: 덧붙일 내용 없음)" if head else "extractive (LLM 답변 폐기: 추측 문장을 빼면 남는 내용 없음)"
+            return
         if head:
             # 덧붙임에는 확정 답에 없는 날짜·시각·금액을 새로 쓰지 않는다: 그런 값이 든 문장은 뺀다(문서마다 다른 값을 하나만 옮겨 적는 일을 막는다). 절차·조건·주의사항은 남는다.
             try:

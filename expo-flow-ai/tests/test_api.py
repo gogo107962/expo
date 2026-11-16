@@ -439,6 +439,16 @@ def test_llm_compose_guards():
         llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다. [1]")
         st, r = call("POST", "/api/ask", q)
         assert r["mode"] == "llm" and r["answer"] == "공유기는 전시장 안에서 사용할 수 없어요. [1]", r["answer"]
+        # 추측 문장은 뺀다(2026-11-16): 문서에 없는 짐작이 든 문장만 빠지고 나머지는 남는다. 추측 문장뿐이면 LLM 글을 쓰지 않는다
+        llm.call = fake("공유기는 전시장 안에서 사용할 수 없어요. [1] 무선랜 카드를 쓰는 경우일 가능성이 높아요.\n\n• 유선 LAN을 신청해 사용하세요. [1]\n• 아마 현장에서도 신청할 수 있을 것 같아요. [1]")
+        st, r = call("POST", "/api/ask", q)
+        assert r["mode"] == "llm" and "가능성" not in r["answer"] and "것 같" not in r["answer"] and "유선 LAN을 신청해" in r["answer"] and r["answer"].startswith("공유기는 전시장 안에서"), r["answer"]
+        assert r["debug"]["llm_guess_sentences_dropped"] == 2, r["debug"]
+        llm.call = fake("공유기 사용은 금지된 것으로 보여요. [1]")
+        st, r = call("POST", "/api/ask", q)
+        assert not r["mode"].startswith("llm") and "보여요" not in r["answer"], (r["mode"], r["answer"][:120])
+        assert llm.drop_guesses("대형사고로 이어질 가능성이 높아요 [1].", "사고 시 대형사고로 이어질 가능성이 높습니다.") == ("대형사고로 이어질 가능성이 높아요 [1].", 0)      # 문서가 그렇게 적은 표현은 남긴다
+        assert llm.drop_guesses("마감은 2026. 8. 7.(금)이에요 [1]. 복도에서 보이는 전시품은 치워야 해요 [2].")[1] == 0
         # 키: 붙여 넣을 때 딸려 온 공백·따옴표는 떼고 쓴다. 모양 점검은 예·아니오만 내보낸다(키 값·길이 없음)
         llm.call = real_call
         os.environ["ANTHROPIC_API_KEY"] = '  "sk-ant-' + "x" * 90 + '"\n'

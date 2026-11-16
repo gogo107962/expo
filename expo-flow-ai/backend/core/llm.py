@@ -41,6 +41,7 @@ SYSTEM = """너는 전시회 참가기업의 준비 업무를 돕는 'EXPO FLOW 
 6. 업체·제품을 추천하거나 순위를 매기지 않는다. 사용자가 서류를 이미 냈는지, 승인됐는지는 알 수 없으므로 그런 말은 하지 않는다.
 7. 근거에 "(참고)", "추론", "보임"처럼 수집한 사람이 붙인 해설이 섞여 있으면 공식 내용으로 옮기지 않는다.
 8. 근거의 표가 깨져 있거나 칸 대응이 불분명하면 짐작으로 맞추지 말고, 확실히 읽히는 값만 쓴다.
+9. 사용자의 사정이나 문서의 뜻을 짐작해서 말하지 않는다. "~일 가능성이 높아요", "~일 것 같아요", "~(으)로 보여요", "아마" 같은 추측 표현은 쓰지 않는다. 사용자가 어느 경우에 해당하는지 근거만으로 알 수 없으면 경우를 나눠 각각 적고, 어느 경우인지는 사용자가 확인하게 한다.
 
 쓰는 방식
 - 해요체로 쓴다(~해요, ~예요, ~돼요, ~하세요). "~습니다/~입니다"로 끝내지 않는다. 2~5문장이 기본이다. 항목이 셋 이상이면 "• "로 시작하는 목록을 쓴다(각 항목 한 줄).
@@ -109,7 +110,7 @@ def status():
         blocked = time.time() < (_usage.get("auth_blocked_until") or 0)
         return {"on": enabled() and not blocked, "model": model() if enabled() else None, "calls_today": _usage["calls"], "daily_limit": daily_limit(),
                 "input_tokens_today": _usage["input_tokens"], "output_tokens_today": _usage["output_tokens"],
-                "rejected_today": _usage["rejected"], "errors_today": _usage["errors"], "last_error": _usage["last_error"],
+                "rejected_today": _usage["rejected"], "guess_sentences_dropped": _usage.get("guess_dropped", 0), "errors_today": _usage["errors"], "last_error": _usage["last_error"],
                 "key_rejected": blocked, "key_shape": key_shape()}
 
 
@@ -257,6 +258,36 @@ def check(answer, allowed_text, n_sources):
     if re.search(r"^#{1,6}\s|^\|.+\|$", answer, re.M):
         return False, "형식 위반(제목·표)"
     return True, ""
+
+
+# 추측 표현: 문서에 없는 짐작을 LLM이 답에 보태는 일을 막는다(2026-11-16 배포본 평가에서 "보세통관이나 재수출통관 중 하나일 가능성이 높아요" 확인,
+#   11/12 표본에서는 "의무라기보다 권장으로 보인다"). 시스템 지시(9번)로 먼저 막고, 그래도 나오면 그 문장만 뺀다.
+_GUESS_ALWAYS = re.compile(r"것\s?같(아요|습니다|네요)|(?:으로|로)\s?보(여요|입니다|여집니다|여져요)|아마(도)?\s|추정|짐작|듯(해요|합니다|싶)")
+_GUESS_UNLESS_IN_SOURCE = [re.compile(r"가능성이\s?(높|크|큰|커)"), re.compile(r"예상(돼|됩|되)")]      # 문서가 그렇게 적은 경우(예: '대형사고로 이어질 가능성이 높습니다')는 남긴다
+_SENT_SPLIT = re.compile(r"(?:(?<=[^\d\s][.!?])|(?<=\]))\s+(?=[^\[\s])")      # 문장 끝에서만 나눈다('2026. 8. 7.'의 점에서는 나누지 않고, 출처 표시는 앞 문장에 붙여 둔다)
+
+
+def drop_guesses(text, source_text=""):
+    """LLM 답에서 추측 표현이 든 문장을 뺀다 → (남은 글, 뺀 문장 수). 문단·목록 모양은 그대로 둔다. 뺀 뒤 남는 문장이 없는 줄은 없앤다."""
+    out, dropped = [], 0
+    for line in (text or "").split("\n"):
+        if not line.strip():
+            out.append(line)
+            continue
+        bullet = "• " if line.startswith("• ") else ""
+        keep = []
+        for sent in _SENT_SPLIT.split(line[len(bullet):].strip()):
+            guess = bool(_GUESS_ALWAYS.search(sent)) or any(p.search(sent) and not p.search(source_text or "") for p in _GUESS_UNLESS_IN_SOURCE)
+            if guess:
+                dropped += 1
+            elif sent:
+                keep.append(sent)
+        if keep:
+            out.append(bullet + " ".join(keep))
+    if dropped:
+        with _lock:
+            _usage["guess_dropped"] = _usage.get("guess_dropped", 0) + dropped
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip(), dropped
 
 
 def clean(answer):
