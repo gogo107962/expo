@@ -809,6 +809,8 @@ class Service:
                 spans.append(m.span())
                 if re.match(r"\s*[)\]]?\s*(?:\([^)]{1,4}\))?\s*(?:\d{1,2}:\d{2})?\s*[~∼-]\s*\d", head[m.end():m.end() + 16]):
                     continue                              # 기간의 시작일
+                if re.match(r"\s*\)?\s*대조", head[m.end():m.end() + 8]):
+                    continue                              # '(2026-11-10 대조)' — 마감이 아니라 문서를 대조한 날짜
                 try:
                     d = date(int(m.group(1) or year), int(m.group(2)), int(m.group(3)))
                 except ValueError:
