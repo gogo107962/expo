@@ -867,7 +867,7 @@
     function grid(title, items) { return '<section style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:15px">' + title + '</h2><div class="grid g-3">' + items + '</div></section>'; }
     if (og.length && (libFilter === 'all' || libFilter === 'orig')) h += grid('원문 파일 <span class="muted" style="font-weight:500;font-size:12.5px">공식 자료 원본 ' + og.length + '건 · 「원문 열기 ↗」를 누르면 새 탭에서 열려요</span>', og.map(function (d) {
       var u = EXPO_API.base + '/api/documents/' + encodeURIComponent(d.doc_id) + '/file', ext = (d.original_ext || '').toUpperCase() || '파일';
-      return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc(ext) + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.original_name && d.original_name !== d.title ? d.original_name : (d.category || '')) + '</p><span class="row"><span class="pill acc" data-orig="' + esc(u) + '" title="원문 파일을 새 탭에서 열기">원문 ' + esc(ext) + ' 열기 ↗</span><span class="pill">' + (/^(hwp|hwpx|xls|xlsx)$/i.test(d.original_ext || '') ? '요약 보기' : '목차·근거 보기') + '</span></span></button>';
+      return '<button class="doc" data-srvdoc="' + esc(d.doc_id) + '"><span class="kind">' + esc(ext) + ' · ' + esc(d.event_id === 'coex' ? '코엑스 공통' : ex().short) + (d.chunks ? ' · ' + d.chunks + '청크' : '') + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.original_name && d.original_name !== d.title ? d.original_name : (d.category || '')) + '</p><span class="row"><span class="pill acc" data-orig="' + esc(u) + '" title="원문 파일을 새 탭에서 열기">원문 ' + esc(ext) + ' 열기 ↗</span><span class="pill">' + (/^(hwp|hwpx|xls|xlsx)$/i.test(d.original_ext || '') ? '요약 보기' : /^docx?$/i.test(d.original_ext || '') ? '본문 보기' : '목차·근거 보기') + '</span></span></button>';
     }).join(''));
     if (!srvOn && (libFilter === 'all' || libFilter === 'guide')) h += grid('안내서·규정', D.guides.map(function (g) { return '<button class="doc" data-act="pdf"><span class="kind">' + g.kind + (g.pages ? ' · ' + g.pages + '쪽' : '') + '</span><b>' + esc(g.title) + '</b><p>' + esc(g.desc) + '</p><span class="row">' + (g.demo ? '<span class="pill demo">데모</span>' : '<span class="pill">원문 PDF 연동 예정</span>') + '</span></button>'; }).join(''));
     if (rw.length && (libFilter === 'all' || libFilter === 'raw')) h += grid('RAW 삽입 데이터 <span class="muted" style="font-weight:500;font-size:12.5px">개발자 모드 · 이 브라우저에만 저장</span>', rw.map(function (d) { return '<button class="doc" data-doc="' + esc(d.id) + '"><span class="kind">RAW · ' + esc(String(d.cat).split('.')[0]) + ' · 청크 ' + d.chunks + '</span><b>' + esc(d.title) + '</b><p>' + esc(d.type) + (d.operator ? ' · ' + esc(d.operator) : '') + '</p><span class="row">' + valPill(d.status) + (d.date ? '<span class="muted tnum" style="font-size:12px">' + esc(d.date) + '</span>' : '') + '</span></button>'; }).join(''));
@@ -1431,16 +1431,27 @@
       var vOk = vStatusOk(d.validation_status);
       /* 2026-11-16: 한글(HWP)·엑셀 서식은 본문 조각(본문/미리보기 텍스트)을 펼쳐 보이지 않는다 — 요약과 원문 내려받기만 둔다.
          빈 서식의 칸 이름만 나열돼 읽을 내용이 없고, 원문 파일을 받아 쓰는 문서이기 때문. 챗봇의 근거 보기는 그대로 조각을 연다. */
-      var oext = String(d.original_ext || (d.original_name || '').replace(/^.*\./, '')).toLowerCase(), fileOnly = !!d.original_url && /^(hwp|hwpx|xls|xlsx)$/.test(oext);
+      var srcU = ext ? String(d.source_url).split(/\s/)[0] : '', srcExt = ((srcU.match(/\.([a-z0-9]{3,4})(?:[?#].*)?$/i) || [])[1] || '').toLowerCase();
+      var oext = String(d.original_ext || (d.original_name || '').replace(/^.*\./, '') || srcExt || ((d.source_file || d.title || '').match(/\.([a-z0-9]{3,4})$/i) || [])[1] || '').toLowerCase();
+      var isSheet = /^(hwp|hwpx|xls|xlsx)$/.test(oext), isWord = /^(doc|docx)$/.test(oext);
+      /* 내려받을 주소: 저장소에 있는 원문 파일, 없으면 출처가 파일 주소(…/리스트.xlsx)일 때 그 주소 */
+      var dlUrl = d.original_url ? EXPO_API.base + d.original_url : (isSheet && srcExt === oext ? srcU : ''), fileOnly = isSheet && !!dlUrl;
+      /* 워드(DOCX): 읽을 내용이 있는 문서 → 조각 목록 대신 본문 전체를 바로 펼쳐 보여 준다(조각이 많지 않을 때) */
+      var bodyInline = isWord && !isFaq && r.n_chunks <= 12;
       if (fileOnly) summary = [d.doc_type || d.category, aud ? aud + ' 대상' : '', oext.toUpperCase() + ' 서식 파일', tp ? '주제 ' + tp : ''].filter(Boolean).join(' · ');
       var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(d.event_scope === 'coex' ? '코엑스 규정·안내' : ex().short + ' 공식 자료') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
         + '<section class="dv-sum"><div class="dv-h">' + (d.overview ? '요약' : '한 줄 요약') + (d.overview && d.overview.basis ? ' <span class="muted" style="font-weight:500;font-size:12px">· ' + esc(d.overview.basis) + '</span>' : '') + '</div>'
         + (d.overview ? '<p>' + esc(d.overview.text) + '</p><p class="muted" style="font-size:12.5px;margin-top:2px">' + esc(summary) + '</p>' : '<p>' + esc(summary) + '</p>')
         + '<span class="pill ' + (vOk ? 'ok' : 'warn') + '">' + esc(d.validation_status || '검증 상태 미확인') + '</span></section>';
       if (fileOnly) {
-        h += '<section><div class="dv-h">원문 파일</div><p class="muted" style="font-size:13px;margin-bottom:8px">서식 파일이라 화면에 본문을 풀어 쓰지 않아요. 원문 파일을 내려받아 작성하세요.</p><div class="row" style="gap:8px">'
-          + '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc(oext.toUpperCase()) + ' 내려받기 ↓</a>'
-          + (ext ? '<a class="btn sm ghost" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '') + '</div></section>';
+        h += '<section><div class="dv-h">원문 파일</div><p class="muted" style="font-size:13px;margin-bottom:8px">한글·엑셀 파일이라 화면에 본문을 풀어 쓰지 않아요. 원문 파일을 내려받아 확인하세요.</p><div class="row" style="gap:8px">'
+          + '<a class="btn primary sm" href="' + esc(dlUrl) + '" target="_blank" rel="noopener">원문 ' + esc(oext.toUpperCase()) + ' 내려받기 ↓</a>'
+          + (ext && srcU !== dlUrl ? '<a class="btn sm ghost" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '') + '</div></section>';
+      } else if (bodyInline) {
+        h += '<section><div class="dv-h">본문</div>' + r.chunks.map(function (c) {
+          var hd = (c.heading_path || '').replace(/^\[.*?\]\s*/, '');
+          return (hd && !/^절 ?\d+$/.test(hd) ? '<div class="dv-h" style="margin-top:14px;font-size:13.5px">' + esc(hd) + '</div>' : '') + '<div class="dv" data-inl="' + esc(c.chunk_id) + '"><p class="muted" style="font-size:12.5px">불러오는 중…</p></div>';
+        }).join('') + '</section>';
       } else if (isFaq) {
         h += '<section><div class="dv-h">질문 '  + r.n_chunks + '개 <span class="muted" style="font-weight:500">· 질문을 누르면 답이 펼쳐져요</span></div><div class="faq">' + r.chunks.map(function (c) {
           var body = clean(c.preview), q = (body.match(/^Q\.\s*(.+)$/m) || [])[1] || (c.heading_path || '').replace(/^\[.*?\]\s*/, ''), ans = body.replace(/^Q\..*$/m, '').replace(/^\s*A\.\s*/m, '').trim();
@@ -1459,6 +1470,10 @@
         + (!d.original_url && !ext ? '<span class="muted" style="font-size:12.5px">원문 링크 없음' + (d.source_file ? ' · 파일: ' + esc(d.source_file) : '') + '</span>' : '') + '</div></section>'
         + '<section><div class="dv-h">출처 정보</div><dl class="meta-grid">' + (d.source_owner ? '<dt>발행</dt><dd>' + esc(d.source_owner) + '</dd>' : '') + (d.source_version && d.source_version !== '미확인' ? '<dt>버전</dt><dd>' + esc(d.source_version) + '</dd>' : '') + (d.collected_at ? '<dt>수집일</dt><dd class="tnum">' + esc(d.collected_at) + '</dd>' : '') + '<dt>검증</dt><dd>' + esc(d.validation_status || '—') + '</dd>' + (d.note ? '<dt>메모</dt><dd>' + esc(d.note) + '</dd>' : '') + '</dl></section></div>';
       $('#drawer').innerHTML = h;
+      /* 워드 문서: 조각 본문을 차례로 불러와 그 자리에 채운다 */
+      $('#drawer').querySelectorAll('[data-inl]').forEach(function (el) {
+        EXPO_API.chunk(el.dataset.inl).then(function (cr) { el.innerHTML = fmtChunk(clean(cr.content || (cr.chunk || {}).content || ''), []); }).catch(function () { el.innerHTML = '<p class="muted" style="font-size:12.5px">이 부분을 불러오지 못했어요.</p>'; });
+      });
       /* FAQ: 펼칠 때 답 전체를 불러온다(목록에는 앞부분만 있음) */
       $('#drawer').querySelectorAll('details.faq-i').forEach(function (el) {
         el.addEventListener('toggle', function () {
