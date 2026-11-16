@@ -864,3 +864,16 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .todo-grp-h .grow{flex:1}
 .todo-grp>.todo{padding-left:14px;padding-right:14px}
 .todo-grp>.todo:last-child{border-bottom:0}
+
+/* [주최사 공지 배너] 2026-11-16 — 위쪽 화면 이름 옆 한 줄 공지(4초마다 넘어감) */
+.nt-bar{flex:0 1 auto;min-width:260px;max-width:600px;margin-left:8px;display:flex;align-items:center;gap:10px;height:36px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.nt-bar:hover{border-color:var(--accent)}
+.nt-tag{flex:none;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-size:12px;font-weight:700;white-space:nowrap}
+.nt-view{flex:1 1 auto;min-width:0;overflow:hidden;height:22px}
+.nt-line{display:flex;align-items:center;gap:8px;height:22px;min-width:0;animation:nt-up .35s ease}
+.nt-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.nt-d{flex:none;color:var(--text-3);font-size:12px}
+.nt-new{flex:none;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--accent-ink)}
+.nt-n{flex:none;color:var(--text-3);font-size:12px}
+@keyframes nt-up{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:1240px){.nt-bar{display:none}}
