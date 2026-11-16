@@ -203,6 +203,7 @@ class Service:
                 d["original_url"] = f"/api/documents/{doc_id}/file"
                 d["original_name"] = info["name"]
                 d["original_inline"] = info["file"].lower().endswith((".pdf", ".png", ".jpg", ".jpeg"))
+                d["original_ext"] = info["file"].rsplit(".", 1)[-1].lower()
             d["overview"] = self._doc_overview(d, chunks)
             return {"doc": d, "chunks": chunks, "n_chunks": len(chunks), "n_searchable": sum(1 for c in chunks if c["searchable"])}
         u = self.index.docs.get(doc_id)
