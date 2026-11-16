@@ -884,6 +884,14 @@ def test_misc():
         assert r.status == 200 and b"hallmap.js" in r.read()
     with urllib.request.urlopen(BASE + "/lite/", timeout=10) as r:  # 서버 연결판(Lite v2 기반)
         assert r.status == 200 and b"api.js" in r.read()
+    # 2026-11-16: /desk/ 의 AI 어시스턴트·Library는 서버 연결판(/lite/?embed=1) 화면을 끼워 넣는다
+    with urllib.request.urlopen(BASE + "/desk/app.js", timeout=10) as r:
+        js = r.read()
+        assert b"'../lite/?embed=1&role='" in js and b"/api/health" in js
+    with urllib.request.urlopen(BASE + "/lite/?embed=1&role=exhibitor&theme=light", timeout=10) as r:
+        assert r.status == 200 and b"api.js" in r.read()
+    with urllib.request.urlopen(BASE + "/lite/app.js", timeout=10) as r:
+        assert b"expo-lite-route" in r.read()
 
 
 if __name__ == "__main__":

@@ -8,7 +8,13 @@
   'use strict';
   var D = window.DEMO, CH = window.KB_CHUNKS || [], DOCS = window.KB_DOCS || [];
   var TODAY = new Date(D.today + 'T00:00:00');
-  var KEY = 'expo-desk-ax-lite-v1';
+  /* [EMBED] 2026-11-16: 첫 화면(/desk/, 전체 데모 v3) 안에 AI 어시스턴트·Library만 끼워 넣는 모드 — /lite/?embed=1&role=…&theme=…#assistant
+     배너·사이드바·상단바·우하단 버튼을 숨기고(app.css html.embed) 두 화면만 연다. 역할·테마·화면 전환은 바깥 화면(desk/app.js EMB)과 postMessage로 맞춘다.
+     대화 기록은 /lite/ 를 직접 열었을 때와 섞이지 않게 따로 저장한다. */
+  var EMBED = /[?&]embed=1(&|$)/.test(location.search) && window.parent !== window;
+  var EQ = {}; location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function (_, k, v) { try { EQ[k] = decodeURIComponent(v); } catch (e) {} });
+  var EMBED_ON = { assistant: 1, library: 1 };
+  var KEY = EMBED ? 'expo-desk-ax-lite-v1-embed' : 'expo-desk-ax-lite-v1';
 
   /* ---------- 저장 (브라우저 개인 저장, 실패해도 동작) ---------- */
   function fresh() {
@@ -136,6 +142,11 @@
   var S = fresh();
   try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
   S.srvCond = S.srvCond || {}; /* [SERVER] */
+  if (EMBED) { /* [EMBED] 역할·테마는 바깥 화면을 따른다(로그인 화면 없음) */
+    S.role = { exhibitor: 1, organizer: 1, operator: 1 }[EQ.role] ? EQ.role : (S.role || 'exhibitor');
+    if (EQ.theme) S.theme = EQ.theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.classList.add('embed');
+  }
   S.mode = 'approved';
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -279,7 +290,7 @@
     'op-log': ['처리 이력', '승인·반려·처리 기록', '플랫폼 외관'],
     'op-mail': ['협력업체 메일', '협력업체 일괄 메일 발송', '부가 기능']
   };
-  function liteOff(k) { return !LITE_ON[String(k || '').split(':')[0]]; }
+  function liteOff(k) { var k0 = String(k || '').split(':')[0]; return EMBED ? !EMBED_ON[k0] : !LITE_ON[k0]; }   /* [EMBED] 끼워 넣기 모드에서는 AI 어시스턴트·Library만 */
   function viewOff(k) {
     var r = routesFor()[k] || { t: k, icon: 'doc' }, inf = LITE_INFO[k] || [r.t, '', '부가 기능'];
     var home = S.role === 'organizer' ? 'org-home' : S.role === 'operator' ? 'op-home' : 'home';
@@ -300,7 +311,7 @@
   var PRE_OPEN = { apply: 1, assistant: 1, library: 1, halls: 1, company: 1 };
   var hallSel = null, libFilter = 'all', subFilter = 'all', schedFilter = 'all', boothTab = 'today', checkSel = 'sub-layout', homeFlow = 0, asstScope = { ev: true, coex: true, hall: true };
 
-  function homeKey() { return S.role === 'organizer' ? 'org-home' : S.role === 'operator' ? 'op-home' : 'home'; }
+  function homeKey() { if (EMBED) return 'assistant'; return S.role === 'organizer' ? 'org-home' : S.role === 'operator' ? 'op-home' : 'home'; }
   function route() { var r = route0(); return liteOff(r) ? homeKey() : r; }
   function route0() {
     var h = (location.hash || '').replace('#', ''), R = routesFor();
@@ -420,6 +431,7 @@
     renderFab(cur);
     document.title = R[cur].t + ' · EXPO DESK';
     window.scrollTo(0, 0);
+    if (EMBED) { try { window.parent.postMessage({ type: 'expo-lite-route', route: cur }, location.origin); } catch (e) {} }   /* [EMBED] */
   }
 
   /* ---------- 화면: 홈 ---------- */
@@ -1154,7 +1166,7 @@
   }
   function ask(q, opts) {
     q = (q || '').trim(); if (!q) return;
-    var ni = !NAV_FOLLOW[q] && navIntent(q);
+    var ni = !EMBED && !NAV_FOLLOW[q] && navIntent(q);   /* [EMBED] 끼워 넣기 모드에는 옮겨 갈 다른 화면이 없다 */
     if (ni) {
       var ch0 = activeChat();
       if (!ch0 || (opts && opts.fresh)) { ch0 = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName() }; S.chats.unshift(ch0); S.active = ch0.id; }
@@ -2224,6 +2236,14 @@
       render();
     }
   }
+  /* [EMBED] 바깥 화면(/desk/)이 보내는 테마·화면 전환·질문 */
+  if (EMBED) window.addEventListener('message', function (ev) {
+    if (ev.origin !== location.origin || ev.source !== window.parent) return;
+    var d = ev.data || {};
+    if (d.type === 'expo-desk-theme') { var th = d.theme === 'dark' ? 'dark' : 'light'; if (S.theme !== th) { S.theme = th; save(); applyTheme(); } }
+    else if (d.type === 'expo-desk-route') { if (EMBED_ON[d.route] && route() !== d.route) go(d.route); }
+    else if (d.type === 'expo-desk-ask') { var q = String(d.q || '').trim(); if (!q) return; S.active = null; if (route() !== 'assistant') go('assistant'); setTimeout(function () { ask(q, { fresh: true }); }, 60); }
+  });
   if (window.EXPO_API) EXPO_API.init().then(bootstrap, bootstrap); else render();
   RawStore.all().then(function (L) { rawRecs = L || []; if (rawRecs.length) { rawApply(rawRecs); render(); } else if (!S.role) render(); }, function () {});
 })();

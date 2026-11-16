@@ -686,3 +686,8 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 }
 @media (hover:none){.rowmenu{opacity:1}.trunc{white-space:normal}}
 @media (max-width:767px){.freeze table:not(.stack){min-width:760px}}
+
+/* [SERVER] 2026-11-16: AI 어시스턴트·Library 자리에 서버 연결판(/lite/?embed=1) 화면을 끼워 넣는 틀 */
+.embed-host{width:100%;min-height:360px;background:var(--bg)}
+.embed-host[hidden]{display:none}
+.embed-host iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}

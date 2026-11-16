@@ -52,3 +52,8 @@ python -m backend.devserver          # 또는 uvicorn backend.app:app
 ### 2026-11-10 · 세부 일정표 단계 카드
 - 체크리스트의 준비 단계 3개(참가신청 마감 / 부대시설·잔금 / 서류·점검)를 Library 출처 탭과 같은 카드 3장으로 바꿨어요. 카드에는 단계 기간과 남은 건수가 보여요.
 - 카드를 누르면 그 단계 체크리스트가 아래로 펼쳐지고, 「접기」나 같은 카드를 다시 누르면 카드만 남아요. 넓은 화면은 카드 줄 아래, 좁은 화면(640px 이하)은 누른 카드 바로 아래에 펼쳐져요.
+
+
+## 2026-11-16 · 끼워 넣기 모드(`?embed=1`)
+첫 화면 `/desk/`(전체 데모 v3)가 AI 어시스턴트·Library 자리에 이 화면을 끼워 넣어요: `/lite/?embed=1&role=exhibitor|organizer|operator&theme=light|dark#assistant` (또는 `#library`).
+이 모드에서는 배너·사이드바·상단바·우하단 버튼을 숨기고 두 화면만 열어요. 바깥 화면과는 postMessage로 테마·화면 전환·질문을 주고받아요(`app.js`의 `[EMBED]`). `/lite/`를 그냥 열면 예전과 똑같이 동작해요.
