@@ -301,6 +301,15 @@ class Service:
             if record:
                 res["log_id"] = self.store.log_ask(event_id, question, res, res["elapsed_ms"], session)
             return res
+        pa = self._partner_answer(question)
+        if pa:
+            # 협력업체(코엑스 전시장 등록업체) 명단을 찾는 말: 명단에서 그대로 보여 준다(LLM·문서 검색 없이, 추천하지 않는다)
+            res = {"status": "안내", "mode": "chat", "answer": pa, "evidence": [], "citations": [], "conflicts": [], "direct": None,
+                   "direct_kind": "chat", "chat_kind": "partners", "suggestions": [], "tier": None, "applied_conditions": applied, "related_items": [], "debug": {"reason": "협력업체 명단"}}
+            res["elapsed_ms"] = int((time.time() - t0) * 1000)
+            if record:
+                res["log_id"] = self.store.log_ask(event_id, question, res, res["elapsed_ms"], session)
+            return res
         if not _part:
             # 한 번에 두 가지를 묻는 말("출입증은 언제 받고 주차는 어디에 해요?")은 물음 단위로 나눠 따로 답하고 한 답으로 묶는다
             multi = self._ask_parts(question, event_id, ev, record, include_archive, session, conditions, today, prev, t0)
@@ -1204,6 +1213,38 @@ class Service:
             if key not in latest:
                 latest[key] = {"run_id": r["run_id"], "at": r["at"], **sm}
         return sorted(latest.values(), key=lambda x: (x["event"] or "", x["set"] or ""))
+
+    # 협력업체 명단을 찾는 말인지: '업체'를 알려 달라/어디냐/연락처 … 규정을 묻는 말("아무 업체나 해도 되나요?")은 문서 답으로 보낸다.
+    # 업체를 '추천'해 달라는 말은 여기서 받지 않는다 — 추천하지 않는다는 기존 안내(보류)가 그대로 나가야 한다.
+    _PARTNER_ASK = re.compile(r"(협력|등록|지정)\s*업체.{0,12}(알려|목록|리스트|명단|어디|연락처|전화|찾)|업체.{0,8}(알려|목록|리스트|명단|연락처|전화번호|찾아|어디)|(어느|어떤|무슨)\s*업체(가|들이)?\s*있")
+    _PARTNER_NOT = re.compile(r"추천|소개|아무\s*업체|해도\s*되|써도\s*되|가능한가|되나요|돼요\?|안\s*되|뭐예요|무엇|꼭")
+    _PARTNER_CATS = [("전시디자인 설치", r"부스\s*(시공|디자인|설치|제작)|전시\s*디자인|장치\s*(업체|공사)|시공\s*업체|디자인"), ("전기시설", r"전기"), ("목공조립판넬", r"목공|조립\s*판넬|판넬"),
+                     ("카펫/파이텍스", r"카펫|카페트|파이텍스"), ("급배수/압축공기", r"급배수|압축\s*공기|수도|배수"), ("구조해석", r"구조\s*(해석|계산)"), ("광고시설물", r"광고|현수막|배너"),
+                     ("경비", r"경비|보안|경호"), ("가구비품", r"가구|비품|집기|렌탈|대여"), ("운수통관", r"운송|운수|통관|물류|화물\s*운"), ("매표", r"매표"), ("리깅", r"리깅|트러스"),
+                     ("등록", r"등록\s*(시스템|대행|운영|데스크)|참관객\s*등록"), ("지게차", r"지게차"), ("철거", r"철거")]
+
+    def _partner_answer(self, question):
+        q = question or ""
+        if not self._PARTNER_ASK.search(q) or self._PARTNER_NOT.search(q):
+            return None
+        d = self.partners()
+        if not d.get("total"):
+            return None
+        src = f"「{d.get('title') or '코엑스 전시장 등록업체'}」 명단"
+        cats = [c for c, pat in self._PARTNER_CATS if re.search(pat, q)]
+        if not cats:
+            lines = [f"{src}에는 {len(d['categories'])}개 업종 {d['total']}개사가 있어요. 어떤 업종을 찾으세요?"]
+            lines += [f"• {c['category']} — {c['count']}곳" for c in d["categories"]]
+            lines.append("전체 명단과 전화·홈페이지는 Library의 ‘협력업체 리스트’에서 볼 수 있어요.")
+            return "\n".join(lines)
+        out = []
+        for cat in cats[:2]:
+            items = [x for x in d["items"] if x["category"] == cat]
+            show = items[:8]
+            out.append(f"{src}의 ‘{cat}’ 업종은 {len(items)}곳이에요." + (f" 명단에 적힌 순서대로 {len(show)}곳만 보여 드려요(추천 순서가 아니에요)." if len(items) > len(show) else ""))
+            out += [f"• {x['company']}" + (f" — ☎ {x['phone']}" if x.get("phone") else "") for x in show]
+        out.append("전체 명단과 홈페이지는 Library의 ‘협력업체 리스트’에서 업종을 골라 볼 수 있어요. 어느 업체가 맞는지는 제가 고르지 않아요 — 견적·일정은 업체에 직접 확인하세요.")
+        return "\n".join(out)
 
     def partners(self, q=None, category=None):
         """협력업체 리스트(2026년 코엑스 전시장 등록업체 — 사용자가 준 엑셀을 옮긴 data/sources/coex_partners_2026.json).
