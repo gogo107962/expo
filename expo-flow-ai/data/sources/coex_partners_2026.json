@@ -1,0 +1,5071 @@
+{
+ "title": "2026년 코엑스 전시장 등록업체 현황",
+ "source_file": "coex-registered-firms-2026.xlsx",
+ "source_sha256": "37db77ec5ab557b212ac242de454a7585277a6102d9fd62417d8348466c00827",
+ "note": "엑셀에 적힌 값 그대로. '해외마케팅 담당자' 칸(개인 이메일)은 싣지 않음.",
+ "total": 707,
+ "sheet_differences": [
+  {
+   "category": "전시디자인 설치",
+   "no": "1-10",
+   "company": "(주)에스디에이션",
+   "all_sheet": "(주)에스디그룹더씨닉디자인"
+  },
+  {
+   "category": "급배수/압축공기",
+   "no": "5-3",
+   "company": "케이디엔지니어링",
+   "all_sheet": "(주)케이디엔지니어링"
+  },
+  {
+   "category": "등록",
+   "no": "13-12",
+   "company": "주식회사 크리에이티브마이스",
+   "all_sheet": "(주)크리에이티브마이스"
+  }
+ ],
+ "categories": [
+  {
+   "category": "전시디자인 설치",
+   "sheet": "1. 전시디자인",
+   "items": [
+    {
+     "no": "1-1",
+     "company": "선우데코",
+     "company_en": "SUNWOODECO",
+     "phone": "02-743-6409",
+     "homepage": "www.sunwoodeco.com"
+    },
+    {
+     "no": "1-2",
+     "company": "주식회사 에어로예성",
+     "company_en": "aero",
+     "phone": "031-949-7837",
+     "homepage": ""
+    },
+    {
+     "no": "1-3",
+     "company": "디자인샘",
+     "company_en": "designsam",
+     "phone": "02-927-3012",
+     "homepage": "designsam.co.kr"
+    },
+    {
+     "no": "1-4",
+     "company": "크리에잇 어소시에이츠",
+     "company_en": "cree8 associates",
+     "phone": "02-333-6260",
+     "homepage": "www.cree8.co.kr"
+    },
+    {
+     "no": "1-5",
+     "company": "(주)전시공간",
+     "company_en": "JeonsiGongan Co.,Ltd.",
+     "phone": "02-2648-9330",
+     "homepage": "www.jeonsi.com"
+    },
+    {
+     "no": "1-6",
+     "company": "지에스디자인",
+     "company_en": "GSDESIGN",
+     "phone": "02-3143-5228",
+     "homepage": "www.gsdesign.co.kr"
+    },
+    {
+     "no": "1-7",
+     "company": "주식회사 공간바이브",
+     "company_en": "SpaceVibe inc.",
+     "phone": "02-3298-6790",
+     "homepage": "spacevibe.co.kr"
+    },
+    {
+     "no": "1-8",
+     "company": "프라넬이엔티",
+     "company_en": "flanelent",
+     "phone": "02-718-9934",
+     "homepage": "www.flanel.co.kr/default/"
+    },
+    {
+     "no": "1-9",
+     "company": "주식회사 에이디자인그룹",
+     "company_en": "a Design Group Co., Ltd",
+     "phone": "02-323-2090",
+     "homepage": ""
+    },
+    {
+     "no": "1-10",
+     "company": "(주)에스디에이션",
+     "company_en": "thescenicdesign.co.,ltd.",
+     "phone": "02-703-5195",
+     "homepage": "thescenicdesign.com",
+     "alt": "(주)에스디그룹더씨닉디자인"
+    },
+    {
+     "no": "1-11",
+     "company": "(주)애니비주얼",
+     "company_en": "NEVISUAL",
+     "phone": "02-337-7677",
+     "homepage": "www.nevisual.co.kr"
+    },
+    {
+     "no": "1-12",
+     "company": "주식회사 파란디앤에스",
+     "company_en": "Paran D&S Co., Ltd.",
+     "phone": "070-4848-1598",
+     "homepage": ""
+    },
+    {
+     "no": "1-13",
+     "company": "(주)씨에스텍플러스",
+     "company_en": "CSTECHPLUS",
+     "phone": "02-3143-4056",
+     "homepage": "www.cstec.co.kr"
+    },
+    {
+     "no": "1-14",
+     "company": "(주)디자인축",
+     "company_en": "designchuk",
+     "phone": "02-6925-1825",
+     "homepage": ""
+    },
+    {
+     "no": "1-15",
+     "company": "(주)지앤비케이",
+     "company_en": "GNBK.co",
+     "phone": "02-974-7199",
+     "homepage": ""
+    },
+    {
+     "no": "1-16",
+     "company": "(주)아트포인트",
+     "company_en": "ARTPOINT CO.,LTD.",
+     "phone": "02-792-7193",
+     "homepage": "artpoint.co.kr"
+    },
+    {
+     "no": "1-17",
+     "company": "(주)서울부스애드컴",
+     "company_en": "seoulboothadcom",
+     "phone": "070-5147-6206",
+     "homepage": "www.seouladcom.com"
+    },
+    {
+     "no": "1-18",
+     "company": "(주)다은비",
+     "company_en": "daunb",
+     "phone": "02-761-5898",
+     "homepage": "daunb.co.kr"
+    },
+    {
+     "no": "1-19",
+     "company": "(주)썬더볼트",
+     "company_en": "THUNDERBOLT.CO.,LTD",
+     "phone": "02-3667-4363",
+     "homepage": "www.designtb.co.kr"
+    },
+    {
+     "no": "1-20",
+     "company": "(주)빅파인트리",
+     "company_en": "BigPineTree Co., Ltd.",
+     "phone": "02-598-1348",
+     "homepage": ""
+    },
+    {
+     "no": "1-21",
+     "company": "(주)새로움아이",
+     "company_en": "SAEROUMI",
+     "phone": "02-2068-1014",
+     "homepage": "saeroumi.com"
+    },
+    {
+     "no": "1-22",
+     "company": "(주)그룹엠코",
+     "company_en": "GROUPMCO CO., LTD",
+     "phone": "031-915-3300",
+     "homepage": "groupmco.kr"
+    },
+    {
+     "no": "1-23",
+     "company": "(주)에픽디자인그룹",
+     "company_en": "EPIC DESIGN GROUP",
+     "phone": "02-6959-3950",
+     "homepage": "epicdesigngroup.co.kr"
+    },
+    {
+     "no": "1-24",
+     "company": "(주)에이치디건설",
+     "company_en": "(주)에이치디건설",
+     "phone": "053-255-4800",
+     "homepage": "www.에이치디건설.com"
+    },
+    {
+     "no": "1-25",
+     "company": "(주)티제이컴",
+     "company_en": "(주)티제이컴",
+     "phone": "02-501-1133",
+     "homepage": "www.tj-com.co.kr"
+    },
+    {
+     "no": "1-26",
+     "company": "주식회사 디자인앤아이",
+     "company_en": "design and i",
+     "phone": "010-9145-7319",
+     "homepage": ""
+    },
+    {
+     "no": "1-27",
+     "company": "주식회사 마움디자인",
+     "company_en": "MAUM DESIGN",
+     "phone": "02-3489-1109",
+     "homepage": "www.maumdesign.co.kr/"
+    },
+    {
+     "no": "1-28",
+     "company": "(주)이지텍인터내셔널",
+     "company_en": "EASYTECH INTERNATIONAL",
+     "phone": "070-4910-8706",
+     "homepage": "iztec.co.kr"
+    },
+    {
+     "no": "1-29",
+     "company": "(주)이즈피엠피",
+     "company_en": "Ez pmp Co., Ltd.",
+     "phone": "02-3475-2602",
+     "homepage": "www.ezpmp.co.kr"
+    },
+    {
+     "no": "1-30",
+     "company": "디자인하디",
+     "company_en": "DESIGNHARDY",
+     "phone": "02-534-3843",
+     "homepage": "hardynmaeum.com/"
+    },
+    {
+     "no": "1-31",
+     "company": "미르디앤씨",
+     "company_en": "mirdnc",
+     "phone": "02-534-7997",
+     "homepage": "www.mirdnc.co.kr"
+    },
+    {
+     "no": "1-32",
+     "company": "주식회사 위피엠",
+     "company_en": "WEPM",
+     "phone": "02-563-2009",
+     "homepage": ""
+    },
+    {
+     "no": "1-33",
+     "company": "(주)이야기가있는공간",
+     "company_en": "storyspace",
+     "phone": "02-3445-5532",
+     "homepage": ""
+    },
+    {
+     "no": "1-34",
+     "company": "(주)이음인터내셔널",
+     "company_en": "EUM INTERNATIONAL",
+     "phone": "02-549-1824",
+     "homepage": "www.eum-i.com"
+    },
+    {
+     "no": "1-35",
+     "company": "(주)디모즈",
+     "company_en": "D.MODS",
+     "phone": "02-6925-3880",
+     "homepage": ""
+    },
+    {
+     "no": "1-36",
+     "company": "피코코리아",
+     "company_en": "PICO KOREA Co., Ltd.",
+     "phone": "02-558-3240",
+     "homepage": ""
+    },
+    {
+     "no": "1-37",
+     "company": "(주)경동기획",
+     "company_en": "KYOUNGDONG PLANNING Co.,Ltd",
+     "phone": "02-2038-5905",
+     "homepage": "kdgroup.co.kr/"
+    },
+    {
+     "no": "1-38",
+     "company": "주식회사 바온이엔아이",
+     "company_en": "BAONENI",
+     "phone": "02-574-7742",
+     "homepage": ""
+    },
+    {
+     "no": "1-39",
+     "company": "에스엔티컴",
+     "company_en": "SNTcom",
+     "phone": "010-2299-0601",
+     "homepage": "www.sntcom.co.kr"
+    },
+    {
+     "no": "1-40",
+     "company": "주식회사 위스돔",
+     "company_en": "wisdom.,Ltd",
+     "phone": "02-2065-1174",
+     "homepage": "www.e-wisdom.co.kr"
+    },
+    {
+     "no": "1-41",
+     "company": "(주)원에스쓰리디",
+     "company_en": "1S3D., Ltd. Co",
+     "phone": "02-882-9114",
+     "homepage": "www.1s3d.com"
+    },
+    {
+     "no": "1-42",
+     "company": "주식회사 엠디플랜",
+     "company_en": "MD PLAN Co.,Ltd.",
+     "phone": "02-859-7608",
+     "homepage": "www.mdplan.co.kr"
+    },
+    {
+     "no": "1-43",
+     "company": "(주)젠코스코리아",
+     "company_en": "GENCOS KOREA",
+     "phone": "070-7865-2202",
+     "homepage": "www.gencos.co.kr"
+    },
+    {
+     "no": "1-44",
+     "company": "주식회사 탑스탠다드",
+     "company_en": "Top-standard Inc.",
+     "phone": "02-6217-1706",
+     "homepage": ""
+    },
+    {
+     "no": "1-45",
+     "company": "(주)피스코인터내셔널",
+     "company_en": "PISCO International Co.,Ltd",
+     "phone": "02-553-9822",
+     "homepage": ""
+    },
+    {
+     "no": "1-46",
+     "company": "(주)시공테크",
+     "company_en": "SIGONGtech Co.,Ltd.",
+     "phone": "02-3438-0155",
+     "homepage": ""
+    },
+    {
+     "no": "1-47",
+     "company": "(주)필그린내외건축",
+     "company_en": "PHILGREEN",
+     "phone": "02-569-3362",
+     "homepage": "www.philgreen21.com"
+    },
+    {
+     "no": "1-48",
+     "company": "(주)피아트코리아",
+     "company_en": "FIART KOREA",
+     "phone": "02-564-6364",
+     "homepage": "fiart.co.kr"
+    },
+    {
+     "no": "1-49",
+     "company": "(주)보인씨엔아이",
+     "company_en": "(주)보인씨엔아이",
+     "phone": "02-556-9395",
+     "homepage": "www.boin.kr"
+    },
+    {
+     "no": "1-50",
+     "company": "(주)중앙전람",
+     "company_en": "JoongAng Exhibition Co., Ltd.",
+     "phone": "02-3445-7775",
+     "homepage": "www.jafair.co.kr"
+    },
+    {
+     "no": "1-51",
+     "company": "에이팩스디자인(주)",
+     "company_en": "apex-design",
+     "phone": "031-932-8661",
+     "homepage": ""
+    },
+    {
+     "no": "1-52",
+     "company": "(주)원일디자인",
+     "company_en": "원일디자인",
+     "phone": "02-547-6415",
+     "homepage": ""
+    },
+    {
+     "no": "1-53",
+     "company": "에스와이피어소시에이츠(주)",
+     "company_en": "SYP ASSOCIATES CO., LTD.",
+     "phone": "02-6000-4960",
+     "homepage": ""
+    },
+    {
+     "no": "1-54",
+     "company": "(주)비즈마컴",
+     "company_en": "BizMarComm Ltd.",
+     "phone": "02-2175-3753",
+     "homepage": "www.bizmarcomm.com"
+    },
+    {
+     "no": "1-55",
+     "company": "(주)지드커뮤니케이션즈",
+     "company_en": "Gid Communications",
+     "phone": "02-3453-7141",
+     "homepage": "gidcommunications.com"
+    },
+    {
+     "no": "1-56",
+     "company": "(주)에이스마케팅",
+     "company_en": "ACE Marketing Inc.",
+     "phone": "02-541-2886",
+     "homepage": "www.acemarketing.co.kr"
+    },
+    {
+     "no": "1-57",
+     "company": "(주)이엑스플랜",
+     "company_en": "EXPLAN CO.,LTD",
+     "phone": "02-538-8001",
+     "homepage": "www.explan.kr"
+    },
+    {
+     "no": "1-58",
+     "company": "(주)더인엠",
+     "company_en": "THE ENEM Co., Ltd.",
+     "phone": "02-508-2974",
+     "homepage": ""
+    },
+    {
+     "no": "1-59",
+     "company": "제로디앤씨(주)",
+     "company_en": "ZERODNC",
+     "phone": "02-553-3311",
+     "homepage": "www.zerodnc.com"
+    },
+    {
+     "no": "1-60",
+     "company": "이아이피커뮤니케이션(주)",
+     "company_en": "EIP COMMUNICATION CO.,LTD",
+     "phone": "031-8028-3020",
+     "homepage": "eipcomm.com"
+    },
+    {
+     "no": "1-61",
+     "company": "주식회사 오투피앤디",
+     "company_en": "O2 planning & design",
+     "phone": "02-562-3236",
+     "homepage": ""
+    },
+    {
+     "no": "1-62",
+     "company": "(주)제이엘컴퍼니",
+     "company_en": "JLCOMPANY, LTD.",
+     "phone": "031-528-1190",
+     "homepage": ""
+    },
+    {
+     "no": "1-63",
+     "company": "유니모토",
+     "company_en": "UNIMOTTO",
+     "phone": "070-8796-9613",
+     "homepage": "www.unimotto.co.kr"
+    },
+    {
+     "no": "1-64",
+     "company": "(주)이앤더블유디자인",
+     "company_en": "E&W Design Co.,Ltd.",
+     "phone": "010-3382-4075",
+     "homepage": "www.enwdesign.co.kr"
+    },
+    {
+     "no": "1-65",
+     "company": "주식회사 위젠",
+     "company_en": "WIZEEN Co., Ltd.",
+     "phone": "02-561-3767",
+     "homepage": ""
+    },
+    {
+     "no": "1-66",
+     "company": "(주)어바웃디앤피",
+     "company_en": "ABOUTDNP CO.,LTD",
+     "phone": "02-553-3288",
+     "homepage": "aboutd.co.kr"
+    },
+    {
+     "no": "1-67",
+     "company": "더랩어소시에이츠",
+     "company_en": "The Lab Associates",
+     "phone": "02-3288-3519",
+     "homepage": "www.the-lab.kr"
+    },
+    {
+     "no": "1-68",
+     "company": "(주)제이비컴",
+     "company_en": "서비스",
+     "phone": "02-512-1214",
+     "homepage": ""
+    },
+    {
+     "no": "1-69",
+     "company": "주식회사 상상이상",
+     "company_en": "SANGSANGYISANG",
+     "phone": "02-413-6552",
+     "homepage": "상상이상.한국"
+    },
+    {
+     "no": "1-70",
+     "company": "주식회사 디자인코드",
+     "company_en": "주식회사 디자인코드",
+     "phone": "02-20382079",
+     "homepage": ""
+    },
+    {
+     "no": "1-71",
+     "company": "(주)레디원",
+     "company_en": "ReadyOne. Co. Ltd.",
+     "phone": "02-556-3694",
+     "homepage": "www.readyone.co.kr"
+    },
+    {
+     "no": "1-72",
+     "company": "위더스서울(주)",
+     "company_en": "WIDUS SEOUL CO.,LTD",
+     "phone": "02-6242-5008",
+     "homepage": "widus.kr"
+    },
+    {
+     "no": "1-73",
+     "company": "(주)디코어",
+     "company_en": "D-CORE.co.,LTD",
+     "phone": "031-8028-2341",
+     "homepage": ""
+    },
+    {
+     "no": "1-74",
+     "company": "(주)더스테이지",
+     "company_en": "Thestage",
+     "phone": "1522-9221",
+     "homepage": "thestage.co.kr"
+    },
+    {
+     "no": "1-75",
+     "company": "디자인시드",
+     "company_en": "DESIGN SEED",
+     "phone": "02-508-7730",
+     "homepage": "seedi.co.kr"
+    },
+    {
+     "no": "1-76",
+     "company": "그루밍디자인 주식회사",
+     "company_en": "GROOMING DESIGN",
+     "phone": "010-5449-8294",
+     "homepage": "https://groomingdesign.creatorlink.net/"
+    },
+    {
+     "no": "1-77",
+     "company": "가토디렉션",
+     "company_en": "GatoDirection",
+     "phone": "02-2269-4996",
+     "homepage": ""
+    },
+    {
+     "no": "1-78",
+     "company": "주식회 사네스트",
+     "company_en": "Nest Inc.",
+     "phone": "031-446-4617",
+     "homepage": ""
+    },
+    {
+     "no": "1-79",
+     "company": "(주)티지에이씨코리아",
+     "company_en": "TGACKOREA",
+     "phone": "02-3443-6245",
+     "homepage": ""
+    },
+    {
+     "no": "1-80",
+     "company": "주식회사 바인디자인",
+     "company_en": "Vinedesign",
+     "phone": "070-8064-0118",
+     "homepage": "www.vinedesign.co.kr"
+    },
+    {
+     "no": "1-81",
+     "company": "(주)디자인이지커뮤니케이션",
+     "company_en": "DESIGN EASY COMMUNICATION Inc.",
+     "phone": "031-575-4373",
+     "homepage": "dek1700.co.kr"
+    },
+    {
+     "no": "1-82",
+     "company": "지에코",
+     "company_en": "GECHO",
+     "phone": "031-769-3669",
+     "homepage": "gecho.co.kr"
+    },
+    {
+     "no": "1-83",
+     "company": "엘림",
+     "company_en": "ELIM",
+     "phone": "031-862-5240",
+     "homepage": "happyrental.net"
+    },
+    {
+     "no": "1-84",
+     "company": "애플전시",
+     "company_en": "Apple Exhibition Design",
+     "phone": "031-911-5277",
+     "homepage": "www.apple-design.co.kr/"
+    },
+    {
+     "no": "1-85",
+     "company": "주식회사 인터엑스포",
+     "company_en": "INTEREXPO INC.",
+     "phone": "02-717-6655",
+     "homepage": "www.interexpo.kr"
+    },
+    {
+     "no": "1-86",
+     "company": "(주)엘도라",
+     "company_en": "(주)엘도라",
+     "phone": "02-6204-0775",
+     "homepage": "eldora.co.kr"
+    },
+    {
+     "no": "1-87",
+     "company": "인토디자인(주)",
+     "company_en": "intodesign",
+     "phone": "031-942-0618",
+     "homepage": ""
+    },
+    {
+     "no": "1-88",
+     "company": "(주)디자인나무",
+     "company_en": "design namu",
+     "phone": "031-901-6604",
+     "homepage": ""
+    },
+    {
+     "no": "1-89",
+     "company": "아미(주)",
+     "company_en": "아미(주）",
+     "phone": "02-1644-9078",
+     "homepage": ""
+    },
+    {
+     "no": "1-90",
+     "company": "주식회사 에이원스페이스",
+     "company_en": "Fiart E.M",
+     "phone": "02-3422-4137",
+     "homepage": ""
+    },
+    {
+     "no": "1-91",
+     "company": "주식회사 디렉트",
+     "company_en": "Drect Co., Ltd",
+     "phone": "031-856-4114",
+     "homepage": ""
+    },
+    {
+     "no": "1-92",
+     "company": "주식회사 비엠에스",
+     "company_en": "B.M.S",
+     "phone": "02-2662-3523",
+     "homepage": "www.bmsplan.co.kr"
+    },
+    {
+     "no": "1-93",
+     "company": "주식회사 삼호산업",
+     "company_en": "SAMHO IND CO.,LTD",
+     "phone": "02-335-3505",
+     "homepage": "www.e-samho.com/"
+    },
+    {
+     "no": "1-94",
+     "company": "(주)희망",
+     "company_en": "HEEMANG.CO.,LTD",
+     "phone": "02-575-0433",
+     "homepage": "heemangho.cpm"
+    },
+    {
+     "no": "1-95",
+     "company": "(주)인투온",
+     "company_en": "INTOON CO",
+     "phone": "02-2285-2506",
+     "homepage": ""
+    },
+    {
+     "no": "1-96",
+     "company": "주식회사 에스엠피",
+     "company_en": "SMP",
+     "phone": "031-985-3524",
+     "homepage": "www.smp-korea.com"
+    },
+    {
+     "no": "1-97",
+     "company": "지오디자인",
+     "company_en": "ziodesign",
+     "phone": "031-526-7712",
+     "homepage": "www.ziodesign.co.kr"
+    },
+    {
+     "no": "1-98",
+     "company": "(주)테라코타공간사랑",
+     "company_en": "TERACOTTA",
+     "phone": "054-443-0417",
+     "homepage": ""
+    },
+    {
+     "no": "1-99",
+     "company": "(주)유진어소시에이츠",
+     "company_en": "Eugene Associates Co., Ltd.",
+     "phone": "02-3664-3786",
+     "homepage": "www.eugene-co.kr"
+    },
+    {
+     "no": "1-100",
+     "company": "주식회사 디머스",
+     "company_en": "Demers",
+     "phone": "010-4325-6859",
+     "homepage": ""
+    },
+    {
+     "no": "1-101",
+     "company": "주식회사 스페이스크래프트",
+     "company_en": "spacecraft",
+     "phone": "02-6956-6908",
+     "homepage": "s-craft.co.kr"
+    },
+    {
+     "no": "1-102",
+     "company": "주식회사 클래리",
+     "company_en": "'Cleary Co., Ltd",
+     "phone": "070-4760-8165",
+     "homepage": ""
+    },
+    {
+     "no": "1-103",
+     "company": "주식회사 비블루",
+     "company_en": "Beblue",
+     "phone": "02-598-0509",
+     "homepage": "beblue.co.kr"
+    },
+    {
+     "no": "1-104",
+     "company": "메쎄바우",
+     "company_en": "Messebau",
+     "phone": "031-913-8077",
+     "homepage": "www.mbau.co.kr"
+    },
+    {
+     "no": "1-105",
+     "company": "큐베스트",
+     "company_en": "Q-BEST",
+     "phone": "02-466-1883",
+     "homepage": "q-best.co.kr/"
+    },
+    {
+     "no": "1-106",
+     "company": "(주)남부디자인",
+     "company_en": "nambudesign",
+     "phone": "055-265-8508",
+     "homepage": ""
+    },
+    {
+     "no": "1-107",
+     "company": "페타마이스",
+     "company_en": "PETAMICE",
+     "phone": "010-5100-4987",
+     "homepage": "petamice.com"
+    },
+    {
+     "no": "1-108",
+     "company": "(주)디프록스",
+     "company_en": "DPROX CO.,Ltd.",
+     "phone": "02-6959-4555",
+     "homepage": "www.dprox.co.kr"
+    },
+    {
+     "no": "1-109",
+     "company": "(주)헥터커뮤니케이션",
+     "company_en": "Hector communications inc.",
+     "phone": "02-2264-8411",
+     "homepage": "www.hector.co.kr"
+    },
+    {
+     "no": "1-110",
+     "company": "(주)이노셉트개발",
+     "company_en": "INNOCEPT DEVELOPMENT CO.,LTD.",
+     "phone": "02-6952-3242",
+     "homepage": ""
+    },
+    {
+     "no": "1-111",
+     "company": "에이블이에스",
+     "company_en": "able exhibition solution",
+     "phone": "02-6267-7611",
+     "homepage": "www.able-es.com"
+    },
+    {
+     "no": "1-112",
+     "company": "(주)두호",
+     "company_en": "DOOHO",
+     "phone": "02-834-2010",
+     "homepage": "www.do-ho.co.kr"
+    },
+    {
+     "no": "1-113",
+     "company": "(주)앤츠컴",
+     "company_en": "ANTSCOM.CO.LTD",
+     "phone": "02-469-2009",
+     "homepage": ""
+    },
+    {
+     "no": "1-114",
+     "company": "넥스디자인플래닝(주)",
+     "company_en": "NEX DESIGN PLANNING",
+     "phone": "02-542-2001",
+     "homepage": ""
+    },
+    {
+     "no": "1-115",
+     "company": "(주)미래이오",
+     "company_en": "MiraeYIO CO.,LTD.",
+     "phone": "02-462-4780",
+     "homepage": "yio.co.kr"
+    },
+    {
+     "no": "1-116",
+     "company": "(주)비헤이메이드",
+     "company_en": "BHAYMADE",
+     "phone": "02-535-0912",
+     "homepage": ""
+    },
+    {
+     "no": "1-117",
+     "company": "(주)디자인아이넥스",
+     "company_en": "Design INEX",
+     "phone": "02-456-9542",
+     "homepage": "www.dinex.co.kr"
+    },
+    {
+     "no": "1-118",
+     "company": "주식회사 이엠와이",
+     "company_en": "EMY Co., Ltd.",
+     "phone": "02-450-9102",
+     "homepage": "emy.co.kr"
+    },
+    {
+     "no": "1-119",
+     "company": "에이치앤파트너스",
+     "company_en": "H&PARTNERS",
+     "phone": "02-942-3937",
+     "homepage": ""
+    },
+    {
+     "no": "1-120",
+     "company": "아이린디",
+     "company_en": "IRIND",
+     "phone": "070-7848-5253",
+     "homepage": ""
+    },
+    {
+     "no": "1-121",
+     "company": "디자인뷰",
+     "company_en": "Designview",
+     "phone": "02-511-1727",
+     "homepage": "thedesignview.com"
+    },
+    {
+     "no": "1-122",
+     "company": "(주)디자인코리아",
+     "company_en": "DESIGN KOREA Co., Ltd.",
+     "phone": "02-511-4921",
+     "homepage": "www.designkr.co.kr/index.php"
+    },
+    {
+     "no": "1-123",
+     "company": "주식회사 킹스맨",
+     "company_en": "KINGSMEN KOREA LTD",
+     "phone": "02-555-2660",
+     "homepage": ""
+    },
+    {
+     "no": "1-124",
+     "company": "(주)미트디자인",
+     "company_en": "MITDESIGN.,LTD",
+     "phone": "02-548-9878",
+     "homepage": "www.mitdesign.co.kr"
+    },
+    {
+     "no": "1-125",
+     "company": "(주)지엘어소시에이츠",
+     "company_en": "GL associates",
+     "phone": "02-518-7721",
+     "homepage": "www.gl-ex.com"
+    },
+    {
+     "no": "1-126",
+     "company": "(주)에스엠인테리어",
+     "company_en": "SMINTERIOR.LTD",
+     "phone": "031-765-1382",
+     "homepage": "sm-interior.co.kr"
+    },
+    {
+     "no": "1-127",
+     "company": "데코레",
+     "company_en": "DECOREE",
+     "phone": "02-515-0001",
+     "homepage": ""
+    },
+    {
+     "no": "1-128",
+     "company": "윌비커뮤니케이션즈(주)",
+     "company_en": "willbee communications co., ltd",
+     "phone": "02-511-2385",
+     "homepage": "www.willbee.co.kr"
+    },
+    {
+     "no": "1-129",
+     "company": "(주)작품오늘",
+     "company_en": "Artwokr,Now & Here CO. LTD",
+     "phone": "02-549-8530",
+     "homepage": ""
+    },
+    {
+     "no": "1-130",
+     "company": "(주)디아뜨인터랙티브",
+     "company_en": "D'art Interactive",
+     "phone": "02-517-8857",
+     "homepage": "dart.co.kr"
+    },
+    {
+     "no": "1-131",
+     "company": "주식회사 아이디움",
+     "company_en": "IDEUM.CO.,LTD",
+     "phone": "02-514-2404",
+     "homepage": "www.ideum.co.kr"
+    },
+    {
+     "no": "1-132",
+     "company": "(주)해울디자인",
+     "company_en": "haeuldesign",
+     "phone": "02-540-0063",
+     "homepage": ""
+    },
+    {
+     "no": "1-133",
+     "company": "주식회사 제이디큐브릭",
+     "company_en": "J'DEE CUBRIC",
+     "phone": "02-512-6962",
+     "homepage": "www.jdcubric.com"
+    },
+    {
+     "no": "1-134",
+     "company": "리쉬이야기",
+     "company_en": "RISHIYAGI",
+     "phone": "02-3448-1110",
+     "homepage": "www.rishiyagi.com"
+    },
+    {
+     "no": "1-135",
+     "company": "주식회사 시안디자인",
+     "company_en": "CYAN DESIGN",
+     "phone": "02-549-5505",
+     "homepage": "www.design-cyan.com"
+    },
+    {
+     "no": "1-136",
+     "company": "(주)알앤에이",
+     "company_en": "R&A Co.,ltd.",
+     "phone": "02-573-7522",
+     "homepage": ""
+    },
+    {
+     "no": "1-137",
+     "company": "(주)윈스백",
+     "company_en": "WINS-100 CO.,LTD.",
+     "phone": "031-763-2414",
+     "homepage": "www.wins100.co.kr/"
+    },
+    {
+     "no": "1-138",
+     "company": "(주)텐스퀘어",
+     "company_en": "TENSQAURE",
+     "phone": "02-711-7803",
+     "homepage": "www.tensquare.co.kr"
+    },
+    {
+     "no": "1-139",
+     "company": "주식회사 스토리다",
+     "company_en": "STORYDAA.CO.,LTD.",
+     "phone": "02-545-5821",
+     "homepage": "storydaa.com"
+    },
+    {
+     "no": "1-140",
+     "company": "(주)아트윈인터내셔날",
+     "company_en": "Artwin international",
+     "phone": "02-517-2080",
+     "homepage": "www.art-win.co.kr"
+    },
+    {
+     "no": "1-141",
+     "company": "라온공간",
+     "company_en": "raonspace",
+     "phone": "010-2701-0521",
+     "homepage": ""
+    },
+    {
+     "no": "1-142",
+     "company": "신광씨앤티",
+     "company_en": "shinkwang c&t",
+     "phone": "02-474-7573",
+     "homepage": ""
+    },
+    {
+     "no": "1-143",
+     "company": "(주)스마일커뮤니케이션",
+     "company_en": "SMILE COMMUNICATION CO LTD",
+     "phone": "070-7555-3461",
+     "homepage": "smilecomm.co.kr"
+    },
+    {
+     "no": "1-144",
+     "company": "큐도스",
+     "company_en": "KUDOS",
+     "phone": "02-420-8596",
+     "homepage": "www.kudosdesign.co.kr"
+    },
+    {
+     "no": "1-145",
+     "company": "제이넷컴",
+     "company_en": "JENC",
+     "phone": "02-577-6286",
+     "homepage": "www.jenc.co"
+    },
+    {
+     "no": "1-146",
+     "company": "(주)한국이엔아이인터내셔널",
+     "company_en": "KOREA E & I",
+     "phone": "02-563-8670",
+     "homepage": "messeworld.co.kr"
+    },
+    {
+     "no": "1-147",
+     "company": "나우환경디자인",
+     "company_en": "nowenvironment",
+     "phone": "02-575-1702",
+     "homepage": ""
+    },
+    {
+     "no": "1-148",
+     "company": "(주)세림티앤씨건설",
+     "company_en": "SERIM T&C",
+     "phone": "02-577-2746",
+     "homepage": ""
+    },
+    {
+     "no": "1-149",
+     "company": "(주)이페이스",
+     "company_en": "EPACE",
+     "phone": "02-529-2350",
+     "homepage": "www.epace.co.kr"
+    },
+    {
+     "no": "1-150",
+     "company": "(주)육공칠제노스키아시아",
+     "company_en": "SIX 0 SEVEN CZARNOWSKI ASIA",
+     "phone": "02-571-1607",
+     "homepage": "www.607hq.com"
+    },
+    {
+     "no": "1-151",
+     "company": "주식회사 레스컴",
+     "company_en": "RESCOM",
+     "phone": "02-2088-8762",
+     "homepage": ""
+    },
+    {
+     "no": "1-152",
+     "company": "(주)큐브라인커뮤니케이션",
+     "company_en": "CUBELINE",
+     "phone": "02-6959-2590",
+     "homepage": ""
+    },
+    {
+     "no": "1-153",
+     "company": "주식회사 스튜디오블룸",
+     "company_en": "StudioBloom CO ., Ltd",
+     "phone": "02-2631-7702",
+     "homepage": "www.13100m.net"
+    },
+    {
+     "no": "1-154",
+     "company": "가현기획",
+     "company_en": "Gahyun Communication",
+     "phone": "031-423-6684",
+     "homepage": "gahyun.kr"
+    },
+    {
+     "no": "1-155",
+     "company": "(주)엑스포뷰",
+     "company_en": "Expoview Co., Ltd.",
+     "phone": "02-3413-3730",
+     "homepage": "www.expoview.co.kr"
+    },
+    {
+     "no": "1-156",
+     "company": "글로벌컴스(주)",
+     "company_en": "GLOBALCOMMS",
+     "phone": "02-2008-1202",
+     "homepage": "www.globalcomms.co.kr"
+    },
+    {
+     "no": "1-157",
+     "company": "(주)마운틴디스플레이테크",
+     "company_en": "mountain display tech",
+     "phone": "02-422-1888",
+     "homepage": "www.m-d-t.co.kr"
+    },
+    {
+     "no": "1-158",
+     "company": "(주)트렌드디자인",
+     "company_en": "TREND DESIGN",
+     "phone": "02-421-1009",
+     "homepage": "tddesign.co.kr"
+    },
+    {
+     "no": "1-159",
+     "company": "디자인익사이팅",
+     "company_en": "designexciting",
+     "phone": "02-415-3855",
+     "homepage": ""
+    },
+    {
+     "no": "1-160",
+     "company": "(주)누리안이앤씨",
+     "company_en": "NURIANENC",
+     "phone": "02-420-3850",
+     "homepage": ""
+    },
+    {
+     "no": "1-161",
+     "company": "주식회사 태인아키테리어",
+     "company_en": "TEINARCHITERIOR",
+     "phone": "02-3012-1820",
+     "homepage": ""
+    },
+    {
+     "no": "1-162",
+     "company": "(주)헤드플러스",
+     "company_en": "headplus",
+     "phone": "080-443-6699",
+     "homepage": "www.headplus.co.kr"
+    },
+    {
+     "no": "1-163",
+     "company": "디자인니드플러스",
+     "company_en": "Design Need Plus Co., Ltd",
+     "phone": "02-413-0874",
+     "homepage": "needpd.com"
+    },
+    {
+     "no": "1-164",
+     "company": "포디엄디자인",
+     "company_en": "PODIUM DESIGN",
+     "phone": "02-417-9475",
+     "homepage": "pdds.co.kr"
+    },
+    {
+     "no": "1-165",
+     "company": "(주)디자인오비",
+     "company_en": "DesignOB",
+     "phone": "02-421-3513",
+     "homepage": "www.designob.co.kr"
+    },
+    {
+     "no": "1-166",
+     "company": "주식회사 브릭파트너스",
+     "company_en": "BRICK & Partners. co., Ltd",
+     "phone": "02-725-5123",
+     "homepage": "www.brickpartners.co.kr/"
+    },
+    {
+     "no": "1-167",
+     "company": "에스피인터랙티브 주식회사",
+     "company_en": "SP INTERACTIVE.Co.,Ltd.",
+     "phone": "02-2038-0897",
+     "homepage": ""
+    },
+    {
+     "no": "1-168",
+     "company": "유일건축",
+     "company_en": "uil",
+     "phone": "02-908-5304",
+     "homepage": ""
+    },
+    {
+     "no": "1-169",
+     "company": "썬시스템",
+     "company_en": "Sun System",
+     "phone": "02-557-7323",
+     "homepage": "www.sunss.co.kr"
+    },
+    {
+     "no": "1-170",
+     "company": "디자인마움",
+     "company_en": "DEZA in MAUM",
+     "phone": "010-5423-7899",
+     "homepage": ""
+    },
+    {
+     "no": "1-171",
+     "company": "(주)나라디자인",
+     "company_en": "NARADESIGN",
+     "phone": "02-557-0481",
+     "homepage": "www.naradesign.co.kr"
+    },
+    {
+     "no": "1-172",
+     "company": "엔쓰리디앤티",
+     "company_en": "Nthree D&T",
+     "phone": "02-575-9332",
+     "homepage": ""
+    },
+    {
+     "no": "1-173",
+     "company": "(주)디자인에이웍스",
+     "company_en": "DESIGN AWORKS",
+     "phone": "02-517-7200",
+     "homepage": ""
+    },
+    {
+     "no": "1-174",
+     "company": "지엠씨메쎄 주식회사",
+     "company_en": "GMC MESSE Co., Ltd.",
+     "phone": "02-556-9082",
+     "homepage": "gmcmesse.com"
+    },
+    {
+     "no": "1-175",
+     "company": "(주)와이드플래닝",
+     "company_en": "WIDEPLANNING.CO.LTD",
+     "phone": "02-3453-7563",
+     "homepage": "www.wideplanning.com"
+    },
+    {
+     "no": "1-176",
+     "company": "(주)블루맨그룹코리아",
+     "company_en": "BLUEMANGROUP KOREA",
+     "phone": "02-402-2076",
+     "homepage": "www.blueman.co.kr/"
+    },
+    {
+     "no": "1-177",
+     "company": "니즈스페이스디자인",
+     "company_en": "NIZ SPACE DESIGN",
+     "phone": "02-575-4337",
+     "homepage": "nizspace.com"
+    },
+    {
+     "no": "1-178",
+     "company": "인피니디어소시에이츠(주)",
+     "company_en": "infinid acssociates",
+     "phone": "02-3462-6517",
+     "homepage": "www.infinid.fo.kr"
+    },
+    {
+     "no": "1-179",
+     "company": "(주)포엠디자인",
+     "company_en": "4M Design Co., Ltd.",
+     "phone": "02-6241-7500",
+     "homepage": "4mdesign.co.kr"
+    },
+    {
+     "no": "1-180",
+     "company": "(주)제이디컴디자인",
+     "company_en": "Jeidycomdesign",
+     "phone": "02-474-3855",
+     "homepage": ""
+    },
+    {
+     "no": "1-181",
+     "company": "(주)디자인스틸러스코리아",
+     "company_en": "design steelere korea",
+     "phone": "02-577-5936",
+     "homepage": ""
+    },
+    {
+     "no": "1-182",
+     "company": "(주)인터블루커뮤니케이션",
+     "company_en": "INTERBLUE COMMUNICATION CO., LTD.",
+     "phone": "02-501-0836",
+     "homepage": "interblue.co.kr"
+    },
+    {
+     "no": "1-183",
+     "company": "(주)디자인플러스코리아",
+     "company_en": "Design Plus Korea Co.,Ltd",
+     "phone": "010-5382-7234",
+     "homepage": "www.designpluskorea.co.kr"
+    },
+    {
+     "no": "1-184",
+     "company": "(주)엑스디",
+     "company_en": "XD company",
+     "phone": "02-532-5080",
+     "homepage": "xdcompany.us"
+    },
+    {
+     "no": "1-185",
+     "company": "마노이앤아이 주식회사",
+     "company_en": "manoeni Co.,Ltd",
+     "phone": "033-242-6465",
+     "homepage": "www.manoeni.com"
+    },
+    {
+     "no": "1-186",
+     "company": "주식회사 이에스플래닝",
+     "company_en": "ES Planning Co., Ltd",
+     "phone": "02-2088-6549",
+     "homepage": ""
+    },
+    {
+     "no": "1-187",
+     "company": "(주)인터내셔날서비스비지니스",
+     "company_en": "(ISB)International Service Business",
+     "phone": "02-525-3711",
+     "homepage": "www.e-isb.com"
+    },
+    {
+     "no": "1-188",
+     "company": "(주)다원공간",
+     "company_en": "DAWONSPACE",
+     "phone": "02-577-9660",
+     "homepage": "전시디자인.kr"
+    },
+    {
+     "no": "1-189",
+     "company": "엠삼공",
+     "company_en": "M30",
+     "phone": "02-471-9064",
+     "homepage": "www.designm30.co.kr"
+    },
+    {
+     "no": "1-190",
+     "company": "(주)플라츠랩",
+     "company_en": "EDEAPLATZ",
+     "phone": "02-857-0203",
+     "homepage": "https://edeaplatz.com/"
+    },
+    {
+     "no": "1-191",
+     "company": "주식회사 에이트이엔씨",
+     "company_en": "Eightenc",
+     "phone": "070-8708-8887",
+     "homepage": ""
+    },
+    {
+     "no": "1-192",
+     "company": "주식회사 프랙탈이엔씨",
+     "company_en": "Fractal E&C Co.,Ltd.",
+     "phone": "070-4337-2369",
+     "homepage": ""
+    },
+    {
+     "no": "1-193",
+     "company": "에이플랜컴퍼니",
+     "company_en": "APLANCOMPANY",
+     "phone": "031-796-4708",
+     "homepage": "aplancompany.kr/"
+    },
+    {
+     "no": "1-194",
+     "company": "주식회사 프로디자인그룹",
+     "company_en": "PRODESIGNGROUP Co., Ltd.",
+     "phone": "02-6956-4725",
+     "homepage": "www.pro-design.co.kr"
+    },
+    {
+     "no": "1-195",
+     "company": "주식회사 어드민",
+     "company_en": "Co.,Ltd ADMIN",
+     "phone": "061-335-2516",
+     "homepage": ""
+    },
+    {
+     "no": "1-196",
+     "company": "주식회사 슈퍼플랜",
+     "company_en": "SUPERPLAN",
+     "phone": "02-6238-1001",
+     "homepage": "www.superplan.kr"
+    },
+    {
+     "no": "1-197",
+     "company": "(주)에스앤아이이앤디",
+     "company_en": "SNI E&D Co.,Ltd",
+     "phone": "02-579-7940",
+     "homepage": "www.snidesign.co.kr"
+    },
+    {
+     "no": "1-198",
+     "company": "(주)이원기획",
+     "company_en": "eone",
+     "phone": "031-5177-7500",
+     "homepage": ""
+    },
+    {
+     "no": "1-199",
+     "company": "(주)디자인도원",
+     "company_en": "Design Dowon Co., Ltd.",
+     "phone": "02-2205-4801",
+     "homepage": ""
+    },
+    {
+     "no": "1-200",
+     "company": "에이앤티디자인",
+     "company_en": "ANTDESIGN",
+     "phone": "02-6949-1141",
+     "homepage": "www.ant-design.co.kr"
+    },
+    {
+     "no": "1-201",
+     "company": "주식회사 씨쓰리랩",
+     "company_en": "C3LAB",
+     "phone": "031-949-4596",
+     "homepage": ""
+    },
+    {
+     "no": "1-202",
+     "company": "주식회사 디자인플로이",
+     "company_en": "DESIGN PLOY",
+     "phone": "070-5220-4675",
+     "homepage": ""
+    },
+    {
+     "no": "1-203",
+     "company": "주식회사 팁페어스",
+     "company_en": "TiPfairs Co., Ltd.",
+     "phone": "02-6485-4414",
+     "homepage": ""
+    },
+    {
+     "no": "1-204",
+     "company": "주식회사 어컴퍼니",
+     "company_en": "ACCOMPANYINC",
+     "phone": "02-3144-3836",
+     "homepage": ""
+    },
+    {
+     "no": "1-205",
+     "company": "파워건축디자인",
+     "company_en": "파워건축디자인",
+     "phone": "041-577-7038",
+     "homepage": ""
+    },
+    {
+     "no": "1-206",
+     "company": "(주)이앤애드",
+     "company_en": "enad",
+     "phone": "042-538-4002",
+     "homepage": "enad,kr"
+    },
+    {
+     "no": "1-207",
+     "company": "(주)열린기획",
+     "company_en": "OpenPlan",
+     "phone": "043-259-8100",
+     "homepage": ""
+    },
+    {
+     "no": "1-208",
+     "company": "(주)에스제이전시디자인",
+     "company_en": "sj exhibition design Co., Ltd",
+     "phone": "053-382-0606",
+     "homepage": ""
+    },
+    {
+     "no": "1-209",
+     "company": "주식회사 우인",
+     "company_en": "WOOIN Co., Ltd.",
+     "phone": "031-926-3112",
+     "homepage": ""
+    },
+    {
+     "no": "1-210",
+     "company": "애드벤트 디자인 컴퍼니",
+     "company_en": "Advent design company",
+     "phone": "031-515-3590",
+     "homepage": "adventdesign.co.kr"
+    },
+    {
+     "no": "1-211",
+     "company": "아트원디자인웍스",
+     "company_en": "artonedesignworks",
+     "phone": "02-2622-1385",
+     "homepage": ""
+    },
+    {
+     "no": "1-212",
+     "company": "(주)미래전시",
+     "company_en": "MIRAE Co., Ltd.",
+     "phone": "070-8794-6953",
+     "homepage": ""
+    },
+    {
+     "no": "1-213",
+     "company": "(주)하랑기획",
+     "company_en": "harangplan",
+     "phone": "051-782-0893",
+     "homepage": ""
+    },
+    {
+     "no": "1-214",
+     "company": "덱스",
+     "company_en": "dex",
+     "phone": "031-521-1715",
+     "homepage": "www.dexkorea.co.kr"
+    },
+    {
+     "no": "1-215",
+     "company": "주식회사 이너블",
+     "company_en": "INNABLE CO.,LTD",
+     "phone": "010-6788-5871",
+     "homepage": ""
+    },
+    {
+     "no": "1-216",
+     "company": "(주)공간환경디자인",
+     "company_en": "S.E.DESIGN CO.,LTD",
+     "phone": "032-812-0607",
+     "homepage": "www.art21.kr"
+    },
+    {
+     "no": "1-217",
+     "company": "주식회사 메쎄이상",
+     "company_en": "MESSE ESANG",
+     "phone": "02-6121-6330",
+     "homepage": "messeesang.com/"
+    },
+    {
+     "no": "1-218",
+     "company": "비앤에스아이엔티 주식회사",
+     "company_en": "bnsint",
+     "phone": "02-486-2192",
+     "homepage": ""
+    },
+    {
+     "no": "1-219",
+     "company": "비에스에이치초아",
+     "company_en": "BSHCHOA",
+     "phone": "070-4647-0507",
+     "homepage": ""
+    },
+    {
+     "no": "1-220",
+     "company": "뚝딱제작소",
+     "company_en": "Tuktak",
+     "phone": "02-6956-6615",
+     "homepage": "tuktak.kr"
+    },
+    {
+     "no": "1-221",
+     "company": "스페이스공감 주식회사",
+     "company_en": "SPACEGONGGAM Co., Ltd",
+     "phone": "02-572-5542",
+     "homepage": ""
+    },
+    {
+     "no": "1-222",
+     "company": "(주)디자인밸리",
+     "company_en": "Design Valley",
+     "phone": "063-214-9966",
+     "homepage": "www.designv.kr/"
+    },
+    {
+     "no": "1-223",
+     "company": "주식회사 이노비션",
+     "company_en": "innobition co.,ltd.",
+     "phone": "031-898-2855",
+     "homepage": "innobition.co.kr"
+    },
+    {
+     "no": "1-224",
+     "company": "(유)대현아이앤이",
+     "company_en": "DH-ine",
+     "phone": "063-841-4268",
+     "homepage": "dh-ine.com"
+    },
+    {
+     "no": "1-225",
+     "company": "주식회사 메쎄글로벌",
+     "company_en": "MSEEEGLOBAL CO.,Ltd.",
+     "phone": "053-383-9865",
+     "homepage": ""
+    },
+    {
+     "no": "1-226",
+     "company": "(주)지누커뮤니티",
+     "company_en": "Zinucommunity",
+     "phone": "062-419-0030",
+     "homepage": ""
+    },
+    {
+     "no": "1-227",
+     "company": "(주)더블유제이애드",
+     "company_en": "WJAD Co., Ltd.,",
+     "phone": "053-421-6530",
+     "homepage": ""
+    },
+    {
+     "no": "1-228",
+     "company": "주식회사 스페이스엑스",
+     "company_en": "Spacex,inc",
+     "phone": "070-5167-7177",
+     "homepage": "blog.naver.com/spacex2013"
+    },
+    {
+     "no": "1-229",
+     "company": "(주)지오메트리",
+     "company_en": "GEOMETRY",
+     "phone": "070-4693-6710",
+     "homepage": "www.geom.co.kr"
+    },
+    {
+     "no": "1-230",
+     "company": "(주)태리",
+     "company_en": "TERI",
+     "phone": "042-522-5607",
+     "homepage": ""
+    },
+    {
+     "no": "1-231",
+     "company": "주식회사 제이엔씨컴퍼니",
+     "company_en": "j&C company",
+     "phone": "042-584-3311",
+     "homepage": ""
+    },
+    {
+     "no": "1-232",
+     "company": "제이웰디자인랩",
+     "company_en": "Jaywell Design Lab",
+     "phone": "02-516-7490",
+     "homepage": "jaywell.co.kr"
+    },
+    {
+     "no": "1-233",
+     "company": "전시기획강호 주식회사",
+     "company_en": "GANGHO Co., Ltd.",
+     "phone": "02-525-8754",
+     "homepage": "exgangho.co.kr"
+    },
+    {
+     "no": "1-234",
+     "company": "주식회사 디자인그램",
+     "company_en": "Designgram Co., Ltd",
+     "phone": "070-4228-0305",
+     "homepage": ""
+    },
+    {
+     "no": "1-235",
+     "company": "(주)솔루션플러스코리아",
+     "company_en": "Solution Plus Korea",
+     "phone": "02-6959-5799",
+     "homepage": ""
+    },
+    {
+     "no": "1-236",
+     "company": "전지자(주)",
+     "company_en": "JEON JI JA Co.,Ltd.",
+     "phone": "031-966-7946",
+     "homepage": "exruler.com"
+    },
+    {
+     "no": "1-237",
+     "company": "주식회사 아키미스트",
+     "company_en": "alchemist Co., Ltd.",
+     "phone": "053-357-6777",
+     "homepage": "alchemist20.imweb.me"
+    },
+    {
+     "no": "1-238",
+     "company": "그루디자인",
+     "company_en": "Groodesign",
+     "phone": "02-749-3280",
+     "homepage": "www.groodesign.com"
+    },
+    {
+     "no": "1-239",
+     "company": "아이엔크리에이티브 주식회사",
+     "company_en": "increative",
+     "phone": "070-8983-8260",
+     "homepage": "www.i-n.co.kr"
+    },
+    {
+     "no": "1-240",
+     "company": "주식회사 탐스디자인",
+     "company_en": "TOMS DESIGN Co.,Ltd.",
+     "phone": "02-6265-6031",
+     "homepage": "http://toms-design.com/"
+    },
+    {
+     "no": "1-241",
+     "company": "(주)디자인벨류",
+     "company_en": "designvalue",
+     "phone": "02-867-9909",
+     "homepage": ""
+    },
+    {
+     "no": "1-242",
+     "company": "(주)엔와이어소시에이츠",
+     "company_en": "(주)엔와이어소시에이츠",
+     "phone": "02-2157-7792",
+     "homepage": ""
+    },
+    {
+     "no": "1-243",
+     "company": "올리브디자인",
+     "company_en": "OLIVEDESIGN",
+     "phone": "032-326-0804",
+     "homepage": "olive-design.co.kr"
+    },
+    {
+     "no": "1-244",
+     "company": "아키노스(주)",
+     "company_en": "ARCHINORTH",
+     "phone": "02-6415-8000",
+     "homepage": "www.archinorth.com"
+    },
+    {
+     "no": "1-245",
+     "company": "주식회사 전시기획틈",
+     "company_en": "Teum Exhibition Co.,Ltd.",
+     "phone": "031-905-0507",
+     "homepage": ""
+    },
+    {
+     "no": "1-246",
+     "company": "일품",
+     "company_en": "ilpoom",
+     "phone": "053-765-9931",
+     "homepage": "ilpoom.kr"
+    },
+    {
+     "no": "1-247",
+     "company": "(주)피스페이스",
+     "company_en": "PSPACE Co., Ltd.",
+     "phone": "053-755-2271",
+     "homepage": "https://www.pspace.kr/"
+    },
+    {
+     "no": "1-248",
+     "company": "(주)유즈원",
+     "company_en": "U'swon.co.,Ltd",
+     "phone": "053-741-2107",
+     "homepage": "www.uswon.co.kr"
+    },
+    {
+     "no": "1-249",
+     "company": "(주)나남커뮤니케이션즈",
+     "company_en": "Nanam Communications co., ltd",
+     "phone": "053-742-7371",
+     "homepage": "www.nanam21.co.kr"
+    },
+    {
+     "no": "1-250",
+     "company": "(주)예일커뮤니케이션즈",
+     "company_en": "yeilcommunications",
+     "phone": "053-743-2080",
+     "homepage": ""
+    },
+    {
+     "no": "1-251",
+     "company": "소나무",
+     "company_en": "SONAMU",
+     "phone": "053-383-9867",
+     "homepage": "www.sonamu9867.com"
+    },
+    {
+     "no": "1-252",
+     "company": "(주)봄커뮤니케이션즈",
+     "company_en": "BOM Communications Co., Ltd.",
+     "phone": "053-421-0045",
+     "homepage": "www.bomcoms.com"
+    },
+    {
+     "no": "1-253",
+     "company": "우리커뮤니케이션(주)",
+     "company_en": "Wooricommunications Co., Ltd.",
+     "phone": "053-384-6611",
+     "homepage": "www.wooriad.co.kr"
+    },
+    {
+     "no": "1-254",
+     "company": "주식회사 엑스코피아",
+     "company_en": "Excopia Co.,Ltd",
+     "phone": "053-381-2831",
+     "homepage": "www.excopia.co.kr"
+    },
+    {
+     "no": "1-255",
+     "company": "(주)아이엠월드",
+     "company_en": "IMWORLD. CO.LTD",
+     "phone": "053-383-1130",
+     "homepage": "imworld.co.kr"
+    },
+    {
+     "no": "1-256",
+     "company": "(주)엑스올디자인",
+     "company_en": "Exall Design Co.,Ltd.",
+     "phone": "053-601-5139",
+     "homepage": ""
+    },
+    {
+     "no": "1-257",
+     "company": "주식회사 나무아트서비스",
+     "company_en": "namoo art service",
+     "phone": "010-5841-1800",
+     "homepage": "ecoville.co.kr"
+    },
+    {
+     "no": "1-258",
+     "company": "한울빛리빙",
+     "company_en": "HAN WUL BIT RIBING",
+     "phone": "054-443-7000",
+     "homepage": ""
+    },
+    {
+     "no": "1-259",
+     "company": "주식회사 포시즌이앤아이",
+     "company_en": "FOURSEASON E&I",
+     "phone": "031-911-5829",
+     "homepage": ""
+    },
+    {
+     "no": "1-260",
+     "company": "이음어소시에이츠",
+     "company_en": "E.UM Co.,Ltd.",
+     "phone": "02-332-0809",
+     "homepage": "eum-ad.com"
+    },
+    {
+     "no": "1-261",
+     "company": "플랜에잇건축(PLAN8)",
+     "company_en": "플랜에잇건축(PLAN8)",
+     "phone": "010-6601-8250",
+     "homepage": ""
+    },
+    {
+     "no": "1-262",
+     "company": "(주)앤드앤",
+     "company_en": "AND N",
+     "phone": "02-546-1500",
+     "homepage": "and-n.co.kr"
+    },
+    {
+     "no": "1-263",
+     "company": "(주)에스제이플래닝",
+     "company_en": "Sjplanning.Co.,Ltd",
+     "phone": "031-569-5007",
+     "homepage": ""
+    },
+    {
+     "no": "1-264",
+     "company": "인트로디자인 주식회사",
+     "company_en": "INTRO D.Zain CO., Ltd.",
+     "phone": "010-6716-0032",
+     "homepage": ""
+    },
+    {
+     "no": "1-265",
+     "company": "(주)마이스리치",
+     "company_en": "MICELEECH",
+     "phone": "02-475-0511",
+     "homepage": ""
+    },
+    {
+     "no": "1-266",
+     "company": "(주)빅휘시커뮤니케이션즈",
+     "company_en": "BIGFISH COMMUNICATIONS CO.,LTD",
+     "phone": "02-533-2580",
+     "homepage": "bigfishcomm.com"
+    },
+    {
+     "no": "1-267",
+     "company": "(주)디자인파란",
+     "company_en": "Design Paran Co.,Ltd.",
+     "phone": "051-740-7981",
+     "homepage": "blog.naver.com/exparan"
+    },
+    {
+     "no": "1-268",
+     "company": "아이린디자인 주식회사",
+     "company_en": "IRINDESIGN CORP.,",
+     "phone": "070-5101-6167",
+     "homepage": ""
+    },
+    {
+     "no": "1-269",
+     "company": "주식회사 프렌디",
+     "company_en": "FRIENd",
+     "phone": "02-431-0108",
+     "homepage": ""
+    },
+    {
+     "no": "1-270",
+     "company": "주식회사 아티스타코리아",
+     "company_en": "ARTISTAR KOREA CO., LTD.",
+     "phone": "02-3454-1815",
+     "homepage": "artistarkorea.com/"
+    },
+    {
+     "no": "1-271",
+     "company": "제니스스페이스",
+     "company_en": "zenithspace",
+     "phone": "02-6952-6060",
+     "homepage": "www.zenithspace.co.kr"
+    },
+    {
+     "no": "1-272",
+     "company": "(주)자카란다디자인",
+     "company_en": "JACARANDA DESIGN Co., Ltd.",
+     "phone": "031-565-9993",
+     "homepage": "jacaranda.kr"
+    },
+    {
+     "no": "1-273",
+     "company": "주식회사 윈스커뮤니티",
+     "company_en": "주식회사 윈스커뮤니티",
+     "phone": "02-469-0073",
+     "homepage": "winscom.kr"
+    },
+    {
+     "no": "1-274",
+     "company": "에이치에스아이앤디(주)",
+     "company_en": "HSIND",
+     "phone": "031-962-2666",
+     "homepage": ""
+    },
+    {
+     "no": "1-275",
+     "company": "주식회사 콜링씨앤디",
+     "company_en": "주식회사 콜링씨앤디",
+     "phone": "051-851-3273",
+     "homepage": ""
+    },
+    {
+     "no": "1-276",
+     "company": "(주)케이플러스",
+     "company_en": "kplus",
+     "phone": "051-504-0211",
+     "homepage": ""
+    },
+    {
+     "no": "1-277",
+     "company": "(주)엠에스글로벌",
+     "company_en": "MS Global Co.,Ltd",
+     "phone": "02-785-5801",
+     "homepage": "msmice.com"
+    },
+    {
+     "no": "1-278",
+     "company": "디자인칼라",
+     "company_en": "Design COLOR",
+     "phone": "055-276-6400",
+     "homepage": ""
+    },
+    {
+     "no": "1-279",
+     "company": "디스페이스",
+     "company_en": "DSPACE",
+     "phone": "055-282-3733",
+     "homepage": ""
+    },
+    {
+     "no": "1-280",
+     "company": "랜드마크DFC(주)",
+     "company_en": "LANDMARKDFC Co.,Ltd.",
+     "phone": "02-424-1634",
+     "homepage": "www.landmark7.kr"
+    },
+    {
+     "no": "1-281",
+     "company": "주식회사 에프엠씨앤지",
+     "company_en": "FMC&G",
+     "phone": "055-723-3499",
+     "homepage": "fmcng.co.kr"
+    },
+    {
+     "no": "1-282",
+     "company": "우주씨앤디",
+     "company_en": "WOOJOO C&D",
+     "phone": "031-322-9188",
+     "homepage": ""
+    },
+    {
+     "no": "1-283",
+     "company": "부경전시디자인",
+     "company_en": "BUKYUNG EXHIBITION & INTERIIOR",
+     "phone": "051-740-8400",
+     "homepage": ""
+    },
+    {
+     "no": "1-284",
+     "company": "금성전시디자인",
+     "company_en": "Kumsung Exhibition Design",
+     "phone": "010-4725-6300",
+     "homepage": ""
+    },
+    {
+     "no": "1-285",
+     "company": "와이지케이디자인",
+     "company_en": "YZKdesign",
+     "phone": "051-621-0071",
+     "homepage": ""
+    },
+    {
+     "no": "1-286",
+     "company": "주식회사 비드",
+     "company_en": "BID",
+     "phone": "010-6551-1800",
+     "homepage": ""
+    },
+    {
+     "no": "1-287",
+     "company": "주식회사 맥디자인",
+     "company_en": "MACDESIGN Co.,Ltd",
+     "phone": "051-740-7567",
+     "homepage": ""
+    },
+    {
+     "no": "1-288",
+     "company": "웰디자인 주식회사",
+     "company_en": "Well Design Co., Ltd",
+     "phone": "031-904-2434",
+     "homepage": ""
+    },
+    {
+     "no": "1-289",
+     "company": "주식회사 센텀",
+     "company_en": "Centum Co., Ltd.",
+     "phone": "051-704-2396",
+     "homepage": "www.centumltd.co.kr"
+    },
+    {
+     "no": "1-290",
+     "company": "주식회사 예홀",
+     "company_en": "YEHOL",
+     "phone": "051-513-7774",
+     "homepage": ""
+    },
+    {
+     "no": "1-291",
+     "company": "주식회사 경수산업",
+     "company_en": "KYUNGSU INDUSTRY",
+     "phone": "031-635-6360",
+     "homepage": "kyungsu.co.kr"
+    },
+    {
+     "no": "1-292",
+     "company": "세운아트컴퍼니 주식회사",
+     "company_en": "Seun Art Company Co.,Ltd",
+     "phone": "02-324-5501",
+     "homepage": ""
+    },
+    {
+     "no": "1-293",
+     "company": "주식회사 시퀀스",
+     "company_en": "SEQUENCE",
+     "phone": "031-792-3458",
+     "homepage": ""
+    },
+    {
+     "no": "1-294",
+     "company": "(주)이끌림디자인",
+     "company_en": "EKLIM DESIGN",
+     "phone": "053-383-4223",
+     "homepage": "www.eklim.net/"
+    },
+    {
+     "no": "1-295",
+     "company": "보이닷",
+     "company_en": "VOIDOT",
+     "phone": "02-2138-0412",
+     "homepage": "www.voidot.net"
+    },
+    {
+     "no": "1-296",
+     "company": "주식회사 빌드만",
+     "company_en": "BUILDMAN Co.,Ltd.",
+     "phone": "02-6121-6484",
+     "homepage": "buildman.co.kr"
+    },
+    {
+     "no": "1-297",
+     "company": "(주)디자인이에스",
+     "company_en": "DESIGNES",
+     "phone": "070-8672-5853",
+     "homepage": "www.designes.co.kr"
+    },
+    {
+     "no": "1-298",
+     "company": "주식회사 엠에이치컴퍼니",
+     "company_en": "MH COMPANY LTD.",
+     "phone": "031-981-1523",
+     "homepage": ""
+    },
+    {
+     "no": "1-299",
+     "company": "난디자인",
+     "company_en": "NANDESIGN",
+     "phone": "02-400-0390",
+     "homepage": "www.nandesign.kr"
+    },
+    {
+     "no": "1-300",
+     "company": "매스모먼트",
+     "company_en": "MASSMOMENT",
+     "phone": "02-6013-0401",
+     "homepage": "massmoment.kr"
+    },
+    {
+     "no": "1-301",
+     "company": "주식회사디자인인사이드",
+     "company_en": "Designinside.co.,ltd.",
+     "phone": "02-422-5643",
+     "homepage": "www.designinside.co.kr"
+    },
+    {
+     "no": "1-302",
+     "company": "(주)어울림디자인",
+     "company_en": "eoUllim Design Group",
+     "phone": "051-710-1292",
+     "homepage": ""
+    },
+    {
+     "no": "1-303",
+     "company": "주식회사 이안컴퍼니",
+     "company_en": "IANNCOMPANY CO., LTD.",
+     "phone": "02-6013-3415",
+     "homepage": "www.ianncompany.co.kr"
+    },
+    {
+     "no": "1-304",
+     "company": "주식회사 필립엑스포",
+     "company_en": "PILLIP EXPO CO.,Ltd.",
+     "phone": "02-2634-0880",
+     "homepage": "www.pillipexpo.com"
+    },
+    {
+     "no": "1-305",
+     "company": "주식회사 엠투엠디자인그룹",
+     "company_en": "MtoM Design Group Co., Ltd",
+     "phone": "02-6959-1022",
+     "homepage": "www.mtomdesign.com/kor/"
+    },
+    {
+     "no": "1-306",
+     "company": "디자인혼",
+     "company_en": "designhone",
+     "phone": "051-987-0320",
+     "homepage": "https://designhone.com/"
+    },
+    {
+     "no": "1-307",
+     "company": "태야디자인 주식회사",
+     "company_en": "Taeya Design Co., Ltd",
+     "phone": "000-1588-8054",
+     "homepage": "teayadesign.kr"
+    },
+    {
+     "no": "1-308",
+     "company": "주식회사 포텍",
+     "company_en": "FORTECH CO.,LTD",
+     "phone": "031-592-3090",
+     "homepage": "www.techfor.co.kr"
+    },
+    {
+     "no": "1-309",
+     "company": "만만한녀석들",
+     "company_en": "MANMANHAN",
+     "phone": "070-4159-4692",
+     "homepage": "www.tabletimes.kr/"
+    },
+    {
+     "no": "1-310",
+     "company": "베이커플랜",
+     "company_en": "BakerPlan",
+     "phone": "02-2042-2327",
+     "homepage": "www.bakerplan.com"
+    },
+    {
+     "no": "1-311",
+     "company": "마블크루",
+     "company_en": "marvelcrew",
+     "phone": "070-4801-1420",
+     "homepage": ""
+    },
+    {
+     "no": "1-312",
+     "company": "(주)디페",
+     "company_en": "DEFE CO., LTD.",
+     "phone": "02-554-1210",
+     "homepage": "www.defe.co.kr"
+    },
+    {
+     "no": "1-313",
+     "company": "주식회사 매드디자인스튜디오",
+     "company_en": "MADD STUDIO",
+     "phone": "02-540-7746",
+     "homepage": "www.maddstudio.com"
+    },
+    {
+     "no": "1-314",
+     "company": "강빛디자인 주식회사",
+     "company_en": "Gangbit Design",
+     "phone": "02-6952-5124",
+     "homepage": ""
+    },
+    {
+     "no": "1-315",
+     "company": "주식회사 래빗",
+     "company_en": "RABBIT CO., LTD.",
+     "phone": "070-4172-7775",
+     "homepage": "www.rabbitspace.co.kr"
+    },
+    {
+     "no": "1-316",
+     "company": "주식회사 더모스트기획",
+     "company_en": "THE MOST PLAN",
+     "phone": "042-826-1947",
+     "homepage": "www.themostplan.com/"
+    },
+    {
+     "no": "1-317",
+     "company": "디코코리아 주식회사",
+     "company_en": "DKOR",
+     "phone": "02-866-5667",
+     "homepage": "www.dkor.co.kr"
+    },
+    {
+     "no": "1-318",
+     "company": "(주)이엑스올",
+     "company_en": "exall",
+     "phone": "02-6351-1094",
+     "homepage": "www.exall.co.kr"
+    },
+    {
+     "no": "1-319",
+     "company": "피앤디컴퍼니",
+     "company_en": "PND COMPANY",
+     "phone": "031-795-3483",
+     "homepage": ""
+    },
+    {
+     "no": "1-320",
+     "company": "(주)팩토리후",
+     "company_en": "FACTORY HOOO Co., Ltd.",
+     "phone": "02-3448-9988",
+     "homepage": "factoryhooo.com/"
+    },
+    {
+     "no": "1-321",
+     "company": "주식회사 디젤",
+     "company_en": "DIEZEL Inc",
+     "phone": "02-504-0021",
+     "homepage": "www.diezel.kr"
+    },
+    {
+     "no": "1-322",
+     "company": "(주)더짙은",
+     "company_en": "(주)더짙은",
+     "phone": "02-6449-0035",
+     "homepage": "www.thezitten.com"
+    },
+    {
+     "no": "1-323",
+     "company": "(주)디자인지오",
+     "company_en": "designgo",
+     "phone": "02-333-3611",
+     "homepage": ""
+    },
+    {
+     "no": "1-324",
+     "company": "주식회사 일삼비",
+     "company_en": "SPACE13B",
+     "phone": "02-3445-4585",
+     "homepage": "13b.co.kr"
+    },
+    {
+     "no": "1-325",
+     "company": "주식회사 디케이전시",
+     "company_en": "DK EXHIBITION",
+     "phone": "02-420-4088",
+     "homepage": ""
+    },
+    {
+     "no": "1-326",
+     "company": "디자인엑시움",
+     "company_en": "DESIGN EXHIUM",
+     "phone": "070-4260-0323",
+     "homepage": ""
+    },
+    {
+     "no": "1-327",
+     "company": "디자인태양",
+     "company_en": "Design Taeyang",
+     "phone": "02-543-8374",
+     "homepage": "www.designtaeyang.com"
+    },
+    {
+     "no": "1-328",
+     "company": "주식회사 에이치투아이엔씨",
+     "company_en": "HTWO INC CO.,Ltd",
+     "phone": "02-6497-1101",
+     "homepage": "www.htwoinc.com"
+    },
+    {
+     "no": "1-329",
+     "company": "주식회사 프럼어스",
+     "company_en": "FromUs Co.,Ltd.",
+     "phone": "02-6933-8277",
+     "homepage": "www.fromuskr.com"
+    },
+    {
+     "no": "1-330",
+     "company": "주식회사 다빈치디자인스페이스",
+     "company_en": "davincidesignspace",
+     "phone": "031-388-0828",
+     "homepage": "www.davincidesignspace.com"
+    },
+    {
+     "no": "1-331",
+     "company": "디자인하늘",
+     "company_en": "Design HANEUL",
+     "phone": "051-740-7623",
+     "homepage": "www.designhaneul.co.kr/"
+    },
+    {
+     "no": "1-332",
+     "company": "시공상회",
+     "company_en": "sigongsanghoe",
+     "phone": "010-2142-6557",
+     "homepage": ""
+    },
+    {
+     "no": "1-333",
+     "company": "주식회사엘투에스랩",
+     "company_en": "L2S lab Co., Ltd",
+     "phone": "02-576-9171",
+     "homepage": "www.l2sgroup.com"
+    },
+    {
+     "no": "1-334",
+     "company": "주식회사 판",
+     "company_en": "PAN corp.",
+     "phone": "032-654-6554",
+     "homepage": "www,pancorp.co.kr"
+    },
+    {
+     "no": "1-335",
+     "company": "(주)그리드디자인",
+     "company_en": "GRID DESIGN Co., Ltd.",
+     "phone": "02-6956-1496",
+     "homepage": "griddesign.co.kr"
+    },
+    {
+     "no": "1-336",
+     "company": "(주)아이젠전시문화",
+     "company_en": "IZEN EXHIBITION",
+     "phone": "070 8656 0480",
+     "homepage": "https://izen.itpage.kr/"
+    },
+    {
+     "no": "1-337",
+     "company": "(주)필립커뮤니케이션즈",
+     "company_en": "PILLIP COMMUNICATIONS Co., Ltd.",
+     "phone": "02-407-3233",
+     "homepage": "pillipcm.com"
+    },
+    {
+     "no": "1-338",
+     "company": "주식회사 그리다하우징",
+     "company_en": "주식회사 그리다하우징",
+     "phone": "070-8670-0177",
+     "homepage": ""
+    },
+    {
+     "no": "1-339",
+     "company": "주식회사 시나포유",
+     "company_en": "SINAFORYOU",
+     "phone": "031-791-5493",
+     "homepage": "sinaforyou.com"
+    },
+    {
+     "no": "1-340",
+     "company": "디자인폼",
+     "company_en": "DESIGN FORM",
+     "phone": "051-740-8900",
+     "homepage": "www.d-form.co.kr"
+    }
+   ]
+  },
+  {
+   "category": "전기시설",
+   "sheet": "2. 전기",
+   "items": [
+    {
+     "no": "2-1",
+     "company": "영도전기공사",
+     "company_en": "youngdoelec",
+     "phone": "02-2675-3511",
+     "homepage": ""
+    },
+    {
+     "no": "2-2",
+     "company": "(주)우림샤인",
+     "company_en": "Woorim Shine Co., ltd.",
+     "phone": "02-2631-8012",
+     "homepage": ""
+    },
+    {
+     "no": "2-3",
+     "company": "신세계전기",
+     "company_en": "shinsegye",
+     "phone": "031-969-5966",
+     "homepage": ""
+    },
+    {
+     "no": "2-4",
+     "company": "삼성전력공사",
+     "company_en": "Samsung Electric Power Construction",
+     "phone": "042-635-2706",
+     "homepage": "blog.naver.com/ttk9983"
+    },
+    {
+     "no": "2-5",
+     "company": "주식회사 원광전기",
+     "company_en": "WonKwang electric co.,Ltd.",
+     "phone": "031-795-3365",
+     "homepage": ""
+    },
+    {
+     "no": "2-6",
+     "company": "주식회사 해창건설",
+     "company_en": "Hae Chang Co., Ltd.",
+     "phone": "02-412-3347",
+     "homepage": ""
+    },
+    {
+     "no": "2-7",
+     "company": "(주)성서종합전기",
+     "company_en": "seong seo electric co.,ltd.",
+     "phone": "031-529-8574",
+     "homepage": ""
+    },
+    {
+     "no": "2-8",
+     "company": "(주)시공테크",
+     "company_en": "SIGONGtech Co.,Ltd.",
+     "phone": "02-3438-0155",
+     "homepage": ""
+    },
+    {
+     "no": "2-9",
+     "company": "이루자 주식회사",
+     "company_en": "Eluja Co.,Ltd",
+     "phone": "02-562-9010",
+     "homepage": ""
+    },
+    {
+     "no": "2-10",
+     "company": "(주)제이엘컴퍼니",
+     "company_en": "JLCOMPANY, LTD.",
+     "phone": "031-528-1190",
+     "homepage": ""
+    },
+    {
+     "no": "2-11",
+     "company": "에스엠에스전기(주)",
+     "company_en": "SMS electricity",
+     "phone": "02-552-3458",
+     "homepage": ""
+    },
+    {
+     "no": "2-12",
+     "company": "(주)정성종합전기",
+     "company_en": "JEONG SUNG Electricity Co., Ltd.",
+     "phone": "02-544-5627",
+     "homepage": ""
+    },
+    {
+     "no": "2-13",
+     "company": "(주)나노전력",
+     "company_en": "NANO Electric Power lnc",
+     "phone": "02-6000-2300",
+     "homepage": ""
+    },
+    {
+     "no": "2-14",
+     "company": "주식회사 이명전기",
+     "company_en": "E-myeong electricity Co.,LTd.,",
+     "phone": "070-4694-4403",
+     "homepage": ""
+    },
+    {
+     "no": "2-15",
+     "company": "(주)동진전력",
+     "company_en": "dongjn powerco.ltd",
+     "phone": "032-552-4437",
+     "homepage": ""
+    },
+    {
+     "no": "2-16",
+     "company": "(주)에이치원전기",
+     "company_en": "H ONE ELECTRIC.CO.,LTD",
+     "phone": "031-791-6539",
+     "homepage": ""
+    },
+    {
+     "no": "2-17",
+     "company": "대경이앤씨",
+     "company_en": "DaeKyung Engineering&Construction",
+     "phone": "070-4694-6688",
+     "homepage": ""
+    },
+    {
+     "no": "2-18",
+     "company": "주식회사 화성전력",
+     "company_en": "Hwa Sung Electric Power Co.,Ltd.,",
+     "phone": "031-886-8307",
+     "homepage": ""
+    },
+    {
+     "no": "2-19",
+     "company": "주식회사 등불",
+     "company_en": "DEUNGBUL CO LTD",
+     "phone": "02-441-0291",
+     "homepage": ""
+    },
+    {
+     "no": "2-20",
+     "company": "이명전기건설",
+     "company_en": "EMYOUNG",
+     "phone": "031-529-8748",
+     "homepage": ""
+    },
+    {
+     "no": "2-21",
+     "company": "주식회사 대성전기",
+     "company_en": "Daesung Electro co.,ltd",
+     "phone": "031-922-7657",
+     "homepage": ""
+    },
+    {
+     "no": "2-22",
+     "company": "경기전업 주식회사",
+     "company_en": "kgec",
+     "phone": "031-967-2590",
+     "homepage": ""
+    },
+    {
+     "no": "2-23",
+     "company": "광명전기",
+     "company_en": "GWANGMYUNG",
+     "phone": "031-797-9039",
+     "homepage": ""
+    },
+    {
+     "no": "2-24",
+     "company": "주식회사 다온이엔지",
+     "company_en": "DOAN ENG",
+     "phone": "031-764-1249",
+     "homepage": ""
+    },
+    {
+     "no": "2-25",
+     "company": "(주)창대전력",
+     "company_en": "CHANGDAE ELECTRIC.CO.,LTD",
+     "phone": "031-798-9301",
+     "homepage": ""
+    },
+    {
+     "no": "2-26",
+     "company": "대경전력(주)",
+     "company_en": "DAEKYEONG ELECTRIC POWER Co., Inc",
+     "phone": "031-913-3971",
+     "homepage": ""
+    },
+    {
+     "no": "2-27",
+     "company": "주식회사 온세이엔씨",
+     "company_en": "onseenc",
+     "phone": "031-429-1051",
+     "homepage": ""
+    },
+    {
+     "no": "2-28",
+     "company": "(주)신우전기",
+     "company_en": "SINWOO ELECTRICS Corp.",
+     "phone": "031-792-0120",
+     "homepage": ""
+    },
+    {
+     "no": "2-29",
+     "company": "(주)대성엔이씨",
+     "company_en": "Daesung NEC Co., Ltd.",
+     "phone": "031-511-9935",
+     "homepage": ""
+    },
+    {
+     "no": "2-30",
+     "company": "주식회사 케이에이치",
+     "company_en": "KH",
+     "phone": "010-2565-5647",
+     "homepage": ""
+    },
+    {
+     "no": "2-31",
+     "company": "주식회사 태광전력",
+     "company_en": "Tae Gwang Electric Power Co.,Ltd.,",
+     "phone": "070-4880-2432",
+     "homepage": ""
+    },
+    {
+     "no": "2-32",
+     "company": "에스이시스템",
+     "company_en": "에스이시스템",
+     "phone": "031-414-9031",
+     "homepage": "."
+    },
+    {
+     "no": "2-33",
+     "company": "주식회사 대양에이티",
+     "company_en": "Daeyang AT Co., Ltd",
+     "phone": "02-409-6301",
+     "homepage": ""
+    },
+    {
+     "no": "2-34",
+     "company": "브이앤아이파워텍(주)",
+     "company_en": "V&I POWER TECH.CO.LTD",
+     "phone": "02-6000-3553",
+     "homepage": ""
+    },
+    {
+     "no": "2-35",
+     "company": "(주)엑스포뷰",
+     "company_en": "Expoview Co., Ltd.",
+     "phone": "02-3413-3730",
+     "homepage": "www.expoview.co.kr"
+    },
+    {
+     "no": "2-36",
+     "company": "(주)대명이엔에스",
+     "company_en": "Dae Myoung ENS",
+     "phone": "031-883-0351",
+     "homepage": ""
+    },
+    {
+     "no": "2-37",
+     "company": "(주)삼전전기",
+     "company_en": "SAMJEON electric Co.,LTD.",
+     "phone": "031-750-9222",
+     "homepage": "samjeon7.co.kr"
+    },
+    {
+     "no": "2-38",
+     "company": "(주)유로테크",
+     "company_en": "(주)유로테크",
+     "phone": "02-1899-4032",
+     "homepage": "www.artreal.co.kr"
+    },
+    {
+     "no": "2-39",
+     "company": "더베스트코리아",
+     "company_en": "the best korea",
+     "phone": "070-4517-2504",
+     "homepage": "tbkor.modoo.at"
+    },
+    {
+     "no": "2-40",
+     "company": "바른전기 주식회사",
+     "company_en": "Bareun electricity",
+     "phone": "010-2565-5647",
+     "homepage": ""
+    },
+    {
+     "no": "2-41",
+     "company": "대형전력(주)",
+     "company_en": "DAEHYUNG.ELC",
+     "phone": "042-487-4431",
+     "homepage": ""
+    },
+    {
+     "no": "2-42",
+     "company": "플러스산전(주)",
+     "company_en": "PLUS Electric Co.,Ltd.",
+     "phone": "070-4978-9802",
+     "homepage": ""
+    },
+    {
+     "no": "2-43",
+     "company": "(주)미래전시",
+     "company_en": "MIRAE Co., Ltd.",
+     "phone": "070-8794-6953",
+     "homepage": ""
+    },
+    {
+     "no": "2-44",
+     "company": "디케이전기",
+     "company_en": "DK Electric",
+     "phone": "031-527-8183",
+     "homepage": ""
+    },
+    {
+     "no": "2-45",
+     "company": "(주)그랜드제이알전기",
+     "company_en": "Grand JR Electric",
+     "phone": "031-769-8025",
+     "homepage": ""
+    },
+    {
+     "no": "2-46",
+     "company": "주식회사 케이비전기",
+     "company_en": "KB electric",
+     "phone": "010-4409-4479",
+     "homepage": ""
+    },
+    {
+     "no": "2-47",
+     "company": "주식회사 디에이치테크",
+     "company_en": "DH Tech Co., Ltd.",
+     "phone": "070-4694-4400",
+     "homepage": ""
+    },
+    {
+     "no": "2-48",
+     "company": "주식회사 미래전설",
+     "company_en": "me rea",
+     "phone": "010-2350-4862",
+     "homepage": ""
+    },
+    {
+     "no": "2-49",
+     "company": "한불이엔지(주)",
+     "company_en": "HANVUL ENG CO.,LTD",
+     "phone": "053-382-9991",
+     "homepage": ""
+    },
+    {
+     "no": "2-50",
+     "company": "(주)오상전시전기전력",
+     "company_en": "osang Exhibition electricity power",
+     "phone": "051-747-4421",
+     "homepage": "www.오상전시전기전력.com"
+    },
+    {
+     "no": "2-51",
+     "company": "(주)풍을",
+     "company_en": "poongeul",
+     "phone": "053-963-2119",
+     "homepage": ""
+    },
+    {
+     "no": "2-52",
+     "company": "(주)뉴월드전력",
+     "company_en": "NEWWORLD ELECTRIC",
+     "phone": "032-545-3104",
+     "homepage": ""
+    },
+    {
+     "no": "2-53",
+     "company": "동화전기",
+     "company_en": "Donghwa Electric",
+     "phone": "010-3790-7696",
+     "homepage": ""
+    },
+    {
+     "no": "2-54",
+     "company": "이원전기",
+     "company_en": "EONE",
+     "phone": "051-740-7799",
+     "homepage": ""
+    },
+    {
+     "no": "2-55",
+     "company": "주식회사 센텀",
+     "company_en": "Centum Co., Ltd.",
+     "phone": "051-704-2396",
+     "homepage": "www.centumltd.co.kr"
+    },
+    {
+     "no": "2-56",
+     "company": "광원테크 주식회사",
+     "company_en": "KwangWon Tech Co., Ltd.",
+     "phone": "070-4880-2433",
+     "homepage": ""
+    },
+    {
+     "no": "2-57",
+     "company": "(주)이화이엔씨",
+     "company_en": "ewhaenc",
+     "phone": "031-559-5823",
+     "homepage": ""
+    },
+    {
+     "no": "2-58",
+     "company": "주식회사 영우",
+     "company_en": "YOUNGWOO",
+     "phone": "033-257-4104",
+     "homepage": ""
+    },
+    {
+     "no": "2-59",
+     "company": "에스에스케이전기",
+     "company_en": "SSK",
+     "phone": "010-9660-9693",
+     "homepage": ""
+    },
+    {
+     "no": "2-60",
+     "company": "주식회사 미강전력",
+     "company_en": "Mikang Electric Power co., Ltd.",
+     "phone": "031-886-5662",
+     "homepage": ""
+    }
+   ]
+  },
+  {
+   "category": "목공조립판넬",
+   "sheet": "3. 목공조립판넬",
+   "items": [
+    {
+     "no": "3-1",
+     "company": "주식회사 위스돔",
+     "company_en": "wisdom.,Ltd",
+     "phone": "02-2065-1174",
+     "homepage": "www.e-wisdom.co.kr"
+    },
+    {
+     "no": "3-2",
+     "company": "더준아트",
+     "company_en": "THE JUNART",
+     "phone": "010-8634-4344",
+     "homepage": ""
+    },
+    {
+     "no": "3-3",
+     "company": "(주)나라디자인",
+     "company_en": "NARADESIGN",
+     "phone": "02-557-0481",
+     "homepage": "www.naradesign.co.kr"
+    },
+    {
+     "no": "3-4",
+     "company": "(주)디자인스틸러스코리아",
+     "company_en": "design steelere korea",
+     "phone": "02-577-5936",
+     "homepage": ""
+    },
+    {
+     "no": "3-5",
+     "company": "주식회사 메쎄이상",
+     "company_en": "MESSE ESANG",
+     "phone": "02-6121-6251",
+     "homepage": "messeesang.com/"
+    },
+    {
+     "no": "3-6",
+     "company": "일품",
+     "company_en": "ilpoom",
+     "phone": "053-765-9931",
+     "homepage": "ilpoom.kr"
+    },
+    {
+     "no": "3-7",
+     "company": "(주)케이플러스",
+     "company_en": "kplus",
+     "phone": "051-504-0211",
+     "homepage": ""
+    },
+    {
+     "no": "3-8",
+     "company": "주식회사 빌드만",
+     "company_en": "BUILDMAN Co.,Ltd.",
+     "phone": "02-6121-6484",
+     "homepage": "buildman.co.kr"
+    }
+   ]
+  },
+  {
+   "category": "카펫/파이텍스",
+   "sheet": "4. 카펫, 파이텍스",
+   "items": [
+    {
+     "no": "4-1",
+     "company": "주식회사 인스라인",
+     "company_en": "INS LINE Inc.",
+     "phone": "031-923-7360",
+     "homepage": ""
+    },
+    {
+     "no": "4-2",
+     "company": "(주)디자인축",
+     "company_en": "designchuk",
+     "phone": "02-6925-1825",
+     "homepage": ""
+    },
+    {
+     "no": "4-3",
+     "company": "신우아이디",
+     "company_en": "SHINWOOI.D",
+     "phone": "02-792-4013",
+     "homepage": ""
+    },
+    {
+     "no": "4-4",
+     "company": "(주)한일컴퍼니",
+     "company_en": "Hanil Company CO.,Ltd",
+     "phone": "02-555-6225",
+     "homepage": ""
+    },
+    {
+     "no": "4-5",
+     "company": "유니온장식",
+     "company_en": "UNION DECORATION",
+     "phone": "02-465-1092",
+     "homepage": ""
+    },
+    {
+     "no": "4-6",
+     "company": "하나데코",
+     "company_en": "hanadeco",
+     "phone": "010-2366-6064",
+     "homepage": ""
+    },
+    {
+     "no": "4-7",
+     "company": "(주)경동기획",
+     "company_en": "KYOUNGDONG PLANNING Co.,Ltd",
+     "phone": "02-2038-5905",
+     "homepage": "kdgroup.co.kr/"
+    },
+    {
+     "no": "4-8",
+     "company": "원베스트인월드",
+     "company_en": "One Best In World",
+     "phone": "031-919-5500",
+     "homepage": ""
+    },
+    {
+     "no": "4-9",
+     "company": "이호데크",
+     "company_en": "EHO",
+     "phone": "010-8725-6492",
+     "homepage": ""
+    },
+    {
+     "no": "4-10",
+     "company": "(주)정우파이텍스",
+     "company_en": "JUNGWOO PYTEX",
+     "phone": "02-6000-3355",
+     "homepage": ""
+    },
+    {
+     "no": "4-11",
+     "company": "엠빅 주식회사",
+     "company_en": "MBIC Co., Ltd.",
+     "phone": "02-553-3552",
+     "homepage": "www.mbig1998.com"
+    },
+    {
+     "no": "4-12",
+     "company": "(주)제이엘컴퍼니",
+     "company_en": "JLCOMPANY, LTD.",
+     "phone": "031-528-1190",
+     "homepage": ""
+    },
+    {
+     "no": "4-13",
+     "company": "(주)태성티에스데코",
+     "company_en": "Tae Sung T.SDeco",
+     "phone": "02-545-4483/4476",
+     "homepage": ""
+    },
+    {
+     "no": "4-14",
+     "company": "태양 F.CO",
+     "company_en": "SUN F.CO",
+     "phone": "031-574-8338",
+     "homepage": ""
+    },
+    {
+     "no": "4-15",
+     "company": "씨앤씨",
+     "company_en": "CNC",
+     "phone": "010-5448-4885",
+     "homepage": ""
+    },
+    {
+     "no": "4-16",
+     "company": "제이엠 데코",
+     "company_en": "JM DECO",
+     "phone": "031-8041-9982",
+     "homepage": ""
+    },
+    {
+     "no": "4-17",
+     "company": "제이에스 데코",
+     "company_en": "JS DECO",
+     "phone": "010-2972-1115",
+     "homepage": ""
+    },
+    {
+     "no": "4-18",
+     "company": "만진데코",
+     "company_en": "man jin deco",
+     "phone": "031-793-4095",
+     "homepage": ""
+    },
+    {
+     "no": "4-19",
+     "company": "이퀄",
+     "company_en": "equal",
+     "phone": "070-4571-5263",
+     "homepage": ""
+    },
+    {
+     "no": "4-20",
+     "company": "몽스데코",
+     "company_en": "Mong's Deco",
+     "phone": "02-621203588",
+     "homepage": ""
+    },
+    {
+     "no": "4-21",
+     "company": "주식회사 스튜디오블룸",
+     "company_en": "StudioBloom CO ., Ltd",
+     "phone": "02-2631-7702",
+     "homepage": "www.13100m.net"
+    },
+    {
+     "no": "4-22",
+     "company": "(주)마운틴디스플레이테크",
+     "company_en": "mountain display tech",
+     "phone": "02-422-1888",
+     "homepage": "www.m-d-t.co.kr"
+    },
+    {
+     "no": "4-23",
+     "company": "경동데코",
+     "company_en": "kyungdong deco",
+     "phone": "02-538-9370",
+     "homepage": ""
+    },
+    {
+     "no": "4-24",
+     "company": "고수",
+     "company_en": "Ko Su",
+     "phone": "042-535-2621",
+     "homepage": ""
+    },
+    {
+     "no": "4-25",
+     "company": "(주)이앤애드",
+     "company_en": "enad",
+     "phone": "042-538-4002",
+     "homepage": "enad,kr"
+    },
+    {
+     "no": "4-26",
+     "company": "태현데코",
+     "company_en": "taehyundeco",
+     "phone": "031-496-0939",
+     "homepage": ""
+    },
+    {
+     "no": "4-27",
+     "company": "제이데코",
+     "company_en": "j-deco",
+     "phone": "031-791-0685",
+     "homepage": ""
+    },
+    {
+     "no": "4-28",
+     "company": "한일데코",
+     "company_en": "hanil deco",
+     "phone": "051-740-7751~2",
+     "homepage": ""
+    },
+    {
+     "no": "4-29",
+     "company": "믿음시스템",
+     "company_en": "TrustSystem",
+     "phone": "010-8344-3461",
+     "homepage": ""
+    },
+    {
+     "no": "4-30",
+     "company": "아이데코",
+     "company_en": "I-DECO",
+     "phone": "010-8754-9049",
+     "homepage": ""
+    },
+    {
+     "no": "4-31",
+     "company": "주식회사 엠에이치컴퍼니",
+     "company_en": "MH COMPANY LTD.",
+     "phone": "031-981-1523",
+     "homepage": ""
+    },
+    {
+     "no": "4-32",
+     "company": "화니코",
+     "company_en": "whanico",
+     "phone": "031-571-5310",
+     "homepage": ""
+    },
+    {
+     "no": "4-33",
+     "company": "주식회사 이엠디케이",
+     "company_en": "EMDK",
+     "phone": "010-9026-3281",
+     "homepage": ""
+    }
+   ]
+  },
+  {
+   "category": "급배수/압축공기",
+   "sheet": "5. 급배수, 압축공기",
+   "items": [
+    {
+     "no": "5-1",
+     "company": "고려가스산업(주)",
+     "company_en": "Korea Gas Industry Co., Ltd.",
+     "phone": "024385166",
+     "homepage": ""
+    },
+    {
+     "no": "5-3",
+     "company": "케이디엔지니어링",
+     "company_en": "KD engineering",
+     "phone": "031-595-3501",
+     "homepage": "",
+     "alt": "(주)케이디엔지니어링"
+    }
+   ]
+  },
+  {
+   "category": "구조해석",
+   "sheet": "6. 구조해석",
+   "items": [
+    {
+     "no": "6-1",
+     "company": "(주)다원구조안전기술사사무소",
+     "company_en": "DAWON STRUCTURAL ENGINEERING Co., Ltd.",
+     "phone": "070-5227-5956",
+     "homepage": ""
+    },
+    {
+     "no": "6-2",
+     "company": "(재)한국건설안전기술원",
+     "company_en": "kicst",
+     "phone": "02-571-1851",
+     "homepage": "www.kicst.or.kr"
+    },
+    {
+     "no": "6-3",
+     "company": "(주)티에스안전진단",
+     "company_en": "ts eng",
+     "phone": "070-4149-5990",
+     "homepage": ""
+    },
+    {
+     "no": "6-4",
+     "company": "(주)가람구조엔지니어링",
+     "company_en": "GARAM Structural Engineering",
+     "phone": "031-360-0941",
+     "homepage": ""
+    }
+   ]
+  },
+  {
+   "category": "광고시설물",
+   "sheet": "7. 광고시설물",
+   "items": [
+    {
+     "no": "7-1",
+     "company": "(주)엔유컴퍼니",
+     "company_en": "NU COMPANY",
+     "phone": "070-8823-1918",
+     "homepage": ""
+    },
+    {
+     "no": "7-2",
+     "company": "(주)영창광고",
+     "company_en": "YOUNGCHANG",
+     "phone": "02-373-7681",
+     "homepage": ""
+    },
+    {
+     "no": "7-3",
+     "company": "(주)새로움아이",
+     "company_en": "SAEROUMI",
+     "phone": "02-2068-1014",
+     "homepage": "saeroumi.com"
+    },
+    {
+     "no": "7-4",
+     "company": "주식회사 미리디",
+     "company_en": "MIRI D.I.H Co., Ltd.",
+     "phone": "02-6925-3691",
+     "homepage": "https://www.miridih.com/ko/home"
+    },
+    {
+     "no": "7-5",
+     "company": "(주)이지텍인터내셔널",
+     "company_en": "EASYTECH INTERNATIONAL",
+     "phone": "070-4910-8706",
+     "homepage": "iztec.co.kr"
+    },
+    {
+     "no": "7-6",
+     "company": "주식회사 바인디자인",
+     "company_en": "Vinedesign",
+     "phone": "070-8064-0118",
+     "homepage": "www.vinedesign.co.kr"
+    },
+    {
+     "no": "7-7",
+     "company": "지에코",
+     "company_en": "GECHO",
+     "phone": "031-769-3669",
+     "homepage": "gecho.co.kr"
+    },
+    {
+     "no": "7-8",
+     "company": "아트싸인",
+     "company_en": "ARTSIGN",
+     "phone": "070-8671-0969",
+     "homepage": ""
+    },
+    {
+     "no": "7-9",
+     "company": "(주)킨비즈커뮤니케이션",
+     "company_en": "KINBIZ COMMUNICATION",
+     "phone": "031-995-7236",
+     "homepage": ""
+    },
+    {
+     "no": "7-10",
+     "company": "(주)해피바이러스",
+     "company_en": "Happyvirus co.Ltd",
+     "phone": "031-995-8830",
+     "homepage": ""
+    },
+    {
+     "no": "7-11",
+     "company": "제이원애드(주)",
+     "company_en": "jonead",
+     "phone": "031-971-2673",
+     "homepage": "blog.naver.com/jjunyda79"
+    },
+    {
+     "no": "7-12",
+     "company": "주식회사 에플란컨설팅",
+     "company_en": "EPLAN CONSULTING",
+     "phone": "070-7708-8398",
+     "homepage": "WWW.에플란.COM"
+    },
+    {
+     "no": "7-13",
+     "company": "비앤비커뮤니케이션",
+     "company_en": "B&B Communication",
+     "phone": "032-471-3002",
+     "homepage": ""
+    },
+    {
+     "no": "7-14",
+     "company": "원디자인",
+     "company_en": "onedesign",
+     "phone": "032-466-2008",
+     "homepage": ""
+    },
+    {
+     "no": "7-15",
+     "company": "주식회사 에코미고",
+     "company_en": "ECO MIGO",
+     "phone": "031-528-0410",
+     "homepage": "ecomigo.co.kr"
+    },
+    {
+     "no": "7-16",
+     "company": "포토인테리어",
+     "company_en": "photointerior",
+     "phone": "02-869-4355",
+     "homepage": "www.photointerior.co.kr/"
+    },
+    {
+     "no": "7-17",
+     "company": "미라클디자인 주식회사",
+     "company_en": "MIRACLE DESIGN Co.,Ltd",
+     "phone": "070-8671-0900",
+     "homepage": ""
+    },
+    {
+     "no": "7-18",
+     "company": "(주)남부디자인",
+     "company_en": "nambudesign",
+     "phone": "055-265-8508",
+     "homepage": ""
+    },
+    {
+     "no": "7-19",
+     "company": "빅탑엔터테인먼트",
+     "company_en": "bigtopent",
+     "phone": "031-227-1644",
+     "homepage": ""
+    },
+    {
+     "no": "7-20",
+     "company": "디자인감각",
+     "company_en": "DESIGN KAMKAK",
+     "phone": "02-2266-0636",
+     "homepage": ""
+    },
+    {
+     "no": "7-21",
+     "company": "(주)청산씨지피에스",
+     "company_en": "chungsan cgps",
+     "phone": "031-511-1135",
+     "homepage": ""
+    },
+    {
+     "no": "7-22",
+     "company": "(주)원포인트듀오",
+     "company_en": "onepointduo",
+     "phone": "02-447-7117",
+     "homepage": "onepointduo.co.kr"
+    },
+    {
+     "no": "7-23",
+     "company": "(주)밸류포인트",
+     "company_en": "Valuepoint Co.,Ltd.",
+     "phone": "070-8290-7310",
+     "homepage": "www.valuepoint.co.kr/"
+    },
+    {
+     "no": "7-24",
+     "company": "디자인티티",
+     "company_en": "DESIGNTT",
+     "phone": "070-8856-6369",
+     "homepage": "designtt.kr"
+    },
+    {
+     "no": "7-25",
+     "company": "주식회사 다른커뮤니케이션",
+     "company_en": "dareun communication",
+     "phone": "02-532-9688",
+     "homepage": "www.dareunad.com"
+    },
+    {
+     "no": "7-26",
+     "company": "픽스미디어",
+     "company_en": "FIXMEDIA",
+     "phone": "033-766-0763",
+     "homepage": "www.fixmedia.net"
+    },
+    {
+     "no": "7-27",
+     "company": "더원",
+     "company_en": "THEONE",
+     "phone": "010-3040-9363",
+     "homepage": ""
+    },
+    {
+     "no": "7-28",
+     "company": "(주)인터내셔날서비스비지니스",
+     "company_en": "(ISB)International Service Business",
+     "phone": "02-525-3711",
+     "homepage": "www.e-isb.com"
+    },
+    {
+     "no": "7-29",
+     "company": "아트데코",
+     "company_en": "ARTDECO",
+     "phone": "02-469-1035",
+     "homepage": ""
+    },
+    {
+     "no": "7-30",
+     "company": "(주)제이컴인",
+     "company_en": "JCOMIN",
+     "phone": "02-324-1206",
+     "homepage": ""
+    },
+    {
+     "no": "7-31",
+     "company": "주식회사 디자인민영",
+     "company_en": "Design Minyoung Co., Ltd.",
+     "phone": "02-302-9974",
+     "homepage": "designmy.kr"
+    },
+    {
+     "no": "7-32",
+     "company": "(주)하랑기획",
+     "company_en": "harangplan",
+     "phone": "051-782-0893",
+     "homepage": ""
+    },
+    {
+     "no": "7-33",
+     "company": "가로광고",
+     "company_en": "garosign",
+     "phone": "070-7807-0789",
+     "homepage": "www.garosign.com"
+    },
+    {
+     "no": "7-34",
+     "company": "티앤디디자인광고",
+     "company_en": "tnddesign",
+     "phone": "010-2303-1022",
+     "homepage": ""
+    },
+    {
+     "no": "7-35",
+     "company": "주식회사 엠케이애드",
+     "company_en": "MKAD Corp.",
+     "phone": "02-2635-8400",
+     "homepage": ""
+    },
+    {
+     "no": "7-36",
+     "company": "간판과광고코투스애드(주)",
+     "company_en": "cotusad",
+     "phone": "070-4012-4611",
+     "homepage": "http://1644-9979.com"
+    },
+    {
+     "no": "7-37",
+     "company": "한솔광고",
+     "company_en": "hansol",
+     "phone": "053-322-5545",
+     "homepage": "hansolad.co.kr"
+    },
+    {
+     "no": "7-38",
+     "company": "애드버텍스광고",
+     "company_en": "advertex",
+     "phone": "053-294-2441",
+     "homepage": ""
+    },
+    {
+     "no": "7-39",
+     "company": "주식회사 에스엠컴",
+     "company_en": "SMCOM",
+     "phone": "02-1833-7314",
+     "homepage": "smcomm.kr"
+    },
+    {
+     "no": "7-40",
+     "company": "주식회사 비와이에스홀딩스",
+     "company_en": "주식회사 비와이에스홀딩스",
+     "phone": "010-2517-1292",
+     "homepage": ""
+    },
+    {
+     "no": "7-41",
+     "company": "공감",
+     "company_en": "gonggam",
+     "phone": "051-903-9909",
+     "homepage": "grokw.net/"
+    },
+    {
+     "no": "7-42",
+     "company": "디자인칼라",
+     "company_en": "Design COLOR",
+     "phone": "055-276-6400",
+     "homepage": ""
+    },
+    {
+     "no": "7-43",
+     "company": "주식회사 디자인올타",
+     "company_en": "Design OLTA",
+     "phone": "070-8800-8838",
+     "homepage": ""
+    },
+    {
+     "no": "7-44",
+     "company": "(주)홍디자인제작소",
+     "company_en": "hongdesignfactory",
+     "phone": "070-8691-2184",
+     "homepage": "hongdesign.co.kr"
+    },
+    {
+     "no": "7-45",
+     "company": "(주)미도디자인",
+     "company_en": "(주)미도디자인",
+     "phone": "02-3437-4465",
+     "homepage": ""
+    },
+    {
+     "no": "7-46",
+     "company": "세로디자인",
+     "company_en": "serodesign",
+     "phone": "010-5823-7958",
+     "homepage": "litt.ly/serodesign"
+    },
+    {
+     "no": "7-47",
+     "company": "주식회사 크리에이티브꾼",
+     "company_en": "creativekkun",
+     "phone": "02-1688-1510",
+     "homepage": "kkunc.com"
+    },
+    {
+     "no": "7-48",
+     "company": "피앤피컴",
+     "company_en": "PNPCOM",
+     "phone": "031-923-0627",
+     "homepage": ""
+    },
+    {
+     "no": "7-49",
+     "company": "(주)더피플",
+     "company_en": "The people",
+     "phone": "031-907-7677",
+     "homepage": ""
+    },
+    {
+     "no": "7-50",
+     "company": "주식회사 포터블엑스",
+     "company_en": "PORTABLE X CO.,LTD",
+     "phone": "02-3158-4327",
+     "homepage": "https://www.portableex.com"
+    },
+    {
+     "no": "7-51",
+     "company": "주식회사 디아트그램",
+     "company_en": "dartgram Co.,Ltd",
+     "phone": "010-7661-1903",
+     "homepage": ""
+    },
+    {
+     "no": "7-52",
+     "company": "주식회사 미드온씨앤엠",
+     "company_en": "MIDONC&M",
+     "phone": "033-766-0763",
+     "homepage": ""
+    },
+    {
+     "no": "7-53",
+     "company": "(주)피알라이브",
+     "company_en": "pr live",
+     "phone": "031-979-6291",
+     "homepage": ""
+    }
+   ]
+  },
+  {
+   "category": "경비",
+   "sheet": "8. 경비",
+   "items": [
+    {
+     "no": "8-1",
+     "company": "동아피엠(주)",
+     "company_en": "Dongapm.co.,ltd",
+     "phone": "02-701-3360",
+     "homepage": "dongapm.com"
+    },
+    {
+     "no": "8-2",
+     "company": "주식회사 에이원씨에프",
+     "company_en": "A1CF Co., Ltd.",
+     "phone": "02-3144-4755",
+     "homepage": "a1secu.co.kr"
+    },
+    {
+     "no": "8-3",
+     "company": "(주)잡마스터",
+     "company_en": "jobmaster",
+     "phone": "02-701-0369",
+     "homepage": "www.jobmaster.co.kr"
+    },
+    {
+     "no": "8-4",
+     "company": "(주)휴먼이솔루션",
+     "company_en": "humanesolution",
+     "phone": "02-2679-0325",
+     "homepage": ""
+    },
+    {
+     "no": "8-5",
+     "company": "홍익시설관리(주)",
+     "company_en": "Hongikfms",
+     "phone": "031-378-9855",
+     "homepage": ""
+    },
+    {
+     "no": "8-6",
+     "company": "주식회사 가드웨이",
+     "company_en": "Guard Way Security Co., Ltd.",
+     "phone": "02-2662-2611",
+     "homepage": "www.guardway.co.kr"
+    },
+    {
+     "no": "8-7",
+     "company": "(주)써클원시큐리티시스템",
+     "company_en": "Circleone Security System",
+     "phone": "070-4843-3730",
+     "homepage": "www.circle1.co.kr"
+    },
+    {
+     "no": "8-8",
+     "company": "(주)가드인",
+     "company_en": "GUARDIN",
+     "phone": "02-2061-2266",
+     "homepage": "guardin.co.kr"
+    },
+    {
+     "no": "8-9",
+     "company": "스텔스시랏 주식회사",
+     "company_en": "STEALTH C' LOT",
+     "phone": "02-761-9007",
+     "homepage": "www.stealthclot.com"
+    },
+    {
+     "no": "8-10",
+     "company": "주식회사 제이떠블유시스템",
+     "company_en": "JWSYSTEM",
+     "phone": "070-4300-9377",
+     "homepage": ""
+    },
+    {
+     "no": "8-11",
+     "company": "이글스시큐리티(주)",
+     "company_en": "EAGLES SECURITY",
+     "phone": "02-3478-1906",
+     "homepage": "www.esgo.co.kr"
+    },
+    {
+     "no": "8-12",
+     "company": "(주)만정안전기획",
+     "company_en": "MANJUNG SECURITY&PLANNING CO.LTD.",
+     "phone": "02-3442-6221",
+     "homepage": ""
+    },
+    {
+     "no": "8-13",
+     "company": "(주)디텍트",
+     "company_en": "DTECT Corp.",
+     "phone": "02-2246-1264",
+     "homepage": ""
+    },
+    {
+     "no": "8-14",
+     "company": "(주)신세계지엔에스",
+     "company_en": "NEWWORLDG&S",
+     "phone": "053-422-1031",
+     "homepage": ""
+    },
+    {
+     "no": "8-15",
+     "company": "(주)휴먼그린플러스",
+     "company_en": "HUMANGREEN PLUS",
+     "phone": "070-4786-4629",
+     "homepage": ""
+    },
+    {
+     "no": "8-16",
+     "company": "(주)에이티에스에스",
+     "company_en": "ATSS",
+     "phone": "031-905-0119",
+     "homepage": "www.atss.co.kr"
+    },
+    {
+     "no": "8-17",
+     "company": "뱅가드코리아 주식회사",
+     "company_en": "Vanguard Korea .co . LTD",
+     "phone": "031-995-7203",
+     "homepage": ""
+    },
+    {
+     "no": "8-18",
+     "company": "유한회사 라온빛",
+     "company_en": "raonbit",
+     "phone": "070-7722-0291",
+     "homepage": ""
+    },
+    {
+     "no": "8-19",
+     "company": "주식회사 비엠앤에이",
+     "company_en": "Bm&A",
+     "phone": "051-522-0112",
+     "homepage": ""
+    },
+    {
+     "no": "8-20",
+     "company": "주식회사 어썸피플",
+     "company_en": "Awesomepeople Co., Ltd.",
+     "phone": "031-527-8014",
+     "homepage": "team-awesome.co.kr/"
+    },
+    {
+     "no": "8-21",
+     "company": "주식회사 더베테랑",
+     "company_en": "THE VETERAN",
+     "phone": "032-428-0777",
+     "homepage": ""
+    },
+    {
+     "no": "8-22",
+     "company": "(주)빅터시스템",
+     "company_en": "VICTOR SYSTEM Co.,Ltd",
+     "phone": "02-452-9112",
+     "homepage": "victorsystem.co.kr/"
+    },
+    {
+     "no": "8-23",
+     "company": "덕진티엠에스 주식회사",
+     "company_en": "Deokjin TMS",
+     "phone": "02-3426-6330",
+     "homepage": ""
+    },
+    {
+     "no": "8-24",
+     "company": "(주)이지스택",
+     "company_en": "aegistac",
+     "phone": "032-326-2283",
+     "homepage": "aegistac.co.kr"
+    },
+    {
+     "no": "8-25",
+     "company": "(주)피엠오에스",
+     "company_en": "PMOS",
+     "phone": "031-796-8868",
+     "homepage": "pmos.creatorlink.net"
+    },
+    {
+     "no": "8-26",
+     "company": "주식회사 디웍스",
+     "company_en": "dworks co., ltd.",
+     "phone": "031-943-2893",
+     "homepage": ""
+    },
+    {
+     "no": "8-27",
+     "company": "(주)세진쉴더스",
+     "company_en": "sjshieldus",
+     "phone": "031-908-8264",
+     "homepage": "sjshieldus.com"
+    },
+    {
+     "no": "8-28",
+     "company": "(주)월드피스",
+     "company_en": "WORLDPEACE",
+     "phone": "043-271-0112",
+     "homepage": ""
+    },
+    {
+     "no": "8-29",
+     "company": "(주)세광에이치앤에스",
+     "company_en": "sekwang h&s",
+     "phone": "070-8210-3732",
+     "homepage": "www.sksc.co.kr"
+    },
+    {
+     "no": "8-30",
+     "company": "(주)골든시스템",
+     "company_en": "GOLDEN SYSTEM Inc.",
+     "phone": "031-318-9112",
+     "homepage": "goldens.co.kr"
+    },
+    {
+     "no": "8-31",
+     "company": "주식회사 지음시스템",
+     "company_en": "jiumsystem",
+     "phone": "02-863-6600",
+     "homepage": "jiumsystem.com"
+    },
+    {
+     "no": "8-32",
+     "company": "주식회사 701기획",
+     "company_en": "701 Planning",
+     "phone": "070-7807-1002",
+     "homepage": "www.701guard.com/"
+    },
+    {
+     "no": "8-33",
+     "company": "화범기획",
+     "company_en": "hwabeom0827",
+     "phone": "062-573-0827",
+     "homepage": "blog.naver.com/hwabeom0827"
+    },
+    {
+     "no": "8-34",
+     "company": "주식회사 비케이시큐리티",
+     "company_en": "BKSECURITY",
+     "phone": "064-759-9974",
+     "homepage": "bks.kr"
+    },
+    {
+     "no": "8-35",
+     "company": "(주)비에스지",
+     "company_en": "BSG",
+     "phone": "055-263-0593",
+     "homepage": "www.instagram.com/bsg_guard"
+    },
+    {
+     "no": "8-36",
+     "company": "주식회사 비에스코퍼레이션",
+     "company_en": "BS CORPORATION",
+     "phone": "062-714-2929",
+     "homepage": "bscorporation.co.kr"
+    },
+    {
+     "no": "8-37",
+     "company": "주식회사 가디어스",
+     "company_en": "GUARDIUS",
+     "phone": "010-4545-4667",
+     "homepage": "www.gkeem.com"
+    },
+    {
+     "no": "8-38",
+     "company": "주식회사 다한",
+     "company_en": "DAHAN",
+     "phone": "062-351-1507",
+     "homepage": ""
+    },
+    {
+     "no": "8-39",
+     "company": "(주)티앤아이기획",
+     "company_en": "T&I PLAN INC.",
+     "phone": "02-6497-6663",
+     "homepage": "www.tniplan.com"
+    },
+    {
+     "no": "8-40",
+     "company": "(주)더블에스가드",
+     "company_en": "SSGUARD",
+     "phone": "070-7367-1958",
+     "homepage": ""
+    },
+    {
+     "no": "8-41",
+     "company": "주식회사 룩인터내셔널",
+     "company_en": "LUK INTERNATIONAL",
+     "phone": "1800-3801",
+     "homepage": "www.luk-international.com"
+    },
+    {
+     "no": "8-42",
+     "company": "주식회사 비진경호",
+     "company_en": "BIJIN",
+     "phone": "053-1899-0853",
+     "homepage": ""
+    },
+    {
+     "no": "8-43",
+     "company": "주식회사 디앤케이",
+     "company_en": "D&K Co., Ltd.",
+     "phone": "1800-5477",
+     "homepage": "dkguard.com"
+    },
+    {
+     "no": "8-44",
+     "company": "(주)브라더스코어프",
+     "company_en": "BROTHERSCORP",
+     "phone": "070-5055-4429",
+     "homepage": ""
+    },
+    {
+     "no": "8-45",
+     "company": "(주)에스에이치지컴퍼니",
+     "company_en": "shgcompany Corp.",
+     "phone": "070-4171-4625",
+     "homepage": "www.shgcom.kr"
+    },
+    {
+     "no": "8-46",
+     "company": "주식회사 보호시스템",
+     "company_en": "vohosystem",
+     "phone": "02-2249-9995",
+     "homepage": "vohosystem.com"
+    },
+    {
+     "no": "8-47",
+     "company": "주식회사 탑기획",
+     "company_en": "TOP ENTERTAINMENT",
+     "phone": "052-993-5959",
+     "homepage": ""
+    },
+    {
+     "no": "8-48",
+     "company": "프로원",
+     "company_en": "pro1",
+     "phone": "055-298-2113",
+     "homepage": ""
+    },
+    {
+     "no": "8-49",
+     "company": "주식회사 아이존에스엔에이",
+     "company_en": "IZONE S&A",
+     "phone": "051-502-9119",
+     "homepage": ""
+    },
+    {
+     "no": "8-50",
+     "company": "(주)세계경호",
+     "company_en": "the world guard",
+     "phone": "051-552-7713",
+     "homepage": "www.koreaguard.com"
+    },
+    {
+     "no": "8-51",
+     "company": "주식회사 씨에스아이코리아",
+     "company_en": "CSIKOREA corporation",
+     "phone": "02-2135-6038",
+     "homepage": ""
+    },
+    {
+     "no": "8-52",
+     "company": "주식회사 제우스비즈니스가드",
+     "company_en": "Zeus Business Guard Co. Ltd",
+     "phone": "031-995-7200",
+     "homepage": ""
+    },
+    {
+     "no": "8-53",
+     "company": "주식회사 가도컴퍼니",
+     "company_en": "gado company",
+     "phone": "062-365-9112",
+     "homepage": ""
+    },
+    {
+     "no": "8-54",
+     "company": "주식회사 이지스가드",
+     "company_en": "aegisguard",
+     "phone": "032-721-8022",
+     "homepage": ""
+    },
+    {
+     "no": "8-55",
+     "company": "주식회사 코어시스템",
+     "company_en": "coresystem",
+     "phone": "02-6498-1982",
+     "homepage": ""
+    },
+    {
+     "no": "8-56",
+     "company": "(주)에스엔토탈서비스",
+     "company_en": "SN Total Service Co",
+     "phone": "031-747-9620",
+     "homepage": ""
+    },
+    {
+     "no": "8-57",
+     "company": "주식회사 하온",
+     "company_en": "haon",
+     "phone": "032-437-1122",
+     "homepage": "haon.kr"
+    },
+    {
+     "no": "8-58",
+     "company": "주식회사 더맨시스템",
+     "company_en": "Co.Themansystem",
+     "phone": "032-421-7112",
+     "homepage": "themansys.co.kr"
+    },
+    {
+     "no": "8-59",
+     "company": "(주)티에스씨포유",
+     "company_en": "TSC Co",
+     "phone": "02-2203-9620",
+     "homepage": ""
+    },
+    {
+     "no": "8-60",
+     "company": "(주)서호커뮤니케이션즈",
+     "company_en": "SEOHO COMMUNICATIONS",
+     "phone": "070-8832-0310",
+     "homepage": ""
+    },
+    {
+     "no": "8-61",
+     "company": "주식회사 이터널파트너스",
+     "company_en": "주식회사 이터널파트너스",
+     "phone": "010-2885-2112",
+     "homepage": "이터널파트너스.com"
+    },
+    {
+     "no": "8-62",
+     "company": "주식회사 베스트쉴드",
+     "company_en": "BESTSHIELD",
+     "phone": "070-8800-7124",
+     "homepage": "www.bns21.com"
+    },
+    {
+     "no": "8-63",
+     "company": "주식회사 고스",
+     "company_en": "KOHS",
+     "phone": "031-302-1113",
+     "homepage": ""
+    }
+   ]
+  },
+  {
+   "category": "가구비품",
+   "sheet": "9. 가구비품",
+   "items": [
+    {
+     "no": "9-1",
+     "company": "(주)엘리트렌탈",
+     "company_en": "(주)엘리트렌탈",
+     "phone": "02-713-3007",
+     "homepage": "www.eliterental.co.kr"
+    },
+    {
+     "no": "9-2",
+     "company": "가야디엔에스",
+     "company_en": "GAYA DNS",
+     "phone": "070-8211-3078",
+     "homepage": "gayadns.co.kr"
+    },
+    {
+     "no": "9-3",
+     "company": "(주)알앤텍",
+     "company_en": "R&TECH",
+     "phone": "02-2050-7754",
+     "homepage": "rntech.co.kr/"
+    },
+    {
+     "no": "9-4",
+     "company": "엠빅 주식회사",
+     "company_en": "MBIC Co., Ltd.",
+     "phone": "02-553-3552",
+     "homepage": "www.mbig1998.com"
+    },
+    {
+     "no": "9-5",
+     "company": "파인렌트(주)",
+     "company_en": "FINERENT",
+     "phone": "02-6000-2660",
+     "homepage": "finerent.co.kr"
+    },
+    {
+     "no": "9-6",
+     "company": "(주)제이엘컴퍼니",
+     "company_en": "JLCOMPANY, LTD.",
+     "phone": "031-528-1190",
+     "homepage": ""
+    },
+    {
+     "no": "9-7",
+     "company": "(주)티알에스렌탈",
+     "company_en": "TRS(Total Rental Service)",
+     "phone": "02-551-6783",
+     "homepage": ""
+    },
+    {
+     "no": "9-8",
+     "company": "(주)인천렌탈",
+     "company_en": "incheonrental",
+     "phone": "032-556-7888",
+     "homepage": "incheonrental.com/"
+    },
+    {
+     "no": "9-9",
+     "company": "본컴퍼니",
+     "company_en": "borncompany",
+     "phone": "031-234-4696",
+     "homepage": ""
+    },
+    {
+     "no": "9-10",
+     "company": "청담렌탈",
+     "company_en": "chungdam rental",
+     "phone": "031-796-5035",
+     "homepage": "www.cdrental.co.kr"
+    },
+    {
+     "no": "9-11",
+     "company": "(주)이벤트렌탈",
+     "company_en": "eventrental co.,ltd",
+     "phone": "031-794-9610",
+     "homepage": ""
+    },
+    {
+     "no": "9-12",
+     "company": "(주)한국탑렌탈",
+     "company_en": "k-toprental",
+     "phone": "02-1577-6718",
+     "homepage": "http://k-toprental.com/home/"
+    },
+    {
+     "no": "9-13",
+     "company": "(주)일신이디아이",
+     "company_en": "IL SHIN EDI Co., LTD.",
+     "phone": "02-899-9814",
+     "homepage": "www.ilshinedi.com"
+    },
+    {
+     "no": "9-14",
+     "company": "(주)세종이앤알",
+     "company_en": "SEJONGENR",
+     "phone": "031-916-3330",
+     "homepage": "www.sejongenr.com"
+    },
+    {
+     "no": "9-15",
+     "company": "주식회사 더퍼스트",
+     "company_en": "The First",
+     "phone": "031-918-5320",
+     "homepage": "www.thefirstpro.co.kr/main"
+    },
+    {
+     "no": "9-16",
+     "company": "주식회사 디자인팩토리",
+     "company_en": "Design Factory.Co.,Ltd",
+     "phone": "031-913-1159",
+     "homepage": ""
+    },
+    {
+     "no": "9-17",
+     "company": "이엑스렌트",
+     "company_en": "EXRENT",
+     "phone": "031-985-1112",
+     "homepage": "exrent.co.kr"
+    },
+    {
+     "no": "9-18",
+     "company": "(주)전시렌탈119",
+     "company_en": "EXRENTAL119",
+     "phone": "031-528-3119",
+     "homepage": ""
+    },
+    {
+     "no": "9-19",
+     "company": "주식회사 에스에스공감",
+     "company_en": "ssgongam",
+     "phone": "031-595-8300",
+     "homepage": ""
+    },
+    {
+     "no": "9-20",
+     "company": "(주)이레렌탈",
+     "company_en": "ERAERENTAL Co.,LTD.",
+     "phone": "02-551-6890",
+     "homepage": "www.eraerent.co.kr"
+    },
+    {
+     "no": "9-21",
+     "company": "주식회사 포커스인터내셔날",
+     "company_en": "Focus International",
+     "phone": "02-2291-5100",
+     "homepage": ""
+    },
+    {
+     "no": "9-22",
+     "company": "(주)아이리스비쥬얼",
+     "company_en": "(주)아이리스비쥬얼",
+     "phone": "031-795-2654",
+     "homepage": "irisvisual.edenstore.co.kr/"
+    },
+    {
+     "no": "9-23",
+     "company": "VIP렌탈",
+     "company_en": "VIPRENTAL",
+     "phone": "031-795-2763",
+     "homepage": "www.viprental.co.kr"
+    },
+    {
+     "no": "9-24",
+     "company": "(주)강남렌탈",
+     "company_en": "GangnamRental",
+     "phone": "02-485-2682",
+     "homepage": "www. 강남렌탈.com"
+    },
+    {
+     "no": "9-25",
+     "company": "(주)모둘",
+     "company_en": "MODUL",
+     "phone": "02-6000-7560",
+     "homepage": "www.modul.co.kr"
+    },
+    {
+     "no": "9-26",
+     "company": "(주)라플람",
+     "company_en": "LA FLAMME.co,.ltd",
+     "phone": "031-791-5178",
+     "homepage": "www.laflamme.co.kr"
+    },
+    {
+     "no": "9-27",
+     "company": "코리아렌탈",
+     "company_en": "korearental",
+     "phone": "02-1566-3747",
+     "homepage": "korearental.com"
+    },
+    {
+     "no": "9-28",
+     "company": "(주)엠프로",
+     "company_en": "MPRO",
+     "phone": "02-428-6264",
+     "homepage": ""
+    },
+    {
+     "no": "9-29",
+     "company": "주식회사 아트존",
+     "company_en": "ARTZONE",
+     "phone": "02-858-1880",
+     "homepage": ""
+    },
+    {
+     "no": "9-30",
+     "company": "티알에스",
+     "company_en": "TRS",
+     "phone": "02-6326-6872",
+     "homepage": "ffrent.com"
+    },
+    {
+     "no": "9-31",
+     "company": "주식회사 원오프",
+     "company_en": "ONEOFFCORP",
+     "phone": "031-982-8957",
+     "homepage": ""
+    },
+    {
+     "no": "9-32",
+     "company": "(주)에이엠렌탈",
+     "company_en": "(주)amrental",
+     "phone": "031-577-9818",
+     "homepage": "http://www.amrental.net/"
+    },
+    {
+     "no": "9-33",
+     "company": "폼가구렌탈",
+     "company_en": "formgagurental",
+     "phone": "010-3206-3701",
+     "homepage": "formgagu.co.kr/"
+    },
+    {
+     "no": "9-34",
+     "company": "(주)원프로모션",
+     "company_en": "Wonpromotion",
+     "phone": "053-986-1122",
+     "homepage": "www.wonpr.co.kr"
+    },
+    {
+     "no": "9-35",
+     "company": "주식회사 케이엠종합렌탈",
+     "company_en": "KMRENTAL",
+     "phone": "031-8057-8435",
+     "homepage": "kmrental.co.kr"
+    },
+    {
+     "no": "9-36",
+     "company": "주식회사 나비컴퍼니",
+     "company_en": "nabicompany",
+     "phone": "061-794-2821",
+     "homepage": ""
+    },
+    {
+     "no": "9-37",
+     "company": "(주)케이디알에스",
+     "company_en": "KDRS Co.,Ltd",
+     "phone": "02-2038-5905",
+     "homepage": "kdrental.com/"
+    },
+    {
+     "no": "9-38",
+     "company": "렌탈시티",
+     "company_en": "Rental City",
+     "phone": "031-792-9986",
+     "homepage": "rentaigo.kr"
+    },
+    {
+     "no": "9-39",
+     "company": "임팩트",
+     "company_en": "IMPACT",
+     "phone": "053-981-1500",
+     "homepage": ""
+    },
+    {
+     "no": "9-40",
+     "company": "대한커뮤니케이션",
+     "company_en": "daehancommunication",
+     "phone": "02-1551-2312",
+     "homepage": ""
+    },
+    {
+     "no": "9-41",
+     "company": "엑스코프로모션(주)",
+     "company_en": "EXCO PROMOTION",
+     "phone": "051-740-7718",
+     "homepage": "www.excopr.co.kr"
+    },
+    {
+     "no": "9-42",
+     "company": "주식회사 가구이슈",
+     "company_en": "GAGUISSUE Co., Ltd",
+     "phone": "031-595-9166",
+     "homepage": "www.gaguissue.co.kr"
+    },
+    {
+     "no": "9-43",
+     "company": "주식회사 렌탈한마당",
+     "company_en": "RENTALHANMADANG",
+     "phone": "010-4555-1433",
+     "homepage": ""
+    },
+    {
+     "no": "9-44",
+     "company": "한국종합렌탈(주)",
+     "company_en": "KOREA RENTAL-ALL",
+     "phone": "051-782-0001",
+     "homepage": "www.krsmall.com"
+    },
+    {
+     "no": "9-45",
+     "company": "렌탈솔루션",
+     "company_en": "RENTAL SOLUTION",
+     "phone": "010-9209-5404",
+     "homepage": "www.rentalsolution.co.kr"
+    },
+    {
+     "no": "9-46",
+     "company": "(주)이렌컴서비스",
+     "company_en": "Erencom service, Inc",
+     "phone": "051-740-8119",
+     "homepage": "erencom.com"
+    },
+    {
+     "no": "9-47",
+     "company": "렌트잇",
+     "company_en": "RENT_IT",
+     "phone": "031-8027-9003",
+     "homepage": ""
+    },
+    {
+     "no": "9-48",
+     "company": "(주)이렌컴더마이스",
+     "company_en": "erencom the mice Co.,Ltd",
+     "phone": "02-466-7051",
+     "homepage": "erencomtm.co.kr/"
+    },
+    {
+     "no": "9-49",
+     "company": "만만한녀석들",
+     "company_en": "MANMANHAN",
+     "phone": "070-4159-4692",
+     "homepage": "www.tabletimes.kr/"
+    },
+    {
+     "no": "9-50",
+     "company": "(주)마이스브로",
+     "company_en": "MICEBRO lnc.",
+     "phone": "051-740-8800",
+     "homepage": "micebro.com"
+    },
+    {
+     "no": "9-51",
+     "company": "중앙렌탈(주)",
+     "company_en": "Joong Ang Rental",
+     "phone": "031-595-5825",
+     "homepage": "jrs.kr"
+    },
+    {
+     "no": "9-52",
+     "company": "(주)위플랜츠",
+     "company_en": "Weplants.corp",
+     "phone": "010-9207-9170",
+     "homepage": "www.weplants.co.kr"
+    },
+    {
+     "no": "9-53",
+     "company": "주식회사 이룸렌탈",
+     "company_en": "주식회사 이룸렌탈",
+     "phone": "02-867-8672",
+     "homepage": "www.eloomrental.co.kr"
+    }
+   ]
+  },
+  {
+   "category": "운수통관",
+   "sheet": "10. 운수통관",
+   "items": [
+    {
+     "no": "10-1",
+     "company": "롯데글로벌로지스(주)",
+     "company_en": "LOTTE GLOBAL LOGISTICS CO.,LTD.",
+     "phone": "02-2170-3842",
+     "homepage": "www.lotteglogis.com"
+    },
+    {
+     "no": "10-2",
+     "company": "(주)파나로드",
+     "company_en": "Panaroad Co., Ltd.",
+     "phone": "02-319-6161",
+     "homepage": "www.panaroad.com"
+    },
+    {
+     "no": "10-3",
+     "company": "엔와이국제물류(주)",
+     "company_en": "NY Int'l Logistics Co., Ltd",
+     "phone": "070-5208-2575",
+     "homepage": "www.nylogistics.co.kr/"
+    },
+    {
+     "no": "10-4",
+     "company": "(주)케이유앤지",
+     "company_en": "KUNG Corporation.",
+     "phone": "02-6352-5300",
+     "homepage": "www.k-ung.com"
+    },
+    {
+     "no": "10-5",
+     "company": "(주)스카이로드",
+     "company_en": "SKYROAD EXPRESS INC",
+     "phone": "02-3665-1671",
+     "homepage": "skyrd.co.kr"
+    },
+    {
+     "no": "10-6",
+     "company": "주식회사 쇼카고로지스틱스",
+     "company_en": "SHOWCARGO LOGISTICS.INC",
+     "phone": "070-7726-8956",
+     "homepage": "www.showcargo.com"
+    },
+    {
+     "no": "10-7",
+     "company": "씨제이대한통운(주)",
+     "company_en": "CJ Logisctics Corporation",
+     "phone": "032-770-5294",
+     "homepage": "www.cjlogistics.com/ko/main"
+    },
+    {
+     "no": "10-8",
+     "company": "주식회사 세움로지스틱스",
+     "company_en": "SEUM LOGISTICS CO., LTD.",
+     "phone": "02-538-6888",
+     "homepage": ""
+    },
+    {
+     "no": "10-9",
+     "company": "디에스브이솔루션스 주식회사",
+     "company_en": "DSV Solutions Ltd",
+     "phone": "02-2192-7427",
+     "homepage": "dsv.com"
+    },
+    {
+     "no": "10-10",
+     "company": "(주)캐미리",
+     "company_en": "KEMI-LEE CO.,LTD",
+     "phone": "02-565-3715",
+     "homepage": "www.kemi-lee.co.kr"
+    },
+    {
+     "no": "10-11",
+     "company": "이플러스엑스포",
+     "company_en": "EPLUSEXPO",
+     "phone": "02-566-0089",
+     "homepage": "www.eplusexpo.com/main/ko/index.html"
+    },
+    {
+     "no": "10-12",
+     "company": "(주)지엑스로지스",
+     "company_en": "G.XLOGIS CO., LTD.",
+     "phone": "02-501-3660",
+     "homepage": "www.gxlogis.co.kr"
+    },
+    {
+     "no": "10-13",
+     "company": "(주)엑스포라인",
+     "company_en": "EXPOLINE CO LTD",
+     "phone": "02-2667-0112",
+     "homepage": ""
+    },
+    {
+     "no": "10-14",
+     "company": "(주)로제트엑스포",
+     "company_en": "ROSETTE EXPO INC.",
+     "phone": "031-913-8188",
+     "homepage": "www.rstexpo.co.kr"
+    },
+    {
+     "no": "10-15",
+     "company": "메쎄로지스 주식회사",
+     "company_en": "메쎄로지스 주식회사",
+     "phone": "070-4833-7028",
+     "homepage": ""
+    },
+    {
+     "no": "10-16",
+     "company": "(주)웨이메이커인터내셔널",
+     "company_en": "Waymakerinternational",
+     "phone": "070-4640-3506",
+     "homepage": "www.waymakerin.com"
+    },
+    {
+     "no": "10-17",
+     "company": "코리아지엘에스 주식회사",
+     "company_en": "Korea GLS, Inc.",
+     "phone": "02-575-1533",
+     "homepage": ""
+    },
+    {
+     "no": "10-18",
+     "company": "한국도심공항(주)",
+     "company_en": "CALT",
+     "phone": "02-6215-7512",
+     "homepage": "www.caltlogis.co.kr"
+    },
+    {
+     "no": "10-19",
+     "company": "지이로지스틱스 주식회사",
+     "company_en": "GE Logistics Co.,Ltd.",
+     "phone": "02-2611-1311",
+     "homepage": "www.gelogistics.co.kr"
+    },
+    {
+     "no": "10-20",
+     "company": "(주)스투스",
+     "company_en": "STOS Inc.",
+     "phone": "02-312-9131",
+     "homepage": ""
+    },
+    {
+     "no": "10-21",
+     "company": "주식회사 제연지엘에스",
+     "company_en": "Jeyeon Gls Co., Ltd",
+     "phone": "070-4414-1135",
+     "homepage": "jeyeongls.com"
+    },
+    {
+     "no": "10-22",
+     "company": "(주)탑픽엑스포",
+     "company_en": "TOP PICK EXPO CORP.",
+     "phone": "02)540-2230",
+     "homepage": ""
+    }
+   ]
+  },
+  {
+   "category": "매표",
+   "sheet": "11. 매표",
+   "items": [
+    {
+     "no": "11-1",
+     "company": "주식회사 스마틱스",
+     "company_en": "Smartix",
+     "phone": "010-3638-5416",
+     "homepage": ""
+    },
+    {
+     "no": "11-2",
+     "company": "주식회사 이벤터스",
+     "company_en": "EVENTUS Co., LTD",
+     "phone": "02-2088-8328",
+     "homepage": "blog.event-us.kr/service/nametag"
+    },
+    {
+     "no": "11-3",
+     "company": "(주)웰텍커뮤니케이션즈",
+     "company_en": "WellTag Communications Co., LTD.",
+     "phone": "02-3453-0720",
+     "homepage": "www.welltag.com"
+    },
+    {
+     "no": "11-4",
+     "company": "고벤트 주식회사",
+     "company_en": "Govent Inc.",
+     "phone": "02-2038-3354",
+     "homepage": "https://govent.kr/"
+    },
+    {
+     "no": "11-5",
+     "company": "(주)시스포유",
+     "company_en": "SYSFORU",
+     "phone": "02-539-3313",
+     "homepage": "www.sysforu.co.kr/"
+    },
+    {
+     "no": "11-6",
+     "company": "주식회사온오프믹스",
+     "company_en": "ONOFFMIX",
+     "phone": "070-5031-2871",
+     "homepage": "https://corp.onoffmix.com/"
+    },
+    {
+     "no": "11-7",
+     "company": "(주)서진인포텍",
+     "company_en": "SEOJININFOTEC.Co.Ltd.",
+     "phone": "02-3453-0106",
+     "homepage": "www.sjinfotec.com"
+    },
+    {
+     "no": "11-8",
+     "company": "주식회사 엑시스",
+     "company_en": "exsys",
+     "phone": "02-539-3313",
+     "homepage": ""
+    },
+    {
+     "no": "11-9",
+     "company": "한국전시산업연구원(주)",
+     "company_en": "Korea Exhibition Industry Institute",
+     "phone": "053-601-5331",
+     "homepage": ""
+    },
+    {
+     "no": "11-10",
+     "company": "크세모스코리아 유한회사",
+     "company_en": "Kzemos Korea Ltd.",
+     "phone": "070-5100-3075",
+     "homepage": "feverup.com/ko/seoul"
+    },
+    {
+     "no": "11-11",
+     "company": "주식회사 블루오리진",
+     "company_en": "Blue Origin Co., Ltd.",
+     "phone": "02-2038-0060",
+     "homepage": "fairpass.world"
+    }
+   ]
+  },
+  {
+   "category": "리깅",
+   "sheet": "12. 리깅",
+   "items": [
+    {
+     "no": "12-1",
+     "company": "주식회사 에이스조명",
+     "company_en": "주식회사 에이스조명",
+     "phone": "031-983-3951",
+     "homepage": ""
+    },
+    {
+     "no": "12-2",
+     "company": "(주)사나이",
+     "company_en": "SANAI Co., Ltd",
+     "phone": "031-511-0128",
+     "homepage": ""
+    },
+    {
+     "no": "12-3",
+     "company": "(주)스파이더",
+     "company_en": "spider",
+     "phone": "02-421-9225",
+     "homepage": "www.spidergroup.co.kr"
+    },
+    {
+     "no": "12-4",
+     "company": "(주)지에스아이",
+     "company_en": "GSI",
+     "phone": "070-4109-1111",
+     "homepage": ""
+    },
+    {
+     "no": "12-5",
+     "company": "(주)더스테이지",
+     "company_en": "Thestage",
+     "phone": "1522-9221",
+     "homepage": "thestage.co.kr"
+    },
+    {
+     "no": "12-6",
+     "company": "주식회사 지포조명",
+     "company_en": "G4LIGHTING",
+     "phone": "02-479-4383",
+     "homepage": "www.g4lighting.co.kr"
+    },
+    {
+     "no": "12-7",
+     "company": "우일시스템",
+     "company_en": "wooilsystem",
+     "phone": "031-793-8020",
+     "homepage": "wooilsys.com"
+    },
+    {
+     "no": "12-8",
+     "company": "ITTC",
+     "company_en": "ITTC",
+     "phone": "031-908-7202",
+     "homepage": ""
+    },
+    {
+     "no": "12-9",
+     "company": "(주)모리아시스템",
+     "company_en": "MORIA SYSTEM",
+     "phone": "031-532-8025",
+     "homepage": ""
+    },
+    {
+     "no": "12-10",
+     "company": "(주)쏠리덱스",
+     "company_en": "SOLIDEX CO.,LTD",
+     "phone": "070-8834-4224",
+     "homepage": ""
+    },
+    {
+     "no": "12-11",
+     "company": "주식회사 에스앤티",
+     "company_en": "SNT Co.,Ltd.",
+     "phone": "070-7677-3327",
+     "homepage": "blog.naver.com/chinghis78"
+    },
+    {
+     "no": "12-12",
+     "company": "주식회사 프레임그룹",
+     "company_en": "FRAME GROUP",
+     "phone": "02-418-6870",
+     "homepage": "www.frame.kr/"
+    },
+    {
+     "no": "12-13",
+     "company": "(주)인터내셔날서비스비지니스",
+     "company_en": "(ISB)International Service Business",
+     "phone": "02-525-3711",
+     "homepage": "www.e-isb.com"
+    },
+    {
+     "no": "12-14",
+     "company": "(주)티케이티",
+     "company_en": "TKT",
+     "phone": "010-2532-1690",
+     "homepage": ""
+    },
+    {
+     "no": "12-15",
+     "company": "주식회사 메쎄글로벌",
+     "company_en": "MSEEEGLOBAL CO.,Ltd.",
+     "phone": "053-383-9865",
+     "homepage": ""
+    },
+    {
+     "no": "12-16",
+     "company": "한솔광고",
+     "company_en": "hansol",
+     "phone": "053-322-5545",
+     "homepage": "hansolad.co.kr"
+    },
+    {
+     "no": "12-17",
+     "company": "소나무",
+     "company_en": "SONAMU",
+     "phone": "053-383-9867",
+     "homepage": "www.sonamu9867.com"
+    },
+    {
+     "no": "12-18",
+     "company": "한성트러스",
+     "company_en": "HANSUNG TRUSS",
+     "phone": "054-853-5090",
+     "homepage": ""
+    },
+    {
+     "no": "12-19",
+     "company": "원스틸",
+     "company_en": "ONE STEEL",
+     "phone": "010-2716-7709",
+     "homepage": ""
+    },
+    {
+     "no": "12-20",
+     "company": "(주)다은시스템",
+     "company_en": "DAEUNSYSTEM",
+     "phone": "010-5794-6096",
+     "homepage": ""
+    },
+    {
+     "no": "12-21",
+     "company": "주식회사 원시스템",
+     "company_en": "ONESYSTEM",
+     "phone": "010-8756-9077",
+     "homepage": ""
+    },
+    {
+     "no": "12-22",
+     "company": "주식회사 메가스틸",
+     "company_en": "megasteel",
+     "phone": "031-977-1246",
+     "homepage": "megasteel.co.kr/"
+    },
+    {
+     "no": "12-23",
+     "company": "주식회사 매드케이",
+     "company_en": "MADK CO.,LTD",
+     "phone": "031-976-1401",
+     "homepage": ""
+    },
+    {
+     "no": "12-24",
+     "company": "(주)글로벌스테이지그룹",
+     "company_en": "globalstagegroup",
+     "phone": "010-6616-6491",
+     "homepage": ""
+    }
+   ]
+  },
+  {
+   "category": "등록",
+   "sheet": "13. 등록",
+   "items": [
+    {
+     "no": "13-1",
+     "company": "동아피엠(주)",
+     "company_en": "Dongapm.co.,ltd",
+     "phone": "02-701-3360",
+     "homepage": "dongapm.com"
+    },
+    {
+     "no": "13-2",
+     "company": "(주)이벤트플랜트",
+     "company_en": "eventplant.co.kr",
+     "phone": "02-2631-9510",
+     "homepage": "eventplant.co.kr"
+    },
+    {
+     "no": "13-3",
+     "company": "주식회사 이벤터스",
+     "company_en": "EVENTUS Co., LTD",
+     "phone": "02-2088-8328",
+     "homepage": "blog.event-us.kr/service/nametag"
+    },
+    {
+     "no": "13-4",
+     "company": "(주)웰텍커뮤니케이션즈",
+     "company_en": "WellTag Communications Co., LTD.",
+     "phone": "02-3453-0720",
+     "homepage": "www.welltag.com"
+    },
+    {
+     "no": "13-5",
+     "company": "고벤트 주식회사",
+     "company_en": "Govent Inc.",
+     "phone": "02-2038-3354",
+     "homepage": "https://govent.kr/"
+    },
+    {
+     "no": "13-6",
+     "company": "주식회사 디퍼루트",
+     "company_en": "DIFFEROUTE",
+     "phone": "02-2297-1003",
+     "homepage": "differoute.com"
+    },
+    {
+     "no": "13-7",
+     "company": "(주)시스포유",
+     "company_en": "SYSFORU",
+     "phone": "02-539-3313",
+     "homepage": "www.sysforu.co.kr/"
+    },
+    {
+     "no": "13-8",
+     "company": "입장다컴",
+     "company_en": "입장다컴",
+     "phone": "02-861-4463",
+     "homepage": "www.ibzzang.com"
+    },
+    {
+     "no": "13-9",
+     "company": "주식회사온오프믹스",
+     "company_en": "ONOFFMIX",
+     "phone": "070-5031-2871",
+     "homepage": "https://corp.onoffmix.com/"
+    },
+    {
+     "no": "13-10",
+     "company": "(주)서진인포텍",
+     "company_en": "SEOJININFOTEC.Co.Ltd.",
+     "phone": "02-3453-0106",
+     "homepage": "www.sjinfotec.com"
+    },
+    {
+     "no": "13-11",
+     "company": "주식회사 엑시스",
+     "company_en": "exsys",
+     "phone": "02-539-3313",
+     "homepage": ""
+    },
+    {
+     "no": "13-12",
+     "company": "주식회사 크리에이티브마이스",
+     "company_en": "CreativeMice Co.,Ltd",
+     "phone": "070-7938-6730",
+     "homepage": "",
+     "alt": "(주)크리에이티브마이스"
+    },
+    {
+     "no": "13-13",
+     "company": "주식회사 마이스커뮤니케이션",
+     "company_en": "MYTH COMMUNICATION",
+     "phone": "051-740-7480",
+     "homepage": ""
+    },
+    {
+     "no": "13-14",
+     "company": "한국전시산업연구원(주)",
+     "company_en": "Korea Exhibition Industry Institute",
+     "phone": "053-601-5331",
+     "homepage": ""
+    },
+    {
+     "no": "13-15",
+     "company": "스카이벨",
+     "company_en": "skybell",
+     "phone": "02-2013-8841",
+     "homepage": "skybell.co.kr"
+    },
+    {
+     "no": "13-16",
+     "company": "크세모스코리아 유한회사",
+     "company_en": "Kzemos Korea Ltd.",
+     "phone": "070-5100-3075",
+     "homepage": "feverup.com/ko/seoul"
+    },
+    {
+     "no": "13-17",
+     "company": "주식회사 블루오리진",
+     "company_en": "Blue Origin Co., Ltd.",
+     "phone": "02-2038-0060",
+     "homepage": "fairpass.world"
+    },
+    {
+     "no": "13-18",
+     "company": "(주)마이스브로",
+     "company_en": "MICEBRO lnc.",
+     "phone": "051-740-8800",
+     "homepage": "micebro.com"
+    }
+   ]
+  },
+  {
+   "category": "지게차",
+   "sheet": "14. 지게차",
+   "items": [
+    {
+     "no": "14-1",
+     "company": "고양렌텍",
+     "company_en": "Go Yang Rentec",
+     "phone": "031-997-3966",
+     "homepage": "www.liftcall.com"
+    },
+    {
+     "no": "14-2",
+     "company": "리프트콜",
+     "company_en": "Liftcall",
+     "phone": "031-997-3966",
+     "homepage": "www.liftcall.com"
+    },
+    {
+     "no": "14-3",
+     "company": "유심중기",
+     "company_en": "YOOSHIM",
+     "phone": "010-5415-2513",
+     "homepage": ""
+    }
+   ]
+  },
+  {
+   "category": "철거",
+   "sheet": "15. 철거",
+   "items": [
+    {
+     "no": "15-1",
+     "company": "한미르(주)",
+     "company_en": "Hanmir Co., Ltd.",
+     "phone": "032-561-2854",
+     "homepage": "hanmir.co"
+    },
+    {
+     "no": "15-2",
+     "company": "친환경",
+     "company_en": "eco-friendly",
+     "phone": "031-796-3452",
+     "homepage": ""
+    },
+    {
+     "no": "15-3",
+     "company": "(주)녹색사람들",
+     "company_en": "Green Partners",
+     "phone": "02-6000-3565",
+     "homepage": ""
+    },
+    {
+     "no": "15-4",
+     "company": "대원디에이",
+     "company_en": "대원디에이",
+     "phone": "02-465-6663",
+     "homepage": ""
+    },
+    {
+     "no": "15-5",
+     "company": "한성산업",
+     "company_en": "HAN SUNG",
+     "phone": "031-981-1647",
+     "homepage": ""
+    },
+    {
+     "no": "15-6",
+     "company": "심플디자인",
+     "company_en": "SIMPLE DESIGN",
+     "phone": "02-2665-2862",
+     "homepage": ""
+    },
+    {
+     "no": "15-7",
+     "company": "주식회사 영주환경",
+     "company_en": "Yung Joo Environment",
+     "phone": "02-877-5101",
+     "homepage": ""
+    },
+    {
+     "no": "15-8",
+     "company": "신성시스템",
+     "company_en": "SHINSUNG SYSTEM CO.",
+     "phone": "010-3779-2410",
+     "homepage": "X"
+    },
+    {
+     "no": "15-9",
+     "company": "유이산업개발",
+     "company_en": "yui industrial development",
+     "phone": "031-796-3452",
+     "homepage": ""
+    },
+    {
+     "no": "15-10",
+     "company": "비움",
+     "company_en": "vium",
+     "phone": "010-4552-6279",
+     "homepage": ""
+    },
+    {
+     "no": "15-11",
+     "company": "(주)신성아이디",
+     "company_en": "SHINSUNGID INC",
+     "phone": "010-3779-2410",
+     "homepage": "X"
+    },
+    {
+     "no": "15-12",
+     "company": "태성환경자원",
+     "company_en": "The re-set",
+     "phone": "031-541-3888",
+     "homepage": ""
+    },
+    {
+     "no": "15-13",
+     "company": "주식회사 비움",
+     "company_en": "vium Co., Ltd.",
+     "phone": "010-4552-6279",
+     "homepage": ""
+    }
+   ]
+  }
+ ]
+}

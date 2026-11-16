@@ -1205,6 +1205,31 @@ class Service:
                 latest[key] = {"run_id": r["run_id"], "at": r["at"], **sm}
         return sorted(latest.values(), key=lambda x: (x["event"] or "", x["set"] or ""))
 
+    def partners(self, q=None, category=None):
+        """협력업체 리스트(2026년 코엑스 전시장 등록업체 — 사용자가 준 엑셀을 옮긴 data/sources/coex_partners_2026.json).
+        업종 목록과, q(회사명·영문명·전화·홈페이지에 든 글자)·category(업종)로 거른 업체를 돌려준다. 값은 엑셀에 적힌 그대로다."""
+        if getattr(self, "_partners", None) is None:
+            path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "sources", "coex_partners_2026.json")
+            try:
+                with open(path, encoding="utf-8") as f:
+                    self._partners = json.load(f)
+            except (OSError, ValueError):
+                self._partners = {"title": "협력업체 리스트", "total": 0, "categories": [], "sheet_differences": []}
+        d = self._partners
+        q = self._text(q, "q", 60).replace(" ", "").lower() if q else ""
+        category = self._text(category, "category", 40) if category else None
+        items = []
+        for c in d.get("categories", []):
+            if category and c["category"] != category:
+                continue
+            for it in c["items"]:
+                if q and q not in (it["company"] + it.get("company_en", "") + it.get("phone", "") + it.get("homepage", "") + it.get("alt", "")).replace(" ", "").lower():
+                    continue
+                items.append({**it, "category": c["category"]})
+        return {"title": d.get("title"), "source_file": d.get("source_file"), "note": d.get("note"), "total": d.get("total", 0),
+                "categories": [{"category": c["category"], "count": len(c["items"])} for c in d.get("categories", [])],
+                "sheet_differences": d.get("sheet_differences", []), "count": len(items), "items": items}
+
     def facts(self, event_id=None, q=None, kind=None, origin=None, limit=300):
         """사실값(단가·마감·규격 등) 목록. 규칙 파일 값·팀 정형 속성·표 추출값을 한 표로. 충돌에 묶인 값은 conflict_id를 붙인다."""
         if event_id:
