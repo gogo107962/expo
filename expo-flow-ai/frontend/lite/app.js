@@ -1255,7 +1255,7 @@
     var ctx = $('#ctx'); if (ctx) ctx.innerHTML = ctxHtml();
     var list = $('#conv-list'); if (list) list.innerHTML = convList();
   }
-  var renId = null;
+  var renId = null, delId = null;   /* delId: 삭제를 한 번 더 확인 중인 대화('all' = 전체) — 2026-11-16 대화 기록 삭제 */
   function meName() { return S.role === 'exhibitor' ? D.user.name : D.roles[S.role].name; }
   function teamList() {
     if (S.role === 'exhibitor') return D.company.staff.map(function (m) { return { name: m.name, role: m.role, phone: m.phone, email: m.name === D.user.name ? D.user.email : '' }; });
@@ -1264,11 +1264,16 @@
   }
   function ownerOf(c) { return c.owner || meName(); }
   function convList() {
-    return '<div class="h">대화 기록</div>' + (S.chats.length ? S.chats.map(function (c) {
+    var head = '<div class="h conv-h"><span>대화 기록</span>' + (S.chats.length ? (delId === 'all'
+      ? '<span class="conv-cf"><button class="conv-del-yes" data-delyes="all">전체 삭제</button><button class="conv-del-no" data-delno="1">취소</button></span>'
+      : '<button class="conv-clear" data-del="all" title="대화 기록을 모두 지워요">전체 삭제</button>') : '') + '</div>';
+    return head + (S.chats.length ? S.chats.map(function (c) {
+      if (c.id === delId) return '<div class="conv-row on del"><span class="conv" title="' + esc(c.title) + '">' + esc(c.title) + '</span><button class="conv-del-yes" data-delyes="' + c.id + '">삭제</button><button class="conv-del-no" data-delno="1">취소</button></div>';
       if (c.id === renId) return '<div class="conv-row on"><label class="sr" for="ren-in">대화 이름</label><input id="ren-in" class="conv-in" value="' + esc(c.title) + '" maxlength="40" data-renin="' + c.id + '"></div>';
       return '<div class="conv-row' + (c.id === S.active ? ' on' : '') + '"><button class="conv" data-conv="' + c.id + '" title="' + esc(c.title) + '">' + esc(c.title) + '</button>'
         + '<button class="conv-own" data-own="' + c.id + '" title="담당자 · ' + esc(ownerOf(c)) + '">' + esc(ownerOf(c)) + '</button>'
-        + '<button class="conv-ed" data-ren="' + c.id + '" aria-label="대화 이름 바꾸기" title="이름 바꾸기">' + ic('pencil', ' width="13" height="13"') + '</button></div>';
+        + '<button class="conv-ed" data-ren="' + c.id + '" aria-label="대화 이름 바꾸기" title="이름 바꾸기">' + ic('pencil', ' width="13" height="13"') + '</button>'
+        + '<button class="conv-ed" data-del="' + c.id + '" aria-label="대화 삭제" title="대화 삭제">' + ic('x', ' width="13" height="13"') + '</button></div>';
     }).join('') : '<span class="muted" style="font-size:12px;padding:0 8px">아직 대화가 없어요</span>');
   }
   function chatById(id) { return S.chats.filter(function (c) { return c.id === id; })[0]; }
@@ -2084,6 +2089,17 @@
     if (ds.steps) { var el = $('#st-' + ds.steps, t.parentNode.parentNode) || t.nextElementSibling; var open = t.getAttribute('aria-expanded') === 'true'; t.setAttribute('aria-expanded', String(!open)); t.nextElementSibling.hidden = open; return; }
     if (ds.rawk) { rawKind = ds.rawk; rawLast = null; $('#dev-b').innerHTML = devBody(); return; }
     if (ds.conv) { S.active = ds.conv; save(); paintThreads(); return; }
+    /* 대화 기록 삭제: 누르면 그 줄에서 한 번 더 확인(삭제 / 취소). 이 브라우저에 저장된 기록만 지운다(되돌릴 수 없음) */
+    if (ds.del) { delId = ds.del; renId = null; var l0 = $('#conv-list'); if (l0) l0.innerHTML = convList(); return; }
+    if (ds.delno) { delId = null; var l1 = $('#conv-list'); if (l1) l1.innerHTML = convList(); return; }
+    if (ds.delyes) {
+      var n0 = S.chats.length;
+      if (ds.delyes === 'all') { S.chats = []; S.active = null; }
+      else { S.chats = S.chats.filter(function (c) { return c.id !== ds.delyes; }); if (S.active === ds.delyes) S.active = null; }
+      delId = null; save(); var l2 = $('#conv-list'); if (l2) l2.innerHTML = convList(); paintThreads();
+      toast(ds.delyes === 'all' ? '대화 기록 ' + n0 + '개를 지웠어요.' : '대화를 지웠어요.');
+      return;
+    }
     if (ds.ren) { renId = ds.ren; var l = $('#conv-list'); if (l) l.innerHTML = convList(); var ri = $('#ren-in'); if (ri) { ri.focus(); ri.select(); } return; }
     if (ds.own) { ownerModal(ds.own); return; }
     if (ds.ownsave) { var sel = document.querySelector('input[name=own]:checked'), oc = chatById(ds.ownsave); if (sel && oc) { oc.owner = sel.value; save(); } closeDrawer(); paintThreads(); toast('담당자를 ' + (sel ? sel.value : '') + '님으로 바꿨어요.'); return; }
