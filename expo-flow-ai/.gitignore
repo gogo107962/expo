@@ -13,3 +13,4 @@ dist-demo/
 !.env.example
 data/eval/llm_review_*.csv
 data/models/
+scripts/dev/_reg/
