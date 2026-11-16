@@ -306,7 +306,7 @@
     syncSub();
     var cur = route(), R = routesFor(), changed = cur !== lastRoute; lastRoute = cur;
     if (changed && cur !== 'org-mail' && cur !== 'op-mail') mailEd = null;
-    $('#side').innerHTML = renderSide(cur); acctBtn();
+    $('#side').innerHTML = renderSide(cur); acctBtn(); noticeBar();
     $('.app').classList.toggle('side-mini', !!S.sideMini);   /* Lite v2: 사이드바 접기 */
     $('#side').classList.remove('open');
     var title = D.exhibitions.approved.name;   /* 2026-11-16: 세 역할 모두 같은 전시회(소싱인마켓)로 통일 */
@@ -440,6 +440,27 @@
     if (!b) return;
     b.hidden = S.role !== 'exhibitor';
     b.innerHTML = '<span class="acct-l">계정 상태</span><b>' + (isPre() ? '참가 신청 전' : '신청 승인 완료') + '</b>' + ic('chev', ' width="14" height="14"');
+  }
+  /* 2026-11-16: 주최사 공지를 위쪽 화면 이름 옆에 한 줄 배너로 — 여러 개면 4초마다 하나씩 넘어감(올리면 멈춤, 누르면 알림 창). 참가 승인된 참가사만 */
+  var ntTimer = null, ntIdx = 0;
+  function orgNotices() { return (D.notices || []).filter(function (n) { return n.from === '주최사'; }); }
+  function noticeBar() {
+    var b = $('#nt-bar'), crumb = $('#crumb'), L = orgNotices();
+    if (!b && crumb) { b = document.createElement('button'); b.type = 'button'; b.id = 'nt-bar'; b.className = 'nt-bar'; b.setAttribute('data-act', 'ntbar'); crumb.parentNode.insertBefore(b, crumb.nextSibling);
+      b.addEventListener('mouseenter', function () { b._hold = true; }); b.addEventListener('mouseleave', function () { b._hold = false; });
+      b.addEventListener('focus', function () { b._hold = true; }); b.addEventListener('blur', function () { b._hold = false; }); }
+    if (!b) return;
+    var show = S.role === 'exhibitor' && !isPre() && L.length > 0;
+    b.hidden = !show; if (ntTimer) { clearInterval(ntTimer); ntTimer = null; }
+    if (!show) return;
+    var paint = function () {
+      var n = L[ntIdx % L.length];
+      b.setAttribute('aria-label', '주최사 공지 ' + (ntIdx % L.length + 1) + ' / ' + L.length + ': ' + n.title);
+      b.innerHTML = '<span class="nt-tag">주최사 공지</span><span class="nt-view"><span class="nt-line">' + (n.isNew ? '<i class="nt-new">NEW</i>' : '') + '<span class="nt-t">' + esc(n.title) + '</span><span class="nt-d tnum">' + esc(n.date || '') + '</span></span></span>' + (L.length > 1 ? '<span class="nt-n tnum">' + (ntIdx % L.length + 1) + ' / ' + L.length + '</span>' : '');
+    };
+    if (ntIdx >= L.length) ntIdx = 0;
+    paint();
+    if (L.length > 1) ntTimer = setInterval(function () { if (b._hold || b.hidden || document.hidden) return; ntIdx = (ntIdx + 1) % L.length; paint(); }, 4000);
   }
   function acctPopHtml() {
     var row = function (m, t, d) { var on = (m === 'pre') === isPre(); return '<button type="button" class="acct-opt' + (on ? ' on' : '') + '" data-mode="' + m + '" aria-pressed="' + on + '"><span><b>' + t + '</b><small>' + d + '</small></span>' + (on ? ic('check', ' width="16" height="16"') : '') + '</button>'; };
@@ -1717,6 +1738,7 @@
     else if (a === 'sidetg') { S.sideMini = !S.sideMini; save(); $('.app').classList.toggle('side-mini', S.sideMini); t.setAttribute('aria-label', S.sideMini ? '사이드바 펴기' : '사이드바 접기'); t.title = t.getAttribute('aria-label'); }
     else if (a === 'nudge-x') { S.nudgeOff[route()] = true; save(); renderFab(route()); }
     else if (a === 'noti') openPop(t, notiHtml(), 'noti-pop');
+    else if (a === 'ntbar') { var nb = document.querySelector('.topbar [data-act="noti"]'); if (nb) openPop(nb, notiHtml(), 'noti-pop'); }
     else if (a === 'notiall') { notis().forEach(function (n) { S.notiRead[n.id] = true; }); save(); refreshPop(notiHtml()); paintBell(); }
     else if (a === 'notiset') toast('데모: 알림 설정은 연결 전이에요.');
     else if (a === 'popclose') closePop();
