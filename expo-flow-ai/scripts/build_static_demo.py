@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "dist-demo")
-DESK = os.path.join(ROOT, "frontend", "desk")
+DESK = os.path.join(ROOT, "frontend", "lite")   # 서버 연결판(2026-11-16 desk → lite 로 옮김)
 
 
 def main():

@@ -861,11 +861,13 @@ def test_misc():
         assert call("GET", "/api/health")[0] == 200 and call("GET", "/api/notices?event_id=sourcing2026")[0] == 200
     finally:
         del os.environ["RENDER"]
-    with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 첫 화면은 /desk/ 로 이동(EXPO DESK 연결판)
-        assert r.status == 200 and r.url.endswith("/desk/") and b"api.js" in r.read()
+    with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 첫 화면은 /desk/ 로 이동(전체 데모 v3)
+        assert r.status == 200 and r.url.endswith("/desk/") and b"EXPO DESK" in r.read()
     with urllib.request.urlopen(BASE + "/legacy/", timeout=10) as r:  # 초기 프로토타입 보존
         assert r.status == 200 and b"<html" in r.read().lower()
-    with urllib.request.urlopen(BASE + "/desk/", timeout=10) as r:  # EXPO DESK 연결판(디렉터리 → index.html)
+    with urllib.request.urlopen(BASE + "/desk/", timeout=10) as r:  # 전체 데모 v3(디렉터리 → index.html)
+        assert r.status == 200 and b"hallmap.js" in r.read()
+    with urllib.request.urlopen(BASE + "/lite/", timeout=10) as r:  # 서버 연결판(Lite v2 기반)
         assert r.status == 200 and b"api.js" in r.read()
 
 

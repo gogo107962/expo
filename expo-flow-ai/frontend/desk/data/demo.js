@@ -16,15 +16,14 @@ window.DEMO = {
   },
   exhibitions: {
     approved: {
-      /* [SERVER] 실제 행사: 소싱인마켓 2026 (공식 주요일정 페이지 기준). 회사·부스 번호는 가상. */
-      id: 'sourcing2026', name: '소싱인마켓 2026 (Sourcing in Market 2026)', short: '소싱인마켓 2026', host: '소싱인마켓 사무국 · (주)코엑스',
-      status: '참가 승인', hall: 'Hall C', hallKey: 'c', booth: 'C-228 (데모)', boothSize: '독립부스 36㎡ (데모)',
-      open: '2026-11-25', install: '11.23–11.24', show: '11.25–11.27', teardown: '11.27 21:00~',
+      id: 'smf-2026', name: '2026 서울 스마트제조 엑스포', short: '스마트제조 엑스포', host: '㈜스마트제조산업전람(데모)',
+      status: '참가 승인', hall: 'Hall C', hallKey: 'c', booth: 'C-228 외 3', boothSize: '36㎡ (3×3m 4부스)',
+      open: '2026-12-09', install: '12.07–12.08', show: '12.09–12.11', teardown: '12.11 17:00~',
       phases: [
-        { name: '조기신청 마감', date: '8.07', state: 'done' }, { name: '참가신청 마감', date: '10.23/10.30', state: 'done' },
-        { name: '부대시설·잔금', date: '~10.23/10.30', state: 'done' }, { name: '서류·점검', date: '~11.22', state: 'now' },
-        { name: '설치·반입', date: '11.23–24', state: 'next' }, { name: '전시', date: '11.25–27', state: 'next' },
-        { name: '반출·철거', date: '11.27 17:30~', state: 'next' }
+        { name: '기업 등록', date: '10.02', state: 'done' }, { name: '참가 신청', date: '10.10', state: 'done' },
+        { name: '신청 승인', date: '10.21', state: 'done' }, { name: '서류·신청', date: '~11.23', state: 'now' },
+        { name: '설치', date: '12.07–08', state: 'next' }, { name: '전시 운영', date: '12.09–11', state: 'next' },
+        { name: '철거·정산', date: '12.11–', state: 'next' }
       ]
     },
     pre: {
@@ -176,8 +175,8 @@ window.DEMO = {
 /* ===== v2: 주최사·운영사 데모 데이터 (모두 가상) ===== */
 window.DEMO.roles = {
   exhibitor: { label: '참가사', who: '참가기업', id: 'seoyun.kim@hanbit-demo.kr', name: '김서윤', org: '㈜한빛로보틱스', desc: '서류·일정·규정 확인, 부스 App' },
-  organizer: { label: '주최사', who: '전시 주최', id: 'host@sourcing-demo.kr', name: '정민아', org: '소싱인마켓 사무국 (데모 계정)', scen: '소싱인마켓 2026', desc: '참가사 관리·문의 응대·1차 검토' },
-  operator: { label: '운영사', who: '전시장 운영', id: 'hall-ops@venue-demo.kr', name: '오태준', org: '코엑스 전시장 운영 (데모 계정)', scen: '코엑스 공통 규정', desc: '전체 승인·반려·전시장 총괄' }
+  organizer: { label: '주최사', who: '전시 주최', id: 'host@smf-expo-demo.kr', name: '정민아', org: '㈜스마트제조산업전람', scen: '소싱인마켓 시나리오', desc: '참가사 관리·문의 응대·1차 검토' },
+  operator: { label: '운영사', who: '전시장 운영', id: 'hall-ops@venue-demo.kr', name: '오태준', org: '전시장 운영본부', scen: '코엑스 시나리오', desc: '전체 승인·반려·전시장 총괄' }
 };
 /* 참가사 목록 (주최사 화면). 한빛로보틱스 진행률은 화면에서 실제 상태로 계산 */
 window.DEMO.exhibitorsList = [

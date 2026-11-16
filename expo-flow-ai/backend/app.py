@@ -331,7 +331,7 @@ def remove_upload(doc_id: str):
 # ---------- 프런트 ----------
 @app.get("/", include_in_schema=False)
 def index():
-    """첫 화면은 EXPO DESK 연결판. 초기 프로토타입(v0.x)은 /legacy/."""
+    """첫 화면은 EXPO DESK 전체 데모 v3(2026-11-16~). 서버 연결판은 /lite/, 초기 프로토타입(v0.x)은 /legacy/."""
     return RedirectResponse("/desk/")
 
 
@@ -351,6 +351,13 @@ def admin():
 @app.get("/desk/", include_in_schema=False)
 def desk():
     return FileResponse(os.path.join(FRONT, "desk", "index.html"))
+
+
+@app.get("/lite", include_in_schema=False)
+@app.get("/lite/", include_in_schema=False)
+def lite():
+    """서버 연결판(Lite v2 기반, 2026-11-16 전까지 /desk/)."""
+    return FileResponse(os.path.join(FRONT, "lite", "index.html"))
 
 
 app.mount("/", StaticFiles(directory=FRONT), name="front")
