@@ -914,9 +914,20 @@ class Build:
             self.add("halls", hall=h["facility"], floor=h.get("floor_source"), area_raw=h.get("area_source_value"), area_m2=h.get("area_m2_normalized"),
                      capacity_raw=h.get("capacity_source_value"), booth_capacity=h.get("booth_capacity_normalized"), use=h.get("use_source_value"),
                      doc_id=h.get("document_id") if h.get("document_id") in self.doc_ids else None, source_url=h.get("source_url"), validation_status=h.get("validation_status"))
-        for p in s.get("협력업체", []):
-            self.add("partners", category=p["분류"], company=p["회사명"], phone_raw=p.get("연락처(source_value)"), phone=p.get("연락처(normalized)"),
-                     homepage=p.get("홈페이지"), doc_id=p.get("document_id") if p.get("document_id") in self.doc_ids else None, source_url=p.get("source_url"))
+        # 협력업체(코엑스 전시장 등록업체): 2026-11-16 사용자가 준 엑셀을 옮긴 data/sources/coex_partners_2026.json 이 있으면 그것을 싣는다(707개사).
+        # 없으면 예전처럼 정제본(structured.json, 705개사)을 싣는다.
+        pj = os.path.join(DATA, "sources", "coex_partners_2026.json")
+        if os.path.exists(pj):
+            pd = J(self.src(pj))
+            doc = "sourcing2026-att-coex-designated-firms-2026" if "sourcing2026-att-coex-designated-firms-2026" in self.doc_ids else None
+            for c in pd.get("categories", []):
+                for it in c.get("items", []):
+                    self.add("partners", category=c["category"], company=it["company"], phone_raw=it.get("phone") or None, phone=it.get("phone") or None,
+                             homepage=it.get("homepage") or None, doc_id=doc, source_url=None)
+        else:
+            for p in s.get("협력업체", []):
+                self.add("partners", category=p["분류"], company=p["회사명"], phone_raw=p.get("연락처(source_value)"), phone=p.get("연락처(normalized)"),
+                         homepage=p.get("홈페이지"), doc_id=p.get("document_id") if p.get("document_id") in self.doc_ids else None, source_url=p.get("source_url"))
 
     # ------------------------------------------------------------ 8. 임대료 요율표 → facts
     def load_rental_table(self):

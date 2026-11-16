@@ -773,6 +773,18 @@ def test_item_and_conflict_matching_needs_topic_word():
     assert llm.drop_one_sided(two, cf) == (two, 0)
 
 
+def test_partners():
+    """협력업체 리스트(2026년 코엑스 전시장 등록업체, 사용자가 준 엑셀): 15개 업종 707개사, 업종·검색으로 거른다."""
+    st, r = call("GET", "/api/partners")
+    assert st == 200 and r["total"] == 707 and r["count"] == 707 and len(r["categories"]) == 15, (st, r.get("total"), len(r.get("categories", [])))
+    assert {"category": "전기시설", "count": 60} in r["categories"] and "email" not in json.dumps(r["items"][0])
+    st, r = call("GET", "/api/partners?category=" + urllib.parse.quote("급배수/압축공기"))
+    assert r["count"] == 2 and {i["company"] for i in r["items"]} == {"고려가스산업(주)", "케이디엔지니어링"}, r["items"]
+    st, r = call("GET", "/api/partners?q=" + urllib.parse.quote("한일데코"))
+    assert r["count"] >= 1 and all("한일데코" in i["company"] for i in r["items"]) and r["items"][0]["category"] == "카펫/파이텍스", r["items"][:2]
+    assert len(r["sheet_differences"]) == 3      # 엑셀 안에서 '전체' 시트와 업종 시트의 표기가 다른 3곳 — 고르지 않고 함께 보여 준다
+
+
 def test_todo():
     st, r = call("PUT", "/api/todo", {"session": "t1", "event_id": "sourcing2026", "item_id": "badge", "done": True})
     assert st == 200 and r["items"]["badge"]["done"] is True

@@ -208,6 +208,12 @@ def eval_summary():
     return svc.eval_summary()
 
 
+@app.get("/api/partners", tags=["지식"])
+def partners(q: Optional[str] = None, category: Optional[str] = None):
+    """협력업체 리스트(2026년 코엑스 전시장 등록업체, 15개 업종). q: 회사명·전화 등에 든 글자, category: 업종"""
+    return svc.partners(q, category)
+
+
 @app.get("/api/facts", tags=["지식"])
 def facts(event_id: Optional[str] = None, q: Optional[str] = None, kind: Optional[str] = None, origin: Optional[str] = None, limit: int = 300):
     """사실값 목록(단가·마감·규격). origin: rules / team_v13 / structured / rental_table"""
