@@ -310,8 +310,8 @@
     $('.app').classList.toggle('side-mini', !!S.sideMini);   /* Lite v2: 사이드바 접기 */
     $('#side').classList.remove('open');
     var title = D.exhibitions.approved.name;   /* 2026-11-16: 세 역할 모두 같은 전시회(소싱인마켓)로 통일 */
-    $('#crumb').classList.toggle('crumb-ex', S.role === 'exhibitor');   /* 2026-11-16: 참가사는 위쪽 '참가사 · 화면 이름' 표시를 뺌(왼쪽 메뉴에 이미 보임 · 폰에서는 메뉴가 숨어 있어 그대로 둠) */
-    $('#crumb').innerHTML = '<span class="role-pill ' + { exhibitor: 'ex', organizer: 'org', operator: 'op' }[S.role] + '">' + D.roles[S.role].label + '</span><b>' + R[cur].t + '</b>';   /* 2026-11-16: 모든 화면에서 행사명은 빼고 화면 이름만(행사명은 왼쪽 위 카드에 있음) */
+    $('#crumb').innerHTML = (S.role === 'exhibitor' ? '' : '<span class="role-pill ' + { organizer: 'org', operator: 'op' }[S.role] + '">' + D.roles[S.role].label + '</span>') + '<b>'   /* 2026-11-16: 참가사는 '참가사' 표시를 빼고 화면 이름만 */
+      + R[cur].t + '</b>';   /* 2026-11-16: 모든 화면에서 행사명은 빼고 화면 이름만(행사명은 왼쪽 위 카드에 있음) */
     var c = $('#content');
     c.className = 'content';
     $('#main').dataset.route = cur;
