@@ -1,0 +1,280 @@
+{
+  "metadata": {
+    "document_id": "coex-amenities",
+    "category": "C. 현장 이용 안내",
+    "subcategory": "편의시설 안내",
+    "document_type": "이용 안내",
+    "operator": "COEX(코엑스)",
+    "facility": "COEX (1F~4F)",
+    "page_title": "편의시설 | 코엑스 BUSINESS",
+    "source_url": "https://business.coex.co.kr/guide/amenities/",
+    "source_type": "web_page",
+    "collected_at": "2026-11-02",
+    "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+    "version": "v1.1",
+    "collection_status": "수집 완료",
+    "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+    "validation_status": "source_verified",
+    "raw_data": "raw/coex-amenities.raw.md",
+    "related_documents": [
+      "coex-parking-information",
+      "coex-hall-a",
+      "coex-hall-b",
+      "coex-hall-c",
+      "coex-hall-d"
+    ],
+    "v1_1_note": "2026-11-16 원문 오류 45건 정리 반영. raw 원문 변경 없음."
+  },
+  "structured_data": {
+    "amenities": [
+      {
+        "name": "종합안내데스크",
+        "floor_label": "1F",
+        "location": "코엑스 1층 동문",
+        "services": "전시정보 및 편의시설 안내, 통역안내, 휴대폰 충전, 미아방지 손목밴드 등 같은 부가서비스를 제공"
+      },
+      {
+        "name": "의무실",
+        "floor_label": "1F",
+        "location": "코엑스 1층 서문 옆",
+        "phone": "02-6000-1119",
+        "services": "간단한 응급처치/소독, 일반 상비약 제공, 코엑스 인근 병원 안내"
+      },
+      {
+        "name": "자동 심장 충격기",
+        "floor_label": "1-4F",
+        "locations_by_floor": {
+          "1F": "서문 안전사무소 / B홀 안내데스크 앞",
+          "2F": "컨벤션 지원센터",
+          "3F": "컨벤션 지원센터, D홀",
+          "4F": "ICT 교육센터"
+        }
+      },
+      {
+        "name": "휠체어 대여",
+        "floor_label": "1F",
+        "location": "코엑스 1층 서문 옆 안전상황실 / 동문 안내데스크",
+        "hours": {
+          "source_value": "오전 8시 30분 ~ 오후 6시",
+          "normalized_value": "08:30-18:00"
+        },
+        "fee": {
+          "source_value": "무료",
+          "normalized_value": 0
+        },
+        "condition": "신분증 보관 필요"
+      },
+      {
+        "name": "장애인 화장실",
+        "floor_label": "1-4F",
+        "locations_by_floor": {
+          "1F": "주차고객센터 통로 입구(전시동) / 데블스도어 뒤(전시동) / 그랜드볼룸 동쪽(컨벤션) / 그랜드볼룸 서쪽(컨벤션) / A, B홀 남/여 화장실 안 장애인화장실",
+          "2F": "아셈홀 동쪽(컨벤션) / 아셈홀 서쪽(컨벤션)",
+          "3F": "303호 앞(전시동) / 오디토리움 동쪽(컨벤션) / 오디토리움 서쪽(컨벤션) / E홀(장보고홀) / C, D홀 남/여 화장실 안 장애인화장실",
+          "4F": "그랜드 컨퍼런스(전시동) / 폐백실 옆(컨벤션) / R-4 옆(컨벤션) / D홀 출연자 대기실(컨벤션)"
+        },
+        "hours": {
+          "source_value": "오전 8시 30분 ~ 오후 6시 (1F 항목에만 기재)",
+          "normalized_value": "08:30-18:00",
+          "validation_status": "needs_review",
+          "validation_note": "2F~4F 운영시간 원문에 없음"
+        },
+        "note": "스타필드 코엑스몰은 전 화장실에 장애인 칸 보유"
+      },
+      {
+        "name": "자전거 거치대",
+        "floor_label": "1F",
+        "location": "코엑스 1층 남문 입구 옆",
+        "rule": "10일 이상 장기 거치 시 방치자전거로 처리됩니다."
+      },
+      {
+        "name": "물품보관소",
+        "floor_label": "1F",
+        "location": "A홀 신한은행 옆 에스컬레이터 (상행) 앞 / B홀 안내데스크 옆 에스컬레이터(상행/하행) 앞"
+      },
+      {
+        "name": "무슬림 전용 기도실",
+        "floor_label": "3F",
+        "location": "코엑스 3층 E홀 근방",
+        "hours": {
+          "source_value": "오전 8시 30분 ~ 오후 6시",
+          "normalized_value": "08:30-18:00"
+        }
+      }
+    ]
+  },
+  "images": [
+    {
+      "image_id": "img-coex-amenities-01",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map",
+      "image_description": "편의시설 1F 층 지도 (층 선택 탭 기본 표시). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/maps-amenities1.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-02",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map",
+      "image_description": "편의시설 2F 층 지도 (숨김 탭 data-link). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2025/01/maps-amenities2-1.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-03",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map",
+      "image_description": "편의시설 3F 층 지도 (숨김 탭 data-link). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/10/maps-amenities3.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-04",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map",
+      "image_description": "편의시설 4F 층 지도 (숨김 탭 data-link). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2025/01/maps-amenities4.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-05",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map_highlight",
+      "image_description": "종합안내데스크 위치 강조 지도 (data-check)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/maps-amenities1-1b.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-06",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map_highlight",
+      "image_description": "의무실 위치 강조 지도 (data-check)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/maps-amenities1-2b.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-07",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map_highlight",
+      "image_description": "휠체어 대여 위치 강조 지도 (data-check)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/maps-amenities1-4b.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-08",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map_highlight",
+      "image_description": "자전거거치대 위치 강조 지도 (data-check)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/maps-amenities1-6b.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-09",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map_highlight",
+      "image_description": "물품보관소 위치 강조 지도 (data-check)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/maps-amenities1-7b.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-amenities-10",
+      "document_id": "coex-amenities",
+      "image_type": "floor_map_highlight",
+      "image_description": "무슬림기도실 위치 강조 지도 (data-check)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/10/maps-amenities3-8b-1.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    }
+  ],
+  "attachments": [],
+  "links": [],
+  "validation_issues": [
+    {
+      "issue_id": "coex-amenities-v01",
+      "note": "장애인 화장실 운영시간 '오전 8시 30분 ~ 오후 6시'는 1F 항목에만 기재됨. 2F~4F 운영시간은 원문에 정보 없음.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "B",
+      "group_label": "원문에 정보 없음·모호",
+      "resolution_status": "answer_rule+inquiry",
+      "resolution": "2F~4F 운영시간은 '원문에 정보 없음'으로 답변.",
+      "resolved_at": "2026-11-16",
+      "inquiry_id": "Q04"
+    },
+    {
+      "issue_id": "coex-amenities-v02",
+      "note": "표기 차이: 1F '장애인 칸', 2F~4F '장애인칸' (원문 그대로 유지).",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "E",
+      "group_label": "표기·오타 차이",
+      "resolution_status": "keep_source",
+      "resolution": "원문 유지.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-amenities-v03",
+      "note": "자동심장충격기·장애인화장실은 위치 강조 지도(data-check)가 원문에 없음.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "G",
+      "group_label": "미분석·범위 밖",
+      "resolution_status": "record_only",
+      "resolution": "기록만 유지.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-amenities-v04",
+      "note": "층 지도 이미지 4종 및 강조 지도 6종은 이번 수집에서 OCR/Vision 분석하지 않음.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "G",
+      "group_label": "미분석·범위 밖",
+      "resolution_status": "future_work",
+      "resolution": "다음 작업: 층 지도 이미지 분석.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-amenities-v05",
+      "note": "종합안내데스크·의무실 운영시간은 원문에 정보 없음.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "B",
+      "group_label": "원문에 정보 없음·모호",
+      "resolution_status": "answer_rule+inquiry",
+      "resolution": "'원문에 정보 없음'으로 답변.",
+      "resolved_at": "2026-11-16",
+      "inquiry_id": "Q05"
+    }
+  ],
+  "chunks": {
+    "file": "coex-amenities.jsonl",
+    "count": 10,
+    "chunk_ids": [
+      "coex-amenities#01-facility-list",
+      "coex-amenities#02-info-desk",
+      "coex-amenities#03-medical-room",
+      "coex-amenities#04-aed",
+      "coex-amenities#05-wheelchair",
+      "coex-amenities#06-accessible-restroom",
+      "coex-amenities#07-accessible-restroom",
+      "coex-amenities#08-bicycle-rack",
+      "coex-amenities#09-storage",
+      "coex-amenities#10-prayer-room"
+    ]
+  }
+}

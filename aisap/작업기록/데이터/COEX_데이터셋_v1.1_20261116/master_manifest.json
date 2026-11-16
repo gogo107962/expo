@@ -1,0 +1,502 @@
+{
+  "dataset": "AX Assistant AI — COEX 업무지식 데이터셋 (1차: 전시장 시설·임대·현장이용 10개 페이지)",
+  "operator": "COEX(코엑스)",
+  "version": "v1.1",
+  "generated_at": "2026-11-16",
+  "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+  "taxonomy": {
+    "A. 전시홀 시설·규격": [
+      "전시홀 목록",
+      "전시홀 상세"
+    ],
+    "B. 임대·대관 절차": [
+      "임대 절차",
+      "대관 문의"
+    ],
+    "C. 현장 이용 안내": [
+      "주차 운영 정책",
+      "편의시설 안내"
+    ]
+  },
+  "files": {
+    "all_chunks": "all_chunks.jsonl",
+    "report": "collection_report.md",
+    "raw_dir": "raw/",
+    "documents_dir": "documents/",
+    "changelog": "CHANGELOG_v1.1.md",
+    "inquiry_list": "코엑스_문의목록_20261116.md"
+  },
+  "totals": {
+    "documents": 10,
+    "chunks": 52,
+    "images": 54,
+    "attachments": 14,
+    "issues": 45
+  },
+  "documents": [
+    {
+      "document_id": "coex-hall-a",
+      "category": "A. 전시홀 시설·규격",
+      "subcategory": "전시홀 상세",
+      "document_type": "전시홀 상세 (시설 규격)",
+      "operator": "COEX(코엑스)",
+      "facility": "Hall A",
+      "page_title": "Hall A | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/exhibition-hall/hall-a/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "needs_review",
+      "raw_data": "raw/coex-hall-a.raw.md",
+      "related_documents": [
+        "coex-facilities-information",
+        "coex-lease-procedure",
+        "coex-rental-inquiry",
+        "coex-parking-information",
+        "coex-amenities",
+        "coex-hall-b",
+        "coex-hall-c",
+        "coex-hall-d",
+        "coex-hall-the-platz"
+      ],
+      "files": {
+        "md": "documents/coex-hall-a.md",
+        "jsonl": "documents/coex-hall-a.jsonl",
+        "json": "documents/coex-hall-a.json",
+        "raw": "raw/coex-hall-a.raw.md"
+      },
+      "chunk_count": 4,
+      "image_count": 6,
+      "attachment_count": 4,
+      "issue_count": 3
+    },
+    {
+      "document_id": "coex-hall-b",
+      "category": "A. 전시홀 시설·규격",
+      "subcategory": "전시홀 상세",
+      "document_type": "전시홀 상세 (시설 규격)",
+      "operator": "COEX(코엑스)",
+      "facility": "Hall B",
+      "page_title": "Hall B | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/exhibition-hall/hall-b/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "source_verified",
+      "raw_data": "raw/coex-hall-b.raw.md",
+      "related_documents": [
+        "coex-facilities-information",
+        "coex-lease-procedure",
+        "coex-rental-inquiry",
+        "coex-parking-information",
+        "coex-amenities",
+        "coex-hall-a",
+        "coex-hall-c",
+        "coex-hall-d",
+        "coex-hall-the-platz"
+      ],
+      "files": {
+        "md": "documents/coex-hall-b.md",
+        "jsonl": "documents/coex-hall-b.jsonl",
+        "json": "documents/coex-hall-b.json",
+        "raw": "raw/coex-hall-b.raw.md"
+      },
+      "chunk_count": 4,
+      "image_count": 6,
+      "attachment_count": 3,
+      "issue_count": 3
+    },
+    {
+      "document_id": "coex-hall-the-platz",
+      "category": "A. 전시홀 시설·규격",
+      "subcategory": "전시홀 상세",
+      "document_type": "전시홀 상세 (시설 규격)",
+      "operator": "COEX(코엑스)",
+      "facility": "THE PLATZ(더플라츠)",
+      "page_title": "THE PLATZ(더플라츠) | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/exhibition-hall/hall-the-platz/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "needs_review",
+      "raw_data": "raw/coex-hall-the-platz.raw.md",
+      "related_documents": [
+        "coex-facilities-information",
+        "coex-lease-procedure",
+        "coex-rental-inquiry",
+        "coex-parking-information",
+        "coex-amenities",
+        "coex-hall-a",
+        "coex-hall-b",
+        "coex-hall-c",
+        "coex-hall-d"
+      ],
+      "files": {
+        "md": "documents/coex-hall-the-platz.md",
+        "jsonl": "documents/coex-hall-the-platz.jsonl",
+        "json": "documents/coex-hall-the-platz.json",
+        "raw": "raw/coex-hall-the-platz.raw.md"
+      },
+      "chunk_count": 4,
+      "image_count": 12,
+      "attachment_count": 1,
+      "issue_count": 6
+    },
+    {
+      "document_id": "coex-hall-c",
+      "category": "A. 전시홀 시설·규격",
+      "subcategory": "전시홀 상세",
+      "document_type": "전시홀 상세 (시설 규격)",
+      "operator": "COEX(코엑스)",
+      "facility": "Hall C",
+      "page_title": "Hall C | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/exhibition-hall/hall-c/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "needs_review",
+      "raw_data": "raw/coex-hall-c.raw.md",
+      "related_documents": [
+        "coex-facilities-information",
+        "coex-lease-procedure",
+        "coex-rental-inquiry",
+        "coex-parking-information",
+        "coex-amenities",
+        "coex-hall-a",
+        "coex-hall-b",
+        "coex-hall-d",
+        "coex-hall-the-platz"
+      ],
+      "files": {
+        "md": "documents/coex-hall-c.md",
+        "jsonl": "documents/coex-hall-c.jsonl",
+        "json": "documents/coex-hall-c.json",
+        "raw": "raw/coex-hall-c.raw.md"
+      },
+      "chunk_count": 4,
+      "image_count": 6,
+      "attachment_count": 3,
+      "issue_count": 5
+    },
+    {
+      "document_id": "coex-hall-d",
+      "category": "A. 전시홀 시설·규격",
+      "subcategory": "전시홀 상세",
+      "document_type": "전시홀 상세 (시설 규격)",
+      "operator": "COEX(코엑스)",
+      "facility": "Hall D",
+      "page_title": "Hall D | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/exhibition-hall/hall-d/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "source_verified",
+      "raw_data": "raw/coex-hall-d.raw.md",
+      "related_documents": [
+        "coex-facilities-information",
+        "coex-lease-procedure",
+        "coex-rental-inquiry",
+        "coex-parking-information",
+        "coex-amenities",
+        "coex-hall-a",
+        "coex-hall-b",
+        "coex-hall-c",
+        "coex-hall-the-platz"
+      ],
+      "files": {
+        "md": "documents/coex-hall-d.md",
+        "jsonl": "documents/coex-hall-d.jsonl",
+        "json": "documents/coex-hall-d.json",
+        "raw": "raw/coex-hall-d.raw.md"
+      },
+      "chunk_count": 4,
+      "image_count": 6,
+      "attachment_count": 3,
+      "issue_count": 3
+    },
+    {
+      "document_id": "coex-facilities-information",
+      "category": "A. 전시홀 시설·규격",
+      "subcategory": "전시홀 목록",
+      "document_type": "시설 목록",
+      "operator": "COEX(코엑스)",
+      "facility": "COEX 전시장 전체 (Hall A·B·THE PLATZ·C·D)",
+      "page_title": "시설안내 | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/exhibition-hall/facilities-information/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "source_verified",
+      "raw_data": "raw/coex-facilities-information.raw.md",
+      "related_documents": [
+        "coex-hall-a",
+        "coex-hall-b",
+        "coex-hall-the-platz",
+        "coex-hall-c",
+        "coex-hall-d",
+        "coex-lease-procedure"
+      ],
+      "files": {
+        "md": "documents/coex-facilities-information.md",
+        "jsonl": "documents/coex-facilities-information.jsonl",
+        "json": "documents/coex-facilities-information.json",
+        "raw": "raw/coex-facilities-information.raw.md"
+      },
+      "chunk_count": 6,
+      "image_count": 5,
+      "attachment_count": 0,
+      "issue_count": 4
+    },
+    {
+      "document_id": "coex-lease-procedure",
+      "category": "B. 임대·대관 절차",
+      "subcategory": "임대 절차",
+      "document_type": "절차 안내",
+      "operator": "COEX(코엑스)",
+      "facility": "COEX 전시장",
+      "page_title": "정기대관 | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/exhibition-hall/lease-procedure/regular-loan-officer/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "needs_review",
+      "raw_data": "raw/coex-lease-procedure.raw.md",
+      "related_documents": [
+        "coex-rental-inquiry",
+        "coex-facilities-information"
+      ],
+      "files": {
+        "md": "documents/coex-lease-procedure.md",
+        "jsonl": "documents/coex-lease-procedure.jsonl",
+        "json": "documents/coex-lease-procedure.json",
+        "raw": "raw/coex-lease-procedure.raw.md"
+      },
+      "chunk_count": 6,
+      "image_count": 0,
+      "attachment_count": 0,
+      "issue_count": 5
+    },
+    {
+      "document_id": "coex-rental-inquiry",
+      "category": "B. 임대·대관 절차",
+      "subcategory": "대관 문의",
+      "document_type": "신청 양식 안내",
+      "operator": "COEX(코엑스)",
+      "facility": "COEX (전문 전시장·회의실·광장/로비)",
+      "page_title": "대관문의 | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/rental-inquiry/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "needs_review",
+      "raw_data": "raw/coex-rental-inquiry.raw.md",
+      "related_documents": [
+        "coex-lease-procedure",
+        "coex-facilities-information"
+      ],
+      "files": {
+        "md": "documents/coex-rental-inquiry.md",
+        "jsonl": "documents/coex-rental-inquiry.jsonl",
+        "json": "documents/coex-rental-inquiry.json",
+        "raw": "raw/coex-rental-inquiry.raw.md"
+      },
+      "chunk_count": 4,
+      "image_count": 0,
+      "attachment_count": 0,
+      "issue_count": 5
+    },
+    {
+      "document_id": "coex-parking-information",
+      "category": "C. 현장 이용 안내",
+      "subcategory": "주차 운영 정책",
+      "document_type": "이용 안내",
+      "operator": "COEX(코엑스)",
+      "facility": "COEX 전시장 (Hall A~D)",
+      "page_title": "전시장 주차안내 | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/guide/parking-information/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "needs_review",
+      "raw_data": "raw/coex-parking-information.raw.md",
+      "related_documents": [
+        "coex-hall-a",
+        "coex-hall-b",
+        "coex-hall-c",
+        "coex-hall-d",
+        "coex-amenities"
+      ],
+      "files": {
+        "md": "documents/coex-parking-information.md",
+        "jsonl": "documents/coex-parking-information.jsonl",
+        "json": "documents/coex-parking-information.json",
+        "raw": "raw/coex-parking-information.raw.md"
+      },
+      "chunk_count": 6,
+      "image_count": 3,
+      "attachment_count": 0,
+      "issue_count": 6
+    },
+    {
+      "document_id": "coex-amenities",
+      "category": "C. 현장 이용 안내",
+      "subcategory": "편의시설 안내",
+      "document_type": "이용 안내",
+      "operator": "COEX(코엑스)",
+      "facility": "COEX (1F~4F)",
+      "page_title": "편의시설 | 코엑스 BUSINESS",
+      "source_url": "https://business.coex.co.kr/guide/amenities/",
+      "source_type": "web_page",
+      "collected_at": "2026-11-02",
+      "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+      "version": "v1.1",
+      "collection_status": "수집 완료",
+      "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+      "validation_status": "source_verified",
+      "raw_data": "raw/coex-amenities.raw.md",
+      "related_documents": [
+        "coex-parking-information",
+        "coex-hall-a",
+        "coex-hall-b",
+        "coex-hall-c",
+        "coex-hall-d"
+      ],
+      "files": {
+        "md": "documents/coex-amenities.md",
+        "jsonl": "documents/coex-amenities.jsonl",
+        "json": "documents/coex-amenities.json",
+        "raw": "raw/coex-amenities.raw.md"
+      },
+      "chunk_count": 10,
+      "image_count": 10,
+      "attachment_count": 0,
+      "issue_count": 5
+    }
+  ],
+  "discovered_out_of_scope": [
+    {
+      "url": "https://business.coex.co.kr/exhibition-hall/rental-cost/",
+      "title": "임대 비용 (Hall A~D 상세의 '임대료 알아보기' #hall-a~d)",
+      "found_in": "coex-hall-a/b/c/d",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://business.coex.co.kr/exhibition-hall/rental-cost/rent/",
+      "title": "임대비용(임대비 & 관리비)",
+      "found_in": "coex-lease-procedure",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/notice/",
+      "title": "임대관련자료(도면, 기술지원신청서 등) / 공지사항",
+      "found_in": "coex-lease-procedure",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://business.coex.co.kr/exhibition-hall/facilities-information-floor/",
+      "title": "시설안내 도면보기",
+      "found_in": "coex-facilities-information",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://business.coex.co.kr/meeting-room/lease-procedure/",
+      "title": "회의실 임대절차 및 상담 (THE PLATZ 임대문의 경로)",
+      "found_in": "coex-facilities-information",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://www.coexstore.co.kr/exh-rnt/exh-rnt-info?exhRntId=23",
+      "title": "대관신청 사이트(코엑스스토어)",
+      "found_in": "coex-lease-procedure",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://business.coex.co.kr/guide/conference-room-parking-information/",
+      "title": "회의실 주차안내 (사이트 메뉴)",
+      "found_in": "coex-amenities(메뉴)",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/guide/",
+      "title": "임대관련자료 > 안내자료 (사이트 메뉴)",
+      "found_in": "사이트 메뉴",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://business.coex.co.kr/exhibition-hall/coex-lease-info/form/",
+      "title": "임대관련자료 > 신청서 및 신고서 (사이트 메뉴)",
+      "found_in": "사이트 메뉴",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    },
+    {
+      "url": "https://business.coex.co.kr/online-work-report/",
+      "title": "온라인 작업신고 (사이트 메뉴)",
+      "found_in": "사이트 메뉴",
+      "collection_status": "미수집 (최초 수집 범위 밖)"
+    }
+  ],
+  "prior_work": {
+    "source": "expoready_handoff.zip > research_notes/COEX_데이터수집/샘플_HallA.md",
+    "reuse": "document_id(coex-hall-a), 분류 체계(A/B/C), 원문 오류 표시 방식 재사용. 이번 재수집 값과 샘플 값 대조 결과 일치."
+  },
+  "v1_1": {
+    "date": "2026-11-16",
+    "base": "v1.0 (2026-11-02)",
+    "issues_processed": 45,
+    "by_group": {
+      "A": 7,
+      "B": 10,
+      "C": 2,
+      "D": 6,
+      "E": 7,
+      "F": 7,
+      "G": 6
+    },
+    "chunks_with_note": [
+      "coex-amenities#02-info-desk",
+      "coex-amenities#03-medical-room",
+      "coex-amenities#06-accessible-restroom",
+      "coex-amenities#07-accessible-restroom",
+      "coex-hall-a#03-spec-table",
+      "coex-hall-c#01-overview",
+      "coex-hall-c#02-spec-detail",
+      "coex-hall-c#03-spec-table",
+      "coex-hall-the-platz#03-spec-table",
+      "coex-lease-procedure#02-step1-application",
+      "coex-lease-procedure#04-step3-review",
+      "coex-parking-information#03-truck-free-parking",
+      "coex-parking-information#05-parking-pass-prepurchase",
+      "coex-rental-inquiry#01-notices",
+      "coex-rental-inquiry#03-form-fields"
+    ],
+    "raw_changed": false,
+    "chunk_count_changed": false
+  }
+}

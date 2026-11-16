@@ -1,0 +1,489 @@
+{
+  "metadata": {
+    "document_id": "coex-hall-the-platz",
+    "category": "A. 전시홀 시설·규격",
+    "subcategory": "전시홀 상세",
+    "document_type": "전시홀 상세 (시설 규격)",
+    "operator": "COEX(코엑스)",
+    "facility": "THE PLATZ(더플라츠)",
+    "page_title": "THE PLATZ(더플라츠) | 코엑스 BUSINESS",
+    "source_url": "https://business.coex.co.kr/exhibition-hall/hall-the-platz/",
+    "source_type": "web_page",
+    "collected_at": "2026-11-02",
+    "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+    "version": "v1.1",
+    "collection_status": "수집 완료",
+    "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+    "validation_status": "needs_review",
+    "raw_data": "raw/coex-hall-the-platz.raw.md",
+    "related_documents": [
+      "coex-facilities-information",
+      "coex-lease-procedure",
+      "coex-rental-inquiry",
+      "coex-parking-information",
+      "coex-amenities",
+      "coex-hall-a",
+      "coex-hall-b",
+      "coex-hall-c",
+      "coex-hall-d"
+    ],
+    "v1_1_note": "2026-11-16 원문 오류 45건 정리 반영. raw 원문 변경 없음."
+  },
+  "structured_data": {
+    "attributes": {
+      "floor": {
+        "source_value": "2층",
+        "normalized_value": 2,
+        "validation_status": "source_verified"
+      },
+      "area_m2": {
+        "source_value": "2,224m²",
+        "normalized_value": 2224,
+        "validation_status": "source_verified"
+      },
+      "booth_capacity": {
+        "source_value": "최대 114부스",
+        "normalized_value": 114,
+        "validation_status": "source_verified"
+      },
+      "booth_size_m": {
+        "source_value": "3m X 2m X 2.5m",
+        "normalized_value": "3x2x2.5",
+        "validation_status": "source_verified"
+      },
+      "seminar_capacity_theater": {
+        "source_value": "1,500명 (TH)",
+        "normalized_value": 1500,
+        "validation_status": "source_verified"
+      },
+      "projector": {
+        "source_value": "LCD 레이저 프로젝터 2대 (11,000 ANSI)",
+        "normalized_value": 2,
+        "validation_status": "source_verified"
+      },
+      "screen": {
+        "source_value": "250인치 전동스크린 2대 (5.5m X 3.1m, 16:9)",
+        "normalized_value": 2,
+        "validation_status": "source_verified"
+      },
+      "ceiling_height_m": {
+        "source_value": "4.5 (실사용 규모 높이)",
+        "normalized_value": 4.5,
+        "validation_status": "source_verified"
+      }
+    },
+    "detail_table_source": {
+      "위치": [
+        "2층"
+      ],
+      "주요용도": [
+        "브랜드 팝업·상설 전시 이벤트, 제품 런칭쇼, VIP행사 및 프라이빗 파티",
+        "스포츠이벤트, 스타트업 피칭·데모데이 행사",
+        "국제·대형 행사 리셉션 및 네트워킹",
+        "전시회 특별기획관, 부대행사장 및 신규행사 인큐베이팅",
+        "장기 이벤트 (아트페어, 미디어아트, 체험형 전시, 방학 시즌 이벤트 등)"
+      ],
+      "규모": [
+        "전시홀 2,224m²"
+      ],
+      "수용능력": [
+        "전시: 최대 114부스 (3m X 2m X 2.5m)",
+        "세미나 : 1,500명 (TH)"
+      ],
+      "주요시설": [
+        "미팅룸 2실, 조종실 1실, 전용 화장실",
+        "로비라운지 (전용 안내데스크, 라운지소파 등)",
+        "LCD 레이저 프로젝터 2대 (11,000 ANSI)",
+        "250인치 전동스크린 2대 (5.5m X 3.1m, 16:9)",
+        "바텐 12개 (조명바텐 7개, 일반바텐 5개), 사이드 조명 바텐 8개 (전동식 6개)",
+        "5단계 조절 디밍 조명",
+        "메인스피커 (L/R), 서브스피커 2대, BGM 스피커 36대, 모니터스피커 4대",
+        "로비 DID (85인치) 3EA",
+        "독립 냉난방 설치",
+        "GIGA 라이트 인터넷"
+      ],
+      "기타사항": [
+        "전용 전시부스 (VOMO/BEST SYSTEM) 설치 이용가능"
+      ]
+    },
+    "spec_units": [
+      {
+        "unit": "The PLATZ(더플라츠)",
+        "dim_m": {
+          "source_value": "63×35.3×4.5",
+          "normalized_value": [
+            63,
+            35.3,
+            4.5
+          ],
+          "validation_status": "source_verified"
+        },
+        "dim_ft": {
+          "source_value": "206.7×115.8×14.7",
+          "normalized_value": [
+            206.7,
+            115.8,
+            14.7
+          ],
+          "validation_status": "source_verified"
+        },
+        "area_m2": {
+          "source_value": "2,224",
+          "normalized_value": 2224,
+          "validation_status": "source_verified"
+        },
+        "area_ft2": {
+          "source_value": "2,3939",
+          "normalized_value": 23939,
+          "validation_status": "normalized_by_decision",
+          "validation_note": "원문 '2,3939'는 쉼표 위치 오류. 2,224m² 환산 23,939ft² 채택(2026-11-16 사용자 승인)."
+        },
+        "cap_theater": {
+          "source_value": "114부스/ 1,500명",
+          "normalized_value": null,
+          "validation_status": "not_normalized"
+        }
+      },
+      {
+        "unit": "부속룸1",
+        "dim_m": {
+          "source_value": "15×6.5",
+          "normalized_value": [
+            15,
+            6.5
+          ],
+          "validation_status": "needs_review",
+          "validation_note": "15×6.5m=97.5m²로 채택 면적 87.5m²와 맞지 않음. 실제 치수 코엑스 확인 필요(문의 Q11)."
+        },
+        "dim_ft": {
+          "source_value": "49.2×21.3",
+          "normalized_value": [
+            49.2,
+            21.3
+          ],
+          "validation_status": "source_verified"
+        },
+        "area_m2": {
+          "source_value": "87.5",
+          "normalized_value": 87.5,
+          "validation_status": "normalized_by_decision",
+          "validation_note": "원문 ft² 942와 일치하는 87.5m² 채택(2026-11-16 사용자 승인). 치수 15×6.5m(=97.5m²)는 확인 필요."
+        },
+        "area_ft2": {
+          "source_value": "942",
+          "normalized_value": 942,
+          "validation_status": "source_verified"
+        },
+        "cap_theater": {
+          "source_value": "–",
+          "normalized_value": null,
+          "validation_status": "not_normalized"
+        }
+      },
+      {
+        "unit": "부속룸2",
+        "dim_m": {
+          "source_value": "9×6.5",
+          "normalized_value": [
+            9,
+            6.5
+          ],
+          "validation_status": "source_verified"
+        },
+        "dim_ft": {
+          "source_value": "29.5×21.3",
+          "normalized_value": [
+            29.5,
+            21.3
+          ],
+          "validation_status": "source_verified"
+        },
+        "area_m2": {
+          "source_value": "58.7",
+          "normalized_value": 58.7,
+          "validation_status": "source_verified"
+        },
+        "area_ft2": {
+          "source_value": "632",
+          "normalized_value": 632,
+          "validation_status": "source_verified"
+        },
+        "cap_theater": {
+          "source_value": "–",
+          "normalized_value": null,
+          "validation_status": "not_normalized"
+        }
+      },
+      {
+        "unit": "로비",
+        "dim_m": {
+          "source_value": "18×35.4",
+          "normalized_value": [
+            18,
+            35.4
+          ],
+          "validation_status": "source_verified"
+        },
+        "dim_ft": {
+          "source_value": "59×116",
+          "normalized_value": [
+            59,
+            116
+          ],
+          "validation_status": "source_verified"
+        },
+        "area_m2": {
+          "source_value": "636.8",
+          "normalized_value": 636.8,
+          "validation_status": "source_verified"
+        },
+        "area_ft2": {
+          "source_value": "6854",
+          "normalized_value": 6854,
+          "validation_status": "source_verified"
+        },
+        "cap_theater": {
+          "source_value": "",
+          "normalized_value": null,
+          "validation_status": "not_normalized"
+        }
+      }
+    ],
+    "spec_notes": [],
+    "main_facilities_source": [
+      "미팅룸 2실, 조종실 1실, 전용 화장실",
+      "로비라운지 (전용 안내데스크, 라운지소파 등)",
+      "LCD 레이저 프로젝터 2대 (11,000 ANSI)",
+      "250인치 전동스크린 2대 (5.5m X 3.1m, 16:9)",
+      "바텐 12개 (조명바텐 7개, 일반바텐 5개), 사이드 조명 바텐 8개 (전동식 6개)",
+      "5단계 조절 디밍 조명",
+      "메인스피커 (L/R), 서브스피커 2대, BGM 스피커 36대, 모니터스피커 4대",
+      "로비 DID (85인치) 3EA",
+      "독립 냉난방 설치",
+      "GIGA 라이트 인터넷"
+    ]
+  },
+  "images": [
+    {
+      "image_id": "img-coex-hall-the-platz-01",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "floor_plan",
+      "image_description": "THE PLATZ(더플라츠) 평면 배치도 (레이아웃 탭 '기본'). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/plan_platz.jpg",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-02",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "location_map",
+      "image_description": "전시장 전체에서 THE PLATZ(더플라츠) 위치 (레이아웃 탭 '상세 위치', data-link). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/halls-2-3.jpg",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-03",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 1 (theplatz-12-scaled.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/theplatz-12-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-04",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 2 (입구.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/입구.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-05",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 3 (theplatz-8-scaled.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/theplatz-8-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-06",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 4 (로비.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/로비.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-07",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 5 (KakaoTalk_20240104_194344004_01.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/KakaoTalk_20240104_194344004_01.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-08",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 6 (theplatz-14-scaled.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/theplatz-14-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-09",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 7 (theplatz-4-scaled.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/theplatz-4-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-10",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 8 (theplatz-5-scaled.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/theplatz-5-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-11",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 9 (theplatz-17-scaled.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/theplatz-17-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-the-platz-12",
+      "document_id": "coex-hall-the-platz",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 10 (theplatz-15-scaled.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/theplatz-15-scaled.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    }
+  ],
+  "attachments": [
+    {
+      "attachment_id": "att-coex-hall-the-platz-01",
+      "label_on_page": "JPG (원문 라벨) → 실제 .dwg",
+      "file_name": "플라츠홀-도면_2010.dwg",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2024/04/%ED%94%8C%EB%9D%BC%EC%B8%A0%ED%99%80-%EB%8F%84%EB%A9%B4_2010.dwg",
+      "file_format": "dwg",
+      "download_status": "미다운로드 — 사용자 기확보(인수인계 기록 기준), 연결 정보만 기록",
+      "storage_path": null
+    }
+  ],
+  "links": [
+    {
+      "text": "Coex VR 보기",
+      "url": "https://coex.xrspace.co.kr/?m=uFRGnCE8YqY&sid=s0mdmsq8irk960ecdw47q4ptc&sr=3.11,.25",
+      "note": "외부 VR, 수집 제외 (sid 파라미터는 세션성 값일 수 있음)"
+    },
+    {
+      "text": "홍보 영상(YouTube)",
+      "url": "https://www.youtube.com/watch?v=nDXINr3O8vo&t=138s",
+      "note": "임베드 구간 start=138 end=177초, 링크만 기록"
+    },
+    {
+      "text": "목록보기 / 전체 시설보기",
+      "url": "https://business.coex.co.kr/exhibition-hall/facilities-information/",
+      "note": "수집 대상(coex-facilities-information)"
+    }
+  ],
+  "validation_issues": [
+    {
+      "issue_id": "coex-hall-the-platz-v01",
+      "note": "세부규격 The PLATZ 도면기준 면적 ft² '2,3939' — 쉼표 위치 오류 의심(환산 약 23,939ft²).",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "A",
+      "group_label": "숫자 오류 의심",
+      "resolution_status": "normalized",
+      "resolution": "보정값 23,939ft² 채택(2,224m² 환산, 쉼표 위치 오류).",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-hall-the-platz-v02",
+      "note": "부속룸1 치수 15×6.5m(=97.5m²)와 면적 87.5m² 불일치. 확인 필요.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "A",
+      "group_label": "숫자 오류 의심",
+      "resolution_status": "normalized",
+      "resolution": "면적 87.5m² 채택(원문 ft² 942와 일치). 치수 15×6.5m는 확인 필요로 병기.",
+      "resolved_at": "2026-11-16",
+      "inquiry_id": "Q11"
+    },
+    {
+      "issue_id": "coex-hall-the-platz-v03",
+      "note": "'도면 보기' 버튼 라벨은 'JPG'이나 실제 연결 파일은 '플라츠홀-도면_2010.dwg'(CAD). PDF/JPG 다운로드는 원문에 없음.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "F",
+      "group_label": "표 구조 처리 기록",
+      "resolution_status": "record_only",
+      "resolution": "기록만 유지.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-hall-the-platz-v04",
+      "note": "세부규격 표 구조 오류: 머리글 '수용인원' 1열, 데이터 행은 5열 병합 → 원문 표 열 수 불일치. 정제본은 6열로 정리.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "F",
+      "group_label": "표 구조 처리 기록",
+      "resolution_status": "record_only",
+      "resolution": "6열 정리 유지.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-hall-the-platz-v05",
+      "note": "다른 홀과 달리 '임대료 알아보기' 링크 없음. COEX 시설안내 페이지는 THE PLATZ 임대문의를 회의실 '임대절차 및 상담'(meeting-room/lease-procedure/)으로 안내.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "D",
+      "group_label": "답변 가이드(검산 일치)",
+      "resolution_status": "answer_rule",
+      "resolution": "임대문의 경로(회의실)를 구분해 안내.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-hall-the-platz-v06",
+      "note": "상세정보 표는 원문에서 2열×2쌍 구조. 정제본에서 '항목 | 내용'으로 펼침.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "F",
+      "group_label": "표 구조 처리 기록",
+      "resolution_status": "record_only",
+      "resolution": "기록만 유지.",
+      "resolved_at": "2026-11-16"
+    }
+  ],
+  "chunks": {
+    "file": "coex-hall-the-platz.jsonl",
+    "count": 4,
+    "chunk_ids": [
+      "coex-hall-the-platz#01-overview",
+      "coex-hall-the-platz#02-spec-detail",
+      "coex-hall-the-platz#03-spec-table",
+      "coex-hall-the-platz#04-drawings"
+    ]
+  }
+}
