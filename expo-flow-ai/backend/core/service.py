@@ -686,7 +686,10 @@ class Service:
                 j = checklist.judge(self.db, event_id, {**found, **{k: v for k, v in cond.items() if v not in (None, "")}})
                 best = None
                 qw_o = set(word_tokens(orig)) if orig else qw       # 사전이 보탠 말을 뺀, 사용자가 실제로 쓴 낱말
-                near = lambda w, ws: w in ws or any(x.startswith(w) or w.startswith(x) for x in ws if len(x) >= 2 and x not in self._GENERIC)
+                # 행사 이름의 앞부분과 같은 낱말('e-소싱'의 '소싱' ↔ 소싱인마켓)은 질문 낱말과 똑같을 때만 맞은 것으로 본다
+                # — "하이 소싱피칭 신청은 언제까지예요?"의 '소싱피칭'이 '소싱'에 걸려 온라인 디렉토리(e-소싱) 항목이 답 머리로 나갔다(2026-11-16).
+                ev_stem = re.sub(r"[^가-힣A-Za-z]", "", ev.get("name") or "")
+                near = lambda w, ws: w in ws or (not ev_stem.startswith(w) and any(x.startswith(w) or w.startswith(x) for x in ws if len(x) >= 2 and x not in self._GENERIC))
                 for it in j["items"]:
                     # 낱말만 던진 말은 항목 이름의 괄호 속 낱말('부대시설 사용 신청(전기·인터넷…)'의 전기)로는 맞추지 않는다 — '전기'는 값(단가)을 묻는 말일 가능성이 크다
                     nw = [w for w in word_tokens(re.sub(r"\([^)]*\)", " ", it["name"]) if bare else it["name"]) if len(w) >= 2]

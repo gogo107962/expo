@@ -745,6 +745,19 @@ def test_document_detail():
     assert call("GET", "/api/documents/nope-doc")[0] == 404
 
 
+def test_item_and_conflict_matching_needs_topic_word():
+    """제출 항목·'문서마다 다른 값'은 주제를 가르는 말이 맞을 때만 답 머리로 올린다(2026-11-16).
+    - '소싱피칭'이 행사 이름 앞부분('소싱')에 걸려 온라인 디렉토리(e-소싱) 항목이 나가던 것
+    - '신청·마감' 같은 흔한 말만 겹쳐 '출입증 신청 마감' 차이가 나가던 것"""
+    st, r = call("POST", "/api/ask", {"question": "하이 소싱피칭 신청은 언제부터 언제까지예요?", "event_id": "sourcing2026"})
+    assert st == 200 and "디렉토리" not in r["answer"].split("문서에서 찾은")[0] and "출입증" not in r["answer"], r["answer"][:300]
+    assert "10.16" in r["answer"] and "10.19" in r["answer"] and r["status"] == "사무국 확인 필요", r["answer"][:300]      # 홈페이지 10.16 / 매뉴얼 10.19 — 하나로 고르지 않는다
+    st, r = call("POST", "/api/ask", {"question": "e-소싱 등록 언제까지예요?", "event_id": "sourcing2026"})
+    assert "온라인 디렉토리(e-소싱)" in r["answer"], r["answer"][:300]
+    st, r = call("POST", "/api/ask", {"question": "출입증 신청 마감이 언제예요?", "event_id": "sourcing2026"})
+    assert "출입증 신청" in r["answer"] and "10.23" in r["answer"] and "10.31" in r["answer"], r["answer"][:300]
+
+
 def test_todo():
     st, r = call("PUT", "/api/todo", {"session": "t1", "event_id": "sourcing2026", "item_id": "badge", "done": True})
     assert st == 200 and r["items"]["badge"]["done"] is True

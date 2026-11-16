@@ -135,6 +135,8 @@ class KnowledgeDB:
                 out.append(c)
         return out
 
+    _CONFLICT_GENERIC = {"마감", "기한", "일반", "시간", "여부", "기간", "신청", "신청서", "제출", "수정", "필수", "등록", "표기", "명칭", "제공", "사용", "납부"}
+
     def conflicts_for_question(self, event_scope, question):
         """질문에 충돌 주제어가 들어 있으면 그 충돌을 돌려준다 (검색 청크와 무관하게).
         주제어 2개면 첫 어절(핵심어)이 있어야 하고, 3개 이상이면 60% 이상 겹쳐야 한다."""
@@ -147,6 +149,11 @@ class KnowledgeDB:
                 continue
             m = [w for w in tw if w in qw or any(x.startswith(w) or w.startswith(x) for x in qw if len(x) >= 2 and len(w) >= 2)]
             need = 1 if len(tw) <= 2 else -(-len(tw) * 3 // 5)
+            # 주제를 가르는 말(출입증·잔금·철거…)이 하나는 맞아야 한다: '신청·마감' 같은 흔한 말만 겹쳐서는 붙이지 않는다
+            # — "하이 소싱피칭 신청은 언제까지예요?"에 '출입증 신청 마감' 차이가 답 머리로 나갔다(2026-11-16).
+            core = [w for w in tw if w not in self._CONFLICT_GENERIC and len(w) >= 2]
+            if core and not any(w in m for w in core):
+                continue
             if len(m) >= need and (len(tw) != 2 or tw[0] in m):
                 out.append(c)
         return out
