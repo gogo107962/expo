@@ -16,18 +16,18 @@ window.DEMO = {
   },
   exhibitions: {
     approved: {
-      id: 'smf-2026', name: '2026 서울 스마트제조 엑스포', short: '스마트제조 엑스포', host: '㈜스마트제조산업전람(데모)',
+      id: 'smf-2026', name: '소싱인마켓 2026', short: '소싱인마켓', host: '소싱인마켓 사무국',
       status: '참가 승인', hall: 'Hall C', hallKey: 'c', booth: 'C-228 외 3', boothSize: '36㎡ (3×3m 4부스)',
-      open: '2026-12-09', install: '12.07–12.08', show: '12.09–12.11', teardown: '12.11 17:00~',
+      open: '2026-11-25', install: '11.23–11.24', show: '11.25–11.27', teardown: '11.27 전시 종료 후',
       phases: [
         { name: '기업 등록', date: '10.02', state: 'done' }, { name: '참가 신청', date: '10.10', state: 'done' },
-        { name: '신청 승인', date: '10.21', state: 'done' }, { name: '서류·신청', date: '~11.23', state: 'now' },
-        { name: '설치', date: '12.07–08', state: 'next' }, { name: '전시 운영', date: '12.09–11', state: 'next' },
-        { name: '철거·정산', date: '12.11–', state: 'next' }
+        { name: '신청 승인', date: '10.21', state: 'done' }, { name: '서류·신청', date: '~11.20', state: 'now' },
+        { name: '설치', date: '11.23–24', state: 'next' }, { name: '전시 운영', date: '11.25–27', state: 'next' },
+        { name: '철거·정산', date: '11.27–', state: 'next' }
       ]
     },
     pre: {
-      id: 'slw-2027', name: '2027 스마트물류 위크', short: '스마트물류 위크', host: '㈜물류산업전시(데모)',
+      id: 'slw-2027', name: '소싱인마켓 2027 (가상 일정)', short: '소싱인마켓 2027', host: '소싱인마켓 사무국',
       status: '신청 전', hall: 'Hall A', hallKey: 'a', booth: '미배정', boothSize: '희망 36㎡',
       open: '2027-03-17', applyDue: '2026-11-27', install: '03.15–03.16', show: '03.17–03.19', teardown: '03.19 17:00~'
     }
@@ -61,10 +61,10 @@ window.DEMO = {
     { id: 't-net', title: '유선 인터넷 신청 (KTNET)', desc: '02-6000-2356~7', owner: '이도현', due: '2026-11-20', sub: 'sub-net', src: { label: '이용안내서 p.11~12' } },
     { id: 't-worknotice', title: '시공업체 온라인 작업신고 확인', desc: '협력업체가 사용개시 14일 전까지 코엑스에 신고', owner: '박정훈', due: '2026-11-23', sub: 'sub-work', src: { label: '협력업체 매뉴얼 p.7' } },
     { id: 't-pass', title: '출입증 사전 등록', desc: '부스당 최대 8매', owner: '이도현', due: '2026-11-25', src: { label: '주최사 매뉴얼 p.12' } },
-    { id: 't-loading', title: '전시품 운송·반입 예약', desc: 'Hall C 화물출입구 W5.4×H5.0m 기준 차량·장비 확인', owner: '이도현', due: '2026-12-01', src: { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' } },
-    { id: 't-truck', title: '화물차 무료주차 대상 확인', desc: '준비·철거일 1톤 이상 화물차 1일 1회 3시간', owner: '이도현', due: '2026-12-04', src: { chunk: 'coex-parking-information#03-truck-free-parking' } },
-    { id: 't-parkpass', title: '전시기간 주차권 사전구매', desc: '카카오 T 주차 For Manager 계정 · 3일 연속 일자만', owner: '최유진', due: '2026-12-04', src: { chunk: 'coex-parking-information#05-parking-pass-prepurchase' } },
-    { id: 't-app', title: '부스 App 스태프 계정 등록', desc: '정하늘 외 2명 App 권한 확인', owner: '김서윤', due: '2026-12-04' },
+    { id: 't-loading', title: '전시품 운송·반입 예약', desc: 'Hall C 화물출입구 W5.4×H5.0m 기준 차량·장비 확인', owner: '이도현', due: '2026-11-17', src: { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' } },
+    { id: 't-truck', title: '화물차 무료주차 대상 확인', desc: '준비·철거일 1톤 이상 화물차 1일 1회 3시간', owner: '이도현', due: '2026-11-20', src: { chunk: 'coex-parking-information#03-truck-free-parking' } },
+    { id: 't-parkpass', title: '전시기간 주차권 사전구매', desc: '카카오 T 주차 For Manager 계정 · 3일 연속 일자만', owner: '최유진', due: '2026-11-20', src: { chunk: 'coex-parking-information#05-parking-pass-prepurchase' } },
+    { id: 't-app', title: '부스 App 스태프 계정 등록', desc: '정하늘 외 2명 App 권한 확인', owner: '김서윤', due: '2026-11-20' },
     { id: 't-fee', title: '참가비 잔금 납부', desc: '세금계산서 수령', owner: '최유진', due: '2026-10-31', done: true, src: { label: '주최사 매뉴얼 p.5' } },
     { id: 't-fire', title: '방염필증 업로드', desc: '목재·카펫·패브릭', owner: '박정훈', due: '2026-11-03', done: true, src: { label: '이용안내서 p.57' } },
     { id: 't-dir', title: '참가업체 디렉토리 정보 등록', desc: '회사 소개·전시 품목·로고', owner: '김서윤', due: '2026-11-04', done: true, src: { label: '주최사 매뉴얼 p.8' } }
@@ -74,8 +74,8 @@ window.DEMO = {
     { date: '2026-11-19', title: '참가업체 설명회 (온라인)', who: 'host' },
     { date: '2026-11-23', title: '주최사→홀매니저실 서류 제출', who: 'coex' },
     { date: '2026-11-30', title: '홀매니저실 기술지원 상담', who: 'coex' },
-    { date: '2026-12-07', title: '설치 1일차 · 반입 08:00–11:00', who: 'site' },
-    { date: '2026-12-09', title: '개막', who: 'site' }
+    { date: '2026-11-23', title: '설치 1일차 · 반입 08:00–11:00', who: 'site' },
+    { date: '2026-11-25', title: '개막', who: 'site' }
   ],
 
   /* 제출·신청 관리 */
@@ -90,7 +90,7 @@ window.DEMO = {
     { id: 'sub-rigging', title: '천장 배너·호이스트 사용 신청', desc: 'Hall C 포인트 호이스트 1Point 150kg 이하', req: 'cond', cond: 'rig', to: '주최사 → 홀매니저실', due: '2026-11-16', status: 'na', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' } },
     { id: 'sub-net', title: '유선 인터넷 신청', desc: 'KTNET 02-6000-2356~7 · 무선은 SK브로드밴드', req: 'required', to: 'KTNET', due: '2026-11-20', status: 'todo', src: { label: '이용안내서 p.11~12' } },
     { id: 'sub-work', title: '시공업체 온라인 작업신고', desc: '코엑스 등록 협력업체 명의 · 도면·방염필증·4대보험 증빙', req: 'required', to: '코엑스 (협력업체 신고)', due: '2026-11-23', status: 'todo', src: { label: '협력업체 매뉴얼 p.7~8' } },
-    { id: 'sub-fire', title: '방염필증', desc: '목재·카펫·파이텍스·패브릭', req: 'required', to: '현장 제시 · 작업신고 첨부', due: '2026-12-07', status: 'submitted', file: 'fire_cert.jpg', src: { label: '이용안내서 p.57' } }
+    { id: 'sub-fire', title: '방염필증', desc: '목재·카펫·파이텍스·패브릭', req: 'required', to: '현장 제시 · 작업신고 첨부', due: '2026-11-23', status: 'submitted', file: 'fire_cert.jpg', src: { label: '이용안내서 p.57' } }
   ],
 
   /* 조건별 필수 판정 질문 (규칙 기반, AI는 설명만 담당) */
@@ -148,7 +148,7 @@ window.DEMO = {
     { title: '코엑스 전시장 시설운영규정', desc: '임대시간, 협력업체, 작업신고, 높이제한', kind: 'PDF', pages: 15, ext: true },
     { title: '코엑스 서비스협력업체 운영 매뉴얼', desc: '등록 업체, 작업신고 절차, 분야별 준수사항', kind: 'PDF', pages: 39, ext: true },
     { title: '급/배수 설치 및 사용 시 주의사항 (서약서)', desc: '협력업체 시공, 배수관 1:1 체결, 누수 점검', kind: 'DOCX', ext: true },
-    { title: '참가업체 매뉴얼 · 2026 서울 스마트제조 엑스포', desc: '일정, 부스 규정, 출입증, 기술지원 신청 마감', kind: 'PDF', pages: 28, demo: true }
+    { title: '참가업체 매뉴얼 · 소싱인마켓 2026', desc: '일정, 부스 규정, 출입증, 기술지원 신청 마감', kind: 'PDF', pages: 28, demo: true }
   ],
 
   /* 부스 App (전시 기간 모바일) */
@@ -175,7 +175,7 @@ window.DEMO = {
 /* ===== v2: 주최사·운영사 데모 데이터 (모두 가상) ===== */
 window.DEMO.roles = {
   exhibitor: { label: '참가사', who: '참가기업', id: 'seoyun.kim@hanbit-demo.kr', name: '김서윤', org: '㈜한빛로보틱스', desc: '서류·일정·규정 확인, 부스 App' },
-  organizer: { label: '주최사', who: '전시 주최', id: 'host@smf-expo-demo.kr', name: '정민아', org: '㈜스마트제조산업전람', scen: '소싱인마켓 시나리오', desc: '참가사 관리·문의 응대·1차 검토' },
+  organizer: { label: '주최사', who: '전시 주최', id: 'host@sourcing-demo.kr', name: '정민아', org: '소싱인마켓 사무국', scen: '소싱인마켓 시나리오', desc: '참가사 관리·문의 응대·1차 검토' },
   operator: { label: '운영사', who: '전시장 운영', id: 'hall-ops@venue-demo.kr', name: '오태준', org: '전시장 운영본부', scen: '코엑스 시나리오', desc: '전체 승인·반려·전시장 총괄' }
 };
 /* 참가사 목록 (주최사 화면). 한빛로보틱스 진행률은 화면에서 실제 상태로 계산 */
@@ -214,15 +214,15 @@ window.DEMO.inquiries = [
 /* 결재 요청 (참가사 → 주최사 1차 검토 → 운영사 승인) */
 window.DEMO.requests = [
   { id: 'sub-layout', from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: '부스 도면', title: '부스 디자인 도면 (Lay-out)', file: 'C228_layout_v2.pdf', at: '11.02', due: '2026-11-06', stage: 'rejected', by: 'org', reason: '통로 너비와 벽면 이격거리 표기가 빠져 있습니다. 독립부스는 색상으로 구분해 A3 3부로 다시 제출해 주세요.', src: { label: '이용안내서 p.26' } },
-  { id: 'sub-fire', from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: '방염', title: '방염필증', file: 'fire_cert.jpg', at: '11.03', due: '2026-12-07', stage: 'op', src: { label: '이용안내서 p.57' } },
+  { id: 'sub-fire', from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: '방염', title: '방염필증', file: 'fire_cert.jpg', at: '11.03', due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.57' } },
   { id: 'sub-dir', from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: '디렉토리', title: '참가업체 디렉토리 정보', file: 'hanbit_profile.docx', at: '11.01', due: '2026-11-04', stage: 'approved', src: { label: '이용안내서 p.44' } },
   { id: 'r-mirae-layout', from: 'ex', co: '미래오토텍', booth: 'C-305', type: '부스 도면', title: '부스 디자인 도면 (독립부스)', file: 'mirae_C305_layout.pdf', at: '11.04', due: '2026-11-06', stage: 'org', src: { label: '이용안내서 p.26' } },
   { id: 'r-seon-water', from: 'ex', co: '세온비전', booth: 'C-210', type: '급배수', title: '급배수 사용 신청 + 서약서', file: 'seon_water.pdf', at: '11.04', due: '2026-11-16', stage: 'org', src: { label: '급배수 주의사항 서약 1~2항' } },
   { id: 'r-kdrive-rig', from: 'ex', co: '케이드라이브', booth: 'C-520', type: '천장 배너', title: '천장 배너 설치 (로고 배너 2개 · 각 180kg)', file: 'kdrive_banner.pdf', at: '11.05', due: '2026-11-16', stage: 'org', flag: '1Point 150kg 초과 의심', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' } },
   { id: 'r-alpha-gas', from: 'ex', co: '알파모션', booth: 'C-118', type: '위험물', title: '위험물 반입 허가 (LPG 시연)', file: 'alpha_hazard.pdf', at: '11.03', due: '2026-11-16', stage: 'op', src: { label: '이용안내서 p.57' } },
-  { id: 'o-power', from: 'org', co: '㈜스마트제조산업전람', booth: '전체', type: '기술지원 취합', title: '기술지원 신청 취합본 (전기 32건 · 급배수 6건)', file: 'SMF_기술지원_취합_1차.xlsx', at: '11.05', due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.26' } },
-  { id: 'o-loading', from: 'org', co: '㈜스마트제조산업전람', booth: '전체', type: '반입 계획', title: '설치일 반입 시간대 배정표 (화물출입구 4개소)', file: 'SMF_반입배정.xlsx', at: '11.04', due: '2026-11-23', stage: 'op', src: { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' } },
-  { id: 'o-sign', from: 'org', co: '㈜스마트제조산업전람', booth: '로비', type: '광고시설물', title: '광고안내시설물 설치 신청 (로비 배너 6개)', file: 'SMF_signage.pdf', at: '11.03', due: '2026-11-16', stage: 'op', src: { label: '이용안내서 p.29' } }
+  { id: 'o-power', from: 'org', co: '소싱인마켓 사무국', booth: '전체', type: '기술지원 취합', title: '기술지원 신청 취합본 (전기 32건 · 급배수 6건)', file: 'SIM_기술지원_취합_1차.xlsx', at: '11.05', due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.26' } },
+  { id: 'o-loading', from: 'org', co: '소싱인마켓 사무국', booth: '전체', type: '반입 계획', title: '설치일 반입 시간대 배정표 (화물출입구 4개소)', file: 'SIM_반입배정.xlsx', at: '11.04', due: '2026-11-23', stage: 'op', src: { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' } },
+  { id: 'o-sign', from: 'org', co: '소싱인마켓 사무국', booth: '로비', type: '광고시설물', title: '광고안내시설물 설치 신청 (로비 배너 6개)', file: 'SIM_signage.pdf', at: '11.03', due: '2026-11-16', stage: 'op', src: { label: '이용안내서 p.29' } }
 ];
 window.DEMO.rejectDrafts = {
   '부스 도면': '부스 도면에 통로 너비와 벽면 이격거리 표기가 없습니다. 이용안내서 p.26 기준에 맞춰 A3 3부로 다시 제출해 주세요.',
@@ -239,7 +239,7 @@ window.DEMO.rejectDrafts = {
 window.DEMO.venueSchedule = [
   { hall: 'Hall A', items: [{ n: '2026 리빙디자인 페어(데모)', s: '2026-11-10', e: '2026-11-14', setup: 2 }, { n: '스마트시티 엑스포(데모)', s: '2026-12-02', e: '2026-12-05', setup: 2 }] },
   { hall: 'Hall B', items: [{ n: '푸드테크 쇼(데모)', s: '2026-11-18', e: '2026-11-21', setup: 2 }, { n: '반려동물 박람회(데모)', s: '2026-12-16', e: '2026-12-20', setup: 1 }] },
-  { hall: 'Hall C', items: [{ n: '뷰티 소싱 페어(데모)', s: '2026-11-12', e: '2026-11-14', setup: 1 }, { n: '2026 서울 스마트제조 엑스포', s: '2026-12-09', e: '2026-12-11', setup: 2, ours: true }] },
+  { hall: 'Hall C', items: [{ n: '뷰티 소싱 페어(데모)', s: '2026-11-12', e: '2026-11-14', setup: 1 }, { n: '소싱인마켓 2026', s: '2026-11-25', e: '2026-11-27', setup: 2, ours: true }] },
   { hall: 'Hall D', items: [{ n: '국제 의료기기 전시회(데모)', s: '2026-11-24', e: '2026-11-27', setup: 2 }] },
   { hall: 'THE PLATZ', items: [{ n: '스타트업 데모데이(데모)', s: '2026-11-06', e: '2026-11-07', setup: 1 }, { n: '브랜드 팝업(데모)', s: '2026-12-12', e: '2026-12-24', setup: 1 }] }
 ];
@@ -289,9 +289,9 @@ window.DEMO.mailContacts = {
   ]
 };
 window.DEMO.mailTemplates = {
-  recruit: { n: '참가 모집 (개별섭외)', kind: 'prospect', subject: '2026 서울 스마트제조 엑스포 참가 제안 · {회사명}', body: '{담당자}님, 안녕하세요. 2026 서울 스마트제조 엑스포 사무국 정민아입니다.\n\n{분야} 분야에서 {회사명}을 눈여겨보고 있어 참가를 제안드립니다. 전시는 12.09~11 코엑스 Hall C(10,348㎡, 520부스)에서 열리고, 중앙 무주구간 천장고는 12.3m라 대형 장비 시연도 가능합니다.\n\n잔여 부스는 Hall C 공실 기준으로 안내드리며, 원하시면 부스 위치를 맵으로 보여드리겠습니다. 회신 주시면 상세 안내서를 보내드리겠습니다.\n\n정민아 드림 · ㈜스마트제조산업전람(데모)', cites: [{ chunk: 'coex-hall-c#02-spec-detail' }, { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' }] },
-  quote: { n: '견적 요청 (협력업체)', kind: 'partner', subject: '[견적 요청] 스마트제조 엑스포 설치기간 {분야} 작업 · 12.07~08', body: '{담당자}님, 안녕하세요. 2026 서울 스마트제조 엑스포 사무국입니다.\n\n설치기간(12.07~08) Hall C {분야} 작업 견적을 요청드립니다. 참가사 12곳, 부스 약 60개 규모이며 기술지원 신청은 11.16에 취합됩니다.\n\n가능 인원·단가·작업 가능 시간대를 11.12까지 회신 부탁드립니다. 급배수는 코엑스 등록 서비스협력업체만 시공할 수 있어 등록 여부도 함께 알려 주세요.\n\n㈜스마트제조산업전람(데모) 드림', cites: [{ label: '급배수 주의사항 서약 1항' }, { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }] },
-  schedule: { n: '설치 일정 안내 (협력업체)', kind: 'partner', subject: '[안내] Hall C 설치일 반입 시간대 · {회사명}', body: '{담당자}님, 설치일 반입 시간대를 안내드립니다.\n\nHall C 북측 화물출입구 4개소는 모두 W 5.4m × H 5.0m입니다. 차량 높이를 확인해 배정된 출입구로 들어와 주세요. 준비기간에는 1톤 이상 화물차가 1일 1회 3시간 무료주차됩니다.\n\n㈜스마트제조산업전람(데모) 드림', cites: [{ chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }, { chunk: 'coex-parking-information#03-truck-free-parking' }] }
+  recruit: { n: '참가 모집 (개별섭외)', kind: 'prospect', subject: '소싱인마켓 2026 참가 제안 · {회사명}', body: '{담당자}님, 안녕하세요. 소싱인마켓 2026 사무국 정민아입니다.\n\n{분야} 분야에서 {회사명}을 눈여겨보고 있어 참가를 제안드립니다. 전시는 11.25~27 코엑스 Hall C(10,348㎡, 520부스)에서 열리고, 중앙 무주구간 천장고는 12.3m라 대형 장비 시연도 가능합니다.\n\n잔여 부스는 Hall C 공실 기준으로 안내드리며, 원하시면 부스 위치를 맵으로 보여드리겠습니다. 회신 주시면 상세 안내서를 보내드리겠습니다.\n\n정민아 드림 · 소싱인마켓 사무국(데모)', cites: [{ chunk: 'coex-hall-c#02-spec-detail' }, { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' }] },
+  quote: { n: '견적 요청 (협력업체)', kind: 'partner', subject: '[견적 요청] 소싱인마켓 설치기간 {분야} 작업 · 11.23~24', body: '{담당자}님, 안녕하세요. 소싱인마켓 2026 사무국입니다.\n\n설치기간(11.23~24) Hall C {분야} 작업 견적을 요청드립니다. 참가사 12곳, 부스 약 60개 규모이며 기술지원 신청은 11.16에 취합됩니다.\n\n가능 인원·단가·작업 가능 시간대를 11.12까지 회신 부탁드립니다. 급배수는 코엑스 등록 서비스협력업체만 시공할 수 있어 등록 여부도 함께 알려 주세요.\n\n소싱인마켓 사무국(데모) 드림', cites: [{ label: '급배수 주의사항 서약 1항' }, { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }] },
+  schedule: { n: '설치 일정 안내 (협력업체)', kind: 'partner', subject: '[안내] Hall C 설치일 반입 시간대 · {회사명}', body: '{담당자}님, 설치일 반입 시간대를 안내드립니다.\n\nHall C 북측 화물출입구 4개소는 모두 W 5.4m × H 5.0m입니다. 차량 높이를 확인해 배정된 출입구로 들어와 주세요. 준비기간에는 1톤 이상 화물차가 1일 1회 3시간 무료주차됩니다.\n\n소싱인마켓 사무국(데모) 드림', cites: [{ chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }, { chunk: 'coex-parking-information#03-truck-free-parking' }] }
 };
 window.DEMO.mailSeed = [
   { id: 'm1', title: '2차 참가 모집 · 미참가 섭외 대상', kind: 'prospect', tpl: 'recruit', to: ['p1', 'p2', 'p3', 'p6', 'p9', 'p10', 'p16'], at: '11.02 10:00', st: 'sent', open: 5, reply: 2, owner: 'organizer' },
