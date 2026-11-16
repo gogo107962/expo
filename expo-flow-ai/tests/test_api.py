@@ -876,3 +876,14 @@ if __name__ == "__main__":
                 fn(); print("ok  ", name)
     finally:
         SERVER.shutdown()
+
+
+def test_library_display_text_20261116():
+    """Library 화면용 글(chunks.display): 도면 쪽은 줄을 정리한 글로 보여 주고, 검색·답변이 쓰는 글(content)은 그대로 둔다."""
+    c = call("GET", "/api/chunk?chunk_id=sourcing2026-att-booth-manual-alpha-2026%23002")[1]
+    assert "| TOP VIEW | 3000 · 1000 1000 1000" in c["content"], c["content"][:200]        # 화면: 도면별 치수 표
+    assert "PERSPECTIVE VIEW\n3000\nTOP VIEW" in c["content_search"]                        # 검색용: 추출한 글 그대로
+    digits = lambda t: sorted(__import__("re").findall(r"\d+", t))
+    assert digits(c["content"]) == digits(c["content_search"])                              # 숫자는 더하지도 빼지도 않음
+    d = call("GET", "/api/documents/sourcing2026-att-coex-designated-firms-2026")[1]
+    assert any(x["preview"].count("\n") >= 3 for x in d["chunks"])                          # 긴 명단 표가 한 덩어리로 뭉개지지 않음

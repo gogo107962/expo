@@ -67,10 +67,14 @@ class KnowledgeDB:
     def chunk(self, chunk_id):
         r = self.one("""SELECT c.*, d.title, d.source_url, d.event_scope, d.validation_status doc_validation
                         FROM chunks c JOIN documents d USING(doc_id) WHERE chunk_id=?""", chunk_id)
+        if r and r.get("display"):
+            # Library·근거 보기 화면에는 줄을 정리한 글을 보여 준다. 검색·답변이 쓰는 글은 content_search로 남긴다
+            r["content_search"] = r["content"]
+            r["content"] = r["display"]
         return r
 
     def page_text(self, doc_id, page):
-        rows = self.q("SELECT content FROM chunks WHERE doc_id=? AND page_from<=? AND COALESCE(page_to,page_from)>=? ORDER BY seq", doc_id, page, page)
+        rows = self.q("SELECT COALESCE(display, content) content FROM chunks WHERE doc_id=? AND page_from<=? AND COALESCE(page_to,page_from)>=? ORDER BY seq", doc_id, page, page)
         return "\n\n".join(r["content"] for r in rows)
 
     # ---------- 규칙·판정 ----------
