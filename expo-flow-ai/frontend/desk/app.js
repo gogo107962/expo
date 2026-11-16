@@ -196,7 +196,7 @@
       + '<div class="role-cards" role="radiogroup" aria-label="역할">' + ['exhibitor', 'organizer', 'operator'].map(function (k) { var x = R[k]; return '<button type="button" role="radio" aria-checked="' + (k === loginRole) + '" data-lrole="' + k + '" class="' + (k === loginRole ? 'on' : '') + '"><span class="role-pill ' + { exhibitor: 'ex', organizer: 'org', operator: 'op' }[k] + '">' + x.label + '</span><b>' + x.who + '</b><span>' + esc(x.scen ? x.scen + '(데모)' : '참가기업(데모)') + '</span><span>' + esc(x.desc) + '</span></button>'; }).join('') + '</div>'
       + '<div class="field"><label for="login-id">아이디</label><input id="login-id" value="' + esc(r.id) + '" autocomplete="off"></div>'
       + '<div class="field"><label for="login-pw">비밀번호</label><input id="login-pw" type="password" value="demo-only" autocomplete="off"></div>'
-      + (loginRole === 'exhibitor' ? '<div class="field"><label>데모 계정 상태</label><div class="seg"><button type="button" data-lmode="pre" class="' + (S.mode === 'pre' ? 'on' : '') + '">참가 신청 전 · 2027 스마트물류 위크</button><button type="button" data-lmode="approved" class="' + (S.mode !== 'pre' ? 'on' : '') + '">신청 승인 완료 · 2026 스마트제조</button></div></div>' : '')
+      + (loginRole === 'exhibitor' ? '<div class="field"><label>데모 계정 상태</label><div class="seg"><button type="button" data-lmode="pre" class="' + (S.mode === 'pre' ? 'on' : '') + '">참가 신청 전 · 소싱인마켓 2027(가상)</button><button type="button" data-lmode="approved" class="' + (S.mode !== 'pre' ? 'on' : '') + '">신청 승인 완료 · 소싱인마켓 2026</button></div></div>' : '')
       + '<button class="btn primary lg" type="submit">' + r.label + '로 로그인</button><p class="muted" style="font-size:12px;margin:0;text-align:center">' + esc(r.org) + ' · ' + esc(r.name) + ' 님 · 화면 기준일 2026.11.05</p></form></div>';
   }
 
@@ -686,7 +686,7 @@
     }
     var tabs = [['today', 'home', '오늘'], ['leads', 'users', '리드'], ['scan', 'scan', '스캔'], ['req', 'alert', '요청'], ['ai', 'spark', 'AI']];
     return '<div class="page-h"><div><h1>부스 App</h1><p>전시 기간에 부스 스태프가 휴대폰으로 쓰는 화면이에요.</p></div><a class="btn" href="#home">← 웹 대시보드로</a></div><div class="phone-wrap"><div class="phone"><div class="ph-status"><span class="tnum">10:52</span><span>LTE ▮▮▮</span></div>'
-      + '<div class="ph-head"><div class="row" style="justify-content:space-between"><b style="font-size:16px">C-228 한빛로보틱스</b><span class="pill ok">● 운영 중</span></div><div class="t-desc">전시 2일차 · 12.10 (목) · Hall C</div></div><div class="ph-body">' + body + '</div>'
+      + '<div class="ph-head"><div class="row" style="justify-content:space-between"><b style="font-size:16px">C-228 한빛로보틱스</b><span class="pill ok">● 운영 중</span></div><div class="t-desc">전시 2일차 · 11.26 (목) · Hall C</div></div><div class="ph-body">' + body + '</div>'
       + '<div class="ph-tabs">' + tabs.map(function (t) { return '<button data-bt="' + t[0] + '" class="' + (boothTab === t[0] ? 'on' : '') + '">' + ic(t[1]) + t[2] + '</button>'; }).join('') + '</div></div></div>';
   }
 
@@ -757,12 +757,12 @@
       html: '<p>Hall C·D(3층)는 테헤란로에서 현대백화점을 끼고 우회전한 뒤, 전방 200m 우측 <b>서문 GATE로 들어가 바로 우회전</b>해서 지상 3층까지 올라가요.[1] Hall A·B(1층)는 서문 GATE로 들어가 직진하면 돼요.</p>',
       cites: [C('coex-parking-information#01-loading-dock-route')], follow: ['준비기간 화물차 무료주차 조건은?'] }; } },
     { re: /화물차|트럭|무료\s?주차/, run: function () { return {
-      steps: [['COEX 주차안내를 확인했어요', '화물차 무료주차 대상·적용과정'], ['우리 일정과 맞춰 봤어요', '준비 12.07–08 · 철거 12.11']],
-      html: '<p>준비·철거 기간에만 <b>작업용 화물차</b>에 무료주차가 적용돼요.[1]</p><ul><li>대상: 1톤 이상 화물차(트럭)와 승합차(번호 앞자리 7·8·9)</li><li>시간: 코엑스 진입 후 <b>1일 1회 3시간</b>, 차량 수 제한 없음</li><li>출차할 때 경비원에게 작업차량 QR 등록을 안내받아요.[2]</li></ul><p>승용·SUV는 해당되지 않고, 전시 기간(12.09–11)에는 무료주차가 없어요.[3]</p>',
+      steps: [['COEX 주차안내를 확인했어요', '화물차 무료주차 대상·적용과정'], ['우리 일정과 맞춰 봤어요', '준비 11.23–24 · 철거 11.27']],
+      html: '<p>준비·철거 기간에만 <b>작업용 화물차</b>에 무료주차가 적용돼요.[1]</p><ul><li>대상: 1톤 이상 화물차(트럭)와 승합차(번호 앞자리 7·8·9)</li><li>시간: 코엑스 진입 후 <b>1일 1회 3시간</b>, 차량 수 제한 없음</li><li>출차할 때 경비원에게 작업차량 QR 등록을 안내받아요.[2]</li></ul><p>승용·SUV는 해당되지 않고, 전시 기간(11.25–27)에는 무료주차가 없어요.[3]</p>',
       cites: [C('coex-parking-information#03-truck-free-parking'), C('coex-parking-information#04-truck-free-parking'), C('coex-parking-information#02-parking-by-period')], follow: ['전시기간 주차권 사전구매는?', '3층 로딩독 어떻게 들어가?'] }; } },
     { re: /주차권|사전\s?구매|카카오/, run: function () { return {
       steps: [['COEX 주차안내를 확인했어요', '주차권 사전구매']],
-      html: '<p>참가업체는 <b>카카오 T 주차 For Manager</b> 계정을 만들고 운영업체 승인을 받은 뒤 온라인으로 할인권·주차권을 살 수 있어요.[1]</p><ul><li>가입할 때 입주사명은 "전시회명 + 회사명"으로 적어요. 예) 2026 서울 스마트제조 엑스포 한빛로보틱스</li><li>3일 이상 연속된 일자만 살 수 있고, 등록 후 차량 변경·환불이 안 돼요.</li><li>승인 문의: 코엑스 주차관리실 02-6002-7130</li></ul>',
+      html: '<p>참가업체는 <b>카카오 T 주차 For Manager</b> 계정을 만들고 운영업체 승인을 받은 뒤 온라인으로 할인권·주차권을 살 수 있어요.[1]</p><ul><li>가입할 때 입주사명은 "전시회명 + 회사명"으로 적어요. 예) 소싱인마켓 2026 한빛로보틱스</li><li>3일 이상 연속된 일자만 살 수 있고, 등록 후 차량 변경·환불이 안 돼요.</li><li>승인 문의: 코엑스 주차관리실 02-6002-7130</li></ul>',
       cites: [C('coex-parking-information#05-parking-pass-prepurchase')], follow: ['준비기간 화물차 무료주차 조건은?'] }; } },
     { re: /정기\s?대관|대관\s?절차|대관/, run: function () { return {
       steps: [['COEX 정기대관 안내를 확인했어요', '5단계 절차']],
@@ -1103,7 +1103,7 @@
         return '<div class="bar setup" style="left:' + a + '%;width:' + (b - a) + '%" title="설치 ' + it.setup + '일"></div><div class="bar' + (it.ours ? ' ours' : '') + '"' + (compact ? '' : ' data-opev="' + ri + '|' + ii + '" role="button" tabindex="0" style="cursor:pointer;') + (compact ? ' style="' : '') + 'left:' + b + '%;width:' + (c - b) + '%" title="' + esc(it.n) + ' ' + md(it.s) + '~' + md(it.e) + '">' + (compact ? '' : esc(it.n)) + '</div>';
       }).join('') + '<div class="today-line" style="left:' + pos(D.today) + '%" title="오늘 11.05"></div></div>';
     });
-    return h + '</div><div class="legend-row" style="margin-top:8px"><span><i style="background:var(--warn-weak)"></i>설치</span><span><i style="background:var(--accent-weak)"></i>전시</span><span><i style="background:var(--accent)"></i>스마트제조 엑스포</span><span><i style="background:var(--bad)"></i>오늘</span></div>';
+    return h + '</div><div class="legend-row" style="margin-top:8px"><span><i style="background:var(--warn-weak)"></i>설치</span><span><i style="background:var(--accent-weak)"></i>전시</span><span><i style="background:var(--accent)"></i>소싱인마켓</span><span><i style="background:var(--bad)"></i>오늘</span></div>';
   }
   function viewOpHome() {
     var iss = D.issues.filter(function (i) { return issueSt(i) !== 'done'; }), esc2 = allInq().filter(function (q) { return inqSt(q) === 'escalated'; }).length;
@@ -1121,7 +1121,7 @@
     return h;
   }
   function viewOpApprovals() {
-    var all = evOn(OURS) ? reqAll() : [], grp = function (r) { var s = reqState(r).stage; return s === 'approved' || s === 'rejected' ? 'done' : s; };   /* 데모 신청은 모두 스마트제조 엑스포 건 */
+    var all = evOn(OURS) ? reqAll() : [], grp = function (r) { var s = reqState(r).stage; return s === 'approved' || s === 'rejected' ? 'done' : s; };   /* 데모 신청은 모두 소싱인마켓 건 */
     var cnt = { op: 0, org: 0, done: 0 }; all.forEach(function (r) { cnt[grp(r)]++; });
     cnt.iss = D.issues.filter(function (i) { return issueSt(i) !== 'done' && evOn(i.ex); }).length + (evOn(OURS) ? allInq().filter(function (q) { return inqSt(q) === 'escalated'; }).length : 0);
     var L = all.filter(function (r) { return grp(r) === opTab && fpass('ap', 'from', r.from) && fpass('ap', 'type', r.type); });
@@ -1138,7 +1138,7 @@
     return h + (L.length ? L.map(function (r) { return reqCard(r, opTab === 'done' ? 'view' : 'op'); }).join('') : '<div class="card">' + emptyState('check', opTab === 'op' ? '승인할 신청이 없어요' : '해당하는 신청이 없어요', factive('ap') ? '필터 때문에 안 보일 수 있어요.' : '새 신청이 오면 알림으로 알려 드려요.', factive('ap') ? ['<button class="btn sm" data-freset="ap">필터 초기화</button>'] : []) + '</div>');
   }
   /* 2026-11-16 결정(Q14): 운영사는 여러 행사를 운영 → 위에 행사 선택 탭(기본 '전체'). 고르면 그 행사의 승인·이슈·일정만 */
-  var OURS = '2026 서울 스마트제조 엑스포';
+  var OURS = '소싱인마켓 2026';
   function evBase(n) { return String(n || '').replace(/\(데모\)/g, '').replace(/^2026\s*/, '').trim(); }
   function opEvt() { return S.opEvt || 'all'; }
   function evOn(name) { return opEvt() === 'all' || evBase(name) === evBase(opEvt()); }
@@ -1167,12 +1167,12 @@
   }
   function viewOpSchedule() {
     var J = venueJobs(), JP = { 설치: 'warn', 전시: 'acc', 철거: '' };
-    var h = '<div class="page-h"><div><h1>전시장 일정</h1><p>2026년 11~12월 홀별 행사와 설치 기간이에요. 막대를 누르면 아래 ‘선택한 행사’가 바뀌어요. 행사명은 스마트제조 엑스포를 빼고 모두 가상이에요.</p></div></div><div class="card"><div class="card-b table-wrap">' + gantt(false) + '</div></div>';
+    var h = '<div class="page-h"><div><h1>전시장 일정</h1><p>2026년 11~12월 홀별 행사와 설치 기간이에요. 막대를 누르면 아래 ‘선택한 행사’가 바뀌어요. 행사명은 소싱인마켓을 빼고 모두 가상이에요.</p></div></div><div class="card"><div class="card-b table-wrap">' + gantt(false) + '</div></div>';
     var byD = {}; J.forEach(function (j) { if (j.job !== '전시' && j.d >= D.today) (byD[j.d] = byD[j.d] || []).push(j); });
     var clash = Object.keys(byD).sort().filter(function (d) { var hs = {}; byD[d].forEach(function (j) { hs[j.hall] = 1; }); return Object.keys(hs).length >= 2; }).slice(0, 3);
     h += '<section class="card"><div class="card-h"><h2>겹치는 날 알림</h2><span class="muted" style="font-size:12px">같은 날 여러 홀에서 반입·반출이 있는 날</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
       + (clash.length ? clash.map(function (d) {
-        var L = byD[d], ours = L.some(function (j) { return /스마트제조/.test(j.n); });
+        var L = byD[d], ours = L.some(function (j) { return /소싱인마켓/.test(j.n); });
         return '<div class="clash"><span style="flex:none">' + ic('alert', ' width="18" height="18"') + '</span><span style="flex:1;min-width:0"><b>' + md(d) + '(' + wdK(d) + ') · ' + L.map(function (j) { return esc(j.hall) + ' ' + j.job; }).join(' + ') + '</b><br><span class="muted" style="font-size:12.5px">' + L.map(function (j) { return esc(j.n); }).join(' · ') + ' — 화물 출입 동선이 겹쳐요. 반입·반출 시간대를 나눠 안내해 주세요.</span></span>'
           + (ours ? (EMB.on ? '' : '<a class="btn sm" data-q="' + esc(md(d) + ' 화물 반입 차량 주차와 대기 동선 안내해줘') + '" href="#">주차 안내 보기</a>') : '<a class="btn sm" href="#op-mail">두 주최사에 메일 쓰기</a>') + '</div>';
       }).join('') : '<p class="muted" style="margin:0">앞으로 겹치는 반입·반출 일정이 없어요.</p>') + '</div></section>';
@@ -1658,7 +1658,7 @@
     else if (a === 'inquiry') inquiryModal();
     else if (a === 'iqsend') { var v = $('#iq-text').value.trim(); if (!v) { $('#iq-text').focus(); return; } S.sent.push({ id: 's' + Date.now(), co: '㈜한빛로보틱스', who: '김서윤', at: nowStr(), q: v, ask: v, st: 'new' }); logPush('문의 등록 · ㈜한빛로보틱스'); save(); closeDrawer(); toast('주최사 문의함에 보냈어요. 주최사로 로그인하면 확인할 수 있어요.'); }
     else if (a === 'relay') relayModal();
-    else if (a === 'rlsend') { var ty = $('#rl-type').value, ti = $('#rl-title').value.trim() || ty; S.extraReq.push({ id: 'x' + Date.now(), from: 'org', co: '㈜스마트제조산업전람', booth: '전체', type: ty, title: ti, file: '(데모 첨부)', at: '11.05', due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.26' } }); logPush('운영사 신청 · ' + ti); save(); closeDrawer(); soft(); toast('운영사 통합 승인함에 올렸어요.'); }
+    else if (a === 'rlsend') { var ty = $('#rl-type').value, ti = $('#rl-title').value.trim() || ty; S.extraReq.push({ id: 'x' + Date.now(), from: 'org', co: '소싱인마켓 사무국', booth: '전체', type: ty, title: ti, file: '(데모 첨부)', at: '11.05', due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.26' } }); logPush('운영사 신청 · ' + ti); save(); closeDrawer(); soft(); toast('운영사 통합 승인함에 올렸어요.'); }
     else if (a === 'batchok') { var ids = Object.keys(opSel).filter(function (k) { return opSel[k]; }); ids.forEach(function (id) { decide(id, true); }); opSel = {}; soft(); toast(ids.length + '건을 승인했어요.'); }
     else if (a === 'nudgeall') { var late = D.exhibitorsList.filter(function (e) { return e.late; }).map(function (e) { return e.co; }); logPush('일괄 독려 · ' + late.join(', ')); save(); toast(late.join(', ') + '에 독려 알림을 보냈어요. (데모)'); }
     else if (t.id === 'reset' || a === 'reset') {}
