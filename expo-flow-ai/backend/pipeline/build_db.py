@@ -573,6 +573,16 @@ class Build:
                 c["display"] = head + "\n" + f["text"].strip()
                 self.retranscribed_docs.add(did)
                 self.layout_fix_log.append((cid, "적용", ""))
+        # 2026-11-16: 쪽 번호뿐인 조각 제목('3쪽')을 내용을 읽고 붙인 소제목으로(chunk_titles.json) — 화면 표시용 display_title만 채운다
+        path3 = os.path.join(DATA, "sources", "corrections", "chunk_titles.json")
+        if os.path.exists(path3):
+            for did, tt in J(self.src(path3)).get("titles", {}).items():
+                for seq, title in tt.items():
+                    cid = f"{did}#{int(seq):03d}"
+                    c = by_id.get(cid)
+                    if not c:
+                        self.layout_fix_log.append((cid, "실패", "청크 없음(소제목)")); continue
+                    c["display_title"] = title
         tag2 = " · 깨진 쪽 다시 옮김(화면용 글 · 원본 쪽 그림 기준 · 사람 검수 전)"
         for d in self.rows["documents"]:
             if d["doc_id"] in self.retranscribed_docs and tag2 not in (d.get("validation_status") or ""):

@@ -196,7 +196,7 @@ class Service:
         if d:
             for k in ("audience", "stage", "topics", "halls"):
                 d[k] = _jloads(d[k])
-            chunks = self.db.q("SELECT chunk_id, seq, heading_path, page_from, page_to, loc, content_type, review_status, searchable, substr(COALESCE(display, content), 1, 240) preview FROM chunks WHERE doc_id=? ORDER BY seq", doc_id)
+            chunks = self.db.q("SELECT chunk_id, seq, heading_path, display_title, page_from, page_to, loc, content_type, review_status, searchable, substr(COALESCE(display, content), 1, 240) preview FROM chunks WHERE doc_id=? ORDER BY seq", doc_id)
             d["category"] = self._lib_category({"doc_type": d["doc_type"], "title": d["title"], "event_id": d["event_scope"]})
             info = self.originals().get(doc_id)
             if info:

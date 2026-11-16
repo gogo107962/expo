@@ -64,4 +64,4 @@
 | sub-15 | sourcing2026-web-sub-15 | hp2026-sub-15 | 0.878 | - | - |
 | sub-16 | sourcing2026-web-sub-16 | hp2026-sub-16 | 0.805 | - | - |
 
-원본 파일 106개 sha256 기록(build_sources).
+원본 파일 107개 sha256 기록(build_sources).
