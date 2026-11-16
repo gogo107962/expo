@@ -214,10 +214,10 @@
     var h;
     if (role === 'exhibitor') {
       var e = ex();
-      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0"><div class="ws-name">' + esc(e.name) + '</div><div class="ws-sub">' + esc(e.hall) + ' · 부스 ' + esc(e.booth) + '</div></div></div>'
+      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0"><div class="ws-name">' + esc(D.exhibitions.approved.name) + '</div><div class="ws-sub">' + esc(isPre() ? '참가 신청 전' : e.hall + ' · 부스 ' + e.booth) + '</div></div></div>'
         + '<div class="row"><span class="role-pill ex">참가사</span><span class="pill ' + (isPre() ? 'warn' : 'ok') + '">' + esc(e.status) + '</span><span class="pill demo">데모</span></div></div>';
     } else {
-      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0;flex:1"><div class="ws-name">' + esc(role === 'organizer' ? D.exhibitions.approved.name : '전시장 통합 관제') + '</div><div class="ws-sub">' + esc(role === 'organizer' ? 'Hall C · 참가사 ' + D.exhibitorsList.length + '곳' : 'Hall A·B·C·D · THE PLATZ') + '</div></div></div>'
+      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0;flex:1"><div class="ws-name">' + esc(D.exhibitions.approved.name) + '</div><div class="ws-sub">' + esc(role === 'organizer' ? 'Hall C · 참가사 ' + D.exhibitorsList.length + '곳' : 'Hall C · 전시장 운영') + '</div></div></div>'
         + '<div class="row"><span class="role-pill ' + (role === 'organizer' ? 'org' : 'op') + '">' + rr.label + '</span><span class="pill demo">' + esc(rr.scen) + ' · 데모</span></div></div>';
     }
     h += '<nav class="nav" aria-label="주 메뉴">';   /* 2026-11-16: 사이드바 검색창(규정, 서류, 연락처 검색) 삭제 */
@@ -309,7 +309,7 @@
     $('#side').innerHTML = renderSide(cur); acctBtn();
     $('.app').classList.toggle('side-mini', !!S.sideMini);   /* Lite v2: 사이드바 접기 */
     $('#side').classList.remove('open');
-    var title = S.role === 'exhibitor' ? ex().name : S.role === 'organizer' ? D.exhibitions.approved.name : '전시장 운영본부';
+    var title = D.exhibitions.approved.name;   /* 2026-11-16: 세 역할 모두 같은 전시회(소싱인마켓)로 통일 */
     $('#crumb').innerHTML = '<span class="role-pill ' + { exhibitor: 'ex', organizer: 'org', operator: 'op' }[S.role] + '">' + D.roles[S.role].label + '</span><b>' + R[cur].t + '</b>';   /* 2026-11-16: 모든 화면에서 행사명은 빼고 화면 이름만(행사명은 왼쪽 위 카드에 있음) */
     var c = $('#content');
     c.className = 'content';
