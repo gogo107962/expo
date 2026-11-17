@@ -821,7 +821,8 @@
      - PKG: '참가업체 마케팅 지원 패키지' 한 묶음으로 모아 보여주는 업체별 문서(+첨부 파일) */
   var LIB_HIDE_ALL = ['sourcing2026-att-ems-manual-2026-variant-form', 'team-sim2026-pdf-ems-manual', 'sourcing2026-att-brochure-2026-en', 'sourcing2026-att-sponsorship-2026', 'sourcing2026-web-sub-07',
     'sourcing2026-manual-49', 'sourcing2026-manual-50', 'sourcing2026-manual-51', 'sourcing2026-manual-27', 'hp2026-show-goods', 'hp2026-sub-17', 'sourcing2026-manual-12',
-    'sourcing2026-manual-13', 'coex-web-facilities-information', 'coex-web-parking-information', 'coex-floor-diagrams-2d'];   /* coex-floor-diagrams-2d: 그림 없이 글로만 풀어 쓴 설명 + 3층 그림이 잘못 모인 덜 끝난 자료 */   /* 2026-11-18: 영상 링크뿐인 쪽 · 'COEX 웹 지식'과 같은 쪽을 한 번 더 모은 수집본 */
+    'sourcing2026-manual-13', 'coex-web-facilities-information', 'coex-web-parking-information', 'coex-floor-diagrams-2d',
+    'sourcing2026-manual-17', 'sourcing2026-att-coex-designated-firms-2026', 'coex-table-cooperative-firms'];   /* 협력업체는 '협력업체 리스트'(등록업체 현황) 한 곳에서 본다 */   /* coex-floor-diagrams-2d: 그림 없이 글로만 풀어 쓴 설명 + 3층 그림이 잘못 모인 덜 끝난 자료 */   /* 2026-11-18: 영상 링크뿐인 쪽 · 'COEX 웹 지식'과 같은 쪽을 한 번 더 모은 수집본 */
   var LIB_HIDE_EX = ['seoul-mice-esg-guideline', 'coex-eco-friendly-event-guide', 'coex-media-gate-manual', 'coex-venue-guide-2025', 'coex-hall-rental-rates-2026', 'coex-construction-safety-training',
     'coex-lease-procedure', 'coex-rental-inquiry'   /* 2026-11-18: 홀(Hall A·B·D·더플라츠) 자료는 참가사에게도 전부 보이게 */
     ];   /* 2026-11-18: 도면은 세 역할 모두 전부 보이게(참가사 숨김에서 뺌) */
@@ -842,6 +843,10 @@
     { id: 'hp', title: '공식 홈페이지', note: 'sourcinginmarket.co.kr 쪽별 수집본', num: true, items: [H('home'), W('sub-01'), W('sub-02'), H('sub-14'), W('sub-03'), H('sub-13'), W('sub-15'), H('sub-18'), H('sub-05'), H('sub-08'), W('sub-09'), W('sub-10'), W('sub-11'), W('sub-16'), H('product-directories'), H('booth-events'), H('souring-story'), W('notices'), H('board-136')] }
   ];
   var LIB_PKG_SET = {}; LIB_GROUPS.forEach(function (G) { G.items.forEach(function (g) { g.forEach(function (id) { LIB_PKG_SET[id] = G.id; }); }); });
+  /* 2026-11-18: 그림을 봐야 이해되는 문서(부스 매뉴얼 5종 · EMS 매뉴얼)는 원문 PDF의 쪽 그림을 같이 보여 준다(img/pages/<dir>/pNN.webp) */
+  var LIB_PAGES = {"sourcing2026-att-booth-manual-alpha-2026": {"dir": "booth-alpha", "n": 9}, "sourcing2026-att-booth-manual-assembly-2026": {"dir": "booth-assembly", "n": 11}, "sourcing2026-att-booth-manual-pixel-2026": {"dir": "booth-pixel", "n": 11}, "sourcing2026-att-booth-manual-premiumA-2026": {"dir": "booth-premium-a", "n": 7}, "sourcing2026-att-booth-manual-premiumB-2026": {"dir": "booth-premium-b", "n": 7}, "sourcing2026-att-ems-manual-2026": {"dir": "ems-manual", "n": 15}};
+  function libPageImg(docId, pg) { var m = LIB_PAGES[docId]; return m && pg >= 1 && pg <= m.n ? 'img/pages/' + m.dir + '/p' + (pg < 10 ? '0' : '') + pg + '.webp' : ''; }
+  function libPageThumb(docId, pg, title) { var u = libPageImg(docId, pg); return u ? '<div style="margin-bottom:14px"><div class="muted" style="font-size:12.5px;font-weight:600;margin-bottom:6px">' + pg + '쪽</div><button type="button" class="img-thumb" data-imgv="' + esc(u) + '" data-alt="' + esc(title + ' ' + pg + '쪽') + '"><img src="' + esc(u) + '" alt="' + esc(title + ' ' + pg + '쪽') + '" loading="lazy"></button></div>' : ''; }
   var LIB_TWIN = null;
   function libTwin(d) { if (!LIB_TWIN) { LIB_TWIN = {}; DOCS.forEach(function (x) { if (x.ds === 'web' || x.ds === 'dwg') LIB_TWIN['aisap-' + x.id] = 1; }); } return !!LIB_TWIN[d.doc_id]; }
   function libHidden(d) { var id = String(d.doc_id || d.id || '').replace(/^aisap-/, ''); return LIB_HIDE_ALL.indexOf(id) >= 0 || (S.role === 'exhibitor' && LIB_HIDE_EX.indexOf(id) >= 0); }
@@ -1559,6 +1564,9 @@
     if (!sv.chunk_id) return;
     EXPO_API.chunk(sv.chunk_id).then(function (c) {
       var rp2 = reviewPills(c.review_status || sv.review || c.doc_validation);
+      if (c.display_title) sub = [c.display_title, sv.page ? sv.page + '쪽' : ''].filter(Boolean).join(' · ');   /* 2026-11-18: 쪽 번호 대신 내용에 맞는 소제목 */
+      var pimg = ''; for (var pp = c.page_from || 0; pp && pp <= (c.page_to || c.page_from); pp++) pimg += libPageThumb(c.doc_id, pp, c.title || '');
+      if (pimg) pimg = '<section><div class="dv-h">원문 쪽 그림</div>' + pimg + '</section>';
       var body = fmtChunk(c.content || '', used.map(function (u) { return u.s || u.t; }));
       var long = (c.content || '').length > 350;
       var full = used.length && long
@@ -1567,7 +1575,7 @@
       var meta = '<dl class="meta-grid dv-meta">' + (rp2.diff.length ? '<dt>문서 간 차이</dt><dd>' + rp2.diff.map(esc).join('<br>') + '<div class="muted" style="font-size:12px">이 절의 값이 다른 공식 문서와 달라요 — 사무국 확인 필요</div></dd>' : '')
         + (c.content_type && c.content_type !== '본문' ? '<dt>내용 종류</dt><dd>' + esc(c.content_type) + '</dd>' : '')
         + '<dt>청크 ID</dt><dd class="mono muted">' + esc(c.chunk_id) + '</dd></dl>';
-      $('#drawer').innerHTML = head(usedBox + links(c) + full + meta, rp2);
+      $('#drawer').innerHTML = head(usedBox + links(c) + full + pimg + meta, rp2);
     }).catch(function (e) { $('#drawer').innerHTML = head(usedBox + links(null) + '<p class="muted">원문을 불러오지 못했어요: ' + esc(e.message) + '</p>'); });
   }
   /* [SERVER] 원문 파일 링크(data/originals, 서버가 /api/documents/<id>/file 로 보냄). PDF는 #page=N 으로 쪽 이동 */
@@ -1629,7 +1637,7 @@
         var att = pkgDoc ? (grp.items.filter(function (g) { return g[0] === d.doc_id; })[0] || []).slice(1).map(function (id) { return (EXPO_API.documents || []).filter(function (x) { return x.doc_id === id; })[0]; }).filter(Boolean) : [];
         if (dwgList) { var gal = DOCS.filter(function (x) { return x.ds === 'dwg' && x.img; });
           if (gal.length) h += '<section><div class="dv-h">도면 그림 ' + gal.length + '장 <span class="muted" style="font-weight:500">· 오른쪽 위 − / + 로 확대·축소</span></div>' + gal.map(function (x) { return '<div style="margin-bottom:14px"><div style="font-weight:600;font-size:13.5px;margin-bottom:6px">' + esc(x.title) + ' <span class="muted" style="font-weight:500">' + esc(x.facility + ' · ' + x.year) + '</span></div><button type="button" class="img-thumb" data-imgv="' + esc(x.img) + '" data-alt="' + esc(x.title) + '"><img src="' + esc(x.img) + '" alt="' + esc(x.title) + '" loading="lazy"></button></div>'; }).join('') + '</section>'; }
-        h += '<section>' + (pkgDoc ? '' : dwgList ? '<div class="dv-h">코엑스 공식 도면 목록 <span class="muted" style="font-weight:500">· 이름을 누르면 공식 파일이 열려요</span></div>' : '<div class="dv-h">본문</div>') + (att.length ? '<div class="row" style="gap:8px;margin-bottom:10px">' + att.map(function (a) { return '<a class="btn sm" href="' + esc(EXPO_API.base + '/api/documents/' + encodeURIComponent(a.doc_id) + '/file') + '" target="_blank" rel="noopener">첨부 ' + esc((a.original_ext || '').toUpperCase()) + ' · ' + esc(libTitle(a.title)) + ' ↗</a>'; }).join('') + '</div>' : '') + r.chunks.map(function (c) {
+        h += (dwgList ? '<section hidden>' : '<section>') + (pkgDoc ? '' : '<div class="dv-h">본문</div>') + (att.length ? '<div class="row" style="gap:8px;margin-bottom:10px">' + att.map(function (a) { return '<a class="btn sm" href="' + esc(EXPO_API.base + '/api/documents/' + encodeURIComponent(a.doc_id) + '/file') + '" target="_blank" rel="noopener">첨부 ' + esc((a.original_ext || '').toUpperCase()) + ' · ' + esc(libTitle(a.title)) + ' ↗</a>'; }).join('') + '</div>' : '') + r.chunks.map(function (c) {
           var hd = (c.display_title || c.heading_path || '').replace(/^\[.*?\]\s*/, '');
           return (hd && !pkgDoc && !/^절 ?\d+$/.test(hd) ? '<div class="dv-h" style="margin-top:14px;font-size:13.5px">' + esc(hd) + '</div>' : '') + '<div class="dv" data-inl="' + esc(c.chunk_id) + '"><p class="muted" style="font-size:12.5px">불러오는 중…</p></div>';
         }).join('') + '</section>';
@@ -1645,6 +1653,8 @@
       }
       var seen = {}, imgs = r.chunks.map(function (c) { return c.loc; }).filter(function (l) { return l && /^img\/[\w.-]+\.(png|jpg)$/.test(l) && !seen[l] && (seen[l] = 1); });
       if (imgs.length) h += '<section><div class="dv-h">그림 ' + imgs.length + '장</div>' + imgs.map(function (l) { return '<button type="button" class="img-thumb" data-imgv="' + esc(l) + '" data-alt="' + esc(d.title) + ' 도면"><img src="' + esc(l) + '" alt="' + esc(d.title) + ' 도면" loading="lazy"></button>'; }).join('') + '<div class="muted" style="font-size:12px;margin-top:4px">처음엔 전체가 보여요. 오른쪽 위 − / + 로 확대·축소할 수 있어요. 본문 글은 이 도면을 읽어 적은 판독문이에요.</div></section>';
+      if (LIB_PAGES[d.doc_id]) { var pgs = []; for (var pi = 1; pi <= LIB_PAGES[d.doc_id].n; pi++) pgs.push(libPageThumb(d.doc_id, pi, libTitle(d.title)));
+        h += '<section><div class="dv-h">원문 쪽 그림 ' + pgs.length + '장 <span class="muted" style="font-weight:500">· 오른쪽 위 − / + 로 확대·축소</span></div>' + pgs.join('') + '</section>'; }
       h += (fileOnly ? '<section hidden>' : '<section>') + '<div class="dv-h">원문</div><div class="row" style="gap:8px">'
         + (d.original_url ? '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc((d.original_name || '').replace(/^.*\./, '').toUpperCase() || '파일') + ' 열기 ↗</a>' : '')
         + (ext ? '<a class="btn sm' + (d.original_url ? ' ghost' : '') + '" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '')
