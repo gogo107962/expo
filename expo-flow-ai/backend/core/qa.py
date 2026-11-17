@@ -175,6 +175,9 @@ def _missing_terms(index, question, event_id=None, relaxed=False):
         syns = tokenize(w, expand=True)[len(tokenize(w)):]
         if any(index.word_df(s, event_id) for s in syns if len(s) >= 2):
             continue
+        # '…비' ↔ '…비용'은 같은 말이다('손상비' ↔ 문서의 '손상비용', '철거비용' ↔ '철거비') — 한쪽 표기가 문서에 있으면 없는 단어가 아니다
+        if (len(w) >= 3 and w.endswith("비") and index.word_df(w + "용", event_id)) or (len(w) >= 4 and w.endswith("비용") and index.word_df(w[:-1], event_id)):
+            continue
         # 복합어는 구성 어절 bigram이 어절로 존재하면 통과시키지 않는다(엄격) — 단, 3자 이상 접두 어절이 있으면 통과('참가업체'→'참가')
         if len(w) >= 4 and any(index.word_df(w[:i], event_id) for i in range(3, len(w))):
             continue
@@ -203,8 +206,13 @@ def hall_focus(question, hits):
         return hits
     def other_hall_only(h):
         hs = _halls(h.get("heading_path") or "")
+        if not hs:      # 절 제목에 홀이 없으면 문서가 어느 홀 것인지 본다(홀별 평면도: …-dwg-hall-c-floor-…)
+            m = re.search(r"hall-([a-d])(?:-|$)", h.get("doc_id") or "")
+            hs = {m.group(1).upper()} if m else set()
         return bool(hs) and not (hs & asked)
-    return sorted(hits, key=other_hall_only)      # 안정 정렬: 같은 그룹 안의 검색 순위는 그대로
+    # 다른 홀만 가리키는 조각에는 표시를 남긴다 — 답 문장을 고를 때(compose.pick) 그 조각의 줄이 직접 답이 되지 않게 한다
+    # ("Hall C 도우미 휴게실 면적은?"에 'Hall A' 절의 같은 이름 행 14.4·18.6㎡이 답으로 나오던 것). 검색 결과 사전을 고치지 않도록 복사본에 표시한다
+    return sorted((dict(h, other_hall=True) if other_hall_only(h) else h for h in hits), key=lambda h: bool(h.get("other_hall")))      # 안정 정렬: 같은 그룹 안의 검색 순위는 그대로
 _NUM_WON = re.compile(r"\d[\d,]*\s*(원|만원|천원|%|㎡|m|kw|kW|톤|t\b)")
 
 
