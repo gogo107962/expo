@@ -1051,7 +1051,13 @@ class Service:
             except Exception:  # noqa: BLE001
                 disputed = set()
             text = self._drop_unconfirmed_values(text, head + "\n" + question, {d for d in disputed if len(d) >= 3})
-            text = self._drop_dangling(text0, text)
+            text = self._drop_dangling(text0, text, addon=True)
+            # 거르면서 뺀 문장을 처리 기록에 남긴다(앞머리 60자, 최대 4개) — 배포본에서 '왜 이 문장만 남았나'를 확인할 수 있게
+            _k = lambda x: re.sub(r"\s*\[\d{1,2}\]", "", x).strip()
+            _kept = {_k(x) for x in self._sentences(text)}
+            _gone = [(i, _k(x)[:60]) for i, x in enumerate(self._sentences(text0)) if _k(x) not in _kept]
+            if _gone:
+                res["debug"] = {**(res.get("debug") or {}), "llm_addon_dropped": [f"{i + 1}번째: {t}" for i, t in _gone[:4]]}
             if not text:
                 res["mode"] = "extractive (LLM: 덧붙일 내용 없음)"
                 return
@@ -1067,6 +1073,8 @@ class Service:
     _SENT = re.compile(r"(?:(?<=[^\d\s][.!?])|(?<=\]))\s+(?=[^\[\s])")
     # 앞 문장을 가리키는 말: 앞 문장이 없으면 뜻이 통하지 않는다
     _ANAPHOR = re.compile(r"그로 인한|그로 인해|이로 인한|이로 인해|그 경우|이 경우|그렇지 않으면|이에 따라|^(?:그러면|그래서|따라서|이때|그때|그 뒤|그 후|이후에는)[ ,]")
+    # 무엇을 하지 않았는지 말하지 않고 시작하는 문장("확인하지 않아 생긴 손해는…"): 앞 문장이 '무엇을'을 말해 줘야 뜻이 통한다
+    _NEG_OPENER = re.compile(r"^(?:확인하지 않|지키지 않|따르지 않|그러지 않|그렇게 하지 않|이를 (?:어기|위반|지키지 않))")
 
     @classmethod
     def _sentences(cls, text):
@@ -1077,16 +1085,23 @@ class Service:
         return out
 
     @classmethod
-    def _drop_dangling(cls, original, filtered):
+    def _drop_dangling(cls, original, filtered, addon=False):
         """거르는 단계가 앞 문장을 뺀 탓에 홀로 남은 '그로 인한…'·'이 경우…' 문장을 뺀다.
         (11/17 배포본: "철거는 몇 시부터 해요?" 덧붙임이 "사무국은 그로 인한 손상이나 손해에 책임지지 않아요." 한 문장만 남았다 — 앞 문장은 새 시각이 들어 있어 걸러졌다.)
-        원래 글에서 바로 앞 문장이 남아 있으면 건드리지 않는다."""
+        원래 글에서 바로 앞 문장이 남아 있으면 건드리지 않는다.
+        addon=True(확정 답 아래 '덧붙임'): 덧붙임의 맨 첫 문장이 "확인하지 않아 생긴…"처럼 무엇을 안 했는지 없이 시작하면 그것도 뺀다 —
+        바로 위 확정 답의 "사무국 확인이 필요해요"를 가리키는 말로 읽혀 원문(가구 수거 때 서랍 확인)과 다른 뜻이 된다(11/17 배포본에서 확인)."""
         orig = cls._sentences(original)
         key = lambda x: re.sub(r"\s*\[\d{1,2}\]", "", x).strip()
         kept = {key(x) for x in cls._sentences(filtered)}
         drop = set()
         for i, x in enumerate(orig):
-            if key(x) in kept and cls._ANAPHOR.search(key(x)) and i > 0 and (key(orig[i - 1]) not in kept or key(orig[i - 1]) in drop):      # 맨 첫 문장은 질문·확정 답을 가리킬 수 있어 그대로 둔다
+            if key(x) not in kept:
+                continue
+            neg = bool(cls._NEG_OPENER.search(key(x)))
+            if (cls._ANAPHOR.search(key(x)) or neg) and i > 0 and (key(orig[i - 1]) not in kept or key(orig[i - 1]) in drop):      # 맨 첫 문장은 질문·확정 답을 가리킬 수 있어 그대로 둔다
+                drop.add(key(x))
+            elif neg and addon and i == 0:
                 drop.add(key(x))
         if not drop:
             return filtered
