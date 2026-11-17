@@ -1120,3 +1120,12 @@ def test_rare_key_sentence_first():
     assert "조기신청" in first and "주차" not in d["answer"], d["answer"]
     st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "화물차량 주차 할인은 어떻게 받나요?"})      # 주차 할인 질문은 그대로 주차 답
     assert "화물" in d["answer"] and "조기신청" not in d["answer"], d["answer"]
+
+
+def test_hoist_load_conflict_between_coex_documents():
+    """포인트 호이스트 1Point 하중: 시설운영규정은 100kg, 서비스협력업체 운영 매뉴얼·도면은 Hall C 150kg·Hall A 125kg(11/17 확인). 하나를 고르지 않는다."""
+    st, L = call("GET", "/api/conflicts?event_id=sourcing2026")
+    c = next(x for x in L if x["conflict_id"] == "coex:hoist_point_load_c")
+    assert {s["value"][:5] for s in c["sources"]} == {"100kg", "150kg"}
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "천장 호이스트 1포인트 하중은 얼마까지예요?", "role": "operator"})
+    assert d["status"] == "사무국 확인 필요" and "문서마다" in d["answer"], (d["status"], d["answer"][:200])

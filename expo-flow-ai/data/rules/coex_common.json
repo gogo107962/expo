@@ -47,6 +47,66 @@
      "quote": "1차로 바닥을 방수포(시트), 비닐 (0.2㎜이상)등으로 2중 보양하여야 하며 마감은 파이텍스로 시공한다."
     }
    ]
+  },
+  {
+   "id": "hoist_point_load_c",
+   "topic": "Hall C 포인트 호이스트(리깅) 1Point 중량하중",
+   "kind": "수치",
+   "note": "시설운영규정(2023년 1월판) 제21조 표는 1기당 400kg(100kg/1 point), 서비스협력업체 운영 매뉴얼(2025년 1월판) 13. 리깅 표는 600kg(150kg/1 point). Hall C 천장평면도(2024)는 1Point 150kg. 어느 값이 지금 기준인지는 문서만으로 알 수 없음.",
+   "memo": "2026-11-17 운영사 승인함의 '코엑스 규정 근거 찾기'(천장 배너) 답을 읽다 확인. 데모 시나리오의 '1Point 150kg'은 도면·매뉴얼 값이다.",
+   "sources": [
+    {
+     "value": "100kg/1Point (1기당 400kg)",
+     "doc_id": "coex-facility-operation-rules",
+     "title": "코엑스 전시장 시설운영규정 ver.2023.1월 · 제21조",
+     "loc": "6",
+     "quote": "C홀 | 12EA(1기당 4point) | 400kg(100kg/1 point)"
+    },
+    {
+     "value": "150kg/1Point (1기당 600kg)",
+     "doc_id": "coex-service-partner-manual",
+     "title": "코엑스 서비스협력업체 운영 매뉴얼 · 13. 리깅",
+     "loc": "24",
+     "quote": "C홀 | 12EA(1기당 4point) | 600kg(150kg/1 point)"
+    },
+    {
+     "value": "150kg/1Point (1기당 600kg)",
+     "doc_id": "aisap-coex-dwg-hall-c-ceiling-2024",
+     "title": "코엑스 3F Hall C 천장평면도",
+     "loc": "2",
+     "quote": "1Point 적정 인양하중 150kg"
+    }
+   ]
+  },
+  {
+   "id": "hoist_point_load_a",
+   "topic": "Hall A 포인트 호이스트(리깅) 1Point 중량하중",
+   "kind": "수치",
+   "note": "시설운영규정(2023년 1월판) 제21조 표는 1기당 400kg(100kg/1 point), 서비스협력업체 운영 매뉴얼(2025년 1월판) 13. 리깅 표는 500kg(125kg/1 point). Hall A 천장 배너 위치도(2024)는 1Point 125kg. 어느 값이 지금 기준인지는 문서만으로 알 수 없음.",
+   "memo": "2026-11-17 hoist_point_load_c와 함께 확인.",
+   "sources": [
+    {
+     "value": "100kg/1Point (1기당 400kg)",
+     "doc_id": "coex-facility-operation-rules",
+     "title": "코엑스 전시장 시설운영규정 ver.2023.1월 · 제21조",
+     "loc": "6",
+     "quote": "A홀 | 12EA(1기당 4point) | 400kg(100kg/1 point)"
+    },
+    {
+     "value": "125kg/1Point (1기당 500kg)",
+     "doc_id": "coex-service-partner-manual",
+     "title": "코엑스 서비스협력업체 운영 매뉴얼 · 13. 리깅",
+     "loc": "24",
+     "quote": "A홀 | 12EA(1기당 4point) | 500kg(125kg/1 point)"
+    },
+    {
+     "value": "125kg/1Point (1기당 500kg)",
+     "doc_id": "aisap-coex-dwg-hall-a-banner-2024",
+     "title": "코엑스 1F Hall A 천장 배너 위치도",
+     "loc": "3",
+     "quote": "1Point 적정 인양하중 125kg"
+    }
+   ]
   }
  ],
  "facts": [
