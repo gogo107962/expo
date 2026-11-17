@@ -1111,3 +1111,13 @@ def test_security_hardening_20261117():
     # 평소 요청은 그대로 동작한다
     st, h = call("GET", "/api/health")
     assert st == 200 and h["ok"]
+
+
+def test_rare_key_sentence_first():
+    """"조기신청 할인은 어떻게 받아요?" — '할인' 때문에 주차 할인 문장이 맨 위에 오던 것(11/17). 가장 드문 명사('조기신청')가 든 문장이 먼저 나와야 한다."""
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "조기신청 할인은 어떻게 받아요?"})
+    assert st == 200 and d["status"] != "확인 필요", d["status"]
+    first = [ln for ln in d["answer"].split("\n") if ln.startswith("•")][0]
+    assert "조기신청" in first and "주차" not in d["answer"], d["answer"]
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "화물차량 주차 할인은 어떻게 받나요?"})      # 주차 할인 질문은 그대로 주차 답
+    assert "화물" in d["answer"] and "조기신청" not in d["answer"], d["answer"]

@@ -188,6 +188,7 @@ def _missing_terms(index, question, event_id=None, relaxed=False):
     return missing
 
 
+RARE_KEY_MAX_DF = 6      # 가장 드문 핵심어가 이 수 이하의 조각에만 나오면 그 조각을 모두 답 문장 후보에 넣는다
 _PRICE_Q = ("얼마", "비용", "가격", "단가", "금액", "요금", "수수료")
 
 _HALL = re.compile(r"(?:Hall\s*([A-D])(?![A-Za-z])|(?<![A-Za-z])([A-D])\s*홀)", re.I)
@@ -487,6 +488,22 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
     pool = used + [h for h in hits[:5] if h not in used]
     q_pick = question + (" " + " ".join(glossary.expand(question)) if glossary.expand(question) else "")   # 구어 표현이 가리키는 문서 용어를 붙여 문장을 고른다
     intent, picked = compose.pick(q_pick, pool, index, event_id)
+    # 질문에서 가장 드문 명사(예: '조기신청')가 문서 전체에서 몇 조각에만 나오는데 고른 첫 문장에 그 말이 없으면,
+    # 그 말이 든 조각에서 더 잘 맞는 문장을 찾아 맨 앞에 올린다. ("조기신청 할인은 어떻게 받아요?" — '할인' 때문에 주차 할인 문장이 맨 위에 오고,
+    # 조기신청 단가표 조각은 검색 6위 밖이라 후보에 없었다.) 다른 문장을 더 붙이지는 않는다. 답할지 말지 판단은 위에서 이미 끝났다.
+    if tier == "strict" and picked:
+        kw = compose._stem(compose.qwords(question), index, event_id)
+        kww = compose._weights(kw, index, event_id)
+        rk = sorted((t for t in kw if kww[t] > 0.12), key=lambda t: -kww[t])
+        nospace = lambda t: re.sub(r"\s+", "", t or "")
+        if (len(rk) >= 2 and kww[rk[0]] >= 1.3 * kww[rk[1]] and len(rk[0]) >= 3 and not rk[0].endswith(_VERBISH) and not _ends_with_rieul(rk[0])
+                and 0 < index.word_df(rk[0], event_id) <= RARE_KEY_MAX_DF and rk[0] not in nospace(picked[0][0]["text"])):
+            have = {h["id"] for h in pool}
+            more = [h for h in index.search(rk[0], event_id=event_id, k=RARE_KEY_MAX_DF, include_archive=include_archive, hybrid=False)
+                    if h["id"] not in have and rk[0] in nospace(h["text"])]
+            cand = [x for x in compose.pick(q_pick, more, index, event_id)[1] if rk[0] in nospace(x[0]["text"])] if more else []
+            if cand and cand[0][2] >= picked[0][2]:
+                picked = [cand[0]] + [x for x in picked if rk[0] in nospace(x[0]["text"])][:2]      # 그 말이 없는 문장(주차 할인)은 함께 내보내지 않는다
     def strong_first(picked, ok=lambda c: True, anchor_terms=None):
         """"현수막 달아도 돼요?"처럼 되는지 묻는데 고른 문장에 금지·가능 표현이 없으면, 검색 상위 12개 조각에서 질문 핵심어와 금지·가능 표현이 함께 있는 문장을 찾아 맨 앞에 둔다.
         (그 문장: '전단지 / 깃발 / 현수막 등 … 원칙적으로 금지됩니다' — 7위 조각이라 처음 다섯 조각에 없었다)"""
