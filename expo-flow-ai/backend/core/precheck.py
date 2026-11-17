@@ -18,8 +18,10 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAX_BYTES = 5 * 1024 * 1024
-MAX_UNZIPPED = 8 * 1024 * 1024      # DOCX 안의 document.xml을 풀었을 때 크기 상한(압축 폭탄 방지 — 199KB 파일이 200MB로 풀리는 것을 2026-11-17에 재현)
+MAX_UNZIPPED = 3 * 1024 * 1024      # DOCX 안의 document.xml을 풀었을 때 크기 상한(압축 폭탄 방지 — 199KB 파일이 200MB로 풀리는 것을 2026-11-17에 재현)
 MAX_PDF_PAGES = 60
+MAX_LINES = 20_000                  # 양식에서 읽는 줄 수 상한
+MAX_LINE = 4_000                    # 한 줄 길이 상한
 MAX_TEXT = 400_000                  # 뽑은 글이 이보다 길면 양식 서류가 아니다
 _EMPTY = {"", "-", "–", "없음", "해당 없음", "해당없음", "미정", "x", "X"}
 
@@ -30,6 +32,58 @@ def load(event_id):
         return None
     with open(p, encoding="utf-8") as f:
         return json.load(f)
+
+
+# ── DOCX 글 뽑기: 정규식의 '.*?'·'[^>]+'는 닫는 꼬리표가 없는 글에서 글자 수의 제곱만큼 느려진다
+#    (300KB짜리 '<w:tr>' 반복만으로 20초 넘게 멈추는 것을 2026-11-17에 재현). 아래는 모두 한 번 훑는 방식이다.
+def _strip_tags(x):
+    parts = x.split("<")
+    out = [parts[0]]
+    for p in parts[1:]:
+        k = p.find(">")
+        out.append(p[k + 1:] if k >= 0 else "")      # 닫히지 않은 '<…'는 버린다
+    return "".join(out)
+
+
+def _blocks(x, tag):
+    """x 안의 <tag …>…</tag> 구간을 차례로 (앞쪽 글, 구간) 으로 돌려준다. 닫는 꼬리표가 없으면 거기서 멈추고 나머지를 앞쪽 글로 준다."""
+    open_, close = "<" + tag, "</" + tag + ">"
+    pos, n = 0, len(x)
+    while pos < n:
+        i = x.find(open_, pos)
+        while i >= 0 and x[i + len(open_):i + len(open_) + 1] not in (" ", ">"):      # <w:trPr> 같은 다른 꼬리표는 건너뛴다
+            i = x.find(open_, i + len(open_))
+        if i < 0:
+            break
+        j = x.find(close, i)
+        if j < 0:
+            break
+        yield x[pos:i], x[i:j + len(close)]
+        pos = j + len(close)
+    yield x[pos:], None
+
+
+_BREAK = re.compile(r"</w:p>|<w:br ?/>")
+
+
+def _docx_text(xml):
+    out = []
+    for before, row in _blocks(xml, "w:tr"):
+        out.append(_strip_tags(_BREAK.sub("\n", before)))
+        if row is None:
+            continue
+        cells = []
+        for _, cell in _blocks(row, "w:tc"):
+            if cell is not None:
+                cells.append(" ".join(_strip_tags(_BREAK.sub(" ", cell)).split()))
+        # 표의 한 줄은 '칸 이름 | 값' — 칸 안의 줄바꿈은 띄어쓰기로, 첫 칸과 나머지 칸 사이는 ':' 로
+        out.append("\n" + (cells[0] + ": " + " ".join(cells[1:]) if len(cells) > 1 else " ".join(cells)) + "\n")
+    txt = "".join(out)
+    for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'")):
+        txt = txt.replace(a, b)
+    if len(txt) > MAX_TEXT:
+        raise ValueError("파일 안의 글이 너무 많아요. 양식 서류가 맞는지 확인해 주세요.")
+    return txt
 
 
 def extract_text(filename, data):
@@ -57,15 +111,7 @@ def extract_text(filename, data):
             if len(raw) > MAX_UNZIPPED:
                 raise ValueError("파일을 풀었을 때 크기가 너무 커요. 양식 서류가 맞는지 확인해 주세요.")
             xml = raw.decode("utf-8", "replace")
-        strip = lambda x: re.sub(r"<[^>]+>", "", x)
-        def row(m):      # 표의 한 줄은 '칸 이름 | 값' — 칸 안의 줄바꿈은 띄어쓰기로, 첫 칸과 나머지 칸 사이는 ':' 로
-            cells = [re.sub(r"\s+", " ", strip(re.sub(r"</w:p>|<w:br\s*/>", " ", c))).strip() for c in re.findall(r"<w:tc[ >].*?</w:tc>", m.group(0), flags=re.S)]
-            return "<w:p>" + (cells[0] + ": " + " ".join(cells[1:]) if len(cells) > 1 else " ".join(cells)) + "</w:p>"
-        xml = re.sub(r"<w:tr[ >].*?</w:tr>", row, xml, flags=re.S)
-        txt = strip(re.sub(r"</w:p>|<w:br\s*/>", "\n", xml))
-        for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'")):
-            txt = txt.replace(a, b)
-        return txt
+        return _docx_text(xml)
     if ext in (".txt", ".md", ".csv", ""):
         return data.decode("utf-8", "replace")
     raise ValueError(f"읽을 수 없는 파일 형식이에요({ext}). PDF·DOCX·TXT만 읽어요.")
@@ -76,8 +122,14 @@ def parse_fields(text, names):
     norm = lambda s: re.sub(r"[\s·]", "", s or "")
     want = {norm(n): n for n in names}
     out = {}
-    for line in (text or "").splitlines():
-        parts = [p.strip() for p in re.split(r"\s*[:：]\s*", line.strip(" \t:：|"), maxsplit=1)]
+    for line in (text or "")[:MAX_TEXT].splitlines()[:MAX_LINES]:
+        if len(line) > MAX_LINE:      # 양식의 한 칸이 이렇게 길 수는 없다(느린 입력을 미리 거른다)
+            continue
+        line = line.strip(" \t:：|")
+        m = re.search(r"[:：]", line)
+        if not m:
+            continue
+        parts = [line[:m.start()].strip(), line[m.end():].strip()]
         if len(parts) != 2:
             continue
         key = want.get(norm(parts[0]))

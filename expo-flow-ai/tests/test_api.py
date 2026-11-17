@@ -1129,3 +1129,67 @@ def test_hoist_load_conflict_between_coex_documents():
     assert {s["value"][:5] for s in c["sources"]} == {"100kg", "150kg"}
     st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "천장 호이스트 1포인트 하중은 얼마까지예요?", "role": "operator"})
     assert d["status"] == "사무국 확인 필요" and "문서마다" in d["answer"], (d["status"], d["answer"][:200])
+
+
+def test_hostile_inputs_20261117_second_pass():
+    """2차 점검에서 재현한 것: 닫는 꼬리표가 없는 DOCX로 서버가 수십 초 멈춤(느린 정규식), 잘못된 값에 500."""
+    import base64, io, time, zipfile
+    from backend.core import precheck
+
+    def docx(xml):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", xml)
+        return b.getvalue()
+
+    n = precheck.MAX_UNZIPPED - 10
+    for name, xml in (("unclosed tr", b"<w:tr>" * (n // 6)), ("unclosed tc", b"<w:tr><w:tc " * (n // 12)), ("only <", b"<" * n)):
+        data = docx(xml)
+        assert len(data) < 64 * 1024      # 올리는 파일은 몇 KB뿐이다
+        t = time.time()
+        st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.docx", "content_b64": base64.b64encode(data).decode()})
+        assert st == 200 and r.get("error"), (name, r)
+        assert time.time() - t < 5, (name, time.time() - t)      # 고치기 전에는 20초를 넘겼다
+    # 정상 표 양식은 그대로 읽힌다
+    ok = docx(("<w:tbl><w:tr><w:tc><w:p>회사명(국문)</w:p></w:tc><w:tc><w:p>한빛</w:p></w:tc></w:tr><w:tr><w:tc><w:p>부스 번호</w:p></w:tc><w:tc><w:p>C-228</w:p></w:tc></w:tr></w:tbl>").encode())
+    st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "ok.docx", "content_b64": base64.b64encode(ok).decode()})
+    assert r["fields"]["회사명(국문)"] == "한빛" and r["fields"]["부스 번호"] == "C-228", r.get("fields")
+    # 잘못된 값은 500이 아니라 400
+    for body in ({"log_id": None, "company": "a"}, {"log_id": "x'; DROP", "company": "a"}, {"log_id": [], "company": "a"}):
+        st, r = call("POST", "/api/precheck/share", body)
+        assert st == 400, (body, st)
+    st, r = call("POST", "/api/precheck/share", {"log_id": 999999, "company": 123, "booth": True})
+    assert st == 200 and r["ok"] is False
+    st, r = call("POST", "/api/ask", {"question": "출입증은 언제 받아요?", "event_id": "sourcing2026", "today": 20261117})
+    assert st == 400, st
+    st, r = call("POST", "/api/ask", None, raw=b'{"a":' + b"[" * 100000 + b"]" * 100000 + b"}")
+    assert st == 400, st
+
+
+def test_dangling_sentence_dropped_after_filtering():
+    """거르는 단계가 앞 문장을 빼서 '그로 인한…'만 홀로 남으면 그 문장도 뺀다(11/17 "철거는 몇 시부터 해요?" 덧붙임)."""
+    D = Service._drop_dangling
+    o = "가구는 11월 27일 17:00 이후 지정업체가 수거해요. [1] 사무국은 그로 인한 손상이나 손해에 책임지지 않아요. [1]"
+    assert D(o, "사무국은 그로 인한 손상이나 손해에 책임지지 않아요. [1]") == ""
+    assert D(o, o) == o                                            # 앞 문장이 남아 있으면 그대로
+    o3 = "• 전기는 사전 신청해야 해요. [1]\n• 이 경우 추가 비용이 생겨요. [2]\n• 공유기는 쓸 수 없어요. [3]"
+    assert D(o3, "• 이 경우 추가 비용이 생겨요. [2]\n• 공유기는 쓸 수 없어요. [3]") == "• 공유기는 쓸 수 없어요. [3]"
+    first = "이 경우 사무국에 문의하세요. [1] 공유기는 쓸 수 없어요. [2]"
+    assert D(first, first) == first                                # 맨 첫 문장은 건드리지 않는다
+    # 무엇을 안 했는지 없이 시작하는 문장("확인하지 않아 생긴…", 11/17 배포본): 앞 문장이 빠졌으면 뺀다. 덧붙임의 맨 첫 문장이면 그것도 뺀다.
+    o4 = "가구를 수거할 때 서랍에 남은 것이 없는지 11월 27일까지 확인하세요. [1] 확인하지 않아 생긴 손상이나 손해는 사무국이 책임지지 않아요. [1] 운송장이 없으면 수거가 안 될 수 있어요. [2]"
+    assert D(o4, o4.split(" [1] ", 1)[1]) == "운송장이 없으면 수거가 안 될 수 있어요. [2]"
+    assert D(o4, o4) == o4
+    o5 = "확인하지 않아 생긴 손상이나 손해는 사무국이 책임지지 않아요. [1] 운송장이 없으면 수거가 안 될 수 있어요. [2]"
+    assert D(o5, o5) == o5 and D(o5, o5, addon=True) == "운송장이 없으면 수거가 안 될 수 있어요. [2]"
+    ok = "기한을 지키지 않으면 참가가 제한될 수 있어요. [1]"
+    assert D(ok, ok, addon=True) == ok                             # 무엇을 안 했는지 적힌 문장은 그대로
+
+
+def test_cargo_door_width_conflict():
+    """C홀 화물출입구 폭: 참가기업 매뉴얼 두 곳은 6m, 코엑스 Hall C 평면도(판독본)는 5.4m(11/17 확인). 높이는 같다. 하나를 고르지 않는다."""
+    st, L = call("GET", "/api/conflicts?event_id=sourcing2026")
+    c = next(x for x in L if x["conflict_id"] == "sourcing2026:cargo_door_width_c")
+    assert {s["value"][:4] for s in c["sources"]} == {"6m (", "5.4m"} and all(s.get("doc_id") for s in c["sources"])
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "전시장 화물출입구 규격은 얼마인가요?"})
+    assert d["status"] == "사무국 확인 필요" and any(x.get("conflict_id") == "sourcing2026:cargo_door_width_c" for x in d["conflicts"]), (d["status"], d["answer"][:200])

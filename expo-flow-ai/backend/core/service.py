@@ -76,7 +76,7 @@ class Service:
             return None
         try:
             return date.fromisoformat(today).isoformat()
-        except ValueError:
+        except (ValueError, TypeError):      # 글이 아닌 값(숫자 등)도 400으로 돌려준다
             raise BadRequest("today는 YYYY-MM-DD 형식이어야 합니다.", {"today": today})
 
     @staticmethod
@@ -990,7 +990,8 @@ class Service:
             vals = [(sc.get("value"), (sc.get("title") or sc.get("doc_id") or "")[:30]) for sc in (c.get("sources") or []) if sc.get("origin") != "team_v13"]
             if len({v for v, _ in vals}) >= 2:
                 conflicts.append({"topic": c.get("topic"), "values": vals[:6]})
-        ev_line = f"{ev.get('name') or ev.get('event_id')} ({ev.get('venue') or ''} {ev.get('period_start') or ''}~{ev.get('period_end') or ''})"
+        # 장소에 홀까지 적는다(예: '코엑스 Hall C (3층)') — 홀을 주지 않으면 홀별 값이 나오는 질문에 LLM이 "이 행사가 열리는 홀이 어디인지는 확인하지 못했어요"라고 덧붙였다(운영사 답, 11/17)
+        ev_line = f"{ev.get('name') or ev.get('event_id')} ({' '.join(x for x in (ev.get('venue'), ev.get('hall')) if x)} {ev.get('period_start') or ''}~{ev.get('period_end') or ''})"
         user = llm.build_user(question, ev_line, ctx, confirmed=head,
                               conflicts=conflicts, conditions=applied, supplement=bool(head))
         text = llm.call(user, max_tokens=350 if head else 700)
@@ -999,6 +1000,7 @@ class Service:
             res["mode"] = "extractive" + (f" (LLM 미사용: {st['last_error']})" if st.get("last_error") else "")
             return
         text = llm.clean(text)
+        text0 = text      # 거르기 전 글 — 앞 문장이 걸러져 홀로 남은 '그로 인한…' 문장을 찾는 데 쓴다(_drop_dangling)
         if text.replace(".", "").strip() == llm.NO_ANSWER or text.startswith(llm.NO_ANSWER):
             res["mode"] = "extractive (LLM: 덧붙일 내용 없음)" if head else "extractive (LLM: 근거가 질문에 답하지 못함)"
             if not head and res.get("tier") == "relaxed":
@@ -1036,6 +1038,8 @@ class Service:
         text, n_side = llm.drop_one_sided(text, conflicts)
         if n_side:
             res["debug"] = {**(res.get("debug") or {}), "llm_one_sided_sentences_dropped": n_side}
+        if not head:
+            text = self._drop_dangling(text0, text)
         if not re.search(r"\[\d{1,2}\]", text):      # 남은 글에 출처가 붙은 문장이 없다 → LLM 글을 쓰지 않는다
             res["mode"] = "extractive (LLM: 덧붙일 내용 없음)" if head else "extractive (LLM 답변 폐기: 추측 문장을 빼면 남는 내용 없음)"
             return
@@ -1047,6 +1051,13 @@ class Service:
             except Exception:  # noqa: BLE001
                 disputed = set()
             text = self._drop_unconfirmed_values(text, head + "\n" + question, {d for d in disputed if len(d) >= 3})
+            text = self._drop_dangling(text0, text, addon=True)
+            # 거르면서 뺀 문장을 처리 기록에 남긴다(앞머리 60자, 최대 4개) — 배포본에서 '왜 이 문장만 남았나'를 확인할 수 있게
+            _k = lambda x: re.sub(r"\s*\[\d{1,2}\]", "", x).strip()
+            _kept = {_k(x) for x in self._sentences(text)}
+            _gone = [(i, _k(x)[:60]) for i, x in enumerate(self._sentences(text0)) if _k(x) not in _kept]
+            if _gone:
+                res["debug"] = {**(res.get("debug") or {}), "llm_addon_dropped": [f"{i + 1}번째: {t}" for i, t in _gone[:4]]}
             if not text:
                 res["mode"] = "extractive (LLM: 덧붙일 내용 없음)"
                 return
@@ -1058,6 +1069,49 @@ class Service:
         res["mode"] = "llm"
 
     _VALUE = re.compile(r"\d{1,2}\s?월\s?\d{1,2}\s?일|(?<![\d.])\d{1,2}\s?[./]\s?\d{1,2}(?![\d%.])|20\d\d\s?[.\-/년]\s?\d{1,2}|\d{1,2}\s?시(?!간)|\d{1,2}:\d{2}|\d[\d,]*\s?(?:원|만원|천원)")
+
+    _SENT = re.compile(r"(?:(?<=[^\d\s][.!?])|(?<=\]))\s+(?=[^\[\s])")
+    # 앞 문장을 가리키는 말: 앞 문장이 없으면 뜻이 통하지 않는다
+    _ANAPHOR = re.compile(r"그로 인한|그로 인해|이로 인한|이로 인해|그 경우|이 경우|그렇지 않으면|이에 따라|^(?:그러면|그래서|따라서|이때|그때|그 뒤|그 후|이후에는)[ ,]")
+    # 무엇을 하지 않았는지 말하지 않고 시작하는 문장("확인하지 않아 생긴 손해는…"): 앞 문장이 '무엇을'을 말해 줘야 뜻이 통한다
+    _NEG_OPENER = re.compile(r"^(?:확인하지 않|지키지 않|따르지 않|그러지 않|그렇게 하지 않|이를 (?:어기|위반|지키지 않))")
+
+    @classmethod
+    def _sentences(cls, text):
+        out = []
+        for line in (text or "").split("\n"):
+            body = line[2:] if line.startswith("• ") else line
+            out += [x.strip() for x in cls._SENT.split(body.strip()) if x.strip()]
+        return out
+
+    @classmethod
+    def _drop_dangling(cls, original, filtered, addon=False):
+        """거르는 단계가 앞 문장을 뺀 탓에 홀로 남은 '그로 인한…'·'이 경우…' 문장을 뺀다.
+        (11/17 배포본: "철거는 몇 시부터 해요?" 덧붙임이 "사무국은 그로 인한 손상이나 손해에 책임지지 않아요." 한 문장만 남았다 — 앞 문장은 새 시각이 들어 있어 걸러졌다.)
+        원래 글에서 바로 앞 문장이 남아 있으면 건드리지 않는다.
+        addon=True(확정 답 아래 '덧붙임'): 덧붙임의 맨 첫 문장이 "확인하지 않아 생긴…"처럼 무엇을 안 했는지 없이 시작하면 그것도 뺀다 —
+        바로 위 확정 답의 "사무국 확인이 필요해요"를 가리키는 말로 읽혀 원문(가구 수거 때 서랍 확인)과 다른 뜻이 된다(11/17 배포본에서 확인)."""
+        orig = cls._sentences(original)
+        key = lambda x: re.sub(r"\s*\[\d{1,2}\]", "", x).strip()
+        kept = {key(x) for x in cls._sentences(filtered)}
+        drop = set()
+        for i, x in enumerate(orig):
+            if key(x) not in kept:
+                continue
+            neg = bool(cls._NEG_OPENER.search(key(x)))
+            if (cls._ANAPHOR.search(key(x)) or neg) and i > 0 and (key(orig[i - 1]) not in kept or key(orig[i - 1]) in drop):      # 맨 첫 문장은 질문·확정 답을 가리킬 수 있어 그대로 둔다
+                drop.add(key(x))
+            elif neg and addon and i == 0:
+                drop.add(key(x))
+        if not drop:
+            return filtered
+        out = []
+        for line in (filtered or "").split("\n"):
+            bullet = "• " if line.startswith("• ") else ""
+            keep = [x for x in cls._SENT.split(line[len(bullet):].strip()) if x.strip() and key(x) not in drop]
+            if keep or not line.strip():
+                out.append(bullet + " ".join(keep) if keep else line)
+        return "\n".join(out).strip()
 
     @classmethod
     def _drop_unconfirmed_values(cls, text, confirmed, disputed=()):
@@ -1375,7 +1429,10 @@ class Service:
 
     def precheck_share(self, log_id, company=None, booth=None):
         """참가사가 '주최사에 공유'를 누른 점검 결과만 주최사 화면에 회사 이름과 함께 보인다."""
-        return {"ok": self.store.share_precheck(int(log_id), company, booth)}
+        if isinstance(log_id, bool) or not isinstance(log_id, (int, str)) or not re.fullmatch(r"\d{1,12}", str(log_id)):
+            raise BadRequest("log_id는 숫자여야 합니다.", {"log_id": str(log_id)[:40]})
+        clean = lambda v: (str(v).strip()[:60] or None) if isinstance(v, (str, int)) and not isinstance(v, bool) else None      # 글이 아닌 값·너무 긴 값은 받지 않는다
+        return {"ok": self.store.share_precheck(int(log_id), clean(company), clean(booth))}
 
     def precheck_stats(self, event_id):
         """주최사용: 제출 전 점검이 몇 번 있었고 어떤 기준에 자주 걸렸는지(익명 집계) + 참가사가 공유한 결과."""

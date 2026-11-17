@@ -193,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
             if method in ("POST", "PUT"):
                 try:
                     body = json.loads(self._body() or b"{}")
-                except json.JSONDecodeError:
+                except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):      # 지나치게 깊이 겹친 JSON도 여기서 400
                     raise BadRequest("본문이 JSON이 아닙니다.")
                 if not isinstance(body, dict):
                     raise BadRequest("본문은 JSON 객체여야 합니다.")

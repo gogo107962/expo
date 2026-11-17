@@ -157,6 +157,16 @@
    "doc_id": "hp2026-sub-18",
    "title": "공식 홈페이지 · 하이(HIGH) 소싱피칭",
    "owner": "주최사"
+  },
+  "m_venue": {
+   "doc_id": "sourcing2026-manual-25",
+   "title": "참가기업 매뉴얼 · 2. 전시장 및 부대시설 안내",
+   "owner": "주최사"
+  },
+  "coex_dwg_c_floor": {
+   "doc_id": "aisap-coex-dwg-hall-c-floor-2024",
+   "title": "코엑스 3F Hall C 평면도(2024년 도면 · 판독본)",
+   "owner": "코엑스"
   }
  },
  "conditions": {
@@ -1380,6 +1390,31 @@
    ],
    "note": "신청 시작일이 홈페이지(10.16 금)와 참가기업 매뉴얼(10.19 월)에서 다름. 마감(10.30 18:00)은 같음.",
    "memo": "2026-11-16 배포본 답에서 LLM이 10.16만 적은 것을 보고 등록."
+  },
+  {
+   "id": "cargo_door_width_c",
+   "topic": "C홀 화물출입구 폭",
+   "kind": "수치",
+   "sources": [
+    {
+     "value": "6m (높이 5m)",
+     "ref": "m_general",
+     "quote": "전시장(C홀) 화물출입구: 가로 6m X 높이 5m"
+    },
+    {
+     "value": "6m (높이 5m)",
+     "ref": "m_venue",
+     "quote": "화물 출입구 : 6M × 5M(높이), 2.5톤 초과 차량 진입 금지"
+    },
+    {
+     "value": "5.4m (높이 5.0m)",
+     "ref": "coex_dwg_c_floor",
+     "loc": 1,
+     "quote": "3F Hall C 화물출입구(북측) 4개소: 모두 W 5.4m × H 5.0m"
+    }
+   ],
+   "note": "참가기업 매뉴얼 두 곳은 가로 6m, 코엑스 Hall C 평면도(2024년 도면)는 폭 5.4m로 적음. 높이는 모두 5m로 같음. 폭이 5.4m를 넘는 전시품·장비는 반입 전에 사무국에 확인해야 함.",
+   "memo": "2026-11-17 배포본 운영사 답을 확인하다 발견. 도면 값은 그림을 AI가 읽어 적은 판독본이고 사람이 원본과 대조한 적은 없음(DB의 validation_status 참고)."
   }
  ],
  "facts": [
