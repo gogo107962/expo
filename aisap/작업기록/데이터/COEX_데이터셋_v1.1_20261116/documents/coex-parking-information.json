@@ -1,0 +1,227 @@
+{
+  "metadata": {
+    "document_id": "coex-parking-information",
+    "category": "C. 현장 이용 안내",
+    "subcategory": "주차 운영 정책",
+    "document_type": "이용 안내",
+    "operator": "COEX(코엑스)",
+    "facility": "COEX 전시장 (Hall A~D)",
+    "page_title": "전시장 주차안내 | 코엑스 BUSINESS",
+    "source_url": "https://business.coex.co.kr/guide/parking-information/",
+    "source_type": "web_page",
+    "collected_at": "2026-11-02",
+    "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+    "version": "v1.1",
+    "collection_status": "수집 완료",
+    "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+    "validation_status": "needs_review",
+    "raw_data": "raw/coex-parking-information.raw.md",
+    "related_documents": [
+      "coex-hall-a",
+      "coex-hall-b",
+      "coex-hall-c",
+      "coex-hall-d",
+      "coex-amenities"
+    ],
+    "v1_1_note": "2026-11-16 원문 오류 45건 정리 반영. raw 원문 변경 없음."
+  },
+  "structured_data": {
+    "loading_dock_route": {
+      "Hall A,B (1층)": "테헤란로에서 현대백화점을 끼고 우회전 후 전방 200M 우측에 있는 서문 GATE를 통하여 직진하여 진입",
+      "Hall C,D (3층)": "테헤란로에서 현대백화점을 끼고 우회전 후 전방 200M 우측에 있는 서문GATE 진입 후 바로 우회전하여, 지상 3층까지 올라간 후 진입"
+    },
+    "parking_by_period": [
+      {
+        "period": "장치 공사",
+        "entrance": "코엑스 서문 GATE",
+        "discount": "화물출입구 인근 3시간 무료 주차권 배너 배치 / 상세 문의 : 화물 입출구 상주 경비업체 문의"
+      },
+      {
+        "period": "전시품 반입",
+        "entrance": "코엑스 서문 GATE",
+        "discount": "화물출입구 인근 3시간 무료 주차권 배너 배치 / 상세 문의 : 화물 입출구 상주 경비업체 문의",
+        "note": "원문 병합 셀"
+      },
+      {
+        "period": "철거",
+        "entrance": "코엑스 서문 GATE",
+        "discount": "화물출입구 인근 3시간 무료 주차권 배너 배치 / 상세 문의 : 화물 입출구 상주 경비업체 문의",
+        "note": "원문 병합 셀"
+      },
+      {
+        "period": "전시기간",
+        "entrance": "코엑스 몰 혹은 인근 주차장 이용",
+        "discount": "각 전시장 입출구 인근 50% 할인 주차권(QR) 배너 배치"
+      }
+    ],
+    "truck_free_parking": {
+      "source_scope_heading": "Hall A,B (1층)",
+      "eligible_vehicles": {
+        "source_value": "1톤 이상 화물차량(트럭) 및 승합차(차량번호 앞자리 7,8,9)"
+      },
+      "period": {
+        "source_value": "준비기간 및 철거기간"
+      },
+      "vehicle_limit": {
+        "source_value": "차량 수 제한 없음"
+      },
+      "free_hours": {
+        "source_value": "코엑스(Coex) 진입 후 3시간 동안만 유효",
+        "normalized_value": 3,
+        "unit": "hour"
+      },
+      "frequency": {
+        "source_value": "1일 1회",
+        "normalized_value": "1/day"
+      },
+      "process": [
+        "주차장입구 통과 (화물차 확인)",
+        "전시장내 주차 (1일 1회 3시간)",
+        "전시품 하역완료",
+        "화물출입구 통과 (화물주차 확인)",
+        "주차장 출구 통과 (주차시간확인)"
+      ],
+      "exit_note": "출차 시에는 전시장 출구에서 경비원에게 작업차량 QR등록을 안내받아야 합니다.",
+      "validation_status": "needs_review",
+      "validation_note": "Hall C,D 적용 여부 원문에 없음"
+    },
+    "parking_pass_prepurchase": {
+      "platform": "카카오 T 주차 For Manager",
+      "signup_url": "https://tcp.kakaomobility.com/tenant/signup?parking_lot_id=54",
+      "login_url": "https://tcp.kakaomobility.com/tenant/login",
+      "company_name_rule": "‘전시회명 + 회사명’",
+      "min_consecutive_days": {
+        "source_value": "3일 이상 연속된 일자만 가능",
+        "normalized_value": 3
+      },
+      "change_refund": "등록 후 차량변경 불가 및 환불불가",
+      "approval_contact": {
+        "name": "코엑스 주차관리실",
+        "phone": "02-6002-7130"
+      },
+      "short_term_pass": "1층 주차고객서비스센터(Devil’s Door 뒤편) 내방"
+    }
+  },
+  "images": [
+    {
+      "image_id": "img-coex-parking-information-01",
+      "document_id": "coex-parking-information",
+      "image_type": "map",
+      "image_description": "전시장 주차/화물 진입 관련 지도 이미지(파일명 map_parking-west02). 페이지 최상단, '화물차 로딩덕 진입 동선 안내' 앞에 위치. 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/07/map_parking-west02-1-1-1.png",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-parking-information-02",
+      "document_id": "coex-parking-information",
+      "image_type": "qr_code",
+      "image_description": "카카오 T 주차 For Manager 계정가입 QR (바로가기 링크와 동일 목적)",
+      "source_url": "https://business.coex.co.kr/wp-content/themes/coex-biz/assets/images/img/QR_COEX01.svg",
+      "storage_path": null,
+      "analysis_status": "링크로 대체(동일 URL이 페이지에 텍스트로 존재)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-parking-information-03",
+      "document_id": "coex-parking-information",
+      "image_type": "qr_code",
+      "image_description": "카카오 T 주차 For Manager 로그인 QR",
+      "source_url": "https://business.coex.co.kr/wp-content/themes/coex-biz/assets/images/img/QR_COEX02.svg",
+      "storage_path": null,
+      "analysis_status": "링크로 대체(동일 URL이 페이지에 텍스트로 존재)",
+      "rag_use": true
+    }
+  ],
+  "attachments": [],
+  "links": [
+    {
+      "text": "계정가입 바로가기",
+      "url": "https://tcp.kakaomobility.com/tenant/signup?parking_lot_id=54",
+      "note": "외부(카카오모빌리티)"
+    },
+    {
+      "text": "로그인 바로가기",
+      "url": "https://tcp.kakaomobility.com/tenant/login",
+      "note": "외부(카카오모빌리티)"
+    }
+  ],
+  "validation_issues": [
+    {
+      "issue_id": "coex-parking-information-v01",
+      "note": "'화물차 무료주차 안내' 섹션의 소제목이 'Hall A,B (1층)'만 있음. Hall C,D(3층)에도 같은 기준이 적용되는지 원문에 없음 → 별도 검증 필요.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "B",
+      "group_label": "원문에 정보 없음·모호",
+      "resolution_status": "answer_rule+inquiry",
+      "resolution": "Hall C·D 적용 여부를 단정하지 않고 코엑스 확인을 안내.",
+      "resolved_at": "2026-11-16",
+      "inquiry_id": "Q01"
+    },
+    {
+      "issue_id": "coex-parking-information-v02",
+      "note": "'화물 출입구 쪽 QR 코드 배치 예정' — '예정' 표현. 현재 배치 여부는 최신성 확인 필요.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "C",
+      "group_label": "최신성 확인",
+      "resolution_status": "recency_check",
+      "resolution": "답변에 '최신 공지 확인' 문구를 붙임.",
+      "resolved_at": "2026-11-16",
+      "inquiry_id": "Q03"
+    },
+    {
+      "issue_id": "coex-parking-information-v03",
+      "note": "주차권 사전구매 항목에서 '– 예시) 코엑스 푸드위크 + 회사명' 뒤에 '행사권(단기권) 구매는…' 문장이 줄바꿈 없이 이어져 있음(원문 표기). 정제본 청크에서는 두 내용을 분리.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "E",
+      "group_label": "표기·오타 차이",
+      "resolution_status": "keep_source",
+      "resolution": "원문 유지(청크에서는 v1.0부터 분리).",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-parking-information-v04",
+      "note": "'기존과 같이 3일 이상 연속된 일자만 가능' — 무엇이 3일 이상인지(주차권 구매 단위 등) 원문 문맥상 사전구매 주차권으로 보이나 명시 없음.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "B",
+      "group_label": "원문에 정보 없음·모호",
+      "resolution_status": "answer_rule+inquiry",
+      "resolution": "사전구매 주차권 기준으로 보인다는 추정임을 밝혀 답변.",
+      "resolved_at": "2026-11-16",
+      "inquiry_id": "Q02"
+    },
+    {
+      "issue_id": "coex-parking-information-v05",
+      "note": "주차 요금·할인 금액 정보는 원문에 없음(원문에 정보 없음).",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "B",
+      "group_label": "원문에 정보 없음·모호",
+      "resolution_status": "answer_rule",
+      "resolution": "'원문에 정보 없음'으로 답변. 요금 페이지는 다음 수집 후보.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-parking-information-v06",
+      "note": "지도 이미지(map_parking-west02)는 이번 수집에서 OCR/Vision 분석하지 않음.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "G",
+      "group_label": "미분석·범위 밖",
+      "resolution_status": "future_work",
+      "resolution": "다음 작업: 주차 지도 이미지 분석.",
+      "resolved_at": "2026-11-16"
+    }
+  ],
+  "chunks": {
+    "file": "coex-parking-information.jsonl",
+    "count": 6,
+    "chunk_ids": [
+      "coex-parking-information#01-loading-dock-route",
+      "coex-parking-information#02-parking-by-period",
+      "coex-parking-information#03-truck-free-parking",
+      "coex-parking-information#04-truck-free-parking",
+      "coex-parking-information#05-parking-pass-prepurchase",
+      "coex-parking-information#06-parking-pass-prepurchase"
+    ]
+  }
+}

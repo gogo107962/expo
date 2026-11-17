@@ -119,6 +119,7 @@
     'org-review': { t: '서류 1차 검토', icon: 'check', group: '전시 운영', badge: function () { return reqCount('org'); } },
     'org-inbox': { t: '문의 관리', icon: 'chat', group: '전시 운영', badge: function () { return allInq().filter(function (q) { return inqSt(q) === 'new'; }).length; } },
     'org-map': { t: '부스 배정 맵', icon: 'map', group: '전시 운영' },
+    'org-diff': { t: '문서 차이 점검', icon: 'alert', group: '전시 운영', tag: 'AI', badge: function () { return SRV.conf ? SRV.conf.length : 0; } },
     'org-relay': { t: '운영사 제출 현황', icon: 'doc', group: '전시 운영', hidden: true },   /* 2026-11-16 결정(Q13): 탭 삭제 → 주최사 대시보드 카드 + 팝업 */
     'org-exdetail': { t: '참가사 상세', icon: 'users', group: '전시 운영', hidden: true },   /* Q9: 오른쪽 상세 창의 '전체 화면' */
     'org-mail': { t: '콜드메일 발송', icon: 'mail', group: '섭외·협력', tag: 'NEW' },
@@ -255,6 +256,32 @@
     m.appendChild(f); EMB.mini = f;
   }
   var EMB_ROUTES = { assistant: 1, library: 1 };
+  /* [SERVER] 2026-11-17: 업무 화면에 실제 AI 결과를 끌어온다 — 문서마다 값이 다른 항목(/api/conflicts), 부스 조건별 필수 항목(/api/judge), 문의 답변 초안(/api/ask) */
+  var SRV = { ev: 'sourcing2026', conf: null, judge: null, inqBusy: {} };
+  function srvJson(path, body) { return fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.ok ? r.json() : null; }); }
+  function srvLoad() {
+    srvJson('/api/conflicts?event_id=' + SRV.ev).then(function (L) {
+      SRV.conf = (L || []).filter(function (c) { var v = {}; (c.sources || []).forEach(function (x) { v[x.value] = 1; }); return c.event_scope === SRV.ev && Object.keys(v).length >= 2; });
+      render();
+    }).catch(function () {});
+    srvJson('/api/judge', { event_id: SRV.ev, conditions: { booth: '독립' } }).then(function (j) { SRV.judge = j; render(); }).catch(function () {});
+  }
+  function confVals(c) { var seen = {}, out = []; (c.sources || []).forEach(function (x) { if (!seen[x.value]) { seen[x.value] = 1; out.push(x.value); } }); return out; }
+  /* 문의 답변 초안을 서버 챗봇에서 받는다(문의마다 한 번, 이 브라우저에 저장 — 다시 열어도 LLM을 또 부르지 않는다) */
+  function inqDraft(q) {
+    S.inqAi = S.inqAi || {};
+    if (S.inqAi[q.id] || SRV.inqBusy[q.id]) return S.inqAi[q.id] || null;
+    SRV.inqBusy[q.id] = true;
+    srvJson('/api/ask', { question: q.q, event_id: SRV.ev, session: 'desk-inbox', role: 'organizer', today: (function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })() }).then(function (r) {
+      if (!r) throw new Error('no answer');
+      S.inqAi[q.id] = { st: /딱 맞는 문장은 찾지 못했어요|확정 답은 아니에요/.test(String(r.answer || '')) ? '관련 내용' : r.status, a: String(r.answer || ''), cites: (r.citations || []).slice(0, 4).map(function (c) { return { t: c.title || c.doc_title || c.doc_id, loc: c.loc || c.page || '' }; }), conf: (r.conflicts || []).map(function (c) { return c.topic; }) };
+      save(); SRV.inqBusy[q.id] = false; if (route() === 'org-inbox') soft();
+    }).catch(function () { SRV.inqBusy[q.id] = false; S.inqAi[q.id] = { st: 'error', a: '', cites: [], conf: [] }; if (route() === 'org-inbox') soft(); });
+    return null;
+  }
+  function draftText(ai) {   /* 답 글에서 출처 번호·안내 줄을 빼고 답장 문장만 남긴다 */
+    return String(ai.a || '').replace(/\[\d{1,2}\]/g, '').replace(/^(공식 문서에는 이렇게 적혀 있어요\.|공식 자료에 적힌 금액이에요\.|함께 확인할 내용|덧붙임)\s*$/gm, '').replace(/^⚠.*$/gm, '').replace(/^※ (제출·승인 여부|실제 제출·승인 여부|기준일).*$/gm, '').replace(/[ \t]+([.,])/g, '$1').replace(/\n{3,}/g, '\n\n').trim();
+  }
   function embPost(m) {
     if (!EMB.frame || !EMB.ready) { EMB.queue.push(m); return; }
     try { EMB.frame.contentWindow.postMessage(m, location.origin); } catch (e) {}
@@ -407,10 +434,12 @@
     h += '<section class="grid g-main home-main"><div class="card"><div class="card-h"><h2>2026년 11월 일정</h2><div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#schedule">세부 일정표 →</a></div></div><div class="card-b">' + calendar(2026, 10)
       + '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div>'
       + '<div class="home-side"><div class="grid g-2 kpi-pair">' + kTodo + kReq + '</div>'
-      + '<div class="card"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
+      + (EMB.on ? aiFoundCard() : '<div class="card"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
       + '<details class="verdict need xpbox"><summary>' + ic('alert', ' width="18" height="18" style="color:var(--bad);flex:none"') + '<b>도면 수정본에 ' + precheckLine('sub-layout') + '가 남아 있어요</b></summary><div class="t-desc">통로 너비·벽면 이격거리·독립부스 색상 구분</div><a class="link-row" href="#check">제출 전 점검 결과 보기 →</a></details>'
       + '<details class="verdict xpbox"><summary>' + ic('truck', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>HB-7 시연 장비 높이를 화물출입구와 비교해 보세요</b></summary><div class="t-desc">Hall C 북측 화물출입구 4개소는 모두 W 5.4m × H 5.0m입니다.</div><div>' + cite({ chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }) + '</div></details>'
-      + '</div></div></div></section>';
+
+      + '</div></div>')
+      + '</div></section>';
     return h;
   };
   function todoPopHtml() {
@@ -432,6 +461,24 @@
   function precheckCount(id) {
     var pc = D.precheck[id] || { items: [] };
     return { bad: pc.items.filter(function (i) { return i.ok === false; }).length, warn: pc.items.filter(function (i) { return i.ok !== true && i.ok !== false; }).length };
+  }
+  /* [SERVER] 대시보드 'AI가 먼저 찾은 것' — 서버가 소싱인마켓 공식 문서에서 실제로 찾은 것(조건별 필수 항목·문서마다 다른 값)과 질문 입력란 */
+  function aiFoundCard() {
+    var j = SRV.judge, C = SRV.conf, h = '<div class="card ai-found"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI · 공식 문서 기준</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
+      + '<form class="ai-ask" data-aiask><label class="sr" for="ai-ask-q">AI에게 질문</label><input id="ai-ask-q" type="text" placeholder="소싱인마켓 준비, 무엇이든 물어보세요" autocomplete="off"><button class="btn primary sm" type="submit">' + ic('send', ' width="14" height="14"') + '묻기</button></form>';
+    if (!j && !C) h += '<p class="muted" style="font-size:12.5px;margin:0">공식 문서에서 찾는 중이에요…</p>';
+    if (j && j.summary) {
+      var req = (j.items || []).filter(function (x) { return x.judgement === '필수'; });
+      h += '<details class="verdict xpbox" open><summary>' + ic('check', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>독립부스 기준 꼭 내야 하는 항목 ' + j.summary.required + '가지</b></summary><div class="t-desc">' + req.slice(0, 7).map(function (x) { return esc(x.name); }).join(' · ') + '</div>'
+        + (j.summary.pending ? '<div class="t-desc">조건(위험물·중량물·보세 등)에 따라 ' + j.summary.pending + '가지가 더 생길 수 있어요. 제출 여부는 EMS에서 확인하세요.</div>' : '')
+        + '<div class="follow"><button data-q="독립부스는 뭘 내야 해요?">근거와 함께 보기</button></div></details>';
+    }
+    if (C && C.length) {
+      h += '<details class="verdict need xpbox" open><summary>' + ic('alert', ' width="18" height="18" style="color:var(--bad);flex:none"') + '<b>공식 문서마다 값이 다른 항목 ' + C.length + '건 — 사무국 확인 필요</b></summary>'
+        + '<ul class="ai-diff">' + C.filter(function (c) { return /잔금 납부|합판|부대시설 신청·수정/.test(c.topic); }).slice(0, 3).map(function (c) { return '<li><span>' + esc(c.topic) + '</span><b class="tnum">' + confVals(c).map(function (v) { return esc(String(v).replace(/\(.*?\)/g, '').trim()); }).join(' / ') + '</b></li>'; }).join('') + '</ul>'
+        + '<div class="follow"><button data-q="잔금은 언제까지 내요?">잔금 마감 묻기</button><button data-q="부대시설 신청은 언제까지 해요?">부대시설 기한 묻기</button></div></details>';
+    }
+    return h + '</div></div>';
   }
   function precheckLine(id) { var c = precheckCount(id); return [c.bad ? '고칠 항목 ' + c.bad + '개' : '', c.warn ? '확인 필요 ' + c.warn + '개' : ''].filter(Boolean).join(' · '); }
   /* 위쪽 알림 아이콘 옆 '계정 상태' 단추(참가사만). 누르면 참가 신청 전 / 신청 승인 완료를 고르는 작은 창 */
@@ -1154,16 +1201,40 @@
     if (!inqSel) return head + '<div class="inbox chat">' + rooms + '<div class="card">' + emptyState('chat', inboxTab === 'done' ? '완료된 대화가 없어요' : '열려 있는 문의가 없어요', inboxTab === 'done' ? '대화를 완료하면 여기에서 다시 볼 수 있어요.' : '완료된 대화 탭에서 지난 대화를 볼 수 있어요.', []) + '</div></div>';
     var q = A.filter(function (x) { return x.id === inqSel; })[0], st = inqSt(q), M = inqMsgs(q), replied = M.some(function (m) { return m.r === 'org'; });
     var res = answer(q.ask), draft = replied ? '' : (q.draft || (res.html || '').replace(/<[^>]+>/g, '').replace(/\[\d\]/g, '').replace(/\s+/g, ' ').trim());
+    /* [SERVER] 서버가 있으면 초안은 서버 챗봇(소싱인마켓·코엑스 공식 문서)이 쓴다. 근거를 못 찾으면 초안을 비우고 보류라고 알린다 */
+    var ai = EMB.on && st === 'new' && !replied ? (inqDraft(q) || { st: 'loading' }) : null;
+    if (ai) draft = ai.st === 'loading' || ai.st === 'error' || ai.st === '확인 필요' || ai.st === '관련 내용' ? '' : draftText(ai);
     var room = '<div class="card chat-room"><div class="card-h"><div style="min-width:0"><h2>' + esc(q.co) + ' · ' + esc(q.who) + '</h2></div><div class="row" style="flex-wrap:nowrap;gap:6px">' + stp(q)
       + (st === 'new' ? '<button class="btn sm" data-inqesc="' + q.id + '">운영사로 이관</button><button class="btn sm" data-inqclose="' + q.id + '">' + ic('check', ' width="14" height="14"') + '대화 완료</button>' : '<button class="btn sm" data-inqreopen="' + q.id + '">다시 열기</button>') + '</div></div>'
       + '<div class="chat-thread" id="chat-thread">' + M.map(function (m) {
         if (m.r === 'sys') return '<div class="chat-sys">' + esc(m.t) + '</div>';
         return '<div class="chat-msg ' + (m.r === 'org' ? 'me' : 'them') + '"><div class="chat-who">' + (m.r === 'org' ? '주최사(나)' : esc(q.who)) + (m.at ? ' · <span class="tnum">' + esc(m.at) + '</span>' : '') + '</div><div class="chat-bub">' + esc(m.t).replace(/\n/g, '<br>') + '</div></div>'; }).join('') + '</div>';
     if (st === 'new') room += '<div class="chat-compose">'
-      + (replied ? '' : '<div class="chat-ai">' + ic('spark', ' width="14" height="14"') + '<span>' + (res.hold ? '<b>확정 보류</b> · ' + esc(res.hold) + ' 운영사 이관을 권해요.' : 'AI가 근거 문서로 답변 초안을 써 뒀어요. 확인하고 고쳐서 보내세요.') + '</span></div>')
-      + (res.cites && res.cites.length && !replied ? '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">근거</span>' + res.cites.map(function (c, i) { return cite(c, String(i + 1)); }).join('') + '</div>' : '')
+      + (replied ? '' : ai ? '<div class="chat-ai' + (ai.st === '확인 필요' || ai.st === 'error' ? ' hold' : ai.st === '사무국 확인 필요' || ai.st === '관련 내용' ? ' warn' : '') + '">' + ic('spark', ' width="14" height="14"') + '<span>'
+          + (ai.st === 'loading' ? 'AI가 공식 문서에서 답을 찾는 중이에요…' : ai.st === 'error' ? 'AI 초안을 받지 못했어요. 직접 답해 주세요.' : ai.st === '확인 필요' ? '<b>확정 보류</b> · 공식 문서에서 근거를 찾지 못했어요. 직접 답하거나 운영사로 이관하세요.' : ai.st === '관련 내용' ? '<b>딱 맞는 근거는 못 찾았어요</b> · 가까운 문서 내용만 아래에 붙였어요. 초안은 쓰지 않았으니 확인하고 직접 답해 주세요.<span class="chat-ref">' + esc(draftText(ai).replace(/^질문[^\n]*\n?/, '').slice(0, 320)).replace(/\n/g, '<br>') + '</span>' : ai.st === '사무국 확인 필요' ? '<b>문서마다 값이 달라요</b>' + (ai.conf && ai.conf.length ? ' (' + ai.conf.slice(0, 2).map(esc).join(' · ') + ')' : '') + ' · 초안은 어느 값도 고르지 않았어요. 맞는 값을 정해 고쳐서 보내세요.' : 'AI가 공식 문서를 근거로 답변 초안을 써 뒀어요. 확인하고 고쳐서 보내세요.') + '</span></div>'
+        : '<div class="chat-ai">' + ic('spark', ' width="14" height="14"') + '<span>' + (res.hold ? '<b>확정 보류</b> · ' + esc(res.hold) + ' 운영사 이관을 권해요.' : 'AI가 근거 문서로 답변 초안을 써 뒀어요. 확인하고 고쳐서 보내세요.') + '</span></div>')
+      + (ai && ai.cites && ai.cites.length && !replied ? '<div class="chat-src"><span class="muted">근거</span>' + ai.cites.map(function (c, i) { return '<span class="pill">' + (i + 1) + ' · ' + esc(String(c.t).slice(0, 34)) + (c.loc && /^\d+$/.test(String(c.loc)) ? ' ' + c.loc + '쪽' : '') + '</span>'; }).join('') + '</div>'
+        : !ai && res.cites && res.cites.length && !replied ? '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">근거</span>' + res.cites.map(function (c, i) { return cite(c, String(i + 1)); }).join('') + '</div>' : '')
       + '<div class="chat-input"><label class="sr" for="inq-reply">답변 입력</label><textarea id="inq-reply" rows="' + (draft ? 4 : 2) + '" placeholder="답변을 입력하세요">' + esc(draft) + '</textarea><button class="btn primary" data-inqok="' + q.id + '">' + ic('send') + '보내기</button></div></div>';
     return head + '<div class="inbox chat">' + rooms + room + '</div></div>';
+  }
+  /* [SERVER] 2026-11-17: 문서 차이 점검 — 공식 매뉴얼·FAQ·홈페이지·EMS 화면에 같은 항목이 서로 다른 값으로 적힌 곳. 어느 값이 맞는지는 고르지 않는다 */
+  var diffQ = '';
+  function viewOrgDiff() {
+    var head = '<div class="page-h"><div><h1>문서 차이 점검</h1><p>공식 매뉴얼·FAQ·홈페이지·EMS 화면에 같은 항목이 서로 다른 값으로 적힌 곳이에요. AI는 어느 값이 맞는지 고르지 않고, 참가사 답변에는 “사무국 확인 필요”로 안내해요.</p></div></div>';
+    if (!EMB.on) return head + '<div class="card">' + emptyState('alert', '서버에 연결되면 볼 수 있어요', '이 화면은 팀 DB(소싱인마켓 2026 공식 문서)에서 찾은 차이를 보여 줘요.', []) + '</div>';
+    if (!SRV.conf) return head + '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 문서를 대조하는 중이에요…</p></div></div>';
+    var kinds = {}; SRV.conf.forEach(function (c) { var k = /마감|기한|기간|기산/.test(c.topic) ? '날짜·기한' : /비|료|원|금액|단가/.test(c.topic + confVals(c).join('')) ? '금액' : '규정·표기'; c._k = k; kinds[k] = (kinds[k] || 0) + 1; });
+    var L = SRV.conf.filter(function (c) { return !diffQ || c._k === diffQ; });
+    var h = head + kstrip([{ l: '차이가 있는 항목', v: SRV.conf.length, u: '건', c: 'bad' }, { l: '날짜·기한', v: kinds['날짜·기한'] || 0, u: '건', c: 'warn' }, { l: '금액', v: kinds['금액'] || 0, u: '건' }, { l: '규정·표기', v: kinds['규정·표기'] || 0, u: '건' }], null, true);
+    h += '<div class="toolbar"><div class="filters">' + [['', '전체'], ['날짜·기한', '날짜·기한'], ['금액', '금액'], ['규정·표기', '규정·표기']].map(function (t) { return '<button data-diffq="' + t[0] + '" class="' + (diffQ === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div></div>';
+    h += '<section class="diff-list">' + L.map(function (c) {
+      var by = {}, order = []; (c.sources || []).forEach(function (x) { if (!by[x.value]) { by[x.value] = []; order.push(x.value); } by[x.value].push(x); });
+      return '<div class="card diff-card"><div class="card-b"><div class="diff-top"><b class="t-title">' + esc(c.topic) + '</b><span class="pill">' + c._k + '</span><span class="pill warn">사무국 확인 필요</span></div>'
+        + '<div class="diff-vals">' + order.map(function (v) { return '<div class="diff-val"><b class="tnum">' + esc(v) + '</b>' + by[v].map(function (x) { return '<span class="diff-src">' + esc(String(x.title || x.doc_id || '').split(' · ')[0]) + (x.loc && /^\d+$/.test(String(x.loc)) ? ' ' + x.loc + '쪽' : x.loc ? ' · ' + esc(String(x.loc)) : '') + '</span>' + (x.quote ? '<q>' + esc(String(x.quote).slice(0, 90)) + '</q>' : ''); }).join('') + '</div>'; }).join('') + '</div>'
+        + (c.note && !/^규칙 파일/.test(c.note) ? '<p class="diff-note">' + esc(c.note) + '</p>' : '') + '</div></div>';
+    }).join('') + '</section>';
+    return h;
   }
   function viewOrgMap() {
     var h = '<div class="page-h"><div><h1>부스 배정 맵</h1><p>Hall C 입실·공실 현황이에요. 공실을 누르면 참가사를 배정할 수 있어요.</p></div></div>';
@@ -1667,6 +1738,7 @@
     if (ds.exrow) { if (ev.target.closest('input')) return; exPick = ds.exrow; openModal('<div class="modal-b exd-card">' + exDetailHtml(ds.exrow) + '</div>', 'wide exd-modal'); return; }
     if (ds.ftog) { var ft = ds.ftog.split('|'); FL[ft[0]] = FL[ft[0]] || {}; FL[ft[0]][ft[1]] = FL[ft[0]][ft[1]] || {}; if (ft[2] === '*') FL[ft[0]][ft[1]] = {}; else FL[ft[0]][ft[1]][ft[2]] = !FL[ft[0]][ft[1]][ft[2]]; soft(); return; }
     if (ds.rvview) { revView = ds.rvview; soft(); return; }
+    if (ds.diffq != null && ev.target.closest('[data-diffq]')) { diffQ = ds.diffq; soft(); return; }
     if (ds.ibtab) { inboxTab = ds.ibtab; inqSel = null; render(); return; }
     if (ds.mtab) { mailTab = ds.mtab; render(); return; }
     if (ds.mx) { mailAct(ds.mx); return; }
@@ -1793,6 +1865,7 @@
   });
   document.addEventListener('submit', function (ev) {
     var f = ev.target; ev.preventDefault();
+    if (f.hasAttribute('data-aiask')) { var aq = $('#ai-ask-q').value.trim(); if (aq) { $('#ai-ask-q').value = ''; ask(aq); } return; }
     if (f.id === 'login-form') { S.role = loginRole; save(); var home = loginRole === 'organizer' ? 'org-home' : loginRole === 'operator' ? 'op-home' : (isPre() ? 'apply' : 'home'); if (location.hash === '#' + home) render(); else location.hash = home; render(); return; }
     if (f.id === 'booth-find') {
       var v = $('#booth-q').value.trim().toUpperCase().replace(/\s/g, ''), key = (f.closest('[data-hallkey]') || {}).dataset ? f.closest('[data-hallkey]').dataset.hallkey : 'c';
@@ -1817,7 +1890,7 @@
   });
 
   var VIEWS = { home: function () { return VIEWS_home(); }, apply: viewApply, schedule: viewSchedule, submissions: viewSubmissions, check: viewCheck, assistant: viewAssistant, library: viewLibrary, halls: viewHalls, company: viewCompany, booth: viewBooth,
-    'org-home': viewOrgHome, 'org-exdetail': viewOrgExDetail, 'org-exhibitors': viewOrgExhibitors, 'org-review': viewOrgReview, 'org-inbox': viewOrgInbox, 'org-map': viewOrgMap, 'org-relay': viewOrgRelay,
+    'org-home': viewOrgHome, 'org-exdetail': viewOrgExDetail, 'org-exhibitors': viewOrgExhibitors, 'org-review': viewOrgReview, 'org-inbox': viewOrgInbox, 'org-diff': viewOrgDiff, 'org-map': viewOrgMap, 'org-relay': viewOrgRelay,
     'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'org-mail': viewMail, 'op-mail': viewMail };
   var AFTER = { assistant: paintThreads, halls: mapAfter, 'org-map': mapAfter, 'op-map': mapAfter };
   window.addEventListener('hashchange', function () { var m = $('#modal'); if (m && !m.hidden && /exd-modal/.test(m.className)) closeDrawer(); });
@@ -1833,6 +1906,7 @@
     fetch('/api/health').then(function (r) { return r.ok ? r.json() : null; }).then(function (h) {
       if (!h || !h.ok) return;
       EMB.on = true; miniOpen = false;
+      srvLoad();
       var b = document.querySelector('.banner span');
       if (b) b.innerHTML = '<b>EXPO DESK 서비스 데모</b> · <b>AI 어시스턴트·Library는 서버 연결됨</b>(팀 DB · 소싱인마켓 2026) · 그 밖의 화면은 가상 데이터';
       render();

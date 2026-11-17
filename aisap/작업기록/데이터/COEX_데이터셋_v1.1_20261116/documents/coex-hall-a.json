@@ -1,0 +1,334 @@
+{
+  "metadata": {
+    "document_id": "coex-hall-a",
+    "category": "A. 전시홀 시설·규격",
+    "subcategory": "전시홀 상세",
+    "document_type": "전시홀 상세 (시설 규격)",
+    "operator": "COEX(코엑스)",
+    "facility": "Hall A",
+    "page_title": "Hall A | 코엑스 BUSINESS",
+    "source_url": "https://business.coex.co.kr/exhibition-hall/hall-a/",
+    "source_type": "web_page",
+    "collected_at": "2026-11-02",
+    "collection_method": "사용자 Chrome 확장(Claude in Chrome)으로 페이지 DOM 추출. 클라우드 작업공간은 coex.co.kr 접속 차단(프록시 403).",
+    "version": "v1.1",
+    "collection_status": "수집 완료",
+    "collection_scope_note": "본문·표·목록·링크·이미지/첨부 주소 추출 완료. 이미지·도면 내용(OCR/Vision) 분석 미실시. 첨부파일 미다운로드(사용자 기확보 기록 기준).",
+    "validation_status": "needs_review",
+    "raw_data": "raw/coex-hall-a.raw.md",
+    "related_documents": [
+      "coex-facilities-information",
+      "coex-lease-procedure",
+      "coex-rental-inquiry",
+      "coex-parking-information",
+      "coex-amenities",
+      "coex-hall-b",
+      "coex-hall-c",
+      "coex-hall-d",
+      "coex-hall-the-platz"
+    ],
+    "v1_1_note": "2026-11-16 원문 오류 45건 정리 반영. raw 원문 변경 없음."
+  },
+  "structured_data": {
+    "attributes": {
+      "floor": {
+        "source_value": "1층",
+        "normalized_value": 1,
+        "validation_status": "source_verified"
+      },
+      "area_m2": {
+        "source_value": "10,368m²",
+        "normalized_value": 10368,
+        "validation_status": "source_verified"
+      },
+      "area_pyeong": {
+        "source_value": "약 3,136평",
+        "normalized_value": 3136,
+        "validation_status": "source_verified"
+      },
+      "booth_capacity": {
+        "source_value": "520부스",
+        "normalized_value": 520,
+        "validation_status": "source_verified"
+      },
+      "booth_size_m": {
+        "source_value": "3mX3m",
+        "normalized_value": "3x3",
+        "validation_status": "source_verified"
+      },
+      "division": {
+        "source_value": "4개실 분할 사용 불가",
+        "normalized_value": "분할 불가",
+        "validation_status": "source_verified"
+      },
+      "column_spacing_m": {
+        "source_value": "18m",
+        "normalized_value": [
+          18
+        ],
+        "validation_status": "source_verified"
+      },
+      "floor_load_ton_m2": {
+        "source_value": "1.5ton/m²",
+        "normalized_value": 1.5,
+        "validation_status": "source_verified"
+      },
+      "floor_finish": {
+        "source_value": "에폭시 마감",
+        "normalized_value": "epoxy",
+        "validation_status": "source_verified"
+      },
+      "organizer_office": {
+        "source_value": "4개소 (전시장 내 2개소, 메자닌층 2개소)",
+        "normalized_value": 4,
+        "validation_status": "source_verified"
+      },
+      "utility_room": {
+        "source_value": "6개소 (각 13~21m², 전시장 내 위치)",
+        "normalized_value": 6,
+        "validation_status": "source_verified"
+      }
+    },
+    "detail_table_source": {
+      "위치": [
+        "1층"
+      ],
+      "주요용도": [
+        "전문 전시회 등"
+      ],
+      "규모": [
+        "10,368m² (약 3,136평)"
+      ],
+      "수용능력": [
+        "전시부스 520부스 (3mX3m/부스)",
+        "4개실 분할 사용 불가"
+      ],
+      "부대시설": [
+        "바닥은 에폭시 마감",
+        "Trench 및 Trench Box : 급배수, Air, 전원, 통신 배선 공급, TV Jack Box",
+        "기둥 간격 : 18m",
+        "바닥 하중 : 1.5ton/m²"
+      ],
+      "기타사항": [
+        "주최자 사무실 : 4개소 (전시장 내 2개소, 메자닌층 2개소)",
+        "다용도실 : 6개소 (각 13~21m², 전시장 내 위치)"
+      ]
+    },
+    "spec_units": [
+      {
+        "unit": "A",
+        "area_m2": {
+          "source_value": "10,368",
+          "normalized_value": 10368,
+          "validation_status": "source_verified"
+        },
+        "area_ft2": {
+          "source_value": "111,600",
+          "normalized_value": 111600,
+          "validation_status": "source_verified"
+        },
+        "dim_m": {
+          "source_value": "144.0 X 72.0",
+          "normalized_value": [
+            144.0,
+            72.0
+          ],
+          "validation_status": "source_verified"
+        },
+        "dim_ft": {
+          "source_value": "42.4 > 472.4x236.2",
+          "normalized_value": [
+            472.4,
+            236.2
+          ],
+          "validation_status": "normalized_by_decision",
+          "validation_note": "원문 '42.4 > 472.4x236.2'. 144.0×72.0m 환산값 472.4×236.2ft를 보정값으로 채택(2026-11-16 사용자 승인)."
+        },
+        "height_m": {
+          "source_value": "7.5 / 9.0",
+          "normalized_value": [
+            7.5,
+            9.0
+          ],
+          "validation_status": "resolved_by_decision",
+          "validation_note": "일반 천장고 7.5/9.0m(2024 CAD 평면도·천장평면도 범례와 일치). 천장 배너 설치 높이는 8.0m(coex-dwg-hall-a-banner-2024, 2026-11-05 결정)."
+        },
+        "height_ft": {
+          "source_value": "24.6 / 29.5",
+          "normalized_value": [
+            24.6,
+            29.5
+          ],
+          "validation_status": "source_verified"
+        }
+      }
+    ],
+    "spec_notes": [
+      "천장높이는 세부도면을 반드시 참고하시기 바랍니다."
+    ]
+  },
+  "images": [
+    {
+      "image_id": "img-coex-hall-a-01",
+      "document_id": "coex-hall-a",
+      "image_type": "floor_plan",
+      "image_description": "Hall A 평면 배치도 (레이아웃 탭 '기본'). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2026/09/plan_hall_a.jpg",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-hall-a-02",
+      "document_id": "coex-hall-a",
+      "image_type": "location_map",
+      "image_description": "전시장 전체에서 Hall A 위치 (레이아웃 탭 '상세 위치', data-link). 이미지 내용 미분석.",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/12/halls-2-1.jpg",
+      "storage_path": null,
+      "analysis_status": "미분석 (OCR/Vision 미실시)",
+      "rag_use": true
+    },
+    {
+      "image_id": "img-coex-hall-a-03",
+      "document_id": "coex-hall-a",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 1 (A홀-1.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/A홀-1.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-a-04",
+      "document_id": "coex-hall-a",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 2 (hall-a.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/hall-a.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-a-05",
+      "document_id": "coex-hall-a",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 3 (부스이미지1-1.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/부스이미지1-1.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    },
+    {
+      "image_id": "img-coex-hall-a-06",
+      "document_id": "coex-hall-a",
+      "image_type": "promo_photo",
+      "image_description": "상단 슬라이드 사진 4 (부스이미지2.jpg) — 홍보 사진, 지식 가치 낮음(RAG 제외 권장)",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/부스이미지2.jpg",
+      "storage_path": null,
+      "analysis_status": "제외 권장(홍보 사진)",
+      "rag_use": false
+    }
+  ],
+  "attachments": [
+    {
+      "attachment_id": "att-coex-hall-a-01",
+      "label_on_page": "PDF",
+      "file_name": "Hall_A-cad-2024년.pdf",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/Hall_A-cad-2024%EB%85%84.pdf",
+      "file_format": "pdf",
+      "download_status": "미다운로드 — 사용자 기확보(인수인계 기록 기준), 연결 정보만 기록",
+      "storage_path": null
+    },
+    {
+      "attachment_id": "att-coex-hall-a-02",
+      "label_on_page": "CAD",
+      "file_name": "Hall_A-cad-2024년.dwg",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/Hall_A-cad-2024%EB%85%84.dwg",
+      "file_format": "dwg",
+      "download_status": "미다운로드 — 사용자 기확보(인수인계 기록 기준), 연결 정보만 기록",
+      "storage_path": null
+    },
+    {
+      "attachment_id": "att-coex-hall-a-03",
+      "label_on_page": "JPG(평면)",
+      "file_name": "Hall_Ajpg평면-scaled.jpg",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/Hall_Ajpg%ED%8F%89%EB%A9%B4-scaled.jpg",
+      "file_format": "jpg",
+      "download_status": "미다운로드 — 사용자 기확보(인수인계 기록 기준), 연결 정보만 기록",
+      "storage_path": null
+    },
+    {
+      "attachment_id": "att-coex-hall-a-04",
+      "label_on_page": "JPG(천장)",
+      "file_name": "Hall_Ajpg천장-scaled.jpg",
+      "source_url": "https://business.coex.co.kr/wp-content/uploads/sites/2/2023/11/Hall_Ajpg%EC%B2%9C%EC%9E%A5-scaled.jpg",
+      "file_format": "jpg",
+      "download_status": "미다운로드 — 사용자 기확보(인수인계 기록 기준), 연결 정보만 기록",
+      "storage_path": null
+    }
+  ],
+  "links": [
+    {
+      "text": "Coex VR 보기",
+      "url": "https://coex.xrspace.co.kr/?m=mCVDxm2vPid&sid=g70etapf3gsbr8e1q3w0zm1bb&sr=-1.9,1.47",
+      "note": "외부 VR, 수집 제외 (sid 파라미터는 세션성 값일 수 있음)"
+    },
+    {
+      "text": "임대료 알아보기",
+      "url": "https://business.coex.co.kr/exhibition-hall/rental-cost/#hall-a",
+      "note": "추가 발견, 미수집"
+    },
+    {
+      "text": "홍보 영상(YouTube)",
+      "url": "https://www.youtube.com/watch?v=nDXINr3O8vo&t=25s",
+      "note": "임베드 구간 start=25 end=53초, 링크만 기록"
+    },
+    {
+      "text": "목록보기 / 전체 시설보기",
+      "url": "https://business.coex.co.kr/exhibition-hall/facilities-information/",
+      "note": "수집 대상(coex-facilities-information)"
+    }
+  ],
+  "validation_issues": [
+    {
+      "issue_id": "coex-hall-a-v01",
+      "note": "세부규격 규모(Ft) 칸 '42.4 > 472.4x236.2' — 표기 오류 의심(환산값 472.4×236.2ft와 앞부분 불일치). 원문 유지.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "A",
+      "group_label": "숫자 오류 의심",
+      "resolution_status": "normalized",
+      "resolution": "보정값 472.4×236.2ft 채택(144.0×72.0m 환산). 원문 값은 source_value에 유지.",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-hall-a-v02",
+      "note": "높이 '7.5 / 9.0'm — 두 값의 의미가 원문에 없음. 세부도면 확인 필요.",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "A",
+      "group_label": "숫자 오류 의심",
+      "resolution_status": "resolved_by_decision",
+      "resolution": "2026-11-05 결정 연결: 일반 천장고 7.5/9.0m(2024 CAD 범례와 일치), 천장 배너 설치 높이는 8.0m(coex-dwg-hall-a-banner-2024).",
+      "resolved_at": "2026-11-16"
+    },
+    {
+      "issue_id": "coex-hall-a-v03",
+      "note": "상세정보 표는 원문에서 2열×2쌍(항목·내용 2세트) 구조. 정제본에서 '항목 | 내용' 1쌍으로 펼침(글자 변경 없음).",
+      "type": "enriched (분석·검증 결과, 원문 아님)",
+      "group": "F",
+      "group_label": "표 구조 처리 기록",
+      "resolution_status": "record_only",
+      "resolution": "기록만 유지.",
+      "resolved_at": "2026-11-16"
+    }
+  ],
+  "chunks": {
+    "file": "coex-hall-a.jsonl",
+    "count": 4,
+    "chunk_ids": [
+      "coex-hall-a#01-overview",
+      "coex-hall-a#02-spec-detail",
+      "coex-hall-a#03-spec-table",
+      "coex-hall-a#04-drawings"
+    ]
+  }
+}

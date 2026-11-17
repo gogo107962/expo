@@ -280,7 +280,24 @@ class Service:
         return self._conf_cache[event_id]
 
     # ----- 참가기업 -----
-    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None, today=None, prev=None, _part=False):
+    def ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None, today=None, prev=None, _part=False, role=None):
+        """role='operator'(운영사)면 코엑스 공통 문서(이용안내서·시설 규정)를 행사 문서보다 앞세워 찾는다. 다른 역할은 그대로."""
+        if _part:
+            return self._ask(question, event_id, record, include_archive, session, conditions, today, prev, _part=True)
+        if role != "operator":
+            return self._ask(question, event_id, record, include_archive, session, conditions, today, prev)
+        self.index.ctx.prefer_platform = True
+        try:
+            res = self._ask(question, event_id, False, include_archive, session, conditions, today, prev)
+        finally:
+            self.index.ctx.prefer_platform = False
+        if res.get("status") == "확인 필요":      # 코엑스 문서를 앞세웠더니 답을 못 찾았으면 보통 순서(행사 문서 우선)로 다시 찾는다
+            return self._ask(question, event_id, record, include_archive, session, conditions, today, prev)
+        if record:
+            res["log_id"] = self.store.log_ask(event_id, question, res, res.get("elapsed_ms") or 0, session)
+        return res
+
+    def _ask(self, question, event_id, record=True, include_archive=False, session=None, conditions=None, today=None, prev=None, _part=False):
         """③ 근거 질의응답. conditions(참가 조건)가 오면 (1) 부스 유형을 검색어에 보태고 (2) 질문이 가리키는 제출 항목의
         조건별 판정을 함께 돌려준다(applied_conditions·related_items). 조건이 없으면 조건 없이 답하고 그 사실을 표시한다."""
         import time
@@ -381,12 +398,13 @@ class Service:
         if used_docs:
             for c in self.db.conflicts_for_chunks([{"doc_id": d, "content": used_text} for d in used_docs if d]):
                 if c["conflict_id"] not in ids:
-                    extra.append(c); ids.add(c["conflict_id"])
+                    extra.append({**c, "via": "evidence"}); ids.add(c["conflict_id"])      # 인용한 근거 문장에 값이 있어서 붙은 것 — 최종 답에 그 값이 없으면 _tidy에서 뺀다
         seen = {c.get("conflict_id") or c["topic"] for c in res.get("conflicts", [])}
         for c in extra:
             if c["conflict_id"] not in seen:
                 res["conflicts"].append({**c, "origin": "DB(검수됨)"})
         if res["conflicts"] and res["status"] == "근거 있음":
+            res["_warned"] = True
             res["status"] = "사무국 확인 필요"
             names = list(dict.fromkeys(c["topic"] for c in res["conflicts"] if c.get("topic")))[:2]
             what = " · ".join(f"「{t}」" for t in names) if names else "관련 항목"
@@ -816,6 +834,28 @@ class Service:
         - 출처 번호를 답에 나온 순서대로 [1], [2], … 로 다시 매긴다(근거 목록도 같은 순서로).
         - '…요 [1].' 과 '…요. [1]' 이 섞이지 않게 뒤쪽 모양으로 맞추고, 빈 줄이 셋 이상 이어지지 않게 한다."""
         ans = res.get("answer") or ""
+        # 2026-11-17: 답과 상관없는 문서 차이 경고는 붙이지 않는다 — 근거 문장 때문에 붙은 차이는, 최종 답 글에 그 값이 하나라도 있을 때만 남긴다
+        warned = res.pop("_warned", False)
+        body = re.sub(r"\n*⚠ [^\n]*사무국에 확인하세요\.", "", ans)
+        flat = re.sub(r"\s", "", body)
+        def shown(c):
+            for sc in c.get("sources") or []:
+                v, qt = re.sub(r"\s", "", str(sc.get("value") or "")), re.sub(r"\s", "", str(sc.get("quote") or ""))[:20]
+                if (len(v) >= 2 and v in flat) or (len(qt) >= 8 and qt in flat):
+                    return True
+            return False
+        # 경고 줄 때문에 '사무국 확인 필요'가 된 답(warned)은 질문 낱말로 붙은 차이도 같은 기준으로 본다
+        kept = [c for c in res.get("conflicts") or [] if shown(c) or (not warned and c.get("via") != "evidence")]
+        if len(kept) != len(res.get("conflicts") or []):
+            res["conflicts"] = kept
+            if warned:
+                had = body != ans          # 경고 줄이 답에 실제로 붙어 있었을 때만 다시 쓴다(LLM이 정리한 답에는 없을 수 있다)
+                ans = body
+                if kept and had:
+                    names = list(dict.fromkeys(c["topic"] for c in kept if c.get("topic")))[:2]
+                    ans += "\n\n⚠ " + (" · ".join(f"「{t}」" for t in names) or "관련 항목") + "의 값이 공식 문서마다 달라요. 임의로 고르지 않으니 아래 출처를 보고 사무국에 확인하세요."
+                elif not kept:
+                    res["status"] = "근거 있음"
         if res.get("related_head") in ("rule", "fact") or res.get("direct_kind") in ("rule", "fact"):
             ans = re.sub(r"(이해하고 찾았어요\.) 문서와 표현이 달라 확정 답은 아니에요 — 관련된 공식 문서 내용이니 근거 문서를 함께 확인해 주세요\.", r"\1", ans)
             ans = re.sub(r"^문서와 표현이 달라 확정 답은 아니에요 — 관련된 공식 문서 내용이니 근거 문서를 함께 확인해 주세요\.\n", "", ans)
@@ -1103,7 +1143,7 @@ class Service:
                 hit = [w for w in words if any(v in hay for v in compose._variants(w))]
                 ok = bool(hit) and len(hit) == len(words)
             if ok and f["quote"]:
-                scored.append((0 if f["event_scope"] == event_id else 1, order.get(f["origin"], 9), len(hay), f))
+                scored.append((0 if (f["event_scope"] == event_id) != bool(getattr(self.index.ctx, "prefer_platform", False)) else 1, order.get(f["origin"], 9), len(hay), f))
         if not scored:
             return None
         scored.sort(key=lambda x: x[:3])
