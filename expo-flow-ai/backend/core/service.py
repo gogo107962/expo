@@ -1354,9 +1354,31 @@ class Service:
         try:
             if text is None:
                 text = pc.extract_text(filename, pc.decode(content_b64))
-            return pc.run(spec, type_id, filename, text, self.partners().get("items"))
+            res = pc.run(spec, type_id, filename, text, self.partners().get("items"))
         except Exception as e:      # 읽지 못한 파일은 판정하지 않고 그렇다고 알린다
             return {"error": str(e) or "파일을 읽지 못했어요.", "filename": filename}
+        res["log_id"] = self.store.log_precheck(event_id, res)      # 결과(걸린 기준)만 남긴다. 파일 내용은 저장하지 않는다
+        return res
+
+    def precheck_share(self, log_id, company=None, booth=None):
+        """참가사가 '주최사에 공유'를 누른 점검 결과만 주최사 화면에 회사 이름과 함께 보인다."""
+        return {"ok": self.store.share_precheck(int(log_id), company, booth)}
+
+    def precheck_stats(self, event_id):
+        """주최사용: 제출 전 점검이 몇 번 있었고 어떤 기준에 자주 걸렸는지(익명 집계) + 참가사가 공유한 결과."""
+        L = self.store.precheck_logs(event_id)
+        by, top = {}, {}
+        for r in L:
+            b = by.setdefault(r["type"], {"id": r["type"], "name": r["type_name"], "runs": 0, "pass": 0, "fix": 0, "warn": 0})
+            b["runs"] += 1
+            b["fix" if r["fails"] else ("warn" if r["warns"] else "pass")] += 1
+            for f in r["fails"]:
+                t = top.setdefault((r["type"], f["id"]), {"type_name": r["type_name"], "label": f["label"], "basis": f["basis"], "count": 0})
+                t["count"] += 1
+        return {"event_id": event_id, "total": len(L), "pass": sum(1 for r in L if not r["fails"] and not r["warns"]), "fix": sum(1 for r in L if r["fails"]),
+                "by_type": sorted(by.values(), key=lambda x: -x["runs"]), "top_fails": sorted(top.values(), key=lambda x: -x["count"])[:10],
+                "shared": [{k: r[k] for k in ("id", "at", "company", "booth", "type_name", "filename", "verdict", "fails", "warns", "n_ok")} for r in L if r["shared"]][:30],
+                "note": "서버가 다시 시작되면 이 기록은 지워져요(무료 서버의 임시 저장). 파일 내용은 저장하지 않아요."}
 
     def partners(self, q=None, category=None):
         """협력업체 리스트(2026년 코엑스 전시장 등록업체 — 사용자가 준 엑셀을 옮긴 data/sources/coex_partners_2026.json).

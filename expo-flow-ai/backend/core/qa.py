@@ -261,8 +261,13 @@ def _cite(c):
 _COLLECTOR_NOTE = re.compile(r"(?:^|\s)-\s*(?:\((?:참고|정정)\)|→)\s.*?(?=\s-\s|$)", re.S)
 
 
+# 소싱인마켓 2026 조립부스 매뉴얼(공식 PDF)의 쪽마다 다른 전시회('AI Summit Seoul & Expo') 사무국 연락처가 꼬리말로 찍혀 있다(시공사 양식의 흔적으로 보임).
+# LLM이 이것을 "사무국 연락처"로 옮겨 적었다(2026-11-17 배포본 답 2건에서 확인) → LLM에 주는 근거에서 이 꼬리말을 뺀다. 원문·Library 표시는 그대로 둔다.
+_FOREIGN_FOOTER = re.compile(r"AI Summit Seoul\s*&\s*Expo 사무국[\s/|TEH]*[\d\-/ ]{8,}[\s/|]*\S+@\S+[\s/|]*(?:aisummit\.co\.kr)?")
+
+
 def strip_collector_notes(text):
-    return _COLLECTOR_NOTE.sub("", text or "").strip()
+    return _COLLECTOR_NOTE.sub("", _FOREIGN_FOOTER.sub(" ", text or "")).strip()
 
 
 def _ctx(chunks, seen):
@@ -337,6 +342,18 @@ def known_gap(question, event_id):
         if event_id in (g.get("events") or []) and not any(x in question for x in g.get("except") or []) and any(p.search(question) for p in g["_re"]):
             return g
     return None
+
+
+_COMPARE = re.compile(r"([가-힣A-Za-z0-9]{2,12}?)\s*(?:이랑|하고|랑|와|과|,|vs\.?)\s*([가-힣A-Za-z0-9]{2,12}?)(?:은|는|의|을|를|이|가)?\s*(?:간의\s*)?(?:차이|비교|다른\s*점|뭐가\s*달라|어떻게\s*달라|뭐가\s*다르|어떻게\s*다르|중에)")
+
+
+def compare_entities(question):
+    """둘을 비교해 달라는 질문이면 비교 대상 두 개를 돌려준다. 아니면 빈 목록."""
+    m = _COMPARE.search(question or "")
+    if not m:
+        return []
+    a, b = m.group(1).strip(), m.group(2).strip()
+    return [a, b] if a and b and a != b else []
 
 
 def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_archive=False, hybrid=None, force_relaxed=False):
@@ -450,6 +467,11 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
         extra = next((h for h in hits[3:] if _NUM_WON.search(h["text"])), None)
         if extra:
             used = hits[:2] + [extra]
+    # 비교 질문("알파부스랑 프리미엄부스는 뭐가 달라요?"): 질문 전체로 찾으면 한쪽 문서만 올라오는 일이 있어,
+    # 비교 대상마다 따로 찾은 조각을 근거에 더한다(대상별 2개까지). 답할지 말지(grounded) 판단은 위에서 원래 검색으로 이미 끝났다.
+    for ent in compare_entities(question):
+        have = {h["id"] for h in used}
+        used = used + [h for h in index.search(ent, event_id=event_id, k=4, include_archive=include_archive, hybrid=hybrid) if h["id"] not in have][:2]
     text, mode = None, "extractive"   # LLM 정리는 service.ask가 규칙·충돌 정보를 붙인 뒤에 한다(backend/core/llm.py)
 
     # 답 먼저: 질문 유형에 맞는 문장·표 행·FAQ 답을 맨 위에 올리고, 나머지는 '함께 볼 내용'으로 붙인다(문장은 원문 그대로).

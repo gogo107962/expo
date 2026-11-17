@@ -982,8 +982,45 @@ def test_precheck_sourcing_documents():
     for fn in os.listdir(os.path.join(ROOT, "data", "rules")):
         if fn.endswith(".json") and fn != "coex_common.json":
             assert "items" in json.load(open(os.path.join(ROOT, "data", "rules", fn), encoding="utf-8")), fn
+    # 점검 기록: 결과만 남고, 참가사가 공유한 것만 주최사 화면에 회사 이름과 함께 보인다
+    st, s0 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
+    assert s0["total"] == 8 and s0["pass"] == 3 and s0["fix"] == 4 and s0["shared"] == [] and s0["top_fails"], s0
+    f4 = os.path.join(ROOT, "frontend", "desk", "samples", "s04_indep_fix.docx")
+    st, r = call("POST", "/api/precheck", {"type": "indep", "filename": "s04.docx", "content_b64": base64.b64encode(open(f4, "rb").read()).decode()})
+    st, sh = call("POST", "/api/precheck/share", {"log_id": r["log_id"], "company": "테스트상사", "booth": "C-101"})
+    st, s1 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
+    assert sh["ok"] and s1["total"] == 9 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
     # 3) 칸을 읽지 못한 파일은 판정하지 않는다(빈 서류가 '통과'로 나오면 안 된다)
     st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.txt", "text": "아무 내용 없음"})
     assert r.get("error") and "verdict" not in r, r
     st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.hwp", "content_b64": "AAAA"})
     assert r.get("error"), r
+
+
+def test_compare_question_adds_both_sides():
+    """비교 질문은 비교 대상마다 따로 찾은 조각을 근거에 더한다(한쪽 문서만 올라오는 일을 막는다)."""
+    from backend.core.qa import compare_entities
+    assert compare_entities("알파부스랑 프리미엄부스는 뭐가 달라요?") == ["알파부스", "프리미엄부스"]
+    assert compare_entities("조립부스와 독립부스 차이 정리해줘") == ["조립부스", "독립부스"]
+    assert compare_entities("계약금과 잔금은 언제 내요?") == [] and compare_entities("출입증은 언제 받아요?") == []
+    st, r = call("POST", "/api/ask", {"question": "알파부스랑 프리미엄부스는 뭐가 달라요?", "event_id": "sourcing2026"})
+    docs = " ".join(c["doc_id"] for c in r["citations"])
+    assert "alpha" in docs, docs      # 고치기 전에는 알파부스 매뉴얼이 근거에 올라오지 않았다(프리미엄 쪽은 부스 안내·FAQ가 근거)
+    # 같은 PDF 안에서 다르게 적힌 양면테이프 안내는 문서 차이로 등록돼 있다
+    st, cf = call("GET", "/api/conflicts?event_id=sourcing2026")
+    assert any(c["topic"] == "기본부스 벽면 양면테이프 사용" and len({x["value"] for x in c["sources"]}) == 2 for c in cf)
+
+
+def test_foreign_footer_not_given_to_llm():
+    """조립부스 매뉴얼 꼬리말의 다른 전시회(AI Summit) 사무국 연락처는 LLM 근거에 넣지 않는다 — 소싱인마켓 사무국 연락처로 잘못 답한 일이 있었다."""
+    import sqlite3
+    from backend.core.qa import strip_collector_notes
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    db = sqlite3.connect(os.path.join(root, "data", "db", "expo.db"))
+    rows = [r[0] for r in db.execute("select content from chunks where doc_id='sourcing2026-att-booth-manual-assembly-2026' and content like '%AI Summit%'")]
+    assert rows
+    for t in rows:
+        out = strip_collector_notes(t)
+        assert "6000-1108" not in out and "aise@coex" not in out and "AI Summit" not in out, out[:200]
+        assert len(out) >= len(t) - 100 * t.count("AI Summit")      # 꼬리말(약 80자)만 빠지고 본문은 남는다
+    assert "양면테이프 사용 불가" in strip_collector_notes(next(t for t in rows if "양면테이프 사용 불가" in t))
