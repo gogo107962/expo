@@ -9,7 +9,9 @@
     base: (window.EXPO_API_BASE || ''),   // 다른 주소의 서버를 쓰려면 index.html에서 window.EXPO_API_BASE = 'http://127.0.0.1:8000'
     on: false, event: 'sourcing2026', health: null, conditions: null, documents: null, session: null,
     init: function () {
-      try { API.session = localStorage.getItem('expo-desk-session') || ('s' + Date.now().toString(36)); localStorage.setItem('expo-desk-session', API.session); } catch (e) { API.session = 's0'; }
+      /* 2026-11-17 점검: 세션 값이 접속 시각('s'+시각)이라 짐작할 수 있었다 → 무작위 값으로(다른 사람의 조건·할 일을 세션 값을 맞혀 읽지 못하게) */
+      function newSession() { try { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); return 's' + Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); } catch (e) { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); } }
+      try { API.session = localStorage.getItem('expo-desk-session') || newSession(); localStorage.setItem('expo-desk-session', API.session); } catch (e) { API.session = 's0'; }
       return API.get('/api/health').then(function (h) {
         API.on = !!(h && h.ok); API.health = h;
         if (!API.on) return API;

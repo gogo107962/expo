@@ -76,7 +76,7 @@ class Service:
             return None
         try:
             return date.fromisoformat(today).isoformat()
-        except ValueError:
+        except (ValueError, TypeError):      # 글이 아닌 값(숫자 등)도 400으로 돌려준다
             raise BadRequest("today는 YYYY-MM-DD 형식이어야 합니다.", {"today": today})
 
     @staticmethod
@@ -1375,7 +1375,10 @@ class Service:
 
     def precheck_share(self, log_id, company=None, booth=None):
         """참가사가 '주최사에 공유'를 누른 점검 결과만 주최사 화면에 회사 이름과 함께 보인다."""
-        return {"ok": self.store.share_precheck(int(log_id), company, booth)}
+        if isinstance(log_id, bool) or not isinstance(log_id, (int, str)) or not re.fullmatch(r"\d{1,12}", str(log_id)):
+            raise BadRequest("log_id는 숫자여야 합니다.", {"log_id": str(log_id)[:40]})
+        clean = lambda v: (str(v).strip()[:60] or None) if isinstance(v, (str, int)) and not isinstance(v, bool) else None      # 글이 아닌 값·너무 긴 값은 받지 않는다
+        return {"ok": self.store.share_precheck(int(log_id), clean(company), clean(booth))}
 
     def precheck_stats(self, event_id):
         """주최사용: 제출 전 점검이 몇 번 있었고 어떤 기준에 자주 걸렸는지(익명 집계) + 참가사가 공유한 결과."""

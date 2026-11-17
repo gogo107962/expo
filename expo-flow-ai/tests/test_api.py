@@ -1129,3 +1129,38 @@ def test_hoist_load_conflict_between_coex_documents():
     assert {s["value"][:5] for s in c["sources"]} == {"100kg", "150kg"}
     st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "천장 호이스트 1포인트 하중은 얼마까지예요?", "role": "operator"})
     assert d["status"] == "사무국 확인 필요" and "문서마다" in d["answer"], (d["status"], d["answer"][:200])
+
+
+def test_hostile_inputs_20261117_second_pass():
+    """2차 점검에서 재현한 것: 닫는 꼬리표가 없는 DOCX로 서버가 수십 초 멈춤(느린 정규식), 잘못된 값에 500."""
+    import base64, io, time, zipfile
+    from backend.core import precheck
+
+    def docx(xml):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", xml)
+        return b.getvalue()
+
+    n = precheck.MAX_UNZIPPED - 10
+    for name, xml in (("unclosed tr", b"<w:tr>" * (n // 6)), ("unclosed tc", b"<w:tr><w:tc " * (n // 12)), ("only <", b"<" * n)):
+        data = docx(xml)
+        assert len(data) < 64 * 1024      # 올리는 파일은 몇 KB뿐이다
+        t = time.time()
+        st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.docx", "content_b64": base64.b64encode(data).decode()})
+        assert st == 200 and r.get("error"), (name, r)
+        assert time.time() - t < 5, (name, time.time() - t)      # 고치기 전에는 20초를 넘겼다
+    # 정상 표 양식은 그대로 읽힌다
+    ok = docx(("<w:tbl><w:tr><w:tc><w:p>회사명(국문)</w:p></w:tc><w:tc><w:p>한빛</w:p></w:tc></w:tr><w:tr><w:tc><w:p>부스 번호</w:p></w:tc><w:tc><w:p>C-228</w:p></w:tc></w:tr></w:tbl>").encode())
+    st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "ok.docx", "content_b64": base64.b64encode(ok).decode()})
+    assert r["fields"]["회사명(국문)"] == "한빛" and r["fields"]["부스 번호"] == "C-228", r.get("fields")
+    # 잘못된 값은 500이 아니라 400
+    for body in ({"log_id": None, "company": "a"}, {"log_id": "x'; DROP", "company": "a"}, {"log_id": [], "company": "a"}):
+        st, r = call("POST", "/api/precheck/share", body)
+        assert st == 400, (body, st)
+    st, r = call("POST", "/api/precheck/share", {"log_id": 999999, "company": 123, "booth": True})
+    assert st == 200 and r["ok"] is False
+    st, r = call("POST", "/api/ask", {"question": "출입증은 언제 받아요?", "event_id": "sourcing2026", "today": 20261117})
+    assert st == 400, st
+    st, r = call("POST", "/api/ask", None, raw=b'{"a":' + b"[" * 100000 + b"]" * 100000 + b"}")
+    assert st == 400, st
