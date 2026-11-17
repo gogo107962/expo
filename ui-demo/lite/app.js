@@ -844,8 +844,8 @@
   ];
   var LIB_PKG_SET = {}; LIB_GROUPS.forEach(function (G) { G.items.forEach(function (g) { g.forEach(function (id) { LIB_PKG_SET[id] = G.id; }); }); });
   /* 2026-11-18: 그림을 봐야 이해되는 문서(부스 매뉴얼 5종 · EMS 매뉴얼)는 원문 PDF의 쪽 그림을 같이 보여 준다(img/pages/<dir>/pNN.webp) */
-  var LIB_PAGES = {"sourcing2026-att-booth-manual-alpha-2026": {"dir": "booth-alpha", "n": 9}, "sourcing2026-att-booth-manual-assembly-2026": {"dir": "booth-assembly", "n": 11}, "sourcing2026-att-booth-manual-pixel-2026": {"dir": "booth-pixel", "n": 11}, "sourcing2026-att-booth-manual-premiumA-2026": {"dir": "booth-premium-a", "n": 7}, "sourcing2026-att-booth-manual-premiumB-2026": {"dir": "booth-premium-b", "n": 7}, "sourcing2026-att-ems-manual-2026": {"dir": "ems-manual", "n": 15}, "coex-venue-guide-2025": {"dir": "venue-guide", "n": 23}};
-  function libPageImg(docId, pg) { var m = LIB_PAGES[docId]; return m && pg >= 1 && pg <= m.n ? 'img/pages/' + m.dir + '/p' + (pg < 10 ? '0' : '') + pg + '.webp' : ''; }
+  var LIB_PAGES = {"sourcing2026-att-booth-manual-alpha-2026": {"dir": "booth-alpha", "n": 9}, "sourcing2026-att-booth-manual-assembly-2026": {"dir": "booth-assembly", "n": 11}, "sourcing2026-att-booth-manual-pixel-2026": {"dir": "booth-pixel", "n": 11}, "sourcing2026-att-booth-manual-premiumA-2026": {"dir": "booth-premium-a", "n": 7}, "sourcing2026-att-booth-manual-premiumB-2026": {"dir": "booth-premium-b", "n": 7}, "sourcing2026-att-ems-manual-2026": {"dir": "ems-manual", "n": 15}, "coex-venue-guide-2025": {"dir": "venue-guide", "n": 23}, "coex-exbox-logistics-manual": {"dir": "exbox", "n": 26, "skip": [18, 25]}};
+  function libPageImg(docId, pg) { var m = LIB_PAGES[docId]; return m && pg >= 1 && pg <= m.n && (m.skip || []).indexOf(pg) < 0 ? 'img/pages/' + m.dir + '/p' + (pg < 10 ? '0' : '') + pg + '.webp' : ''; }
   function libPageThumb(docId, pg, title) { var u = libPageImg(docId, pg); return u ? '<div style="margin-bottom:14px"><div class="muted" style="font-size:12.5px;font-weight:600;margin-bottom:6px">' + pg + '쪽</div><button type="button" class="img-thumb" data-imgv="' + esc(u) + '" data-alt="' + esc(title + ' ' + pg + '쪽') + '"><img src="' + esc(u) + '" alt="' + esc(title + ' ' + pg + '쪽') + '" loading="lazy"></button></div>' : ''; }
   var LIB_TWIN = null;
   function libTwin(d) { if (!LIB_TWIN) { LIB_TWIN = {}; DOCS.forEach(function (x) { if (x.ds === 'web' || x.ds === 'dwg') LIB_TWIN['aisap-' + x.id] = 1; }); } return !!LIB_TWIN[d.doc_id]; }
@@ -1507,8 +1507,9 @@
     lines = lines.filter(function (l) { return l.trim() !== '✅'; });   /* 원본 페이지의 꾸밈 표시만 있는 줄은 뺀다 */
     marks = (marks || []).map(function (m) { return String(m || '').replace(/^…\s*|\s*…$/g, ''); }).filter(function (m) { return m.length > 3; });
     var nz = function (t) { return String(t).replace(/\s+/g, ''); };
+    var bold = function (h) { return h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); };   /* 2026-11-18: **굵게** */
     function mk(t) {
-      var h = esc(t), n = nz(t);
+      var h = bold(esc(t)), n = nz(t);
       for (var i = 0; i < marks.length; i++) { var m = marks[i]; if (m.indexOf(' | ') >= 0) continue; if (n.indexOf(nz(m)) >= 0 || (n.length > 12 && nz(m).indexOf(n) >= 0)) return '<mark>' + h + '</mark>'; }
       return h;
     }
@@ -1530,13 +1531,13 @@
           i++;
         }
         out += '<div class="dv-tw"><table class="dv-t">' + (head ? '<thead><tr>' + head.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead>' : '') + '<tbody>'
-          + rows.map(function (cs) { return '<tr' + (rowHit(cs) ? ' class="hit"' : '') + '>' + cs.map(function (c) { return '<td>' + esc(c).replace(/\s([•◦])\s/g, '<br>$1 ') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+          + rows.map(function (cs) { return '<tr' + (rowHit(cs) ? ' class="hit"' : '') + '>' + cs.map(function (c) { return '<td>' + bold(esc(c)).replace(/\s([•◦])\s/g, '<br>$1 ').replace(/^· /, '• ').replace(/ · (?=[^·]{6,})/g, function (m0, off, str) { return /^(· |• )/.test(str) ? '<br>• ' : m0; }) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
         continue;
       }
       if (/^```/.test(ln)) { i++; continue; }
       if (/^[•●▶\-\*]\s/.test(ln)) li.push('<li>' + mk(ln.replace(/^[•●▶\-\*]\s+/, '')) + '</li>');
       else if (/^◦\s/.test(ln)) li.push('<li class="sub">' + mk(ln.replace(/^◦\s+/, '')) + '</li>');
-      else if (/^(#{1,4}\s|■|\*\*)/.test(ln) || (ln.length <= 22 && !/[.다요]$/.test(ln))) { flush(); out += '<h4>' + esc(ln.replace(/^#{1,4}\s+|^■\s*|\*\*/g, '')) + '</h4>'; }
+      else if (/^(#{1,4}\s|■)/.test(ln) || /^\*\*[^*]+\*\*$/.test(ln) || (ln.length <= 22 && !/[.다요]$/.test(ln) && !/^\*\*/.test(ln))) {   /* 굵은 글씨로 시작해도 뒤에 글이 이어지면 제목이 아니라 본문 */ flush(); out += '<h4>' + esc(ln.replace(/^#{1,4}\s+|^■\s*|\*\*/g, '')) + '</h4>'; }
       else { flush(); out += '<p>' + mk(ln) + '</p>'; }
       i++;
     }
@@ -1654,6 +1655,7 @@
       var seen = {}, imgs = r.chunks.map(function (c) { return c.loc; }).filter(function (l) { return l && /^img\/[\w.-]+\.(png|jpg)$/.test(l) && !seen[l] && (seen[l] = 1); });
       if (imgs.length) h += '<section><div class="dv-h">그림 ' + imgs.length + '장</div>' + imgs.map(function (l) { return '<button type="button" class="img-thumb" data-imgv="' + esc(l) + '" data-alt="' + esc(d.title) + ' 도면"><img src="' + esc(l) + '" alt="' + esc(d.title) + ' 도면" loading="lazy"></button>'; }).join('') + '<div class="muted" style="font-size:12px;margin-top:4px">처음엔 전체가 보여요. 오른쪽 위 − / + 로 확대·축소할 수 있어요. 본문 글은 이 도면을 읽어 적은 판독문이에요.</div></section>';
       if (LIB_PAGES[d.doc_id]) { var pgs = []; for (var pi = 1; pi <= LIB_PAGES[d.doc_id].n; pi++) pgs.push(libPageThumb(d.doc_id, pi, libTitle(d.title)));
+        pgs = pgs.filter(Boolean);
         h += '<section><div class="dv-h">원문 쪽 그림 ' + pgs.length + '장 <span class="muted" style="font-weight:500">· 오른쪽 위 − / + 로 확대·축소</span></div>' + pgs.join('') + '</section>'; }
       h += (fileOnly ? '<section hidden>' : '<section>') + '<div class="dv-h">원문</div><div class="row" style="gap:8px">'
         + (d.original_url ? '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc((d.original_name || '').replace(/^.*\./, '').toUpperCase() || '파일') + ' 열기 ↗</a>' : '')
