@@ -227,7 +227,7 @@
       groups[g].forEach(function (k) {
         var r = R[k], locked = role === 'exhibitor' && isPre() && !PRE_OPEN[k];
         var n = r.badge ? r.badge() : 0;
-        var badge = k === 'submissions' && !isPre() ? '<span class="tag n">' + unread + '</span>' : n ? '<span class="tag">' + n + '</span>' : r.tag ? '<span class="tag">' + r.tag + '</span>' : '';
+        var badge = k === 'submissions' && !isPre() ? (EMB.on ? (SRV.judge && SRV.judge.summary ? '<span class="tag n">' + SRV.judge.summary.required + '</span>' : '') : '<span class="tag n">' + unread + '</span>') : n ? '<span class="tag">' + n + '</span>' : r.tag ? '<span class="tag">' + r.tag + '</span>' : '';
         h += '<a href="#' + k + '" title="' + r.t + '" class="' + (k === cur ? 'on' : '') + (locked ? ' locked' : '') + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + ic(r.icon) + '<span>' + r.t + '</span>' + badge + '</a>';
       });
     });
@@ -431,6 +431,8 @@
       ? '<button type="button" class="card kpi kpi-btn" data-act="reqpop" aria-haspopup="dialog"><span class="k-l">필수 제출 서류</span><span class="k-v">' + reqDone + ' <small>/ ' + reqs.length + ' 완료</small></span>'
         + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(reqDone / reqs.length * 100) + '%"></div></div><span class="k-s"><span style="color:var(--bad)">반려 ' + rej + '건</span> · <span class="k-more">눌러서 요약 보기</span></span></button>'
       : kpi('#submissions', '필수 제출 서류', reqDone, '/ ' + reqs.length + ' 완료', '마감 임박 1건', reqDone / reqs.length);
+    /* [SERVER] 서버가 있으면 가상 제출 현황 대신 소싱인마켓 기준 필수 항목 수를 보여 준다(제출 여부는 EMS에서만 알 수 있다) */
+    if (EMB.on) kReq = '<a class="card kpi" href="#submissions"><span class="k-l">꼭 내야 하는 항목</span><span class="k-v">' + (SRV.judge && SRV.judge.summary ? SRV.judge.summary.required : '–') + ' <small>건 · 독립부스 기준</small></span><span class="k-s">소싱인마켓 공식 문서 기준 · 제출 여부는 EMS에서 확인</span></a>';
     h += '<section class="grid g-main home-main"><div class="card"><div class="card-h"><h2>2026년 11월 일정</h2><div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#schedule">세부 일정표 →</a></div></div><div class="card-b">' + calendar(2026, 10)
       + '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div>'
       + '<div class="home-side"><div class="grid g-2 kpi-pair">' + kTodo + kReq + '</div>'
@@ -621,7 +623,104 @@
       + D.conditions.map(function (c) { var v = J.ans[c.id]; return '<div class="q-row"><span style="font-size:13.5px">' + esc(c.q) + '</span><span class="yn" role="group"><button data-jd="' + c.id + '" data-v="1" class="' + (v === true ? 'on' : '') + '" aria-pressed="' + (v === true) + '">예</button><button data-jd="' + c.id + '" data-v="0" class="' + (v === false ? 'on' : '') + '" aria-pressed="' + (v === false) + '">아니오</button></span></div>'; }).join('')
       + '<div class="row" style="justify-content:flex-end;margin-top:12px">' + (J.done ? '<button class="btn sm" data-act="judgefold">접기</button>' : '') + '<button class="btn primary" data-act="judgedone"' + (allAns ? '' : ' disabled title="모든 질문에 답해 주세요"') + '>' + ic('check') + '판정 완료</button></div></div></div>';
   }
+  /* ═══ [SERVER] 2026-11-17 제출·신청 관리(소싱인마켓 2026 공식 문서 기준) ═══
+     서버가 있으면 이 화면을 쓴다. 가상 서류 목록 대신
+       · 제출 서류 체크리스트 = 서버의 조건별 판정(/api/judge): 서류·필수 여부·제출처·마감·근거 문장 — 모두 공식 문서에서 온 값
+       · 제출 전 점검 = /api/precheck: 올린 파일(데모 양식)을 읽어 기준별로 확인. 기준마다 '공식 문서 근거'인지 '임의 기준(데모)'인지 표시
+     제출·승인은 EMS에서 한다. 이 화면은 EMS 제출 상태를 알지 못한다. */
+  var SUB = { judge: null, types: null, sel: 'sign', res: {}, busy: false, labels: { hazardous: '위험물(가스·난방·석유 등) 반입', heavy: '중량물(㎡당 1.5t 이상) 반입', bonded: '해외 반입 전시품(보세)', double_deck: '복층 구조물', self_build: '독립부스 자체시공(지정업체 미사용)', overtime: '준비·철거 중 20시 이후 작업' } };
+  var SUB_KEYS = ['hazardous', 'heavy', 'bonded', 'double_deck', 'self_build', 'overtime'];
+  var SUB_SAMPLES = [
+    { f: 's01_sign_ok.docx', t: 'sign', n: '상호간판명 신청서 (통과)', dl: '01_상호간판명_신청서_통과.docx' },
+    { f: 's02_sign_logo_jpg.docx', t: 'sign', n: '상호간판명 신청서 (로고가 JPG)', dl: '02_상호간판명_신청서_로고JPG.docx' },
+    { f: 's03_indep_ok.docx', t: 'indep', n: '독립부스 설계도면 표지 (통과)', dl: '03_독립부스_설계도면_통과.docx' },
+    { f: 's04_indep_fix.docx', t: 'indep', n: '독립부스 설계도면 표지 (보완 필요)', dl: '04_독립부스_설계도면_보완필요.docx' },
+    { f: 's05_facility_fix.docx', t: 'facility', n: '부대시설 신청서 (보완 필요)', dl: '05_부대시설_신청서_보완필요.docx' },
+    { f: 's06_facility_ok.docx', t: 'facility', n: '부대시설 신청서 (통과)', dl: '06_부대시설_신청서_통과.docx' },
+    { f: 's07_hazard_warn.docx', t: 'hazard', n: '위험물 반입 신고서 (확인 필요)', dl: '07_위험물_반입신고서_확인필요.docx' },
+    { f: 's08_deck_late.docx', t: 'deck', n: '복층 구조계산서 제출서 (기한 초과)', dl: '08_복층_구조계산서_기한초과.docx' }
+  ];
+  function subCond() { if (!S.subCond) S.subCond = { booth: '독립' }; return S.subCond; }
+  function subOn() { return route() === 'submissions' || route() === 'check'; }
+  function subJudge() { srvJson('/api/judge', { event_id: SRV.ev, conditions: subCond() }).then(function (j) { SUB.judge = j; if (subOn()) soft(); }).catch(function () {}); }
+  function subLoad() {
+    if (SUB.loading) return; SUB.loading = true;
+    srvJson('/api/precheck/types?event_id=' + SRV.ev).then(function (t) { SUB.types = (t && t.types) || []; if (subOn()) soft(); }).catch(function () { SUB.types = []; });
+    subJudge();
+  }
+  function subRun(typeId, filename, b64) {
+    SUB.busy = true; SUB.res[typeId] = null; soft();
+    srvJson('/api/precheck', { event_id: SRV.ev, type: typeId, filename: filename, content_b64: b64 }).then(function (r) { SUB.busy = false; SUB.res[typeId] = r || { error: '서버가 답하지 않았어요.', filename: filename }; if (subOn()) soft(); })
+      .catch(function () { SUB.busy = false; SUB.res[typeId] = { error: '서버에 닿지 못했어요.', filename: filename }; if (subOn()) soft(); });
+  }
+  function subB64(blob, cb) { var fr = new FileReader(); fr.onload = function () { cb(String(fr.result).split(',')[1] || ''); }; fr.readAsDataURL(blob); }
+  function subDue(d) {
+    d = d || {};
+    if (d.candidates && d.candidates.length) return '<b class="tnum">' + d.candidates.map(function (c) { return esc(String(c).replace(/\(.*?\)/g, '').trim()); }).join(' / ') + '</b><div><span class="pill warn">문서마다 달라요</span></div>';
+    if (d.date) return '<b class="tnum">' + md(d.date) + '</b>' + (d.rule ? '<div class="t-desc">' + esc(d.rule) + '</div>' : '');
+    if (d.rule) return '<span style="font-size:12.5px">' + esc(d.rule) + '</span>';
+    return '<span class="muted" style="font-size:12.5px">문서에 기한 없음</span>';
+  }
+  function subJPill(j) { return /^필수$|해당\)/.test(j) ? '<span class="pill acc">' + esc(j.replace('조건부 필수(해당)', '필수(조건 해당)')) + '</span>' : /확인 필요/.test(j) ? '<span class="pill warn">필수 여부 문서마다 다름</span>' : /추가 질문/.test(j) ? '<span class="pill">조건을 답하면 정해져요</span>' : '<span class="pill">' + esc(j) + '</span>'; }
+  function basisTag(r) { return r.basis === 'doc' ? '<span class="pill ok">공식 문서 근거' + (r.infer ? ' · 해석 포함' : '') + '</span>' : '<span class="pill warn">임의 기준(데모)</span>'; }
+  function basisSrc(r) { return r.source ? '<div class="pc-src">' + esc(r.source.title) + (r.list ? ' + ' + esc(r.list) : '') + '<q>' + esc(r.source.quote) + '</q></div>' : r.basis === 'demo' ? '<div class="pc-src">공식 문서에 없는 기준이라 팀이 임의로 정했어요.</div>' : ''; }
+  function subPre() {
+    var T = SUB.types;
+    if (!T) return '<div class="card"><div class="card-b"><p class="muted" style="margin:0">점검 기준을 불러오는 중이에요…</p></div></div>';
+    if (!T.length) return '<div class="card">' + emptyState('doc', '점검 기준이 없어요', '', []) + '</div>';
+    var t = T.filter(function (x) { return x.id === SUB.sel; })[0] || T[0], r = SUB.res[t.id], samples = SUB_SAMPLES.filter(function (x) { return x.t === t.id; });
+    var h = '<div class="filters pc-types">' + T.map(function (x) { return '<button data-pctype="' + x.id + '" class="' + (x.id === t.id ? 'on' : '') + '">' + esc(x.name) + '</button>'; }).join('') + '</div>';
+    h += '<div class="pc-grid"><div class="card"><div class="card-h"><h2>' + esc(t.name) + '</h2><span class="tag">데모 양식</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
+      + '<div class="t-desc">실제 제출처 · ' + esc(t.where || '') + '</div>'
+      + '<label class="drop pc-drop">' + ic('upload', ' width="22" height="22" style="color:var(--accent)"') + '<div style="flex:1;min-width:0"><b>파일을 올려 점검하기</b><div class="t-desc">DOCX · 글자 PDF · TXT (5MB까지). 올린 파일은 점검만 하고 저장하지 않아요.</div></div><input type="file" id="pc-file" accept=".docx,.pdf,.txt" class="sr"><span class="btn sm">파일 선택</span></label>'
+      + '<div><div class="pc-h">예시 파일로 해 보기 <span class="muted">(가상 회사 · 시연용)</span></div>' + samples.map(function (x) { return '<div class="pc-sample"><button class="btn sm" data-pcsample="' + x.f + '">' + ic('spark', ' width="14" height="14"') + esc(x.n) + '</button><a class="muted" href="samples/' + x.f + '" download="' + esc(x.dl) + '">내려받기</a></div>'; }).join('') + '</div>'
+      + '<div><div class="pc-h">이 양식의 칸</div><div class="t-desc">' + t.fields.map(esc).join(' · ') + '</div></div>'
+      + '<div><div class="pc-h">점검 기준 ' + t.checks.length + '개 <span class="muted">공식 문서 근거 ' + t.basis_count.doc + ' · 임의 기준 ' + t.basis_count.demo + '</span></div><ul class="pc-crit">' + t.checks.map(function (c) { return '<li><span>' + esc(c.label) + '</span>' + basisTag(c) + '</li>'; }).join('') + '</ul></div>'
+      + '</div></div>';
+    h += '<div class="card"><div class="card-h"><h2>점검 결과</h2>' + (r && !r.error ? '<span class="pill ' + (r.summary.fail ? 'bad' : r.summary.warn ? 'warn' : 'ok') + '">' + esc(r.verdict) + '</span>' : '') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">';
+    if (SUB.busy) h += '<p class="muted" style="margin:0">파일을 읽고 기준과 대조하는 중이에요…</p>';
+    else if (!r) h += emptyState('doc', '아직 점검한 파일이 없어요', '왼쪽에서 파일을 올리거나 예시 파일을 눌러 보세요.', []);
+    else if (r.error) h += '<div class="reject"><b>점검하지 못했어요</b> ' + esc(r.error) + '</div><div class="t-desc mono">' + esc(r.filename || '') + '</div>';
+    else {
+      var done = r.results.filter(function (x) { return x.status !== 'skip'; }), okN = r.summary.ok, pct = done.length ? Math.round(okN / done.length * 100) : 0;
+      h += '<div style="display:flex;gap:14px;align-items:center"><div class="score-ring" style="--p:' + pct + '"><span>' + okN + '/' + done.length + '</span></div><div style="min-width:0"><b class="mono" style="overflow-wrap:anywhere">' + esc(r.filename) + '</b><div class="t-desc">고칠 항목 ' + r.summary.fail + ' · 확인 필요 ' + r.summary.warn + ' · 통과 ' + okN + (r.summary.skip ? ' · 해당 없음 ' + r.summary.skip : '') + '</div></div></div>';
+      if (r.fields_missing && r.fields_missing.length) h += '<div class="t-desc">읽지 못했거나 비어 있는 칸: ' + r.fields_missing.map(esc).join(' · ') + '</div>';
+      h += '<div>' + done.sort(function (a, b) { var o = { fail: 0, warn: 1, info: 2, ok: 3 }; return o[a.status] - o[b.status]; }).map(function (x) {
+        var cls = x.status === 'ok' ? 'ok' : x.status === 'fail' ? 'no' : 'warn', mark = x.status === 'ok' ? '✓' : x.status === 'fail' ? '✕' : x.status === 'info' ? 'i' : '!';
+        return '<div class="check-item"><span class="ck ' + cls + '">' + mark + '</span><div style="flex:1;min-width:0"><div class="pc-line"><span style="font-size:13.5px">' + esc(x.message || x.label) + '</span>' + basisTag(x) + '</div>'
+          + (x.field && x.status !== 'ok' ? '<div class="t-desc">서류에 적힌 값 · ' + esc(x.field) + ': <b>' + (x.seen ? esc(x.seen) : '(비어 있음)') + '</b></div>' : '') + (x.status !== 'ok' ? basisSrc(x) : '') + '</div></div>'; }).join('') + '</div>';
+      h += '<p class="pc-note">' + esc(r.notice) + '</p>';
+    }
+    return h + '</div></div></div>';
+  }
+  function viewSubmissionsSrv() {
+    subLoad();
+    var C = subCond(), j = SUB.judge;
+    var h = '<div class="page-h"><div><h1>제출·신청 관리</h1><p>소싱인마켓 2026 공식 문서 기준이에요. 제출과 승인은 EMS에서 하고, 여기서는 무엇을 내야 하는지 확인하고 내기 전에 점검해요.</p></div><div class="row"><a class="btn" href="https://sourcing.ems.coex.co.kr/" target="_blank" rel="noopener">' + ic('doc') + 'EMS 열기</a></div></div>';
+    h += utabs([['list', '제출 서류 체크리스트', j ? j.summary.required : null], ['pre', '제출 전 점검', SUB.types ? SUB.types.length : null]], subTab === 'pre' ? 'pre' : 'list', 'subtab');
+    if (subTab === 'pre') return h + subPre();
+    h += '<div class="card"><div class="card-h"><h2>우리 부스 조건</h2><span class="tag">조건에 따라 필수 서류가 달라져요</span></div><div class="card-b">'
+      + '<div class="q-row"><span style="font-size:13.5px">부스 유형</span><span class="filters">' + ['조립', '알파', '프리미엄', '독립', '픽셀'].map(function (b) { return '<button data-sbooth="' + b + '" class="' + (C.booth === b ? 'on' : '') + '">' + b + '</button>'; }).join('') + '</span></div>'
+      + SUB_KEYS.map(function (k) { var v = C[k]; return '<div class="q-row"><span style="font-size:13.5px">' + esc(SUB.labels[k]) + '</span><span class="yn" role="group"><button data-sc="' + k + '" data-v="1" class="' + (v === true ? 'on' : '') + '" aria-pressed="' + (v === true) + '">예</button><button data-sc="' + k + '" data-v="0" class="' + (v === false ? 'on' : '') + '" aria-pressed="' + (v === false) + '">아니오</button></span></div>'; }).join('')
+      + '</div></div>';
+    if (!j) return h + '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 문서 기준으로 필요한 서류를 정리하는 중이에요…</p></div></div>';
+    var s = j.summary, order = function (x) { var g = x.judgement; return /^필수$/.test(g) ? 0 : /해당\)/.test(g) ? 1 : /확인 필요/.test(g) ? 2 : /추가 질문/.test(g) ? 3 : /해당 없음/.test(g) ? 5 : 4; };
+    var rows = j.items.filter(function (x) { return order(x) < 5; }).sort(function (a, b) { return order(a) - order(b); }), na = j.items.filter(function (x) { return order(x) === 5; });
+    var typeOf = {}; (SUB.types || []).forEach(function (t) { typeOf[t.item] = t.id; });
+    h += kstrip([{ l: '꼭 내야 하는 항목', v: s.required, u: '건', c: 'bad' }, { l: '필수 여부가 문서마다 다름', v: s.level_conflicts, u: '건', c: 'warn' }, { l: '조건을 답하면 정해짐', v: s.pending, u: '건' }, { l: '마감이 문서마다 다름', v: s.deadline_conflicts, u: '건', c: 'warn' }], null, true);
+    h += '<div class="card"><div class="card-h"><h2>제출 서류 체크리스트</h2><span class="muted" style="font-size:12.5px">제출 여부는 EMS에서 확인하세요 · 이 화면은 EMS 제출 상태를 알 수 없어요</span></div>'
+      + '<div class="table-wrap"><table class="stack"><thead><tr><th>서류 / 신청</th><th>구분</th><th>제출처</th><th>마감</th><th>근거</th><th></th></tr></thead><tbody>'
+      + rows.map(function (x) {
+        var ev = (x.evidence || []);
+        return '<tr><td><div class="t-title">' + esc(x.name) + '</div>' + (x.note ? '<div class="t-desc">' + esc(x.note) + '</div>' : '') + '</td><td data-l="구분">' + subJPill(x.judgement) + '</td><td data-l="제출처" style="font-size:12.5px">' + esc(x.where || '') + '</td><td data-l="마감" style="font-size:12.5px">' + subDue(x.deadline) + '</td>'
+          + '<td data-l="근거">' + (ev.length ? '<button class="btn sm" data-subev="' + x.id + '">근거 ' + ev.length + '건</button>' : '<span class="muted" style="font-size:12px">—</span>') + '</td>'
+          + '<td>' + (typeOf[x.id] ? '<button class="btn sm primary" data-pcgo="' + typeOf[x.id] + '">제출 전 점검</button>' : '') + '</td></tr>'; }).join('')
+      + '</tbody></table></div>'
+      + (na.length ? '<div class="card-b muted" style="font-size:12.5px;border-top:1px solid var(--line)">이 조건에서는 해당 없음 · ' + na.map(function (x) { return esc(x.name); }).join(' · ') + '</div>' : '') + '</div>';
+    return h;
+  }
   function viewSubmissions() {
+    if (EMB.on) return viewSubmissionsSrv();
     var J = judgeSt();
     var rows = D.submissions.map(function (s) { return Object.assign({}, s, { st: S.sub[s.id] }); });
     var isReq = function (r) { return r.req === 'required' || (r.req === 'cond' && condOn(r.cond)); };
@@ -1541,7 +1640,7 @@
     'op-mail': [['협력업체 회신 현황을 알려 드릴까요?', { q: '협력업체 회신 현황 알려줘' }]]
   };
   /* [SERVER] 서버가 있으면 가상 행사 시나리오 질문을 던지는 넛지는 띄우지 않는다(서버 챗봇은 소싱인마켓 자료로만 답한다). 화면 이동·동작 넛지는 그대로. */
-  function nudgesFor(r) { var L = NUDGES[r]; if (L && EMB.on) L = L.filter(function (x) { return !x[1].q; }); return L && L.length ? L : null; }
+  function nudgesFor(r) { var L = NUDGES[r]; if (L && EMB.on) L = r === 'submissions' || r === 'check' ? null : L.filter(function (x) { return !x[1].q; }); return L && L.length ? L : null; }   /* 제출·신청 관리의 넛지는 가상 서류(반려된 도면) 이야기라 서버 연결 시 띄우지 않는다 */
   function nudgeHtml(cur) {
     var L = nudgesFor(cur); if (!L || S.nudgeOff[cur] || miniOpen) return '';
     var i = window.scrollY > 280 && L[1] ? 1 : 0;
@@ -1765,6 +1864,12 @@
     if (ds.chk) { checkSel = ds.chk; render(); return; }
     if (ds.precheck) { checkSel = ds.precheck; subTab = 'pre'; go('submissions'); return; }
     if (ds.subtab) { subTab = ds.subtab; render(); return; }
+    if (ds.sbooth) { subCond().booth = ds.sbooth; save(); soft(); subJudge(); return; }
+    if (ds.sc) { subCond()[ds.sc] = ds.v === '1'; save(); soft(); subJudge(); return; }
+    if (ds.pcgo) { subTab = 'pre'; SUB.sel = ds.pcgo; render(); window.scrollTo(0, 0); return; }
+    if (ds.pctype) { SUB.sel = ds.pctype; soft(); return; }
+    if (ds.pcsample) { var sm = SUB_SAMPLES.filter(function (x) { return x.f === ds.pcsample; })[0]; fetch('samples/' + sm.f).then(function (r) { return r.blob(); }).then(function (b) { subB64(b, function (b64) { subRun(sm.t, sm.dl, b64); }); }).catch(function () { SUB.res[sm.t] = { error: '예시 파일을 불러오지 못했어요.', filename: sm.dl }; soft(); }); return; }
+    if (ds.subev) { var si = ((SUB.judge || {}).items || []).filter(function (x) { return x.id === ds.subev; })[0]; if (si) openModal('<div class="modal-h"><h2>' + esc(si.name) + ' · 공식 문서 근거</h2><button type="button" class="icon-btn" data-act="mclose" aria-label="닫기">' + ic('x', ' width="16" height="16"') + '</button></div><div class="modal-b">' + (si.evidence || []).map(function (e) { return '<div class="pc-ev"><b>' + esc(e.title) + '</b><q>' + esc(e.quote) + '</q></div>'; }).join('') + ((si.deadline || {}).note ? '<p class="pc-note">마감 메모 · ' + esc(si.deadline.note) + '</p>' : '') + '</div>', 'wide'); return; }
     if (ds.jd) { var J = judgeSt(); J.ans[ds.jd] = ds.v === '1'; save(); soft(); return; }
     if (ds.cond) { S.cond[ds.cond] = ds.v === '1'; save(); render(); return; }
     if (ds.hall) { hallSel = ds.hall; MS.sel = MS.dest = null; MS.q = ''; soft(); return; }
@@ -1846,6 +1951,7 @@
     var pp = $('#pop'); if (pp && !pp.hidden) { if (popJust) popJust = false; else if (document.contains(ev.target) && !ev.target.closest('#pop')) closePop(); }
   });
   document.addEventListener('change', function (ev) {
+    if (ev.target.id === 'pc-file') { var pf = ev.target.files && ev.target.files[0]; if (pf) { if (pf.size > 5 * 1024 * 1024) { SUB.res[SUB.sel] = { error: '파일이 너무 커요(5MB까지).', filename: pf.name }; soft(); } else subB64(pf, function (b64) { subRun(SUB.sel, pf.name, b64); }); } return; }
     var t = ev.target;
     if (t.dataset.task) { S.done[t.dataset.task] = t.checked; save(); render(); }
     if (t.id === 'rv-due') { revDue = t.value; soft(); }

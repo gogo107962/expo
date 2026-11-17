@@ -932,3 +932,23 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .chat-ai.hold{background:var(--bad-weak);color:var(--bad)}
 .chat-ai.warn{background:var(--warn-weak,var(--accent-weak));color:var(--text)}
 .chat-src{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+
+/* ── 2026-11-17 제출·신청 관리(소싱인마켓 기준) · 제출 전 점검 ── */
+.pc-types{margin-bottom:2px}
+.pc-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.pc-drop{cursor:pointer}
+.pc-h{font-size:12.5px;font-weight:700;margin-bottom:6px}
+.pc-h .muted{font-weight:400}
+.pc-sample{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:12.5px}
+.pc-sample .btn{justify-content:flex-start;text-align:left}
+.pc-crit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.pc-crit li{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pc-crit li span:first-child{min-width:0}
+.pc-crit .pill,.pc-line .pill{flex:none;font-size:11px}
+.pc-line{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pc-src{margin-top:5px;font-size:12px;color:var(--text-2);line-height:1.5}
+.pc-src q,.pc-ev q{display:block;color:var(--text-3);quotes:"“" "”";border-left:2px solid var(--line-2);padding-left:8px;margin-top:3px}
+.pc-note{margin:0;font-size:12px;color:var(--text-3);line-height:1.5}
+.pc-ev{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pc-ev:last-of-type{border-bottom:0}
+@media (max-width:1000px){.pc-grid{grid-template-columns:minmax(0,1fr)}}

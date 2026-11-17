@@ -1334,6 +1334,30 @@ class Service:
         out.append("전체 명단과 홈페이지는 Library의 ‘협력업체 리스트’에서 업종을 골라 볼 수 있어요. 어느 업체가 맞는지는 제가 고르지 않아요 — 견적·일정은 업체에 직접 확인하세요.")
         return "\n".join(out)
 
+    # ── 제출 전 점검(소싱인마켓 데모 양식): 올린 파일을 읽어 정해 둔 기준으로 확인한다. LLM을 쓰지 않는다.
+    def precheck_types(self, event_id):
+        from . import precheck as pc
+        spec = pc.load(event_id)
+        if not spec:
+            return {"event_id": event_id, "types": [], "note": "이 전시회에는 점검 기준이 아직 없어요."}
+        return {"event_id": event_id, "note": spec["note"], "types": [
+            {"id": t["id"], "name": t["name"], "item": t.get("item"), "where": t.get("where"), "fields": t["fields"],
+             "checks": [{"id": c["id"], "label": c["label"], "basis": c["basis"], "infer": bool(c.get("infer")), "source": c.get("source")} for c in t["checks"]],
+             "basis_count": {"doc": sum(1 for c in t["checks"] if c["basis"] == "doc"), "demo": sum(1 for c in t["checks"] if c["basis"] == "demo")}}
+            for t in spec["types"]]}
+
+    def precheck(self, event_id, type_id, filename, content_b64=None, text=None):
+        from . import precheck as pc
+        spec = pc.load(event_id)
+        if not spec:
+            return {"error": "이 전시회에는 점검 기준이 아직 없어요."}
+        try:
+            if text is None:
+                text = pc.extract_text(filename, pc.decode(content_b64))
+            return pc.run(spec, type_id, filename, text, self.partners().get("items"))
+        except Exception as e:      # 읽지 못한 파일은 판정하지 않고 그렇다고 알린다
+            return {"error": str(e) or "파일을 읽지 못했어요.", "filename": filename}
+
     def partners(self, q=None, category=None):
         """협력업체 리스트(2026년 코엑스 전시장 등록업체 — 사용자가 준 엑셀을 옮긴 data/sources/coex_partners_2026.json).
         업종 목록과, q(회사명·영문명·전화·홈페이지에 든 글자)·category(업종)로 거른 업체를 돌려준다. 값은 엑셀에 적힌 그대로다."""
