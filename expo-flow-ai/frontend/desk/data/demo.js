@@ -1,7 +1,9 @@
 /* EXPO DESK 데모 시나리오 데이터. 회사·전시회·주최사·일정은 모두 가상(DEMO)이다.
    COEX 시설·주차·대관·도면 값은 knowledge.js(AISAP 정제 데이터셋)에서 가져온다. */
+/* 2026-11-17(사용자 결정): 화면 기준일을 데모 날짜(11.05)에서 실제 오늘(한국 시간)로 바꿨다. 가상 할 일의 마감일은 그대로라 지난 것은 '지남'으로 보인다. */
+var __DEMO_TODAY = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), __DEMO_MD = __DEMO_TODAY.slice(5).replace('-', '.');
 window.DEMO = {
-  today: '2026-11-05',
+  today: __DEMO_TODAY,
   user: { name: '김서윤', role: '마케팅팀 매니저 · 전시 담당', email: 'seoyun.kim@hanbit-demo.kr' },
   company: {
     name: '㈜한빛로보틱스', demo: true, biz: '123-45-67890 (데모)', industry: '산업용 협동로봇·자동화 설비',
@@ -20,9 +22,10 @@ window.DEMO = {
       status: '참가 승인', hall: 'Hall C', hallKey: 'c', booth: 'C-228 외 3', boothSize: '36㎡ (3×3m 4부스)',
       open: '2026-11-25', install: '11.23–11.24', show: '11.25–11.27', teardown: '11.27 전시 종료 후',
       phases: [
-        { name: '기업 등록', date: '10.02', state: 'done' }, { name: '참가 신청', date: '10.10', state: 'done' },
-        { name: '신청 승인', date: '10.21', state: 'done' }, { name: '서류·신청', date: '~11.20', state: 'now' },
-        { name: '설치', date: '11.23–24', state: 'next' }, { name: '전시 운영', date: '11.25–27', state: 'next' },
+        /* end: 그 단계가 끝나는 날. app.js가 실제 오늘과 비교해 state(done/now/next)를 다시 매긴다 */
+        { name: '기업 등록', date: '10.02', state: 'done', end: '2026-10-02' }, { name: '참가 신청', date: '10.10', state: 'done', end: '2026-10-10' },
+        { name: '신청 승인', date: '10.21', state: 'done', end: '2026-10-21' }, { name: '서류·신청', date: '~11.20', state: 'now', end: '2026-11-20' },
+        { name: '설치', date: '11.23–24', state: 'next', end: '2026-11-24' }, { name: '전시 운영', date: '11.25–27', state: 'next', end: '2026-11-27' },
         { name: '철거·정산', date: '11.27–', state: 'next' }
       ]
     },
@@ -204,8 +207,8 @@ window.DEMO.orgStages = [
 ];
 /* 문의 (주최사 문의 관리) — q는 AI 엔진으로 답변 초안 생성 */
 window.DEMO.inquiries = [
-  { id: 'q1', draft: 'Hall C 화물출입구는 북측 4개소이며 모두 W 5.4m × H 5.0m입니다. 5톤 윙바디는 적재 상태 차량 높이가 5.0m를 넘지 않으면 진입할 수 있습니다. 설치일 반입 시간대는 사무국이 출입구별로 배정해 따로 안내드리겠습니다.', co: '미래오토텍', who: '한지민', at: '11.05 09:12', q: '5톤 윙바디 차량이 Hall C 화물출입구로 들어갈 수 있나요?', ask: 'Hall C 화물출입구 크기는?', st: 'new' },
-  { id: 'q2', draft: 'Hall C 천장 포인트 호이스트는 1Point 적정 인양하중이 150kg입니다. 배너 1개가 150kg을 넘으면 무게를 줄이거나 Point를 나눠 설치해야 합니다. 천장 배너 설치 신청은 11.16까지 사무국으로 보내 주세요.', co: '케이드라이브', who: '최하람', at: '11.05 08:40', q: '천장에 로고 배너를 달고 싶은데 하중 제한이 있나요?', ask: 'Hall C 천장 배너 하중 얼마까지야?', st: 'new' },
+  { id: 'q1', draft: 'Hall C 화물출입구는 북측 4개소이며 모두 W 5.4m × H 5.0m입니다. 5톤 윙바디는 적재 상태 차량 높이가 5.0m를 넘지 않으면 진입할 수 있습니다. 설치일 반입 시간대는 사무국이 출입구별로 배정해 따로 안내드리겠습니다.', co: '미래오토텍', who: '한지민', at: __DEMO_MD + ' 09:12', q: '5톤 윙바디 차량이 Hall C 화물출입구로 들어갈 수 있나요?', ask: 'Hall C 화물출입구 크기는?', st: 'new' },
+  { id: 'q2', draft: 'Hall C 천장 포인트 호이스트는 1Point 적정 인양하중이 150kg입니다. 배너 1개가 150kg을 넘으면 무게를 줄이거나 Point를 나눠 설치해야 합니다. 천장 배너 설치 신청은 11.16까지 사무국으로 보내 주세요.', co: '케이드라이브', who: '최하람', at: __DEMO_MD + ' 08:40', q: '천장에 로고 배너를 달고 싶은데 하중 제한이 있나요?', ask: 'Hall C 천장 배너 하중 얼마까지야?', st: 'new' },
   { id: 'q3', draft: '급배수는 코엑스에 등록된 서비스협력업체만 시공할 수 있습니다. 기술지원 신청서에 급배수 사용을 표기해 11.16까지 사무국에 보내 주시고, 급배수 사용 서약서에 전시주최·참가업체·공사업체 3자 날인을 받아 함께 제출해 주세요.', co: '세온비전', who: '이수빈', at: '11.04 17:22', q: '부스에서 커피머신을 쓰려면 뭘 신청해야 하나요?', ask: '커피머신 급배수 신청', st: 'new' },
   { id: 'q4', draft: '준비·철거 기간에는 1톤 이상 화물차가 코엑스 진입 후 1일 1회 3시간 무료주차됩니다. 전시 기간에는 무료주차가 없습니다.', co: '케이드라이브', who: '최하람', at: '11.04 15:05', q: '준비기간에 1톤 트럭 주차는 무료인가요?', ask: '준비기간 화물차 무료주차 조건은?', st: 'answered' },
   { id: 'q5', draft: '출입증 추가 발급 기준은 이 전시회 매뉴얼에 없어 확인 후 다시 안내드리겠습니다.', co: '도담테크', who: '강예린', at: '11.04 11:30', q: '출입증을 8매 넘게 추가 발급받을 수 있나요?', ask: '출입증 추가 발급 가능해?', st: 'new' },
@@ -218,9 +221,9 @@ window.DEMO.requests = [
   { id: 'sub-dir', from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: '디렉토리', title: '참가업체 디렉토리 정보', file: 'hanbit_profile.docx', at: '11.01', due: '2026-11-04', stage: 'approved', src: { label: '이용안내서 p.44' } },
   { id: 'r-mirae-layout', from: 'ex', co: '미래오토텍', booth: 'C-305', type: '부스 도면', title: '부스 디자인 도면 (독립부스)', file: 'mirae_C305_layout.pdf', at: '11.04', due: '2026-11-06', stage: 'org', src: { label: '이용안내서 p.26' } },
   { id: 'r-seon-water', from: 'ex', co: '세온비전', booth: 'C-210', type: '급배수', title: '급배수 사용 신청 + 서약서', file: 'seon_water.pdf', at: '11.04', due: '2026-11-16', stage: 'org', src: { label: '급배수 주의사항 서약 1~2항' } },
-  { id: 'r-kdrive-rig', from: 'ex', co: '케이드라이브', booth: 'C-520', type: '천장 배너', title: '천장 배너 설치 (로고 배너 2개 · 각 180kg)', file: 'kdrive_banner.pdf', at: '11.05', due: '2026-11-16', stage: 'org', flag: '1Point 150kg 초과 의심', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' } },
+  { id: 'r-kdrive-rig', from: 'ex', co: '케이드라이브', booth: 'C-520', type: '천장 배너', title: '천장 배너 설치 (로고 배너 2개 · 각 180kg)', file: 'kdrive_banner.pdf', at: __DEMO_MD, due: '2026-11-16', stage: 'org', flag: '1Point 150kg 초과 의심', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' } },
   { id: 'r-alpha-gas', from: 'ex', co: '알파모션', booth: 'C-118', type: '위험물', title: '위험물 반입 허가 (LPG 시연)', file: 'alpha_hazard.pdf', at: '11.03', due: '2026-11-16', stage: 'op', src: { label: '이용안내서 p.57' } },
-  { id: 'o-power', from: 'org', co: '소싱인마켓 사무국', booth: '전체', type: '기술지원 취합', title: '기술지원 신청 취합본 (전기 32건 · 급배수 6건)', file: 'SIM_기술지원_취합_1차.xlsx', at: '11.05', due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.26' } },
+  { id: 'o-power', from: 'org', co: '소싱인마켓 사무국', booth: '전체', type: '기술지원 취합', title: '기술지원 신청 취합본 (전기 32건 · 급배수 6건)', file: 'SIM_기술지원_취합_1차.xlsx', at: __DEMO_MD, due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.26' } },
   { id: 'o-loading', from: 'org', co: '소싱인마켓 사무국', booth: '전체', type: '반입 계획', title: '설치일 반입 시간대 배정표 (화물출입구 4개소)', file: 'SIM_반입배정.xlsx', at: '11.04', due: '2026-11-23', stage: 'op', src: { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' } },
   { id: 'o-sign', from: 'org', co: '소싱인마켓 사무국', booth: '로비', type: '광고시설물', title: '광고안내시설물 설치 신청 (로비 배너 6개)', file: 'SIM_signage.pdf', at: '11.03', due: '2026-11-16', stage: 'op', src: { label: '이용안내서 p.29' } }
 ];
@@ -244,9 +247,9 @@ window.DEMO.venueSchedule = [
   { hall: 'THE PLATZ', items: [{ n: '스타트업 데모데이(데모)', s: '2026-11-06', e: '2026-11-07', setup: 1 }, { n: '브랜드 팝업(데모)', s: '2026-12-12', e: '2026-12-24', setup: 1 }] }
 ];
 window.DEMO.issues = [
-  { id: 'i1', hall: 'Hall B', ex: '푸드테크 쇼(데모)', title: 'B-214 부스 급배수 누수', at: '11.05 10:40', lvl: 'high', st: 'new', team: '' },
-  { id: 'i2', hall: 'Hall A', ex: '리빙디자인 페어(데모)', title: '화물출입구 2 반입 차량 대기 지연', at: '11.05 09:55', lvl: 'mid', st: 'assigned', team: '홀매니저실' },
-  { id: 'i3', hall: 'Hall C', ex: '뷰티 소싱 페어(데모)', title: 'C-3xx 구역 분전반 차단', at: '11.05 09:20', lvl: 'high', st: 'assigned', team: '전기 협력업체' },
+  { id: 'i1', hall: 'Hall B', ex: '푸드테크 쇼(데모)', title: 'B-214 부스 급배수 누수', at: __DEMO_MD + ' 10:40', lvl: 'high', st: 'new', team: '' },
+  { id: 'i2', hall: 'Hall A', ex: '리빙디자인 페어(데모)', title: '화물출입구 2 반입 차량 대기 지연', at: __DEMO_MD + ' 09:55', lvl: 'mid', st: 'assigned', team: '홀매니저실' },
+  { id: 'i3', hall: 'Hall C', ex: '뷰티 소싱 페어(데모)', title: 'C-3xx 구역 분전반 차단', at: __DEMO_MD + ' 09:20', lvl: 'high', st: 'assigned', team: '전기 협력업체' },
   { id: 'i4', hall: 'THE PLATZ', ex: '스타트업 데모데이(데모)', title: '무선 인터넷 접속 불량', at: '11.04 16:10', lvl: 'low', st: 'done', team: 'SK브로드밴드' }
 ];
 /* ===== v3: 콜드메일 (모두 가상 회사·주소) ===== */
@@ -296,6 +299,6 @@ window.DEMO.mailTemplates = {
 window.DEMO.mailSeed = [
   { id: 'm1', title: '2차 참가 모집 · 미참가 섭외 대상', kind: 'prospect', tpl: 'recruit', to: ['p1', 'p2', 'p3', 'p6', 'p9', 'p10', 'p16'], at: '11.02 10:00', st: 'sent', open: 5, reply: 2, owner: 'organizer' },
   { id: 'm2', title: '설치기간 전기·급배수 견적 요청', kind: 'partner', tpl: 'quote', to: ['v1', 'v2', 'v4', 'v6'], at: '11.03 14:20', st: 'sent', open: 4, reply: 2, owner: 'organizer' },
-  { id: 'm3', title: '3차 참가 모집 (작성 중)', kind: 'prospect', tpl: 'recruit', to: ['p4', 'p5', 'p7'], at: '11.05 09:10', st: 'draft', open: 0, reply: 0, owner: 'organizer' },
-  { id: 'm4', title: 'Hall B 급배수 긴급 점검 협조 요청', kind: 'partner', tpl: 'schedule', to: ['v2', 'v9'], at: '11.05 10:50', st: 'sent', open: 2, reply: 1, owner: 'operator' }
+  { id: 'm3', title: '3차 참가 모집 (작성 중)', kind: 'prospect', tpl: 'recruit', to: ['p4', 'p5', 'p7'], at: __DEMO_MD + ' 09:10', st: 'draft', open: 0, reply: 0, owner: 'organizer' },
+  { id: 'm4', title: 'Hall B 급배수 긴급 점검 협조 요청', kind: 'partner', tpl: 'schedule', to: ['v2', 'v9'], at: __DEMO_MD + ' 10:50', st: 'sent', open: 2, reply: 1, owner: 'operator' }
 ];

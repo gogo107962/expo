@@ -4,6 +4,12 @@
   'use strict';
   var D = window.DEMO, CH = window.KB_CHUNKS || [], DOCS = window.KB_DOCS || [];
   var TODAY = new Date(D.today + 'T00:00:00');
+  /* 2026-11-17: 기준일이 실제 오늘이므로 진행 단계(끝나는 날 end가 있는 것)도 오늘에 맞춰 다시 매긴다 */
+  Object.keys(D.exhibitions || {}).forEach(function (k) {
+    var ph = (D.exhibitions[k] || {}).phases || [], now = false;
+    if (!ph.some(function (p) { return p.end; })) return;
+    ph.forEach(function (p) { if (p.end && p.end < D.today) p.state = 'done'; else if (!now) { p.state = 'now'; now = true; } else p.state = 'next'; });
+  });
   var KEY = 'expo-desk-ax-demo-v2';
 
   /* ---------- 저장 (브라우저 개인 저장, 실패해도 동작) ---------- */
@@ -182,7 +188,7 @@
     }).join('') + '</div>';
   }
   function logPush(text) { S.log.unshift({ at: nowStr(), who: (D.roles[S.role] || {}).label || '', text: text }); }
-  function nowStr() { var d = new Date(); return '11.05 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function nowStr() { var d = new Date(); return md(D.today) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
   /* ---------- 테마 (화이트 기본, 나이트 선택) ---------- */
   function applyTheme() { document.documentElement.dataset.theme = S.theme === 'dark' ? 'dark' : 'light'; var b = $('#theme-btn'); if (b) { b.textContent = S.theme === 'dark' ? '🌙' : '☀️'; b.setAttribute('aria-label', S.theme === 'dark' ? '밝은 화면으로 바꾸기' : '나이트 모드로 바꾸기'); b.title = b.getAttribute('aria-label'); } }
@@ -200,7 +206,7 @@
       + '<div class="field"><label for="login-id">아이디</label><input id="login-id" value="' + esc(r.id) + '" autocomplete="off"></div>'
       + '<div class="field"><label for="login-pw">비밀번호</label><input id="login-pw" type="password" value="demo-only" autocomplete="off"></div>'
       + (loginRole === 'exhibitor' ? '<div class="field"><label>데모 계정 상태</label><div class="seg"><button type="button" data-lmode="pre" class="' + (S.mode === 'pre' ? 'on' : '') + '">참가 신청 전 · 소싱인마켓 2027(가상)</button><button type="button" data-lmode="approved" class="' + (S.mode !== 'pre' ? 'on' : '') + '">신청 승인 완료 · 소싱인마켓 2026</button></div></div>' : '')
-      + '<button class="btn primary lg" type="submit">' + r.label + '로 로그인</button><p class="muted" style="font-size:12px;margin:0;text-align:center">' + esc(r.org) + ' · ' + esc(r.name) + ' 님 · 화면 기준일 2026.11.05</p></form></div>';
+      + '<button class="btn primary lg" type="submit">' + r.label + '로 로그인</button><p class="muted" style="font-size:12px;margin:0;text-align:center">' + esc(r.org) + ' · ' + esc(r.name) + ' 님 · 화면 기준일 ' + D.today.replace(/-/g, '.') + ' (실제 오늘)</p></form></div>';
   }
 
   /* ---------- 셸 ---------- */
@@ -418,7 +424,7 @@
     var week = tasks.filter(function (t) { return days(t.due) <= 7; }).length;
     /* 2026-11-16 결합판(Lite v2 홈): 인사·AI 입력창·시나리오 카드 삭제, D-day 맨 위, 왼쪽 달력 | 오른쪽 요약 숫자 + AI가 먼저 찾은 것. '미완료 할 일' 표는 빼고 '남은 할 일' 카드를 누르면 요약 창 */
     var h = '';
-    h += '<section class="card"><div class="event"><div><div class="muted" style="font-size:12px">전시 개막까지</div><div class="dbig">D-' + dd + '</div><div class="muted tnum" style="font-size:12px">' + e.open.replace(/-/g, '.') + ' (수)</div></div>'
+    h += '<section class="card"><div class="event"><div><div class="muted" style="font-size:12px">전시 개막까지</div><div class="dbig">' + (dd > 0 ? 'D-' + dd : dd === 0 ? 'D-DAY' : '개막 +' + (-dd)) + '</div><div class="muted tnum" style="font-size:12px">' + e.open.replace(/-/g, '.') + ' (수)</div></div>'
       + '<div style="min-width:0"><div class="row"><h2 style="font-size:18px">' + esc(e.name) + '</h2><span class="pill demo">데모</span><span class="pill ok">' + esc(e.status) + '</span></div>'
       + '<div class="ev-meta"><span>장소<b>코엑스 ' + esc(e.hall) + '</b></span><span>부스<b>' + esc(e.booth) + ' · ' + esc(e.boothSize) + '</b></span><span>설치<b class="tnum">' + e.install + '</b></span><span>전시<b class="tnum">' + e.show + '</b></span><span>철거<b class="tnum">' + e.teardown + '</b></span></div></div>'
       + '<a class="btn" href="#halls">' + ic('map') + e.hall + ' 도면 보기</a></div>'
@@ -517,7 +523,7 @@
     var row = function (m, t, d) { var on = (m === 'pre') === isPre(); return '<button type="button" class="acct-opt' + (on ? ' on' : '') + '" data-mode="' + m + '" aria-pressed="' + on + '"><span><b>' + t + '</b><small>' + d + '</small></span>' + (on ? ic('check', ' width="16" height="16"') : '') + '</button>'; };
     return '<div class="pop-h"><b>데모 계정 상태</b><button class="icon-btn" data-act="popclose" aria-label="닫기">' + ic('x') + '</button></div>'
       + '<div class="acct-list">' + row('pre', '참가 신청 전', esc(D.exhibitions.pre.name)) + row('approved', '신청 승인 완료', esc(D.exhibitions.approved.name)) + '</div>'
-      + '<div class="muted" style="font-size:12px;padding:6px 6px 2px">데모용 전환이에요 · 기준 11.05</div>';
+      + '<div class="muted" style="font-size:12px;padding:6px 6px 2px">데모용 전환이에요 · 기준 ' + md(D.today) + '</div>';
   }
   function kpi(href, l, v, small, sub, ratio, ai) {
     return '<a class="card kpi" href="' + href + '"><span class="k-l">' + l + (ai ? ' <span class="tag">AI</span>' : '') + '</span><span class="k-v">' + v + ' <small>' + small + '</small></span>'
@@ -546,7 +552,7 @@
   /* ---------- 화면: 세부 일정표 ---------- */
   /* [SERVER] 2026-11-17: 소싱인마켓 공식 일정 — 서버의 /api/schedule(매뉴얼 '전시회 주요일정'의 날짜·시간과 인용문). 문서마다 다른 값은 고르지 않고 함께 보여 준다 */
   function schedMine() { var b = (S.subCond || {}).booth || '독립'; return (SRV.sched || []).filter(function (x) { return !x.booths || x.booths.indexOf(b) >= 0; }); }
-  function realDay() { var n = new Date(Date.now() + 9 * 3600000); return n.toISOString().slice(0, 10); }   /* 공식 일정의 '지난 일정'은 데모 기준일(11.05)이 아니라 실제 오늘(한국 시간)로 판단한다 — 챗봇과 같은 기준 */
+  function realDay() { var n = new Date(Date.now() + 9 * 3600000); return n.toISOString().slice(0, 10); }   /* 공식 일정의 '지난 일정'은 실제 오늘(한국 시간)로 판단한다 — 챗봇과 같은 기준. 2026-11-17부터 화면 기준일(D.today)도 실제 오늘이다 */
   function schedOfficialHtml() {
     if (!SRV.sched) return '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 일정을 불러오는 중이에요…</p></div></div>';
     var b = (S.subCond || {}).booth || '독립', L = schedMine(), other = SRV.sched.length - L.length, now = realDay();
@@ -578,7 +584,7 @@
     h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>체크리스트</h2><span class="muted tnum">' + done.length + ' / ' + list.length + ' 완료</span></div><div class="card-b">'
       + todoGroups(open, list) + (open.length ? '' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
       + '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') + '</div></div>'
-      + '<div class="card"><div class="card-h"><h2>2026년 11월</h2><span class="pill acc">오늘 11.05</span></div><div class="card-b">' + calendar(2026, 10) + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div></section>';
+      + '<div class="card"><div class="card-h"><h2>2026년 11월</h2><span class="pill acc">오늘 ' + md(D.today) + '</span></div><div class="card-b">' + calendar(2026, 10) + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div></section>';
     return h;
   }
   /* 2026-11-16: 체크리스트를 담당자·날짜 한 줄이 아니라 '무슨 일인지'(큰 범주)로 묶는다.
@@ -1152,8 +1158,8 @@
      예전 예시(화물출입구·천장 배너·커피머신·출입증 8매)는 배포본에 실제로 물어보니 4건 모두 초안이 나오지 않았다(가까운 내용만 3건, 보류 1건).
      새 예시는 배포본에서 근거 있는 답 2건 · 문서마다 값이 다른 답 1건이 나오는 것을 확인했고, 초안이 나오지 않는 문의 1건(s4)은 그대로 남겼다. 회사·담당자는 가상이다. */
   var INQ_SRV = [
-    { id: 's1', co: '미래오토텍', who: '한지민', at: '11.05 09:12', q: '출입증은 언제 어디서 받을 수 있나요?', ask: '출입증 수령', st: 'new' },
-    { id: 's2', co: '케이드라이브', who: '최하람', at: '11.05 08:40', q: '잔금 납부 기한이 언제까지인가요?', ask: '잔금 납부 기한', st: 'new' },
+    { id: 's1', co: '미래오토텍', who: '한지민', at: md(D.today) + ' 09:12', q: '출입증은 언제 어디서 받을 수 있나요?', ask: '출입증 수령', st: 'new' },
+    { id: 's2', co: '케이드라이브', who: '최하람', at: md(D.today) + ' 08:40', q: '잔금 납부 기한이 언제까지인가요?', ask: '잔금 납부 기한', st: 'new' },
     { id: 's3', co: '세온비전', who: '이수빈', at: '11.04 17:22', q: '기본부스 벽면에 타카나 피스를 써도 되나요?', ask: '기본부스 타카', st: 'new' },
     { id: 's4', co: '도담테크', who: '강예린', at: '11.04 11:30', q: '출입증을 8매 넘게 추가 발급받을 수 있나요?', ask: '출입증 추가 발급', st: 'new' },
     { id: 's5', co: '케이드라이브', who: '최하람', at: '11.04 15:05', q: '준비기간에 1톤 트럭 주차는 무료인가요?', ask: '준비기간 화물차 무료주차 조건은?', st: 'answered' },
@@ -1430,7 +1436,7 @@
         var sd = new Date(new Date(it.s + 'T00:00:00') - it.setup * 864e5), sIso = sd.getFullYear() + '-' + String(sd.getMonth() + 1).padStart(2, '0') + '-' + String(sd.getDate()).padStart(2, '0');
         var a = pos(sIso), b = pos(it.s), c = pos(it.e) + 100 / N;
         return '<div class="bar setup" style="left:' + a + '%;width:' + (b - a) + '%" title="설치 ' + it.setup + '일"></div><div class="bar' + (it.ours ? ' ours' : '') + '"' + (compact ? '' : ' data-opev="' + ri + '|' + ii + '" role="button" tabindex="0" style="cursor:pointer;') + (compact ? ' style="' : '') + 'left:' + b + '%;width:' + (c - b) + '%" title="' + esc(it.n) + ' ' + md(it.s) + '~' + md(it.e) + '">' + (compact ? '' : esc(it.n)) + '</div>';
-      }).join('') + '<div class="today-line" style="left:' + pos(D.today) + '%" title="오늘 11.05"></div></div>';
+      }).join('') + '<div class="today-line" style="left:' + pos(D.today) + '%" title="오늘 ' + md(D.today) + '"></div></div>';
     });
     return h + '</div><div class="legend-row" style="margin-top:8px"><span><i style="background:var(--warn-weak)"></i>설치</span><span><i style="background:var(--accent-weak)"></i>전시</span><span><i style="background:var(--accent)"></i>소싱인마켓</span><span><i style="background:var(--bad)"></i>오늘</span></div>';
   }
@@ -1590,7 +1596,7 @@
       + opts.map(function (o) { return '<button type="button" data-ftog="' + pg + '|' + key + '|' + o[0] + '" class="' + (s[o[0]] ? 'on' : '') + '" aria-pressed="' + !!s[o[0]] + '">' + (o[2] ? '<i class="sdot ' + o[2] + '"></i> ' : '') + o[1] + (o[3] != null ? '<em class="tnum">' + o[3] + '</em>' : '') + '</button>'; }).join('') + '</div></div>';
   }
   function fsum(shown, total, unit, pg) {
-    return '<div class="fsum"><span>현재 조건 기준 <b class="tnum">' + shown + unit + '</b> / 전체 ' + total + unit + ' · 기준일 11.05</span>' + (pg && factive(pg) ? '<button class="link-row" data-freset="' + pg + '">' + ic('reset', ' width="13" height="13"') + ' 필터 초기화</button>' : '') + '</div>';
+    return '<div class="fsum"><span>현재 조건 기준 <b class="tnum">' + shown + unit + '</b> / 전체 ' + total + unit + ' · 기준일 ' + md(D.today) + '</span>' + (pg && factive(pg) ? '<button class="link-row" data-freset="' + pg + '">' + ic('reset', ' width="13" height="13"') + ' 필터 초기화</button>' : '') + '</div>';
   }
   function fchipPop(id) {
     var o = FOPT[id], p = id.split('|'), s = fsel(p[0], p[1]);
@@ -1622,8 +1628,8 @@
   /* ---------- 알림 팝오버: 전체 / 읽지 않음 / 읽음 ---------- */
   var NOTI_SEED = {
     exhibitor: [{ id: 'ne1', from: '주최사', at: '11.03 16:05', t: '부스 디자인 도면이 반려됐어요', d: '통로 너비·벽면 이격거리 표기 누락 · 마감 11.06', go: 'submissions' }, { id: 'ne2', from: '운영사', at: '11.04 17:40', t: '참가업체 디렉토리 정보가 승인됐어요', go: 'submissions' }, { id: 'ne3', from: '주최사', at: '11.02 09:00', t: '기술지원 신청 취합 마감은 11.16이에요', go: 'schedule' }],
-    organizer: [{ id: 'no1', from: '참가사', at: '11.05 09:12', t: '미래오토텍이 새 문의를 보냈어요', go: 'org-inbox' }, { id: 'no2', from: 'AI', at: '11.05 08:50', t: '케이드라이브 천장 배너가 하중 기준을 넘는 것 같아요', d: '180kg > 1Point 150kg', go: 'org-review' }, { id: 'no3', from: '콜드메일', at: '11.04 18:20', t: '한결로봇·그리드AMR이 참가 제안에 회신했어요', go: 'org-mail' }],
-    operator: [{ id: 'np1', from: '현장', at: '11.05 10:40', t: 'Hall B 급배수 누수가 접수됐어요', d: 'B-214 · 담당 미배정', go: 'op-issues' }, { id: 'np2', from: '주최사', at: '11.05 09:30', t: '기술지원 취합본 1차가 올라왔어요', go: 'op-approvals' }, { id: 'np3', from: '참가사', at: '11.03 11:00', t: '알파모션 위험물 반입 허가 신청이 들어왔어요', go: 'op-approvals' }]
+    organizer: [{ id: 'no1', from: '참가사', at: md(D.today) + ' 09:12', t: '미래오토텍이 새 문의를 보냈어요', go: 'org-inbox' }, { id: 'no2', from: 'AI', at: md(D.today) + ' 08:50', t: '케이드라이브 천장 배너가 하중 기준을 넘는 것 같아요', d: '180kg > 1Point 150kg', go: 'org-review' }, { id: 'no3', from: '콜드메일', at: '11.04 18:20', t: '한결로봇·그리드AMR이 참가 제안에 회신했어요', go: 'org-mail' }],
+    operator: [{ id: 'np1', from: '현장', at: md(D.today) + ' 10:40', t: 'Hall B 급배수 누수가 접수됐어요', d: 'B-214 · 담당 미배정', go: 'op-issues' }, { id: 'np2', from: '주최사', at: md(D.today) + ' 09:30', t: '기술지원 취합본 1차가 올라왔어요', go: 'op-approvals' }, { id: 'np3', from: '참가사', at: '11.03 11:00', t: '알파모션 위험물 반입 허가 신청이 들어왔어요', go: 'op-approvals' }]
   };
   var notiTab = 'all';
   function notis() {
@@ -1979,7 +1985,7 @@
     if (ds.bt) { if (ds.bt === 'scan') { toast('데모: 카메라 대신 명함 사진 업로드로 연결될 예정이에요.'); return; } boothTab = ds.bt; render(); return; }
     if (ds.upload) {
       var sid = ds.upload, sb = D.submissions.filter(function (x) { return x.id === sid; })[0], has = reqAll().filter(function (x) { return x.id === sid; }).length;
-      if (!has && sb) S.extraReq.push({ id: sid, from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: sb.title.split(/[ (]/)[0], title: sb.title, file: sb.file || (sb.title + '.pdf'), at: '11.05', due: sb.due, stage: 'org', src: sb.src });
+      if (!has && sb) S.extraReq.push({ id: sid, from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: sb.title.split(/[ (]/)[0], title: sb.title, file: sb.file || (sb.title + '.pdf'), at: md(D.today), due: sb.due, stage: 'org', src: sb.src });
       S.req[sid] = { stage: 'org' }; S.sub[sid] = 'submitted'; save(); soft(); toast('제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.'); return;
     }
     if (ds.copy) { var txt = ds.copy; try { navigator.clipboard.writeText(txt).then(function () { toast('복사했어요: ' + txt); }, function () { toast('번호를 길게 눌러 복사하세요: ' + txt); }); } catch (e) { toast('번호를 길게 눌러 복사하세요: ' + txt); } return; }
@@ -2011,7 +2017,7 @@
     else if (a === 'inquiry') inquiryModal();
     else if (a === 'iqsend') { var v = $('#iq-text').value.trim(); if (!v) { $('#iq-text').focus(); return; } S.sent.push({ id: 's' + Date.now(), co: '㈜한빛로보틱스', who: '김서윤', at: nowStr(), q: v, ask: v, st: 'new' }); logPush('문의 등록 · ㈜한빛로보틱스'); save(); closeDrawer(); toast('주최사 문의함에 보냈어요. 주최사로 로그인하면 확인할 수 있어요.'); }
     else if (a === 'relay') relayModal();
-    else if (a === 'rlsend') { var ty = $('#rl-type').value, ti = $('#rl-title').value.trim() || ty; S.extraReq.push({ id: 'x' + Date.now(), from: 'org', co: '소싱인마켓 사무국', booth: '전체', type: ty, title: ti, file: '(데모 첨부)', at: '11.05', due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.26' } }); logPush('운영사 신청 · ' + ti); save(); closeDrawer(); soft(); toast('운영사 통합 승인함에 올렸어요.'); }
+    else if (a === 'rlsend') { var ty = $('#rl-type').value, ti = $('#rl-title').value.trim() || ty; S.extraReq.push({ id: 'x' + Date.now(), from: 'org', co: '소싱인마켓 사무국', booth: '전체', type: ty, title: ti, file: '(데모 첨부)', at: md(D.today), due: '2026-11-23', stage: 'op', src: { label: '이용안내서 p.26' } }); logPush('운영사 신청 · ' + ti); save(); closeDrawer(); soft(); toast('운영사 통합 승인함에 올렸어요.'); }
     else if (a === 'batchok') { var ids = Object.keys(opSel).filter(function (k) { return opSel[k]; }); ids.forEach(function (id) { decide(id, true); }); opSel = {}; soft(); toast(ids.length + '건을 승인했어요.'); }
     else if (a === 'nudgeall') { var late = D.exhibitorsList.filter(function (e) { return e.late; }).map(function (e) { return e.co; }); logPush('일괄 독려 · ' + late.join(', ')); save(); toast(late.join(', ') + '에 독려 알림을 보냈어요. (데모)'); }
     else if (t.id === 'reset' || a === 'reset') {}
