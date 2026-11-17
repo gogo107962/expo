@@ -10,6 +10,8 @@ import os
 import posixpath
 import re
 import sys
+import threading
+import time
 import traceback
 from email.parser import BytesParser
 from email.policy import default
@@ -25,6 +27,52 @@ MAX_UPLOAD_BODY = 28 * 1024 * 1024    # 관리자 로우데이터 업로드(파�
 class TooLarge(ApiError):
     def __init__(self, message, detail=None):
         super().__init__(413, message, detail)
+
+
+class TooMany(ApiError):
+    def __init__(self, message, detail=None):
+        super().__init__(429, message, detail)
+
+
+# ---- 요청 횟수 제한(공개 배포에서만): 챗봇 질문·제출 전 점검을 한 곳에서 잇달아 보내 LLM 크레딧·CPU를 쓰게 하는 것을 줄인다.
+#      IP별 한도 + 전체 한도 두 겹이다. IP는 X-Forwarded-For 맨 앞 값이라 보내는 쪽이 꾸밀 수 있다 — 그래서 꾸며도 못 넘는 전체 한도를 함께 둔다.
+#      서버 안에서 직접 묻는 평가(/api/eval/answers)는 HTTP를 거치지 않아 세지 않는다. 로컬(127.0.0.1)에서는 꺼져 있다(RATE_LIMIT=on 이면 켬).
+RATE_PATHS = {"/api/ask": "ask", "/api/precheck": "precheck"}
+_rate_lock = threading.Lock()
+_rate_hits = {}
+
+
+def _rate_int(name, default):
+    try:
+        return max(1, int(os.environ.get(name, default)))
+    except ValueError:
+        return default
+
+
+def rate_enabled():
+    v = os.environ.get("RATE_LIMIT", "").lower()
+    return v == "on" or (v != "off" and is_hosted())
+
+
+def rate_check(ip, bucket, now=None, per_ip=None, total=None, window=60.0):
+    """window초 안에 같은 IP가 per_ip번, 모두 합쳐 total번을 넘으면 TooMany(429). 넘지 않으면 이번 요청을 센다."""
+    now = time.monotonic() if now is None else now
+    per_ip = per_ip or _rate_int("RATE_PER_MIN", 20)
+    total = total or _rate_int("RATE_TOTAL_PER_MIN", 90)
+    with _rate_lock:
+        if len(_rate_hits) > 5000:      # 꾸민 IP로 표를 부풀리는 것을 막는다: 지난 것부터 비운다
+            for k in [k for k, v in _rate_hits.items() if not v or now - v[-1] > window]:
+                del _rate_hits[k]
+            if len(_rate_hits) > 5000:
+                _rate_hits.clear()
+        for key, cap in (((bucket, "*"), total), ((bucket, ip), per_ip)):
+            q = _rate_hits.setdefault(key, [])
+            while q and now - q[0] > window:
+                q.pop(0)
+            if len(q) >= cap:
+                raise TooMany("요청이 너무 많아요. 1분쯤 뒤에 다시 시도해 주세요.", {"retry_after_sec": int(window - (now - q[0])) + 1})
+        _rate_hits[(bucket, "*")].append(now)
+        _rate_hits[(bucket, ip)].append(now)
 from .core.service import ROOT, Service
 
 FRONT = os.path.join(ROOT, "frontend")
@@ -106,8 +154,11 @@ _ADMIN_API = [
 ]
 
 
-def is_admin_path(method, path):
+def is_admin_path(method, path, query=None):
     if path == "/admin" or path.startswith("/admin/"):
+        return True
+    # 배포본 답 평가를 '돌리는' 것은 LLM을 84회 안팎 쓴다 → 관리자만. 결과를 읽는 것(run 없이)은 열어 둔다.
+    if method == "GET" and path == "/api/eval/answers" and (query or {}).get("run") in ("1", "true"):
         return True
     return any(m == method and re.fullmatch(pat, path) for m, pat in _ADMIN_API)
 
@@ -172,7 +223,7 @@ class Handler(BaseHTTPRequestHandler):
         if not p.startswith("/api/"):      # '/desk/../admin/' · '/./admin/' 처럼 꼬아 쓴 경로를 먼저 펴서 관리자 경로 검사를 피하지 못하게 한다
             p = posixpath.normpath(p) + ("/" if p.endswith("/") and p != "/" else "")
             p = "/" + p.lstrip("/")
-        if is_admin_path(method, p) and not admin_ok(self.headers.get("Authorization")):
+        if is_admin_path(method, p, q) and not admin_ok(self.headers.get("Authorization")):
             off = admin_disabled()
             body = json.dumps({"error": "이 배포본에서는 관리자 기능이 꺼져 있습니다. 켜려면 환경변수 ADMIN_PASSWORD 를 설정하세요." if off else "관리자 비밀번호가 필요합니다.", "detail": None}, ensure_ascii=False).encode("utf-8")
             self.send_response(403 if off else 401)
@@ -184,11 +235,28 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
         try:
+            if method == "POST" and p in RATE_PATHS and rate_enabled():
+                xff = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+                rate_check((xff or self.client_address[0])[:64], RATE_PATHS[p])
             if method == "POST" and p == "/api/documents/upload":
                 return self._upload()
             fm = re.fullmatch(r"/api/documents/([^/]+)/file", p)
             if method == "GET" and fm:
                 return self._file(get_service().original(fm.group(1)))
+            if method == "GET" and p == "/api/eval/answers.csv":      # 마지막 평가의 문항별 답 전문(사람 판정용). 읽기는 공개 — 평가 질문에 대한 챗봇 답뿐이다.
+                from .eval import answers as _ans
+                got = _ans.answers_csv()
+                if not got:
+                    raise NotFound("아직 돌린 평가가 없습니다. 서버가 다시 시작되면 결과가 지워집니다 — 관리자가 /api/eval/answers?run=1 로 먼저 돌려야 합니다.")
+                data, fin = got
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Content-Disposition", 'attachment; filename="eval_answers.csv"')
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
+                return
             body = {}
             if method in ("POST", "PUT"):
                 try:
@@ -209,7 +277,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._static(p)
             raise NotFound("없는 API 경로입니다.", {"path": p})
         except ApiError as e:
-            if e.status == 413:
+            if e.status in (413, 429):
                 self.close_connection = True      # 본문을 읽지 않고 거절했으므로 연결을 닫는다
             return self._json(e.body(), e.status)
         except Exception as e:  # 서버 오류: 형식만 맞춰 돌려주고 로그에 남긴다

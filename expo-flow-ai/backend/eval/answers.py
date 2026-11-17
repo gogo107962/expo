@@ -64,11 +64,15 @@ def judge(it, r):
 def evaluate(svc):
     """서비스(svc.ask, 기록 없이)로 전체 문항을 물어 집계한다."""
     t0 = time.time()
-    sets, rows = {}, []
+    sets, rows, every = {}, [], []
     blank = lambda: dict(n=0, direct=0, head=0, full=0, related=0, related_ok=0, held=0, n_abs=0, abs_held=0)
-    for it in load():
+    for no, it in enumerate(load(), 1):
         r = svc.ask(it["q"], it["event"], record=False)
         tag = judge(it, r)
+        # 사람 판정용: 문항마다 답 전문을 남긴다(번호는 load() 순서 — 사람 판정표의 번호와 같다). GET /api/eval/answers.csv 로 내려받는다.
+        every.append({"no": no, "set": it["set"], "expect": "보류해야 함" if it["expect"] == "abstain" else "답해야 함", "q": it["q"],
+                      "must": " · ".join(it["must"] or []), "tag": tag or "", "status": r.get("status") or "", "mode": (r.get("mode") or "")[:60],
+                      "answer": r.get("answer") or "", "sources": " / ".join(dict.fromkeys(str(c.get("title") or c.get("doc_id") or "") for c in (r.get("citations") or [])[:5]))})
         if tag is None:
             continue
         a = sets.setdefault(it["set"], blank())
@@ -91,7 +95,7 @@ def evaluate(svc):
             total[k] += a[k]
     return {"sets": sets, "total": total,
             "contains_answer": total["full"] + total["related_ok"], "answerable": total["n"],
-            "not_correct": rows, "elapsed_s": round(time.time() - t0, 1),
+            "not_correct": rows, "elapsed_s": round(time.time() - t0, 1), "_every": every,
             "note": "질문·정답 문구는 Claude 초안(사람 검토 전). contains_answer = 직접 답 전체 정답 + 관련 문서 내용 안의 정답."}
 
 
@@ -112,6 +116,7 @@ def run_in_background(svc, force=False):
     def work():
         try:
             res = evaluate(svc)
+            _state["answers"] = res.pop("_every", [])
             _state.update(state="done", result=res, finished_at=time.time())
         except Exception as e:  # noqa: BLE001
             _state.update(state="error", error=f"{type(e).__name__}: {str(e)[:200]}", finished_at=time.time())
@@ -124,3 +129,26 @@ def status():
     fmt = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(t)) + " UTC" if t else None
     return {"state": _state["state"], "started_at": fmt(_state["started_at"]), "finished_at": fmt(_state["finished_at"]),
             "error": _state["error"], **(_state["result"] or {})}
+
+
+CSV_COLS = [("no", "번호"), ("q", "질문"), ("answer", "챗봇 답"), ("tag", "자동 판정"), ("status", "상태"), ("must", "꼭 들어가야 할 말"),
+            ("expect", "기대"), ("set", "세트"), ("sources", "답에 붙은 출처"), ("mode", "답 만든 방식")]
+
+
+def answers_csv():
+    """마지막으로 돌린 평가의 문항별 답 전문을 CSV(UTF-8 BOM)로. 아직 돌린 적이 없으면 None.
+    스프레드시트가 수식으로 읽지 않게 = + - @ 로 시작하는 칸은 앞에 작은따옴표를 붙인다."""
+    import csv
+    import io
+    rows = _state.get("answers")
+    if not rows:
+        return None
+    safe = lambda v: ("'" + v) if isinstance(v, str) and v[:1] in "=+-@" else v
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow([label for _, label in CSV_COLS])
+    for r in rows:
+        w.writerow([safe(r.get(k, "")) for k, _ in CSV_COLS])
+    fin = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(_state["finished_at"])) if _state.get("finished_at") else ""
+    return ("\ufeff" + buf.getvalue()).encode("utf-8"), fin
+
