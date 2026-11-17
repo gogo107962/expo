@@ -158,6 +158,19 @@ def run(spec, type_id, filename, text, partners=None):
         elif kind == "pair":
             hit = any(w in (v or "") for w in c["words"])
             st = "skip" if not hit else ("ok" if c["need_has"] in (f.get(c["need_field"]) or "") else "fail")
+        elif kind == "count_match":      # 명단(쉼표·줄바꿈·가운뎃점으로 나눔)의 인원 수가 숫자 칸과 같은지
+            names = [x for x in re.split(r"[,、/·\n]+", v or "") if x.strip()]
+            n = _num(f.get(c["num_field"]))
+            st, seen = ("ok" if n is not None and len(names) == int(n) else "fail"), f"명단 {len(names)}명 / {c['num_field']} {f.get(c['num_field']) or '—'}"
+        elif kind == "ratio_max":        # 두 칸의 비(예: 중량 ÷ 바닥 접지 면적)가 n 이하인지
+            a_, b_ = _num(v), _num(f.get(c["per_field"]))
+            if a_ is None or not b_:
+                st = "skip"              # 값이 없으면 다른 기준(칸을 적었는지)에서 잡는다
+            else:
+                st, seen = ("ok" if a_ / b_ <= c["n"] else "fail"), f"{c.get('ratio_label', '')}{a_ / b_:,.0f}{c.get('ratio_unit', '')} (= {v} ÷ {f.get(c['per_field'])})"
+        elif kind == "atleast":          # 값이 n 이상이면 안내한다(아니면 해당 없음)
+            n = _num(v)
+            st = "fail" if n is not None and n >= c["n"] else "skip"
         elif kind == "partner":
             names = {_norm_co(p.get("company")) for p in (partners or [])}
             st = "fail" if not _filled(v) or _norm_co(v) not in names else "ok"

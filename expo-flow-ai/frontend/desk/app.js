@@ -674,7 +674,11 @@
     { f: 's05_facility_fix.docx', t: 'facility', n: '부대시설 신청서 (보완 필요)', dl: '05_부대시설_신청서_보완필요.docx' },
     { f: 's06_facility_ok.docx', t: 'facility', n: '부대시설 신청서 (통과)', dl: '06_부대시설_신청서_통과.docx' },
     { f: 's07_hazard_warn.docx', t: 'hazard', n: '위험물 반입 신고서 (확인 필요)', dl: '07_위험물_반입신고서_확인필요.docx' },
-    { f: 's08_deck_late.docx', t: 'deck', n: '복층 구조계산서 제출서 (기한 초과)', dl: '08_복층_구조계산서_기한초과.docx' }
+    { f: 's08_deck_late.docx', t: 'deck', n: '복층 구조계산서 제출서 (기한 초과)', dl: '08_복층_구조계산서_기한초과.docx' },
+    { f: 's09_badge_fix.docx', t: 'badge', n: '출입증 신청서 (매수·명단 불일치)', dl: '09_출입증_신청서_매수불일치.docx' },
+    { f: 's10_directory_fix.docx', t: 'directory', n: '온라인 디렉토리 등록 내용 (보완 필요)', dl: '10_온라인디렉토리_보완필요.docx' },
+    { f: 's11_heavy_warn.docx', t: 'heavy', n: '중량물 반입 신고서 (하중 확인 필요)', dl: '11_중량물_반입신고서_확인필요.docx' },
+    { f: 's12_bonded_fix.docx', t: 'bonded', n: '보세 전시품 신고서 (보완 필요)', dl: '12_보세전시품_신고서_보완필요.docx' }
   ];
   function subCond() { if (!S.subCond) S.subCond = { booth: '독립' }; return S.subCond; }
   function subOn() { return route() === 'submissions' || route() === 'check'; }
