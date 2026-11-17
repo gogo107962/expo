@@ -470,8 +470,8 @@
       + '<form class="ai-ask" data-aiask><label class="sr" for="ai-ask-q">AI에게 질문</label><input id="ai-ask-q" type="text" placeholder="소싱인마켓 준비, 무엇이든 물어보세요" autocomplete="off"><button class="btn primary sm" type="submit">' + ic('send', ' width="14" height="14"') + '묻기</button></form>';
     if (!j && !C) h += '<p class="muted" style="font-size:12.5px;margin:0">공식 문서에서 찾는 중이에요…</p>';
     if (j && j.summary) {
-      var req = (j.items || []).filter(function (x) { return x.judgement === '필수'; });
-      h += '<details class="verdict xpbox" open><summary>' + ic('check', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>독립부스 기준 꼭 내야 하는 항목 ' + j.summary.required + '가지</b></summary><div class="t-desc">' + req.slice(0, 7).map(function (x) { return esc(x.name); }).join(' · ') + '</div>'
+      var req = (j.items || []).filter(function (x) { return x.judgement === '필수' || /해당\)/.test(x.judgement); });
+      h += '<details class="verdict xpbox" open><summary>' + ic('check', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>독립부스 기준 꼭 내야 하는 항목 ' + j.summary.required + '가지</b></summary><div class="t-desc">' + req.map(function (x) { return esc(x.name); }).join(' · ') + '</div>'
         + (j.summary.pending ? '<div class="t-desc">조건(위험물·중량물·보세 등)에 따라 ' + j.summary.pending + '가지가 더 생길 수 있어요. 제출 여부는 EMS에서 확인하세요.</div>' : '')
         + '<div class="follow"><button data-q="독립부스는 뭘 내야 해요?">근거와 함께 보기</button></div></details>';
     }
@@ -1117,7 +1117,18 @@
   function closeDrawer() { $('#drawer').hidden = true; $('#scrim').hidden = true; var m = $('#modal'); if (m) m.hidden = true; }
 
   /* ================= 주최사 · 운영사 콘솔 ================= */
-  function allInq() { return D.inquiries.concat(S.sent || []); }
+  /* [SERVER] 2026-11-17: 서버가 있으면 문의 예시를 소싱인마켓 문서로 답할 수 있는 질문으로 바꾼다.
+     예전 예시(화물출입구·천장 배너·커피머신·출입증 8매)는 배포본에 실제로 물어보니 4건 모두 초안이 나오지 않았다(가까운 내용만 3건, 보류 1건).
+     새 예시는 배포본에서 근거 있는 답 2건 · 문서마다 값이 다른 답 1건이 나오는 것을 확인했고, 초안이 나오지 않는 문의 1건(s4)은 그대로 남겼다. 회사·담당자는 가상이다. */
+  var INQ_SRV = [
+    { id: 's1', co: '미래오토텍', who: '한지민', at: '11.05 09:12', q: '출입증은 언제 어디서 받을 수 있나요?', ask: '출입증 수령', st: 'new' },
+    { id: 's2', co: '케이드라이브', who: '최하람', at: '11.05 08:40', q: '잔금 납부 기한이 언제까지인가요?', ask: '잔금 납부 기한', st: 'new' },
+    { id: 's3', co: '세온비전', who: '이수빈', at: '11.04 17:22', q: '기본부스 벽면에 타카나 피스를 써도 되나요?', ask: '기본부스 타카', st: 'new' },
+    { id: 's4', co: '도담테크', who: '강예린', at: '11.04 11:30', q: '출입증을 8매 넘게 추가 발급받을 수 있나요?', ask: '출입증 추가 발급', st: 'new' },
+    { id: 's5', co: '케이드라이브', who: '최하람', at: '11.04 15:05', q: '준비기간에 1톤 트럭 주차는 무료인가요?', ask: '준비기간 화물차 무료주차 조건은?', st: 'answered' },
+    { id: 's6', co: '청람에너지', who: '배성민', at: '11.03 16:48', q: '부스 바닥에 앵커를 박아 장비를 고정해도 되나요?', ask: '부스 바닥에 앵커 박아도 돼?', st: 'escalated' }
+  ];
+  function allInq() { return (EMB.on ? INQ_SRV : D.inquiries).concat(S.sent || []); }
   var inqSel = null, opTab = 'op', opSel = {};
   function soft() { var y = window.scrollY; render(true); window.scrollTo(0, y); }
   function exDocs(e) {
@@ -1201,7 +1212,7 @@
       + briefing([
         { need: true, t: '천장 배너 신청 1건이 기준 하중을 넘어요', d: '케이드라이브 로고 배너 2개 · 각 180kg. Hall C 1Point 적정 인양하중은 150kg이에요.', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' }, go: 'org-review', btn: '검토하러 가기' },
         { t: '도면 마감(11.06)까지 6곳이 미제출이에요', d: '그린팩토리·도담테크는 서류 진행률이 30% 아래예요. 독려 알림을 보내 보세요.', i: 'bell', go: 'org-exhibitors', btn: '참가사 현황' },
-        { t: '새 문의 ' + newInq + '건 중 3건은 근거 문서로 바로 답할 수 있어요', d: '화물출입구 크기, 천장 배너 하중, 커피머신 급배수', i: 'chat', go: 'org-inbox', btn: '문의 관리' }
+        (EMB.on ? { t: '새 문의 ' + newInq + '건 — AI가 공식 문서로 답변 초안을 써 둬요', d: '출입증 수령, 잔금 납부 기한, 기본부스 타카 사용 등', i: 'chat', go: 'org-inbox', btn: '문의 관리' } : { t: '새 문의 ' + newInq + '건 중 3건은 근거 문서로 바로 답할 수 있어요', d: '화물출입구 크기, 천장 배너 하중, 커피머신 급배수', i: 'chat', go: 'org-inbox', btn: '문의 관리' })
       ]) + '</section>';
     return h;
   }
@@ -1552,7 +1563,7 @@
   /* ---------- 알림 팝오버: 전체 / 읽지 않음 / 읽음 ---------- */
   var NOTI_SEED = {
     exhibitor: [{ id: 'ne1', from: '주최사', at: '11.03 16:05', t: '부스 디자인 도면이 반려됐어요', d: '통로 너비·벽면 이격거리 표기 누락 · 마감 11.06', go: 'submissions' }, { id: 'ne2', from: '운영사', at: '11.04 17:40', t: '참가업체 디렉토리 정보가 승인됐어요', go: 'submissions' }, { id: 'ne3', from: '주최사', at: '11.02 09:00', t: '기술지원 신청 취합 마감은 11.16이에요', go: 'schedule' }],
-    organizer: [{ id: 'no1', from: '참가사', at: '11.05 09:12', t: '미래오토텍이 화물출입구 크기를 물어봤어요', go: 'org-inbox' }, { id: 'no2', from: 'AI', at: '11.05 08:50', t: '케이드라이브 천장 배너가 하중 기준을 넘는 것 같아요', d: '180kg > 1Point 150kg', go: 'org-review' }, { id: 'no3', from: '콜드메일', at: '11.04 18:20', t: '한결로봇·그리드AMR이 참가 제안에 회신했어요', go: 'org-mail' }],
+    organizer: [{ id: 'no1', from: '참가사', at: '11.05 09:12', t: '미래오토텍이 새 문의를 보냈어요', go: 'org-inbox' }, { id: 'no2', from: 'AI', at: '11.05 08:50', t: '케이드라이브 천장 배너가 하중 기준을 넘는 것 같아요', d: '180kg > 1Point 150kg', go: 'org-review' }, { id: 'no3', from: '콜드메일', at: '11.04 18:20', t: '한결로봇·그리드AMR이 참가 제안에 회신했어요', go: 'org-mail' }],
     operator: [{ id: 'np1', from: '현장', at: '11.05 10:40', t: 'Hall B 급배수 누수가 접수됐어요', d: 'B-214 · 담당 미배정', go: 'op-issues' }, { id: 'np2', from: '주최사', at: '11.05 09:30', t: '기술지원 취합본 1차가 올라왔어요', go: 'op-approvals' }, { id: 'np3', from: '참가사', at: '11.03 11:00', t: '알파모션 위험물 반입 허가 신청이 들어왔어요', go: 'op-approvals' }]
   };
   var notiTab = 'all';
@@ -1640,7 +1651,7 @@
     'op-mail': [['협력업체 회신 현황을 알려 드릴까요?', { q: '협력업체 회신 현황 알려줘' }]]
   };
   /* [SERVER] 서버가 있으면 가상 행사 시나리오 질문을 던지는 넛지는 띄우지 않는다(서버 챗봇은 소싱인마켓 자료로만 답한다). 화면 이동·동작 넛지는 그대로. */
-  function nudgesFor(r) { var L = NUDGES[r]; if (L && EMB.on) L = r === 'submissions' || r === 'check' ? null : L.filter(function (x) { return !x[1].q; }); return L && L.length ? L : null; }   /* 제출·신청 관리의 넛지는 가상 서류(반려된 도면) 이야기라 서버 연결 시 띄우지 않는다 */
+  function nudgesFor(r) { var L = NUDGES[r]; if (L && EMB.on) L = r === 'submissions' || r === 'check' ? null : L.filter(function (x) { return !x[1].q && x[1].go !== 'check' && x[1].go !== 'submissions'; }); return L && L.length ? L : null; }   /* 제출·신청 관리의 넛지는 가상 서류(반려된 도면) 이야기라 서버 연결 시 띄우지 않는다 */
   function nudgeHtml(cur) {
     var L = nudgesFor(cur); if (!L || S.nudgeOff[cur] || miniOpen) return '';
     var i = window.scrollY > 280 && L[1] ? 1 : 0;
