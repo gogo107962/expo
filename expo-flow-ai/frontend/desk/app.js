@@ -470,8 +470,8 @@
       + '<form class="ai-ask" data-aiask><label class="sr" for="ai-ask-q">AI에게 질문</label><input id="ai-ask-q" type="text" placeholder="소싱인마켓 준비, 무엇이든 물어보세요" autocomplete="off"><button class="btn primary sm" type="submit">' + ic('send', ' width="14" height="14"') + '묻기</button></form>';
     if (!j && !C) h += '<p class="muted" style="font-size:12.5px;margin:0">공식 문서에서 찾는 중이에요…</p>';
     if (j && j.summary) {
-      var req = (j.items || []).filter(function (x) { return x.judgement === '필수'; });
-      h += '<details class="verdict xpbox" open><summary>' + ic('check', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>독립부스 기준 꼭 내야 하는 항목 ' + j.summary.required + '가지</b></summary><div class="t-desc">' + req.slice(0, 7).map(function (x) { return esc(x.name); }).join(' · ') + '</div>'
+      var req = (j.items || []).filter(function (x) { return x.judgement === '필수' || /해당\)/.test(x.judgement); });
+      h += '<details class="verdict xpbox" open><summary>' + ic('check', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>독립부스 기준 꼭 내야 하는 항목 ' + j.summary.required + '가지</b></summary><div class="t-desc">' + req.map(function (x) { return esc(x.name); }).join(' · ') + '</div>'
         + (j.summary.pending ? '<div class="t-desc">조건(위험물·중량물·보세 등)에 따라 ' + j.summary.pending + '가지가 더 생길 수 있어요. 제출 여부는 EMS에서 확인하세요.</div>' : '')
         + '<div class="follow"><button data-q="독립부스는 뭘 내야 해요?">근거와 함께 보기</button></div></details>';
     }
@@ -1651,7 +1651,7 @@
     'op-mail': [['협력업체 회신 현황을 알려 드릴까요?', { q: '협력업체 회신 현황 알려줘' }]]
   };
   /* [SERVER] 서버가 있으면 가상 행사 시나리오 질문을 던지는 넛지는 띄우지 않는다(서버 챗봇은 소싱인마켓 자료로만 답한다). 화면 이동·동작 넛지는 그대로. */
-  function nudgesFor(r) { var L = NUDGES[r]; if (L && EMB.on) L = r === 'submissions' || r === 'check' ? null : L.filter(function (x) { return !x[1].q; }); return L && L.length ? L : null; }   /* 제출·신청 관리의 넛지는 가상 서류(반려된 도면) 이야기라 서버 연결 시 띄우지 않는다 */
+  function nudgesFor(r) { var L = NUDGES[r]; if (L && EMB.on) L = r === 'submissions' || r === 'check' ? null : L.filter(function (x) { return !x[1].q && x[1].go !== 'check' && x[1].go !== 'submissions'; }); return L && L.length ? L : null; }   /* 제출·신청 관리의 넛지는 가상 서류(반려된 도면) 이야기라 서버 연결 시 띄우지 않는다 */
   function nudgeHtml(cur) {
     var L = nudgesFor(cur); if (!L || S.nudgeOff[cur] || miniOpen) return '';
     var i = window.scrollY > 280 && L[1] ? 1 : 0;
