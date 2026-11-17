@@ -1067,3 +1067,47 @@ def test_cost_word_variant_is_not_unknown():
     assert "70,000" in d["answer"] and "50,000" in d["answer"]
     st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "택시비는 얼마예요?"})      # 문서에 없는 비용은 여전히 답하지 않는다
     assert d["status"] == "확인 필요", d["status"]
+
+
+def test_security_hardening_20261117():
+    """2026-11-17 점검에서 재현한 것: 압축 폭탄 DOCX, 꼬아 쓴 관리자 경로, 너무 큰 요청, 보안 헤더."""
+    import base64, io, zipfile
+    # 1) 압축 폭탄: 200KB 남짓한 DOCX가 60MB로 풀린다 → 풀기 전에 거절하고, 서버는 계속 답한다
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("word/document.xml", b"<w:p>" + b"A" * (60 * 1024 * 1024) + b"</w:p>")
+    assert len(buf.getvalue()) < 1024 * 1024
+    st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "bomb.docx", "content_b64": base64.b64encode(buf.getvalue()).decode()})
+    assert st == 200 and "너무 커요" in (r.get("error") or ""), r
+    # 2) 꼬아 쓴 경로로 관리자 화면 파일을 열 수 없다(공개 배포 = 비밀번호가 있을 때)
+    old = os.environ.get("ADMIN_PASSWORD")
+    os.environ["ADMIN_PASSWORD"] = "test-only"
+    try:
+        for p in ("/admin/", "/desk/../admin/index.html", "/desk/%2e%2e/admin/index.html", "/./admin/index.html", "/lite/..%2fadmin/index.html"):
+            req = urllib.request.Request(BASE + p)
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    code = resp.status
+            except urllib.error.HTTPError as e:
+                code = e.code
+            assert code == 401, (p, code)
+    finally:
+        if old is None:
+            os.environ.pop("ADMIN_PASSWORD", None)
+        else:
+            os.environ["ADMIN_PASSWORD"] = old
+    # 3) 본문 크기 상한: Content-Length 가 상한을 넘으면 읽지 않고 413
+    import http.client
+    c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=30)
+    c.putrequest("POST", "/api/ask")
+    c.putheader("Content-Type", "application/json")
+    c.putheader("Content-Length", str(devserver.MAX_BODY + 1))
+    c.endheaders()
+    assert c.getresponse().status == 413
+    c.close()
+    # 4) 보안 헤더
+    with urllib.request.urlopen(BASE + "/desk/", timeout=30) as resp:
+        assert resp.headers["X-Content-Type-Options"] == "nosniff" and resp.headers["X-Frame-Options"] == "SAMEORIGIN"
+    # 평소 요청은 그대로 동작한다
+    st, h = call("GET", "/api/health")
+    assert st == 200 and h["ok"]

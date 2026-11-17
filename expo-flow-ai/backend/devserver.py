@@ -7,6 +7,7 @@ tests/test_api.py 가 이 서버를 띄워 전 API를 검사한다.
 import json
 import mimetypes
 import os
+import posixpath
 import re
 import sys
 import traceback
@@ -16,6 +17,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .core.errors import ApiError, BadRequest, NotFound
+
+MAX_BODY = 8 * 1024 * 1024            # JSON 요청 본문 상한(제출 전 점검 파일 5MB를 base64로 실으면 약 6.7MB)
+MAX_UPLOAD_BODY = 28 * 1024 * 1024    # 관리자 로우데이터 업로드(파일 20MB + 폼)
+
+
+class TooLarge(ApiError):
+    def __init__(self, message, detail=None):
+        super().__init__(413, message, detail)
 from .core.service import ROOT, Service
 
 FRONT = os.path.join(ROOT, "frontend")
@@ -133,6 +142,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stderr.write("%s %s\n" % (self.command, self.path))
 
+    def end_headers(self):      # 모든 응답에 붙이는 보안 헤더
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")      # 첫 화면이 같은 사이트의 /lite/ 를 프레임으로 끼워 쓰므로 SAMEORIGIN
+        self.send_header("Referrer-Policy", "same-origin")
+        super().end_headers()
+
     def _json(self, obj, code=200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
@@ -142,13 +157,21 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _body(self):
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            raise BadRequest("Content-Length 가 숫자가 아닙니다.")
+        if n < 0 or n > (MAX_UPLOAD_BODY if self.path.split("?")[0] == "/api/documents/upload" else MAX_BODY):
+            raise TooLarge("요청이 너무 큽니다.", {"bytes": n})      # 본문을 읽기 전에 거절한다(메모리 512MB 서버)
         return self.rfile.read(n) if n else b""
 
     def _dispatch(self, method):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         p = unquote(u.path)
+        if not p.startswith("/api/"):      # '/desk/../admin/' · '/./admin/' 처럼 꼬아 쓴 경로를 먼저 펴서 관리자 경로 검사를 피하지 못하게 한다
+            p = posixpath.normpath(p) + ("/" if p.endswith("/") and p != "/" else "")
+            p = "/" + p.lstrip("/")
         if is_admin_path(method, p) and not admin_ok(self.headers.get("Authorization")):
             off = admin_disabled()
             body = json.dumps({"error": "이 배포본에서는 관리자 기능이 꺼져 있습니다. 켜려면 환경변수 ADMIN_PASSWORD 를 설정하세요." if off else "관리자 비밀번호가 필요합니다.", "detail": None}, ensure_ascii=False).encode("utf-8")
@@ -186,6 +209,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._static(p)
             raise NotFound("없는 API 경로입니다.", {"path": p})
         except ApiError as e:
+            if e.status == 413:
+                self.close_connection = True      # 본문을 읽지 않고 거절했으므로 연결을 닫는다
             return self._json(e.body(), e.status)
         except Exception as e:  # 서버 오류: 형식만 맞춰 돌려주고 로그에 남긴다
             traceback.print_exc()
