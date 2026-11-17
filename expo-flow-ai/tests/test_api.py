@@ -1176,3 +1176,12 @@ def test_dangling_sentence_dropped_after_filtering():
     assert D(o3, "• 이 경우 추가 비용이 생겨요. [2]\n• 공유기는 쓸 수 없어요. [3]") == "• 공유기는 쓸 수 없어요. [3]"
     first = "이 경우 사무국에 문의하세요. [1] 공유기는 쓸 수 없어요. [2]"
     assert D(first, first) == first                                # 맨 첫 문장은 건드리지 않는다
+
+
+def test_cargo_door_width_conflict():
+    """C홀 화물출입구 폭: 참가기업 매뉴얼 두 곳은 6m, 코엑스 Hall C 평면도(판독본)는 5.4m(11/17 확인). 높이는 같다. 하나를 고르지 않는다."""
+    st, L = call("GET", "/api/conflicts?event_id=sourcing2026")
+    c = next(x for x in L if x["conflict_id"] == "sourcing2026:cargo_door_width_c")
+    assert {s["value"][:4] for s in c["sources"]} == {"6m (", "5.4m"} and all(s.get("doc_id") for s in c["sources"])
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "전시장 화물출입구 규격은 얼마인가요?"})
+    assert d["status"] == "사무국 확인 필요" and any(x.get("conflict_id") == "sourcing2026:cargo_door_width_c" for x in d["conflicts"]), (d["status"], d["answer"][:200])
