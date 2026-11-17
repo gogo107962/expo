@@ -47,6 +47,8 @@ ROUTES = [
     ("GET", r"/api/health", lambda s, g, q, b: s.health()),
     ("GET", r"/api/events", lambda s, g, q, b: s.events()),
     ("GET", r"/api/event_info", lambda s, g, q, b: s.event_info(q.get("event_id"))),
+    ("GET", r"/api/precheck/types", lambda s, g, q, b: s.precheck_types(q.get("event_id") or "sourcing2026")),
+    ("POST", r"/api/precheck", lambda s, g, q, b: s.precheck(b.get("event_id") or "sourcing2026", b.get("type"), b.get("filename") or "", b.get("content_b64"), b.get("text"))),
     ("GET", r"/api/documents/uploads", lambda s, g, q, b: s.uploads()),
     ("DELETE", r"/api/documents/uploads/([^/]+)", lambda s, g, q, b: s.remove_upload(g[0])),
     ("GET", r"/api/documents/([^/]+)", lambda s, g, q, b: s.document(g[0])),

@@ -1,0 +1,190 @@
+"""제출 전 점검: 참가사가 올린 서류(데모 양식)를 읽어, 정해 둔 기준으로 하나씩 확인한다.
+
+- 기준은 data/rules/<event>_precheck.json 에 있다. 기준마다 근거 종류가 적혀 있다.
+    basis="doc"  공식 문서에 있는 문장(source.quote)이 근거 — 인용문은 DB 조각에 그대로 있다(tests에서 확인)
+    basis="demo" 공식 문서에 없어 팀이 임의로 정한 데모 기준
+    infer=true   문서 문장을 해석·계산한 것(예: 'D-3주' → 날짜)
+- 양식(칸 구성)은 실제 EMS·hwp 양식이 아니라 데모용이다. "칸 이름: 값" 줄을 읽는다.
+- LLM을 쓰지 않는다. 같은 파일이면 언제나 같은 결과가 나온다.
+- 이 점검은 '제출 전 점검'이다. 주최사·코엑스의 공식 접수·승인이 아니며 EMS 제출 상태를 알지 못한다.
+"""
+import base64
+import datetime
+import io
+import json
+import os
+import re
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+MAX_BYTES = 5 * 1024 * 1024
+_EMPTY = {"", "-", "–", "없음", "해당 없음", "해당없음", "미정", "x", "X"}
+
+
+def load(event_id):
+    p = os.path.join(ROOT, "data", "rules", f"{event_id}_precheck.json")
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def extract_text(filename, data):
+    """PDF(글자 PDF)·DOCX·TXT에서 글을 뽑는다. 그림으로 된 PDF(스캔본)는 읽지 못한다."""
+    ext = os.path.splitext(filename or "")[1].lower()
+    if ext == ".pdf":
+        from pypdf import PdfReader
+        return "\n".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(data)).pages)
+    if ext == ".docx":
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            xml = z.read("word/document.xml").decode("utf-8", "replace")
+        strip = lambda x: re.sub(r"<[^>]+>", "", x)
+        def row(m):      # 표의 한 줄은 '칸 이름 | 값' — 칸 안의 줄바꿈은 띄어쓰기로, 첫 칸과 나머지 칸 사이는 ':' 로
+            cells = [re.sub(r"\s+", " ", strip(re.sub(r"</w:p>|<w:br\s*/>", " ", c))).strip() for c in re.findall(r"<w:tc[ >].*?</w:tc>", m.group(0), flags=re.S)]
+            return "<w:p>" + (cells[0] + ": " + " ".join(cells[1:]) if len(cells) > 1 else " ".join(cells)) + "</w:p>"
+        xml = re.sub(r"<w:tr[ >].*?</w:tr>", row, xml, flags=re.S)
+        txt = strip(re.sub(r"</w:p>|<w:br\s*/>", "\n", xml))
+        for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'")):
+            txt = txt.replace(a, b)
+        return txt
+    if ext in (".txt", ".md", ".csv", ""):
+        return data.decode("utf-8", "replace")
+    raise ValueError(f"읽을 수 없는 파일 형식이에요({ext}). PDF·DOCX·TXT만 읽어요.")
+
+
+def parse_fields(text, names):
+    """'칸 이름: 값' 줄에서 값을 읽는다. 정해 둔 칸 이름(names)만 받는다."""
+    norm = lambda s: re.sub(r"[\s·]", "", s or "")
+    want = {norm(n): n for n in names}
+    out = {}
+    for line in (text or "").splitlines():
+        parts = [p.strip() for p in re.split(r"\s*[:：]\s*", line.strip(" \t:：|"), maxsplit=1)]
+        if len(parts) != 2:
+            continue
+        key = want.get(norm(parts[0]))
+        if key and key not in out:
+            out[key] = parts[1].strip(" :：|").strip()
+    return out
+
+
+def _filled(v):
+    return bool(v) and v.strip() not in _EMPTY
+
+
+def _num(v):
+    m = re.search(r"-?\d+(?:\.\d+)?", (v or "").replace(",", ""))
+    return float(m.group(0)) if m else None
+
+
+def _date(v, year):
+    v = v or ""
+    m = re.search(r"(20\d{2})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})", v)
+    if m:
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    else:
+        m = re.search(r"(\d{1,2})\s*[./월-]\s*(\d{1,2})", v)
+        if not m:
+            return None
+        y, mo, d = year, int(m.group(1)), int(m.group(2))
+    try:
+        return datetime.date(y, mo, d)
+    except ValueError:
+        return None
+
+
+def _cond_ok(c, f):
+    w = c.get("when")
+    if w and w["has"] not in (f.get(w["field"]) or ""):
+        return False
+    wf = c.get("when_filled")
+    if wf and not _filled(f.get(wf)):
+        return False
+    return True
+
+
+def _norm_co(s):
+    return re.sub(r"\(주\)|㈜|주식회사|\s|[().,·]", "", s or "").lower()
+
+
+def run(spec, type_id, filename, text, partners=None):
+    """점검 결과를 돌려준다. status: ok(통과) · fail(고칠 항목) · warn(확인 필요) · info(안내) · skip(해당 없음)."""
+    t = next((x for x in spec["types"] if x["id"] == type_id), None)
+    if not t:
+        raise ValueError("모르는 서류 종류예요.")
+    f = parse_fields(text, t["fields"])
+    open_d = datetime.date.fromisoformat(spec["open_date"])
+    if not f:      # 칸을 하나도 읽지 못했으면 판정하지 않는다(빈 서류를 '통과'로 보이게 하지 않는다)
+        raise ValueError("이 파일에서 양식의 칸을 읽지 못했어요. ‘칸 이름: 값’ 형식의 데모 양식(DOCX·글자 PDF·TXT)인지 확인해 주세요. 스캔한 그림 파일은 읽지 못해요.")
+    res = []
+    for c in t["checks"]:
+        v = f.get(c.get("field") or "", "")
+        kind, st, seen = c["kind"], "ok", v
+        if not _cond_ok(c, f):
+            st = "skip"
+        elif kind == "notice":
+            st = c.get("severity", "warn")
+        elif kind == "req":
+            ok = _filled(v) and (not c.get("also") or _filled(f.get(c["also"])))
+            st = "ok" if ok else "fail"
+        elif kind == "maxlen":
+            st = "ok" if _filled(v) and len(v) <= c["n"] else ("skip" if not _filled(v) else "fail")
+        elif kind == "regex":
+            st = "ok" if re.search(c["re"], v or "") else "fail"
+        elif kind == "ext":
+            st = "ok" if os.path.splitext(v)[1].lower().lstrip(".") in c["allow"] else "fail"
+        elif kind == "has":
+            st = "ok" if any(w in (v or "") for w in c["words"]) else "fail"
+        elif kind == "lacks":
+            hit = [w for w in c["words"] if w in (v or "")]
+            st, seen = ("fail", ", ".join(hit)) if hit else ("ok", v)
+        elif kind == "flag":
+            hit = [w for w in c["words"] if w in (v or "")]
+            st, seen = ("fail", ", ".join(hit)) if hit else ("skip", v)
+        elif kind == "max":
+            n = _num(v)
+            st = "fail" if n is None or n > c["n"] else "ok"
+        elif kind == "min":
+            n = _num(v)
+            st = "fail" if n is None or n < c["n"] else "ok"
+        elif kind == "integer":
+            n = _num(v)
+            st = "skip" if n == 0 else ("ok" if n is not None and n == int(n) else "fail")      # 0은 '신청 없음' — 다른 기준에서 본다
+        elif kind == "enum":
+            st = "ok" if any(re.sub(r"\s", "", x) in re.sub(r"\s", "", v or "") for x in c["values"]) else "fail"
+        elif kind == "before":
+            d = _date(v, open_d.year)
+            limit = open_d - datetime.timedelta(days=c["days_before_open"])
+            st = "fail" if d is None or d > limit else "ok"
+        elif kind == "pair":
+            hit = any(w in (v or "") for w in c["words"])
+            st = "skip" if not hit else ("ok" if c["need_has"] in (f.get(c["need_field"]) or "") else "fail")
+        elif kind == "partner":
+            names = {_norm_co(p.get("company")) for p in (partners or [])}
+            st = "fail" if not _filled(v) or _norm_co(v) not in names else "ok"
+        if st == "fail" and c.get("severity") in ("warn", "info"):
+            st = c["severity"]
+        row = {"id": c["id"], "label": c["label"], "status": st, "basis": c["basis"], "infer": bool(c.get("infer")),
+               "field": c.get("field"), "seen": seen if c.get("field") else None,
+               "message": c["fail"] if st in ("fail", "warn", "info") else None}
+        if c.get("source"):
+            row["source"] = c["source"]
+        if c.get("list"):
+            row["list"] = "2026년 코엑스 전시장 등록업체 명단"
+        res.append(row)
+    cnt = {k: sum(1 for r in res if r["status"] == k) for k in ("ok", "fail", "warn", "info", "skip")}
+    missing = [n for n in t["fields"] if n not in f]
+    return {
+        "type": {"id": t["id"], "name": t["name"], "item": t.get("item"), "where": t.get("where")},
+        "filename": filename, "fields": f, "fields_missing": missing, "results": res, "summary": cnt,
+        "verdict": "고칠 항목 있음" if cnt["fail"] else ("확인 필요" if cnt["warn"] else "점검 통과"),
+        "basis_count": {"doc": sum(1 for r in res if r["basis"] == "doc"), "demo": sum(1 for r in res if r["basis"] == "demo")},
+        "notice": "제출 전 점검 결과예요. 주최사·코엑스의 공식 접수·승인이 아니고, 이 서비스는 EMS 제출 상태를 알 수 없어요. 양식은 데모용이에요.",
+        "readable": bool(f),
+    }
+
+
+def decode(content_b64):
+    data = base64.b64decode(content_b64 or "", validate=False)
+    if len(data) > MAX_BYTES:
+        raise ValueError("파일이 너무 커요(5MB까지).")
+    return data

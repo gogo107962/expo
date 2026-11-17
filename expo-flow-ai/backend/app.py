@@ -82,6 +82,14 @@ class AskIn(BaseModel):
     prev: str | None = Field(None, description="같은 대화의 바로 앞 질문. 주면 '그럼 독립부스는요?' 같은 이어 묻는 질문을 앞 질문과 합쳐 이해하고, 합친 문장을 응답의 interpreted로 돌려준다")
 
 
+class PrecheckIn(BaseModel):
+    event_id: str = "sourcing2026"
+    type: str = Field(..., description="서류 종류 id (/api/precheck/types 참고)")
+    filename: str = ""
+    content_b64: str | None = Field(None, description="파일 내용(base64). PDF·DOCX·TXT, 5MB까지")
+    text: str | None = Field(None, description="파일 대신 글을 바로 줄 때")
+
+
 class TodoIn(BaseModel):
     session: str = Field(..., description="화면이 만든 세션 식별자")
     event_id: str
@@ -317,6 +325,18 @@ def notices(event_id: str | None = None):
 @app.post("/api/notices", tags=["사무국"])
 def add_notice(body: NoticeIn):
     return svc.add_notice(body.event_id, body.title, body.body, body.author)
+
+
+@app.get("/api/precheck/types", tags=["제출 전 점검"])
+def precheck_types(event_id: str = "sourcing2026"):
+    """제출 전 점검을 할 수 있는 서류 종류와 점검 기준(공식 문서 근거 / 임의 기준 구분)."""
+    return svc.precheck_types(event_id)
+
+
+@app.post("/api/precheck", tags=["제출 전 점검"])
+def precheck(body: PrecheckIn):
+    """올린 서류(데모 양식)를 읽어 기준별로 확인한다. 공식 접수·승인이 아니다."""
+    return svc.precheck(body.event_id, body.type, body.filename, body.content_b64, body.text)
 
 
 @app.post("/api/documents/upload", tags=["사무국"])
