@@ -940,3 +940,15 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .sch-past td{color:var(--text-3)}
 .sch-past .t-title{color:var(--text-3);font-weight:500}
 .sec-h{font-size:15px;margin:6px 0 -4px;display:flex;align-items:center;gap:8px}
+
+/* ── 2026-11-17 달력 달 넘기기 ── */
+.cal-nav{display:flex;align-items:center;gap:6px}
+.cal-nav h2{min-width:0}
+.icon-btn.sm{width:26px;height:26px;font-size:16px;line-height:1}
+
+/* ── 2026-11-17 운영사 승인함: 코엑스 규정 근거 ── */
+.rq-rule{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rq-rule.on{flex-direction:column;align-items:stretch;gap:8px;background:var(--accent-weak);border-radius:var(--r-sm);padding:10px 12px}
+.rq-rule.on.warn{background:var(--warn-weak)}
+.rq-rule-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.rq-rule-a{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
