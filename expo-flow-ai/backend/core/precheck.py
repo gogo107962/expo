@@ -1,6 +1,6 @@
 """제출 전 점검: 참가사가 올린 서류(데모 양식)를 읽어, 정해 둔 기준으로 하나씩 확인한다.
 
-- 기준은 data/rules/<event>_precheck.json 에 있다. 기준마다 근거 종류가 적혀 있다.
+- 기준은 data/precheck/<event>.json 에 있다(data/rules 에 두면 build_db가 행사 규칙 파일로 읽다가 멈춘다). 기준마다 근거 종류가 적혀 있다.
     basis="doc"  공식 문서에 있는 문장(source.quote)이 근거 — 인용문은 DB 조각에 그대로 있다(tests에서 확인)
     basis="demo" 공식 문서에 없어 팀이 임의로 정한 데모 기준
     infer=true   문서 문장을 해석·계산한 것(예: 'D-3주' → 날짜)
@@ -22,7 +22,7 @@ _EMPTY = {"", "-", "–", "없음", "해당 없음", "해당없음", "미정", "
 
 
 def load(event_id):
-    p = os.path.join(ROOT, "data", "rules", f"{event_id}_precheck.json")
+    p = os.path.join(ROOT, "data", "precheck", f"{event_id}.json")
     if not os.path.exists(p):
         return None
     with open(p, encoding="utf-8") as f:

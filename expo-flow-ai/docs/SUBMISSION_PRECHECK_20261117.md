@@ -12,7 +12,7 @@
 | 예시 파일 8개 | 가상 회사 ㈜한빛로보틱스 | **가상**. 03·08번의 업체명 '선우데코'는 등록업체 명단의 실제 회사명을 예시로 쓴 것(실제 계약 아님) |
 
 점검은 LLM을 쓰지 않는다(규칙 기반). 같은 파일이면 언제나 같은 결과가 나온다. 칸을 하나도 읽지 못한 파일은 판정하지 않는다. 스캔한 그림 PDF·hwp는 읽지 못한다.
-기준 파일: `data/rules/sourcing2026_precheck.json` · 코드: `backend/core/precheck.py` · API: `GET /api/precheck/types`, `POST /api/precheck`
+기준 파일: `data/precheck/sourcing2026.json` · 코드: `backend/core/precheck.py` · API: `GET /api/precheck/types`, `POST /api/precheck`
 
 ## 시연 자료 (저장소 `expo-flow-ai/frontend/desk/samples/`, 화면의 「예시 파일로 해 보기」)
 
