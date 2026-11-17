@@ -758,6 +758,102 @@
    "replace": "주요 특징 및 기대효과 (23)\n• 재해감소성 01\n• 재해감소성 02\n• 현장보급성\n• 투자효과성\n* 삼성엔지니어링, 고용노동부 지정 안전기관과 공동 제작한 신뢰성 있는 컨텐츠 제공",
    "why": "쪽 번호와 낱말이 흩어져 있었음 → 목록으로",
    "basis": "원본 PDF 해당 쪽 그림과 대조(글자·숫자는 그대로, 줄 순서와 줄바꿈만 정리)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 30,
+   "find": "29 소싱인마켓 2025\nSourcing in Market 2025\nNo. 참가업체명 EXHIBITOR C102 고도상사 GODO C261 농업회사법인 기장발효 주식회사 Gijang Balhyo Co., Ltd.\nC221 나빙 NABING C100 나오테크㈜ NAOTECH CO.,LTD.\nC238 난통가더 엑셀란스 후이푸 NANTONG GATHER EXCELLENCE C229 (주)네온크리에이션 Neon Creation, Inc.\nC215 (주)더스티치 TheSTITCH C273 도매꾹&도매매 DOMEGGOOK&DOMEME C214 듀오바 duobar C243 주식회사 디에스피 DSP CO., LTD, C109 디오텍코리아 DEOTECH KOREA C219 디지크린 DIGICLEAN C234 (주)디카팩 DiCAPac Co., Ltd.\nC108 주식회사 디피로드 DPROAD CO.,LTD C239 로아쥬 블루 L'oiseau Bleu C222 주식회사 루치온 Luthione Co., Ltd C237 (주)리빙케어 LIVINGCARE CO.,LTD C268 마카다미아스 오스트레일리아 Macadamias Australia C113 메리버스 스튜디오 MERRYVERSE STUDIO C275 뮤지엄인핸드 MUSEUM IN HAND C225 미리캔버스 x 이나피스퀘어 MIRICANVAS x INAPSQUARE C230 버금메이킹 vergum making C116 보타스튜디오 BOTA STUDIO Co., Ltd.\nC256 (주) 스미스앤레더 SMITH & LEATHER C101 (주)스타양행 Star Corporation C271 스튜디오보레 STUDIO VORE C235 (주)씨엠에이글로벌 CMA GLOBAL Co.,Ltd.\nC253 아이디어스 idus C114 (주)아이로프코리아 IROPEKOREA Co.,LTD.\nC233 아이캔디 EYECANDY C105 아카라테크 AKARA TECH No.",
+   "replace": "29 소싱인마켓 2025\nSourcing in Market 2025\nNo. 참가업체명 EXHIBITOR\nC102 고도상사 GODO\nC261 농업회사법인 기장발효 주식회사 Gijang Balhyo Co., Ltd.\nC221 나빙 NABING\nC100 나오테크㈜ NAOTECH CO.,LTD.\nC238 난통가더 엑셀란스 후이푸 NANTONG GATHER EXCELLENCE\nC229 (주)네온크리에이션 Neon Creation, Inc.\nC215 (주)더스티치 TheSTITCH\nC273 도매꾹&도매매 DOMEGGOOK&DOMEME\nC214 듀오바 duobar\nC243 주식회사 디에스피 DSP CO., LTD,\nC109 디오텍코리아 DEOTECH KOREA\nC219 디지크린 DIGICLEAN\nC234 (주)디카팩 DiCAPac Co., Ltd.\nC108 주식회사 디피로드 DPROAD CO.,LTD\nC239 로아쥬 블루 L'oiseau Bleu\nC222 주식회사 루치온 Luthione Co., Ltd\nC237 (주)리빙케어 LIVINGCARE CO.,LTD\nC268 마카다미아스 오스트레일리아 Macadamias Australia\nC113 메리버스 스튜디오 MERRYVERSE STUDIO\nC275 뮤지엄인핸드 MUSEUM IN HAND\nC225 미리캔버스 x 이나피스퀘어 MIRICANVAS x INAPSQUARE\nC230 버금메이킹 vergum making\nC116 보타스튜디오 BOTA STUDIO Co., Ltd.\nC256 (주) 스미스앤레더 SMITH & LEATHER\nC101 (주)스타양행 Star Corporation\nC271 스튜디오보레 STUDIO VORE\nC235 (주)씨엠에이글로벌 CMA GLOBAL Co.,Ltd.\nC253 아이디어스 idus\nC114 (주)아이로프코리아 IROPEKOREA Co.,LTD.\nC233 아이캔디 EYECANDY\nC105 아카라테크 AKARA TECH No.",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 31,
+   "find": "참가업체명 EXHIBITOR C217 주식회사 앤글로벌 N Global co., Ltd C254 어물전꼴뚜기(바다수산) badasusan C123 우리동네플라스틱연구소 PLALAB C232 월드클래스 WORLDCLASS C266 위로푸드 WIROFOOD C115 위메디밤 weMedi-Balm C255 주식회사 이노트 INOT CO., LTD C223 이지앤프리 EASY&FREE C121 주식회사 이지텍 EGTECH CO., LTD.\nC107 잇소 슬림티슈 Itsso Slimtissue C106 자동차 세차용 케미컬 (ZOMBIE / De`ART)\nCar wash chemical (ZOMBIE / De`ART)\nC224 주식회사 제이에이치 JH CO, LTD C267 (주) 착한세상 GOOD WORLD KOREA",
+   "replace": "참가업체명 EXHIBITOR\nC217 주식회사 앤글로벌 N Global co., Ltd\nC254 어물전꼴뚜기(바다수산) badasusan\nC123 우리동네플라스틱연구소 PLALAB\nC232 월드클래스 WORLDCLASS\nC266 위로푸드 WIROFOOD\nC115 위메디밤 weMedi-Balm\nC255 주식회사 이노트 INOT CO., LTD\nC223 이지앤프리 EASY&FREE\nC121 주식회사 이지텍 EGTECH CO., LTD.\nC107 잇소 슬림티슈 Itsso Slimtissue\nC106 자동차 세차용 케미컬 (ZOMBIE / De`ART)\nCar wash chemical (ZOMBIE / De`ART)\nC224 주식회사 제이에이치 JH CO, LTD\nC267 (주) 착한세상 GOOD WORLD KOREA",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 33,
+   "find": "30 소싱인마켓 2025\nSourcing in Market 2025\nNo. 참가업체명 EXHIBITOR C262 주식회사 헤이프 Dongguan Meian-HAPE Industrial Co., Ltd C270 (주)화진몰테크 HWAJINMOLTECH Co,. Ltd C218 3D, VR, XR 전문 제조업체 (주)모컴테크 3D, VR, XR specialized manufacturer C269 DIY 인테리어 조립키트 play my room Asia Business Hub Zone D200 알리바바닷컴 Alibaba.com D212 ANHUI RONGDA BAGS CO., LTD D228 ANHUI WELLPROMOTION IMPORT AND EXPORT CO., LTD.\nD215 Baoding Weiteng Textile.,Ltd D400 CHAO ZHOU XUYAXING KITCHENWARE CO., LTD.\nD509 CIXI XIATIAN ELECTRICAL APPLIANCES CO.,LTD D204 China First Pencil Co.,Ltd D104 CIXI BOJIEMAN COMMODITY CO., LTD D411 CIXI KAILE ELECTRIC CO.,LTD D325 CIXI PINSE ELECTRONIC CO.,LTD D428 DALIAN P.& W. INDUSTRIAL CO.,LTD.\nD225 DINGNAN MINGHONG HANDBAG CO.,LTD D209 DONGGUAN BIAOYI CRAFT GIFTS CO., LTD.\nD211 DONGGUAN HENGJIA GIFTS CO., LTD.\nD201 Dongguan Blue Ocean Gifts Limited D418 Dongguan Fung Hing Hardware Products Co., LTD D206 Dongguan Glory Homeware Co., Ltd",
+   "replace": "30 소싱인마켓 2025\nSourcing in Market 2025\nNo. 참가업체명 EXHIBITOR\nC262 주식회사 헤이프 Dongguan Meian-HAPE Industrial Co., Ltd\nC270 (주)화진몰테크 HWAJINMOLTECH Co,. Ltd\nC218 3D, VR, XR 전문 제조업체 (주)모컴테크 3D, VR, XR specialized manufacturer\nC269 DIY 인테리어 조립키트 play my room Asia Business Hub Zone\nD200 알리바바닷컴 Alibaba.com\nD212 ANHUI RONGDA BAGS CO., LTD\nD228 ANHUI WELLPROMOTION IMPORT AND EXPORT CO., LTD.\nD215 Baoding Weiteng Textile.,Ltd\nD400 CHAO ZHOU XUYAXING KITCHENWARE CO., LTD.\nD509 CIXI XIATIAN ELECTRICAL APPLIANCES CO.,LTD\nD204 China First Pencil Co.,Ltd\nD104 CIXI BOJIEMAN COMMODITY CO., LTD\nD411 CIXI KAILE ELECTRIC CO.,LTD\nD325 CIXI PINSE ELECTRONIC CO.,LTD\nD428 DALIAN P.& W. INDUSTRIAL CO.,LTD.\nD225 DINGNAN MINGHONG HANDBAG CO.,LTD\nD209 DONGGUAN BIAOYI CRAFT GIFTS CO., LTD.\nD211 DONGGUAN HENGJIA GIFTS CO., LTD.\nD201 Dongguan Blue Ocean Gifts Limited\nD418 Dongguan Fung Hing Hardware Products Co., LTD\nD206 Dongguan Glory Homeware Co., Ltd",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 34,
+   "find": "D423 DONGGUAN HUAYUE BUSINESS CO.,LTD D100 DONGGUAN JUFUANIMATIONTECHNOLIGYCO.,LTD D202 Dongguan Limo Culture Communication Co., Ltd.\nD213 Dongguan Longstargift., Ltd.\nD315 DONGGUAN NORDA IM TECHNOLOGY CO., LTD D318 WANG'S HARDWARE LIMITED D416 DONGGUAN SHOUHONGYU SILICONE PRODUCTS CO., LTD D415 DONGGUAN YUETU LUGGAGE CO., LTD.\nD317 DONGGUAN ZHIXIN PACKAGING PRODUCTS CO., LTD.\nD420 DONGGUAN CITY XIANGYUN TECHNOLOGY TRADING CO.,LTD.",
+   "replace": "D423 DONGGUAN HUAYUE BUSINESS CO.,LTD\nD100 DONGGUAN JUFUANIMATIONTECHNOLIGYCO.,LTD\nD202 Dongguan Limo Culture Communication Co., Ltd.\nD213 Dongguan Longstargift., Ltd.\nD315 DONGGUAN NORDA IM TECHNOLOGY CO., LTD\nD318 WANG'S HARDWARE LIMITED\nD416 DONGGUAN SHOUHONGYU SILICONE PRODUCTS CO., LTD\nD415 DONGGUAN YUETU LUGGAGE CO., LTD.\nD317 DONGGUAN ZHIXIN PACKAGING PRODUCTS CO., LTD.\nD420 DONGGUAN CITY XIANGYUN TECHNOLOGY TRADING CO.,LTD.",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 35,
+   "find": "D118 DONGGUANKMSCRAFTS&GIFTSINDUSTRIALCO.,LTD D510 CHINA BAMBOO INDUSTRY AND TRADE GROUP CO., LTD.\nD511 DUCHY HEADWEAR MANUFACTORY LTD.\nD417 FOSHAN SANSHUI JINJUNYE HARDWARE AND PLASTIC PRODUCTS CO.,LTD.\nNo. 참가업체명 EXHIBITOR D512 Fu Zhou Sheng Leaf Import And Export Co., Ltd D321 FUCHENG STAINLESS STEEL PRODUCTS FACTORY.\nD500 Ningbo Jiejiang Intelligent Technology Co.,Ltd.\nD501 GAOYANG COUNTY RONGTIAN TEXTILE CO., LTD.\nD421 Golden Success International Corporation D229 GUANGDONG HONGYUN SILICONE PRODUCTS CO.,LTD D110 GUANGDONG INWIN INDUSTRIAL GROUP CO.,LTD.\nD101 GUANGDONG NO.1 INDUSTRIAL CO.,LTD D210 GUANGDONG TIANXING HARDWARE INDUSTRIAL CO., LTD.\nD219 GUANGZHOU REFRESHING TECH CO., LTD D419 GUANGZHOU YINGLE INDUSTRY AND TRADE CO., LTD D105 Hangzhou Linan Huasheng Daily Necessities Co.,Ltd D302 HEBEI QIANYI TEXTILES MANUFACTURING CO., LTD.\nD429 Henan Sujie Daily Necessities Co., Ltd.\nD332 Henan Yuanzao Import and Export Trading Co., Ltd..",
+   "replace": "D118 DONGGUANKMSCRAFTS&GIFTSINDUSTRIALCO.,LTD\nD510 CHINA BAMBOO INDUSTRY AND TRADE GROUP CO., LTD.\nD511 DUCHY HEADWEAR MANUFACTORY LTD.\nD417 FOSHAN SANSHUI JINJUNYE HARDWARE AND PLASTIC PRODUCTS CO.,LTD.\nNo. 참가업체명 EXHIBITOR\nD512 Fu Zhou Sheng Leaf Import And Export Co., Ltd\nD321 FUCHENG STAINLESS STEEL PRODUCTS FACTORY.\nD500 Ningbo Jiejiang Intelligent Technology Co.,Ltd.\nD501 GAOYANG COUNTY RONGTIAN TEXTILE CO., LTD.\nD421 Golden Success International Corporation\nD229 GUANGDONG HONGYUN SILICONE PRODUCTS CO.,LTD\nD110 GUANGDONG INWIN INDUSTRIAL GROUP CO.,LTD.\nD101 GUANGDONG NO.1 INDUSTRIAL CO.,LTD\nD210 GUANGDONG TIANXING HARDWARE INDUSTRIAL CO., LTD.\nD219 GUANGZHOU REFRESHING TECH CO., LTD\nD419 GUANGZHOU YINGLE INDUSTRY AND TRADE CO., LTD\nD105 Hangzhou Linan Huasheng Daily Necessities Co.,Ltd\nD302 HEBEI QIANYI TEXTILES MANUFACTURING CO., LTD.\nD429 Henan Sujie Daily Necessities Co., Ltd.\nD332 Henan Yuanzao Import and Export Trading Co., Ltd..",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 36,
+   "find": "D410 HENAN YULITEPROMOTION CO.,LTD D413 HUBEI YABI HOME TEXTILES CO.,LTD D513 HUFA HOME APPLIANCES (CHAOZHOU)CO.,LTD.\nD505 Huizhou City Jincheng Industrial Co.,LTD.\nD227 Jiangmen City Xinhui Henglong Innovative Housewares Co.,Ltd.\nD337 JIANGMEN PENGJIANG JIANDA WOODEN CRAFTS CO.,LTD D319 JIANGMEN YINGDE TABLETOP & KITCHENWARE ENTERPRISE CO.,LTD.\nD333 Jiangxi wonderful household co.,ltd D412 Jiangyin ChiChaKun Medical Technology Co.,LTD",
+   "replace": "D410 HENAN YULITEPROMOTION CO.,LTD\nD413 HUBEI YABI HOME TEXTILES CO.,LTD\nD513 HUFA HOME APPLIANCES (CHAOZHOU)CO.,LTD.\nD505 Huizhou City Jincheng Industrial Co.,LTD.\nD227 Jiangmen City Xinhui Henglong Innovative Housewares Co.,Ltd.\nD337 JIANGMEN PENGJIANG JIANDA WOODEN CRAFTS CO.,LTD\nD319 JIANGMEN YINGDE TABLETOP & KITCHENWARE ENTERPRISE CO.,LTD.\nD333 Jiangxi wonderful household co.,ltd\nD412 Jiangyin ChiChaKun Medical Technology Co.,LTD",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 38,
+   "find": "31 소싱인마켓 2025\nSourcing in Market 2025\nNo. 참가업체명 EXHIBITOR D108 Ningbo GREENIS Electrical Appliance Co., LTD D504 NINGBO HEILIGS IMPORT AND EXPORT CO.LTD.\nD407 NINGBO HOME DECOR PRODUCTS IMP.& EXP. CO., LTD D507 NINGBO HOPE-U INTERNATIONAL TRADING CO.,LTD D401 Ningbo Jiangyong Plastic Industrial Tech Co., Ltd D405 NINGBO LEINIAO NEW MATERIAL TECHNOLOGY CO.,LTD..\nD309 NINGBO LONG SOURCE IMPORT & EXPORT CO., LTD.\nD406 NINGBO NAJEHOME PLASTIC INDUSTRY CO., LTD..\nD223 NINGBO YAWEN INTERNATIONAL TRADING CO., LTD.\nD408 Ningbo Yinzhou Boyun Industry & Trade Co.,Ltd.\nD221 NINGBO YUXIANG PLASTIC CO.,LTD.\nD409 NINGBO ZHONGYI PLASTIC TECHNOLOGY CO., LTD.\nD506 NINGBO ZISZIS KITCHENWARE CO.,LTD D208 Pengze Yijincheng Industry and Trade Co., Ltd.\nD323 QINGDAO JINGYUXIANG INDUSTRY & TRADE CO.,LTD.\nD307 RECESKY INDUSTRY (DONGGUAN) CO., LTD D329 Ruijin HaoLun technology co.,LTD D111 SANHUI INTERNATIONAL TRADING CO.,LTD D327 Shandong henghao eco material co., ltd",
+   "replace": "31 소싱인마켓 2025\nSourcing in Market 2025\nNo. 참가업체명 EXHIBITOR\nD108 Ningbo GREENIS Electrical Appliance Co., LTD\nD504 NINGBO HEILIGS IMPORT AND EXPORT CO.LTD.\nD407 NINGBO HOME DECOR PRODUCTS IMP.& EXP. CO., LTD\nD507 NINGBO HOPE-U INTERNATIONAL TRADING CO.,LTD\nD401 Ningbo Jiangyong Plastic Industrial Tech Co., Ltd\nD405 NINGBO LEINIAO NEW MATERIAL TECHNOLOGY CO.,LTD..\nD309 NINGBO LONG SOURCE IMPORT & EXPORT CO., LTD.\nD406 NINGBO NAJEHOME PLASTIC INDUSTRY CO., LTD..\nD223 NINGBO YAWEN INTERNATIONAL TRADING CO., LTD.\nD408 Ningbo Yinzhou Boyun Industry & Trade Co.,Ltd.\nD221 NINGBO YUXIANG PLASTIC CO.,LTD.\nD409 NINGBO ZHONGYI PLASTIC TECHNOLOGY CO., LTD.\nD506 NINGBO ZISZIS KITCHENWARE CO.,LTD\nD208 Pengze Yijincheng Industry and Trade Co., Ltd.\nD323 QINGDAO JINGYUXIANG INDUSTRY & TRADE CO.,LTD.\nD307 RECESKY INDUSTRY (DONGGUAN) CO., LTD\nD329 Ruijin HaoLun technology co.,LTD\nD111 SANHUI INTERNATIONAL TRADING CO.,LTD\nD327 Shandong henghao eco material co., ltd",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 39,
+   "find": "D106 Shandong Yajing International Trade Co., Ltd.\nD107 SHANDONG YINGTE MEDICAL TECHNOLOGY CO.,LTD D336 SHANGCHENG YUAN GENG E - COMMERCE CO.,LTD D424 SHANGHAI DREAM HOUSEWARE CO.,LTD D103 SHANGHAI FINICE COMMODITY CO., LTD D218 Shanghai KiYi international Trade Co.,Ltd D422 Shanwei Kintex Development Limited D301 SHENZHEN SMILE TECHNOLOGY CO., LTD.\nD426 Sinoway Manufacture Limited D115 Suzhou E-Clean Electric Appliance Co.,Ltd",
+   "replace": "D106 Shandong Yajing International Trade Co., Ltd.\nD107 SHANDONG YINGTE MEDICAL TECHNOLOGY CO.,LTD\nD336 SHANGCHENG YUAN GENG E - COMMERCE CO.,LTD\nD424 SHANGHAI DREAM HOUSEWARE CO.,LTD\nD103 SHANGHAI FINICE COMMODITY CO., LTD\nD218 Shanghai KiYi international Trade Co.,Ltd\nD422 Shanwei Kintex Development Limited\nD301 SHENZHEN SMILE TECHNOLOGY CO., LTD.\nD426 Sinoway Manufacture Limited\nD115 Suzhou E-Clean Electric Appliance Co.,Ltd",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 40,
+   "find": "D326 Taizhou Huangyan Fangheng Plastic Mould Co., Ltd D114 TAIZHOU SHOUYI TRADING CO.,LTD D335 TAIZHOU SUNRISE INDUSTRY & TRADE CO., LTD.\nD216 Taizhou Xuyuan Houseware Co.,Ltd D402 V-Trust Inspection Service Co., Ltd.\nD102 Wenzhou Guohao Arts & Crafts Imp. & Exp. Co., Ltd.\nD313 WENZHOU JIAKAI PACKAGING CO., LTD.\nD222 WENZHOU LIANHAI BAG CO., LTD.\nNo. 참가업체명 EXHIBITOR D300 WINBO GIFTS CO.,LTD D217 Wuyi Baiyuan Kitchenware Co.,Ltd D324 XIAMEN HULI FENGYI INDUSTRY CO.,LTD D427 XIAMEN MESURE INDUSTRIAL CO., LTD.\nD316 XINXIANG BUEHLEE BAG CO.,LTD.\nD116 XINYI ECONOMIC TRADING(YANGJIANG) LTD.\nD113 YANGJIANG GUOWALL INDUSTRIAL CO., LTD D314 YANGJIANG WILONG SCISSORS CO., LTD.\nD230 Yangjiang Xinwu Household Products Co., Ltd.\nD320 YANGZHOU TIANRUN FOOT CARE PRODUCTS CO.，LTD.\nD322 yiwu bagot import&export trade company D304 YIWU JINQUAN CLOTHING CO., LTD.\nD508 YIWU KITION IMPORT AND EXPORT CO.,LTD D414 YIWU NIU XING BAGS CO.,LTD.",
+   "replace": "D326 Taizhou Huangyan Fangheng Plastic Mould Co., Ltd\nD114 TAIZHOU SHOUYI TRADING CO.,LTD\nD335 TAIZHOU SUNRISE INDUSTRY & TRADE CO., LTD.\nD216 Taizhou Xuyuan Houseware Co.,Ltd\nD402 V-Trust Inspection Service Co., Ltd.\nD102 Wenzhou Guohao Arts & Crafts Imp. & Exp. Co., Ltd.\nD313 WENZHOU JIAKAI PACKAGING CO., LTD.\nD222 WENZHOU LIANHAI BAG CO., LTD.\nNo. 참가업체명 EXHIBITOR\nD300 WINBO GIFTS CO.,LTD\nD217 Wuyi Baiyuan Kitchenware Co.,Ltd\nD324 XIAMEN HULI FENGYI INDUSTRY CO.,LTD\nD427 XIAMEN MESURE INDUSTRIAL CO., LTD.\nD316 XINXIANG BUEHLEE BAG CO.,LTD.\nD116 XINYI ECONOMIC TRADING(YANGJIANG) LTD.\nD113 YANGJIANG GUOWALL INDUSTRIAL CO., LTD\nD314 YANGJIANG WILONG SCISSORS CO., LTD.\nD230 Yangjiang Xinwu Household Products Co., Ltd.\nD320 YANGZHOU TIANRUN FOOT CARE PRODUCTS CO.，LTD.\nD322 yiwu bagot import&export trade company\nD304 YIWU JINQUAN CLOTHING CO., LTD.\nD508 YIWU KITION IMPORT AND EXPORT CO.,LTD\nD414 YIWU NIU XING BAGS CO.,LTD.",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 41,
+   "find": "D311 YIWU YUEFA ARTS AND CRAFTS CO., LTD.\nD109 YONGKANG DE LIN MEI ALUMINUM CO.,LTD.\nD331 YONGKANG MACYO IMPORT AND EXPORT CO.,LTD D306 YONGKANG E SPRING INDUSTRY&TRADE CO., LTD D425 YOUPAI (SUZHOU) COMMERCIAL TRADING CO., LTD D502 ZheJiang DaiJun Crafts Co., Ltd D328 ZHEJIANG ECHO INDUSTRY AND TRADE CO., LTD D205 ZHEJIANG KAMCITY INDUSTRIAL DEVELOPMENT CO.,LTD D207 ZHEJIANG QIAOYI TOYS CO., LTD.\nD214 ZHEJIANG STARPIE PHOTOELECTRIC TECH CO., LTD",
+   "replace": "D311 YIWU YUEFA ARTS AND CRAFTS CO., LTD.\nD109 YONGKANG DE LIN MEI ALUMINUM CO.,LTD.\nD331 YONGKANG MACYO IMPORT AND EXPORT CO.,LTD\nD306 YONGKANG E SPRING INDUSTRY&TRADE CO., LTD\nD425 YOUPAI (SUZHOU) COMMERCIAL TRADING CO., LTD\nD502 ZheJiang DaiJun Crafts Co., Ltd\nD328 ZHEJIANG ECHO INDUSTRY AND TRADE CO., LTD\nD205 ZHEJIANG KAMCITY INDUSTRIAL DEVELOPMENT CO.,LTD\nD207 ZHEJIANG QIAOYI TOYS CO., LTD.\nD214 ZHEJIANG STARPIE PHOTOELECTRIC TECH CO., LTD",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 43,
+   "find": "32 소싱인마켓 2025\nSourcing in Market 2025\nNo. 참가업체명 EXHIBITOR C126 희뮤즈 HEEMUSE 경북창조경제혁신센터관(경북 로컬 체인지업 브랜드 공동관)\nGyeongbuk-Do, Gyeongbuk CCEI (Gyeongbuk Local Change-Up Brand Pop-Up Store)\nC203 경주앙주 Gyeongju Angjou C209 때미고 TTAEMIGO C200 떡쑤니디저트 by 마랩 Tteokssuni Dessert by MaLab C204 몰트앤파머스 주식회사 MALT & FARMERS Co.,Ltd.\nC205 백두달표고 Baekdudal Pyogo C206 영천목탁 YCMOKTAK C201 오미나라 JL Co.,LTD C202 이로움 IROUM C207 주식회사 배리삼릉공원 BAERISAMNEUNGGONGWON C210 지구의 온도 G9ONDO C211 캄플로우 주식회사 CAMFLOW Inc.\nC208 해녀의 옷장 Haenyeo's Closet 중소벤처기업부 C122 널버스코리아 C122 넥톤 C122 더아레테 C122 디깅미인터내셔널 C122 라이토즈 C122 레스케미 C122 리부트리 C122 맛다올푸드 C122 바오담 C122 반석산업 C122 볼런트립 C122 브랜디노 C122 삼일황 C122 서울칩 C122 소울랩스 C122 순천맥주 C122 아우레나 C122 에스앤에스 C122 여리여리 C122 오픈소스랩 C122 올담 No. 참가업체명 EXHIBITOR C122 와이지지알 C122 왕의산농원소담바리농업회사법인 C122 움튼 델리카트슨 C122 육거리소문난만두 C122 인프라텍 C122 조선밀봉원 C122 ㈜리블라썸 C122 주식회사 수리엔 C122 주식회사바오젠 C122 ㈜케이지미라클 C122 케이아트앤컴 C122 클링 C122 키자미테이블 C122 키프트컴퍼니 C122 팜아트홀릭 C122 프로미네이드 C122 하이벨라",
+   "replace": "32 소싱인마켓 2025\nSourcing in Market 2025\nNo. 참가업체명 EXHIBITOR\nC126 희뮤즈 HEEMUSE 경북창조경제혁신센터관(경북 로컬 체인지업 브랜드 공동관)\nGyeongbuk-Do, Gyeongbuk CCEI (Gyeongbuk Local Change-Up Brand Pop-Up Store)\nC203 경주앙주 Gyeongju Angjou\nC209 때미고 TTAEMIGO\nC200 떡쑤니디저트 by 마랩 Tteokssuni Dessert by MaLab\nC204 몰트앤파머스 주식회사 MALT & FARMERS Co.,Ltd.\nC205 백두달표고 Baekdudal Pyogo\nC206 영천목탁 YCMOKTAK\nC201 오미나라 JL Co.,LTD\nC202 이로움 IROUM\nC207 주식회사 배리삼릉공원 BAERISAMNEUNGGONGWON\nC210 지구의 온도 G9ONDO\nC211 캄플로우 주식회사 CAMFLOW Inc.\nC208 해녀의 옷장 Haenyeo's Closet 중소벤처기업부\nC122 널버스코리아\nC122 넥톤\nC122 더아레테\nC122 디깅미인터내셔널\nC122 라이토즈\nC122 레스케미\nC122 리부트리\nC122 맛다올푸드\nC122 바오담\nC122 반석산업\nC122 볼런트립\nC122 브랜디노\nC122 삼일황\nC122 서울칩\nC122 소울랩스\nC122 순천맥주\nC122 아우레나\nC122 에스앤에스\nC122 여리여리\nC122 오픈소스랩\nC122 올담 No. 참가업체명 EXHIBITOR\nC122 와이지지알\nC122 왕의산농원소담바리농업회사법인\nC122 움튼 델리카트슨\nC122 육거리소문난만두\nC122 인프라텍\nC122 조선밀봉원\nC122 ㈜리블라썸\nC122 주식회사 수리엔\nC122 주식회사바오젠\nC122 ㈜케이지미라클\nC122 케이아트앤컴\nC122 클링\nC122 키자미테이블\nC122 키프트컴퍼니\nC122 팜아트홀릭\nC122 프로미네이드\nC122 하이벨라",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
+  },
+  {
+   "doc_id": "sourcing2026-att-result-report-2025",
+   "chunk": 44,
+   "find": "C122 할리케이 C122 해랑달주식회사 Show! Goods : Fashion & Style YIFA 패션그룹 YIFA Fashion Group C300 After glow C300 At the brush C300 Classic by your C300 Fairy woo C300 Fave C300 Haus C300 Le'mont C300 Loring C300 Noa C300 Rosie C300 Sungsu C300 The any C300 Tokimonsta C300 Totwo C300 yuuhee 한국관광공사 대전충남지사 Korea Tourism Organization Daejeon& Chungcheongnam-do office.",
+   "replace": "C122 할리케이\nC122 해랑달주식회사 Show! Goods : Fashion & Style YIFA 패션그룹 YIFA Fashion Group\nC300 After glow\nC300 At the brush\nC300 Classic by your\nC300 Fairy woo\nC300 Fave\nC300 Haus\nC300 Le'mont\nC300 Loring\nC300 Noa\nC300 Rosie\nC300 Sungsu\nC300 The any\nC300 Tokimonsta\nC300 Totwo\nC300 yuuhee 한국관광공사 대전충남지사 Korea Tourism Organization Daejeon& Chungcheongnam-do office.",
+   "why": "참가기업 명단이 한 줄로 이어져 있었음 → 부스 번호마다 한 줄씩",
+   "basis": "글자·숫자는 그대로(공백을 줄바꿈으로만 바꿈)"
   }
  ],
  "links": [
