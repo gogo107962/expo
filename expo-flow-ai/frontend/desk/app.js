@@ -546,18 +546,19 @@
   /* ---------- 화면: 세부 일정표 ---------- */
   /* [SERVER] 2026-11-17: 소싱인마켓 공식 일정 — 서버의 /api/schedule(매뉴얼 '전시회 주요일정'의 날짜·시간과 인용문). 문서마다 다른 값은 고르지 않고 함께 보여 준다 */
   function schedMine() { var b = (S.subCond || {}).booth || '독립'; return (SRV.sched || []).filter(function (x) { return !x.booths || x.booths.indexOf(b) >= 0; }); }
+  function realDay() { var n = new Date(Date.now() + 9 * 3600000); return n.toISOString().slice(0, 10); }   /* 공식 일정의 '지난 일정'은 데모 기준일(11.05)이 아니라 실제 오늘(한국 시간)로 판단한다 — 챗봇과 같은 기준 */
   function schedOfficialHtml() {
     if (!SRV.sched) return '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 일정을 불러오는 중이에요…</p></div></div>';
-    var b = (S.subCond || {}).booth || '독립', L = schedMine(), other = SRV.sched.length - L.length;
+    var b = (S.subCond || {}).booth || '독립', L = schedMine(), other = SRV.sched.length - L.length, now = realDay();
     return '<div class="card"><div class="card-h"><h2>소싱인마켓 2026 공식 일정</h2><span class="muted" style="font-size:12.5px">부스 유형 <b>' + esc(b) + '</b> 기준 · 참가기업 매뉴얼 「전시회 주요일정」</span></div>'
       + '<div class="table-wrap"><table class="stack"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>구분</th><th>비고</th><th>근거</th></tr></thead><tbody>'
       + L.map(function (x) {
-        var past = x.date < D.today && (!x.end || x.end < D.today);
+        var past = (x.end || x.date) < now;
         return '<tr' + (past ? ' class="sch-past"' : '') + '><td data-l="날짜" class="tnum" style="white-space:nowrap"><b>' + md(x.date) + (x.end && x.end !== x.date ? ' ~ ' + md(x.end) : '') + '</b>' + (past ? '<div class="t-desc">지난 일정</div>' : '') + '</td><td data-l="시간" class="tnum" style="font-size:12.5px">' + esc(x.time || '—') + '</td>'
           + '<td data-l="일정"><div class="t-title">' + esc(x.title) + '</div></td><td data-l="구분"><span class="pill">' + esc(x.group) + '</span></td>'
           + '<td data-l="비고" style="font-size:12.5px">' + (x.conflict ? '<span class="pill warn">문서마다 달라요</span> <span class="tnum">' + x.conflict.values.map(function (v) { return esc(String(v).replace(/\(.*?\)/g, '').trim()); }).join(' / ') + '</span>' + (x.note ? '<div class="t-desc">' + esc(x.note) + '</div>' : '') : esc(x.note || '')) + '</td>'
           + '<td data-l="근거">' + (x.source ? '<button class="btn sm" data-schev="' + x.id + '">원문</button>' : '<span class="muted" style="font-size:12px">행사 기간</span>') + '</td></tr>'; }).join('')
-      + '</tbody></table></div><div class="card-b muted" style="font-size:12.5px;border-top:1px solid var(--line)">날짜와 시간은 공식 문서에 적힌 그대로예요. 문서마다 값이 다른 항목은 하나를 고르지 않았으니 사무국에 확인하세요.' + (other ? ' 다른 부스 유형의 일정 ' + other + '건은 숨겼어요(부스 유형은 제출·신청 관리에서 바꿔요).' : '') + '</div></div>';
+      + '</tbody></table></div><div class="card-b muted" style="font-size:12.5px;border-top:1px solid var(--line)">날짜와 시간은 공식 문서에 적힌 그대로예요. \'지난 일정\' 표시는 실제 오늘(' + md(now) + ') 기준이에요. 문서마다 값이 다른 항목은 하나를 고르지 않았으니 사무국에 확인하세요.' + (other ? ' 다른 부스 유형의 일정 ' + other + '건은 숨겼어요(부스 유형은 제출·신청 관리에서 바꿔요).' : '') + '</div></div>';
   }
   function viewSchedule() {
     if (!EMB.on) return viewScheduleTasks();
