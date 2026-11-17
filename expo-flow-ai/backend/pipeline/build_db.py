@@ -573,6 +573,53 @@ class Build:
                 c["display"] = head + "\n" + f["text"].strip()
                 self.retranscribed_docs.add(did)
                 self.layout_fix_log.append((cid, "적용", ""))
+        # 2026-11-18: 목록 표의 'URL' 칸을 없애고, 파일 이름(없으면 첫 칸)을 누르면 바로 내려받게 한다(화면용 글만).
+        # - 주소는 그 줄의 URL 칸 값 그대로. 한 칸에 파일이 여럿이면 둘째부터는 forms 표의 주소 중 파일 이름이 같은 것만 붙인다(없으면 글자만).
+        from urllib.parse import unquote
+        form_urls = {}
+        for f in self.rows.get("forms", []):
+            u = f.get("source_url") or ""
+            if u.startswith("http"):
+                form_urls[unquote(u.rsplit("/", 1)[-1])] = u
+        tbl_head = {}
+        for c in self.rows["chunks"]:
+            if c["doc_id"] not in ("coex-table-lease-forms", "coex-table-floor-plans"):
+                continue
+            shown = c.get("display") or c["content"]
+            lines = re.split(r"(?<=\|)\s+(?=\|)", shown) if "\n|" not in shown and shown.count("| |") else shown.split("\n")
+            out, head, changed = [], tbl_head.get(c["doc_id"]), False   # 이어지는 조각은 앞 조각의 머리줄을 그대로 쓴다
+            for ln in lines:
+                pre = ""
+                m = re.match(r"^(\[[^\]]*\]\s*)(\|.*)$", ln)
+                if m:
+                    pre, ln = m.group(1), m.group(2)
+                    out.append(pre.strip())
+                if not ln.strip().startswith("|"):
+                    out.append(ln); continue
+                cells = [x.strip() for x in ln.strip().strip("|").split("|")]
+                if "URL" in cells:
+                    head = cells; tbl_head[c["doc_id"]] = cells; out.append("| " + " | ".join(x for x in cells if x != "URL") + " |"); changed = True; continue
+                if set(ln.strip()) <= set("|-: "):
+                    out.append("|" + "---|" * ((len(head) - 1) if head else len(cells))); continue
+                url = cells[-1] if cells and cells[-1].startswith("http") else ""
+                if not url:
+                    out.append(ln); continue
+                keep = cells[:-1]
+                ti = head.index("파일") if head and "파일" in head else 0
+                parts = [x.strip() for x in keep[ti].split(" / ")] if ti else [keep[ti]]
+                linked = []
+                for i, part in enumerate(parts):
+                    u = url if i == 0 else form_urls.get(part) or form_urls.get(re.sub(r"\.[A-Za-z0-9]+$", "", parts[0]) + part if part.startswith(".") else "")
+                    linked.append(f"[{part}]({u})" if u else part)
+                keep[ti] = " / ".join(linked)
+                out.append("| " + " | ".join(keep) + " |"); changed = True
+            if changed:
+                new = "\n".join(out)
+                nourl = lambda t: re.sub(r"https?://\S+", "", re.sub(r"\]\(https?://[^)\s]+\)", "]", t))
+                if Counter(re.findall(r"\d+", nourl(shown))) == Counter(re.findall(r"\d+", nourl(new))):
+                    c["display"] = new; self.layout_fix_log.append((c["chunk_id"], "적용", ""))
+                else:
+                    self.layout_fix_log.append((c["chunk_id"], "실패", "숫자가 달라짐(파일 링크)"))
         # 2026-11-16: 쪽 번호뿐인 조각 제목('3쪽')을 내용을 읽고 붙인 소제목으로(chunk_titles.json) — 화면 표시용 display_title만 채운다
         path3 = os.path.join(DATA, "sources", "corrections", "chunk_titles.json")
         if os.path.exists(path3):
