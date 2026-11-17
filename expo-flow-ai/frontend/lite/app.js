@@ -1352,10 +1352,14 @@
     if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName() }; S.chats.unshift(chat); S.active = chat.id; }
     chat.msgs.push({ r: 'u', t: q }); chat.pending = true; save();
     paintThreads();
-    if (window.EXPO_API && EXPO_API.on) { /* [SERVER] 실제 서버에 묻는다. 실패하면 데모 답변으로 */
+    if (window.EXPO_API && EXPO_API.on) { /* [SERVER] 실제 서버에 묻는다. 실패하면 사유만 알린다(데모 답변으로 바꾸지 않는다) */
       EXPO_API.role = S.role;   /* 운영사면 서버가 코엑스 공통 문서를 앞세워 답한다 */
       EXPO_API.ask(q, S.srvCond, chat.lastQ).then(function (r) { chat.pending = false; if (r && r.mode !== 'chat') chat.lastQ = r.interpreted || q; /* 다음 질문이 "그럼 …는요?"일 때 이어받을 앞 질문 */ chat.msgs.push({ r: 'a', res: withNav(q, EXPO_API.mapAnswer(r)) }); save(); paintThreads(); })
-        .catch(function (e) { chat.pending = false; var res = withNav(q, answer(q)); res.steps = [['서버 응답 실패 · 데모 답변으로 대체', e.message]].concat(res.steps || []); chat.msgs.push({ r: 'a', res: res }); save(); paintThreads(); });
+        .catch(function (e) { /* 서버에 연결된 화면에서는 실패해도 데모 답변(가상 시나리오)으로 바꿔 보여 주지 않는다 — 진짜 답처럼 보인다. 사유만 알린다. */
+          chat.pending = false; var busy = e && e.status === 429;
+          chat.msgs.push({ r: 'a', res: { steps: [[busy ? '요청이 많아 잠시 막혔어요' : '서버 응답 실패', (e && e.message) || '']],
+            html: '<p>' + esc(busy ? '질문이 짧은 시간에 너무 많이 들어와 잠시 막혔어요. 1분쯤 뒤에 다시 물어 주세요.' : '서버가 이 질문에 답하지 못했어요. 잠시 뒤 다시 물어 주세요.') + '</p>' } });
+          save(); paintThreads(); });
       return;
     }
     setTimeout(function () { chat.pending = false; chat.msgs.push({ r: 'a', res: withNav(q, answer(q)) }); save(); paintThreads(); }, 650);
