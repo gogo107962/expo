@@ -615,7 +615,7 @@
     var ev = {};
     if (EMB.on && SRV.sched) {   /* [SERVER] 가상 할 일 대신 소싱인마켓 공식 일정(매뉴얼 '전시회 주요일정')을 보여 준다. 우리 부스 유형에 해당하는 것만 */
       schedMine().forEach(function (x) {
-        if (x.id === 'show') { for (var dd = new Date(x.date + 'T00:00:00'), de = new Date(x.end + 'T00:00:00'); dd <= de; dd.setDate(dd.getDate() + 1)) { var k = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'); (ev[k] = ev[k] || []).push({ t: '전시', c: 'host' }); } return; }
+        if (x.id === 'show') { for (var dd = new Date(x.date + 'T00:00:00'), de = new Date(x.end + 'T00:00:00'); dd <= de; dd.setDate(dd.getDate() + 1)) { var k = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'); (ev[k] = ev[k] || []).push({ t: '전시' + (x.hours && x.hours[k] ? ' ' + x.hours[k] : ''), c: 'host' }); } return; }
         (ev[x.date] = ev[x.date] || []).push({ t: x.title.replace(/\s*\(.*\)/, '') + (x.end && x.end !== x.date ? ' (~' + md(x.end) + ')' : '') + (x.time && x.time.length < 12 ? ' ' + x.time : ''), c: x.conflict ? 'bad' : 'host' });
       });
     } else {
