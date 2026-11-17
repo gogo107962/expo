@@ -18,6 +18,9 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAX_BYTES = 5 * 1024 * 1024
+MAX_UNZIPPED = 8 * 1024 * 1024      # DOCX 안의 document.xml을 풀었을 때 크기 상한(압축 폭탄 방지 — 199KB 파일이 200MB로 풀리는 것을 2026-11-17에 재현)
+MAX_PDF_PAGES = 60
+MAX_TEXT = 400_000                  # 뽑은 글이 이보다 길면 양식 서류가 아니다
 _EMPTY = {"", "-", "–", "없음", "해당 없음", "해당없음", "미정", "x", "X"}
 
 
@@ -34,10 +37,26 @@ def extract_text(filename, data):
     ext = os.path.splitext(filename or "")[1].lower()
     if ext == ".pdf":
         from pypdf import PdfReader
-        return "\n".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(data)).pages)
+        pages = PdfReader(io.BytesIO(data)).pages
+        if len(pages) > MAX_PDF_PAGES:
+            raise ValueError(f"PDF 쪽수가 너무 많아요({len(pages)}쪽). 양식 서류는 {MAX_PDF_PAGES}쪽까지 읽어요.")
+        out, n = [], 0
+        for pg in pages:
+            t = pg.extract_text() or ""
+            n += len(t)
+            if n > MAX_TEXT:
+                raise ValueError("파일 안의 글이 너무 많아요. 양식 서류가 맞는지 확인해 주세요.")
+            out.append(t)
+        return "\n".join(out)
     if ext == ".docx":
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            xml = z.read("word/document.xml").decode("utf-8", "replace")
+            if z.getinfo("word/document.xml").file_size > MAX_UNZIPPED:      # 풀기 전에 크기부터 본다
+                raise ValueError("파일을 풀었을 때 크기가 너무 커요. 양식 서류가 맞는지 확인해 주세요.")
+            with z.open("word/document.xml") as fh:
+                raw = fh.read(MAX_UNZIPPED + 1)                              # 헤더에 적힌 크기가 거짓이어도 여기서 멈춘다
+            if len(raw) > MAX_UNZIPPED:
+                raise ValueError("파일을 풀었을 때 크기가 너무 커요. 양식 서류가 맞는지 확인해 주세요.")
+            xml = raw.decode("utf-8", "replace")
         strip = lambda x: re.sub(r"<[^>]+>", "", x)
         def row(m):      # 표의 한 줄은 '칸 이름 | 값' — 칸 안의 줄바꿈은 띄어쓰기로, 첫 칸과 나머지 칸 사이는 ':' 로
             cells = [re.sub(r"\s+", " ", strip(re.sub(r"</w:p>|<w:br\s*/>", " ", c))).strip() for c in re.findall(r"<w:tc[ >].*?</w:tc>", m.group(0), flags=re.S)]
