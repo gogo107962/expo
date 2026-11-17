@@ -1164,3 +1164,15 @@ def test_hostile_inputs_20261117_second_pass():
     assert st == 400, st
     st, r = call("POST", "/api/ask", None, raw=b'{"a":' + b"[" * 100000 + b"]" * 100000 + b"}")
     assert st == 400, st
+
+
+def test_dangling_sentence_dropped_after_filtering():
+    """거르는 단계가 앞 문장을 빼서 '그로 인한…'만 홀로 남으면 그 문장도 뺀다(11/17 "철거는 몇 시부터 해요?" 덧붙임)."""
+    D = Service._drop_dangling
+    o = "가구는 11월 27일 17:00 이후 지정업체가 수거해요. [1] 사무국은 그로 인한 손상이나 손해에 책임지지 않아요. [1]"
+    assert D(o, "사무국은 그로 인한 손상이나 손해에 책임지지 않아요. [1]") == ""
+    assert D(o, o) == o                                            # 앞 문장이 남아 있으면 그대로
+    o3 = "• 전기는 사전 신청해야 해요. [1]\n• 이 경우 추가 비용이 생겨요. [2]\n• 공유기는 쓸 수 없어요. [3]"
+    assert D(o3, "• 이 경우 추가 비용이 생겨요. [2]\n• 공유기는 쓸 수 없어요. [3]") == "• 공유기는 쓸 수 없어요. [3]"
+    first = "이 경우 사무국에 문의하세요. [1] 공유기는 쓸 수 없어요. [2]"
+    assert D(first, first) == first                                # 맨 첫 문장은 건드리지 않는다
