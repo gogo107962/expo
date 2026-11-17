@@ -987,3 +987,17 @@ def test_precheck_sourcing_documents():
     assert r.get("error") and "verdict" not in r, r
     st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.hwp", "content_b64": "AAAA"})
     assert r.get("error"), r
+
+
+def test_compare_question_adds_both_sides():
+    """비교 질문은 비교 대상마다 따로 찾은 조각을 근거에 더한다(한쪽 문서만 올라오는 일을 막는다)."""
+    from backend.core.qa import compare_entities
+    assert compare_entities("알파부스랑 프리미엄부스는 뭐가 달라요?") == ["알파부스", "프리미엄부스"]
+    assert compare_entities("조립부스와 독립부스 차이 정리해줘") == ["조립부스", "독립부스"]
+    assert compare_entities("계약금과 잔금은 언제 내요?") == [] and compare_entities("출입증은 언제 받아요?") == []
+    st, r = call("POST", "/api/ask", {"question": "알파부스랑 프리미엄부스는 뭐가 달라요?", "event_id": "sourcing2026"})
+    docs = " ".join(c["doc_id"] for c in r["citations"])
+    assert "alpha" in docs, docs      # 고치기 전에는 알파부스 매뉴얼이 근거에 올라오지 않았다(프리미엄 쪽은 부스 안내·FAQ가 근거)
+    # 같은 PDF 안에서 다르게 적힌 양면테이프 안내는 문서 차이로 등록돼 있다
+    st, cf = call("GET", "/api/conflicts?event_id=sourcing2026")
+    assert any(c["topic"] == "기본부스 벽면 양면테이프 사용" and len({x["value"] for x in c["sources"]}) == 2 for c in cf)
