@@ -982,6 +982,14 @@ def test_precheck_sourcing_documents():
     for fn in os.listdir(os.path.join(ROOT, "data", "rules")):
         if fn.endswith(".json") and fn != "coex_common.json":
             assert "items" in json.load(open(os.path.join(ROOT, "data", "rules", fn), encoding="utf-8")), fn
+    # 점검 기록: 결과만 남고, 참가사가 공유한 것만 주최사 화면에 회사 이름과 함께 보인다
+    st, s0 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
+    assert s0["total"] == 8 and s0["pass"] == 3 and s0["fix"] == 4 and s0["shared"] == [] and s0["top_fails"], s0
+    f4 = os.path.join(ROOT, "frontend", "desk", "samples", "s04_indep_fix.docx")
+    st, r = call("POST", "/api/precheck", {"type": "indep", "filename": "s04.docx", "content_b64": base64.b64encode(open(f4, "rb").read()).decode()})
+    st, sh = call("POST", "/api/precheck/share", {"log_id": r["log_id"], "company": "테스트상사", "booth": "C-101"})
+    st, s1 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
+    assert sh["ok"] and s1["total"] == 9 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
     # 3) 칸을 읽지 못한 파일은 판정하지 않는다(빈 서류가 '통과'로 나오면 안 된다)
     st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.txt", "text": "아무 내용 없음"})
     assert r.get("error") and "verdict" not in r, r

@@ -116,6 +116,33 @@ class Store:
         r = self.db.execute("SELECT conditions, updated_at FROM profile WHERE session=? AND event_id=?", (session, event_id)).fetchone()
         return {"conditions": json.loads(r["conditions"]) if r else {}, "updated_at": r["updated_at"] if r else None}
 
+    # ----- 제출 전 점검 기록: 파일 내용은 남기지 않고, 어떤 서류에서 어떤 기준에 걸렸는지만 남긴다 -----
+    _PC_DDL = ("CREATE TABLE IF NOT EXISTS precheck_log(id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, event_id TEXT, type TEXT, type_name TEXT, filename TEXT, "
+               "verdict TEXT, fails TEXT, warns TEXT, n_ok INTEGER, shared INTEGER DEFAULT 0, company TEXT, booth TEXT)")
+
+    def log_precheck(self, event_id, res):
+        import json
+        from datetime import timedelta, timezone
+        pick = lambda st: json.dumps([{"id": r["id"], "label": r["label"], "basis": r["basis"]} for r in res["results"] if r["status"] == st], ensure_ascii=False)
+        self.db.execute(self._PC_DDL)
+        cur = self.db.execute("INSERT INTO precheck_log(at, event_id, type, type_name, filename, verdict, fails, warns, n_ok) VALUES(?,?,?,?,?,?,?,?,?)",
+                              (datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"), event_id, res["type"]["id"], res["type"]["name"], res.get("filename"),
+                               res["verdict"], pick("fail"), pick("warn"), res["summary"]["ok"]))
+        self.db.commit()
+        return cur.lastrowid
+
+    def share_precheck(self, log_id, company, booth):
+        self.db.execute(self._PC_DDL)
+        cur = self.db.execute("UPDATE precheck_log SET shared=1, company=?, booth=? WHERE id=?", ((company or "")[:60], (booth or "")[:30], log_id))
+        self.db.commit()
+        return cur.rowcount > 0
+
+    def precheck_logs(self, event_id, limit=500):
+        import json
+        self.db.execute(self._PC_DDL)
+        rows = self.db.execute("SELECT * FROM precheck_log WHERE event_id=? ORDER BY id DESC LIMIT ?", (event_id, limit)).fetchall()
+        return [{**dict(r), "fails": json.loads(r["fails"] or "[]"), "warns": json.loads(r["warns"] or "[]"), "shared": bool(r["shared"])} for r in rows]
+
     # ----- 질문-답변 기록 -----
     def log_ask(self, event_id, question, res, elapsed_ms, session=None):
         import json

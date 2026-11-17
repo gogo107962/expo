@@ -333,6 +333,24 @@ def precheck_types(event_id: str = "sourcing2026"):
     return svc.precheck_types(event_id)
 
 
+class PrecheckShareIn(BaseModel):
+    log_id: int
+    company: str | None = None
+    booth: str | None = None
+
+
+@app.get("/api/precheck/stats", tags=["제출 전 점검"])
+def precheck_stats(event_id: str = "sourcing2026"):
+    """주최사용: 제출 전 점검 횟수, 자주 걸린 기준(익명 집계), 참가사가 공유한 결과."""
+    return svc.precheck_stats(event_id)
+
+
+@app.post("/api/precheck/share", tags=["제출 전 점검"])
+def precheck_share(body: PrecheckShareIn):
+    """참가사가 점검 결과를 주최사에 공유한다(파일이 아니라 결과만)."""
+    return svc.precheck_share(body.log_id, body.company, body.booth)
+
+
 @app.post("/api/precheck", tags=["제출 전 점검"])
 def precheck(body: PrecheckIn):
     """올린 서류(데모 양식)를 읽어 기준별로 확인한다. 공식 접수·승인이 아니다."""

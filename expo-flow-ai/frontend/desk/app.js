@@ -689,6 +689,7 @@
         var cls = x.status === 'ok' ? 'ok' : x.status === 'fail' ? 'no' : 'warn', mark = x.status === 'ok' ? '✓' : x.status === 'fail' ? '✕' : x.status === 'info' ? 'i' : '!';
         return '<div class="check-item"><span class="ck ' + cls + '">' + mark + '</span><div style="flex:1;min-width:0"><div class="pc-line"><span style="font-size:13.5px">' + esc(x.message || x.label) + '</span>' + basisTag(x) + '</div>'
           + (x.field && x.status !== 'ok' ? '<div class="t-desc">서류에 적힌 값 · ' + esc(x.field) + ': <b>' + (x.seen ? esc(x.seen) : '(비어 있음)') + '</b></div>' : '') + (x.status !== 'ok' ? basisSrc(x) : '') + '</div></div>'; }).join('') + '</div>';
+      h += '<div class="pc-share">' + (r.shared ? '<span class="pill ok">주최사에 공유했어요</span>' : r.log_id ? '<button class="btn sm" data-pcshare="' + t.id + '">' + ic('send', ' width="14" height="14"') + '주최사에 점검 결과 공유</button>' : '') + '<span class="t-desc">파일은 보내지 않고 결과(걸린 기준)만 공유돼요. 공식 제출은 EMS에서 해요.</span></div>';
       h += '<p class="pc-note">' + esc(r.notice) + '</p>';
     }
     return h + '</div></div></div>';
@@ -1258,7 +1259,35 @@
   }
   /* 2026-11-16 결정(Q10): 서류 1차 검토 = 위에 요약 카드(챙길 서류), 아래 표. 마감일·참가사로 거르고 회사 검색 */
   var revDue = 'all', revCo = '', revView = 'card';
+  /* [SERVER] 2026-11-17: 제출 전 점검 현황 — 참가사들이 제출 전 점검에서 어떤 기준에 자주 걸리는지(익명 집계)와, 참가사가 공유한 점검 결과. 서버의 실제 기록이다 */
+  var revMode = 'queue', PCS = { data: null, busy: false };
+  function pcStatsLoad() { PCS.busy = true; srvJson('/api/precheck/stats?event_id=' + SRV.ev).then(function (d) { PCS.busy = false; PCS.data = d; if (route() === 'org-review') soft(); }).catch(function () { PCS.busy = false; }); }
+  function pcStatsHtml() {
+    var d = PCS.data;
+    if (!d) { if (!PCS.busy) pcStatsLoad(); return '<div class="card"><div class="card-b"><p class="muted" style="margin:0">점검 기록을 불러오는 중이에요…</p></div></div>'; }
+    var h = kstrip([{ l: '제출 전 점검', v: d.total, u: '회', c: 'info' }, { l: '점검 통과', v: d.pass, u: '회', c: 'ok' }, { l: '고칠 항목 있음', v: d.fix, u: '회', c: 'bad' }, { l: '공유받은 결과', v: d.shared.length, u: '건', c: 'warn' }], null, true);
+    h += '<div class="toolbar"><span class="muted" style="font-size:12.5px">참가사가 EMS에 내기 전에 스스로 점검한 기록이에요. 공식 제출·승인 현황이 아니에요. ' + esc(d.note) + '</span><button class="btn sm" data-act="pcstats" style="margin-left:auto">새로 고침</button></div>';
+    if (!d.total) return h + '<div class="card">' + emptyState('doc', '아직 점검 기록이 없어요', '참가사 화면의 ‘제출·신청 관리 › 제출 전 점검’에서 파일을 점검하면 여기에 쌓여요.', []) + '</div>';
+    h += '<div class="pc-grid"><div class="card"><div class="card-h"><h2>자주 걸리는 기준</h2><span class="tag">익명 집계</span></div><div class="card-b">'
+      + (d.top_fails.length ? '<ul class="pc-crit">' + d.top_fails.map(function (f) { return '<li><span><b class="tnum">' + f.count + '회</b> · ' + esc(f.label) + '<span class="muted"> — ' + esc(f.type_name) + '</span></span>' + basisTag(f) + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0;font-size:12.5px">고칠 항목이 나온 점검이 아직 없어요.</p>')
+      + '<div class="pc-h" style="margin-top:14px">서류별 점검 횟수</div><ul class="pc-crit">' + d.by_type.map(function (b) { return '<li><span>' + esc(b.name) + '</span><span class="muted tnum">' + b.runs + '회 · 통과 ' + b.pass + ' · 고칠 항목 ' + b.fix + ' · 확인 필요 ' + b.warn + '</span></li>'; }).join('') + '</ul></div></div>';
+    h += '<div class="card"><div class="card-h"><h2>참가사가 공유한 점검 결과</h2><span class="tag">' + d.shared.length + '건</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
+      + (d.shared.length ? d.shared.map(function (x) { return '<div class="pc-shared"><div class="rv-top"><b class="t-title">' + esc(x.company || '참가사') + (x.booth ? ' · ' + esc(x.booth) : '') + '</b><span class="pill ' + (x.fails.length ? 'bad' : x.warns.length ? 'warn' : 'ok') + '">' + esc(x.verdict) + '</span></div><div class="t-desc">' + esc(x.type_name) + ' · <span class="mono">' + esc(x.filename || '') + '</span> · ' + esc(x.at) + '</div>'
+          + (x.fails.length ? '<ul class="pc-fails">' + x.fails.map(function (f) { return '<li class="no">' + esc(f.label) + '</li>'; }).join('') + x.warns.map(function (f) { return '<li class="warn">' + esc(f.label) + '</li>'; }).join('') + '</ul>' : x.warns.length ? '<ul class="pc-fails">' + x.warns.map(function (f) { return '<li class="warn">' + esc(f.label) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; }).join('')
+        : '<p class="muted" style="margin:0;font-size:12.5px">아직 공유받은 결과가 없어요. 참가사가 점검 결과에서 ‘주최사에 점검 결과 공유’를 누르면 여기에 보여요.</p>')
+      + '</div></div></div>';
+    return h;
+  }
   function viewOrgReview() {
+    if (EMB.on) {
+      var mh = '<div class="page-h"><div><h1>서류 1차 검토</h1><p>참가사가 낸 서류를 먼저 살펴보고, 참가사들이 제출 전 점검에서 어디에 자주 걸리는지 확인해요.</p></div></div>'
+        + utabs([['queue', '서류 검토 (데모 데이터)'], ['pc', '제출 전 점검 현황 (실제 기록)', PCS.data ? PCS.data.total : null]], revMode, 'rvmode');
+      if (revMode === 'pc') return mh + pcStatsHtml();
+      return mh + viewOrgReviewQueue();
+    }
+    return viewOrgReviewQueue();
+  }
+  function viewOrgReviewQueue() {
     var ex = reqAll().filter(function (r) { return r.from === 'ex'; }), stg = function (r) { var s = reqState(r).stage; return s === 'op' || s === 'approved' ? 'pass' : s; };
     var cnt = { org: 0, pass: 0, rejected: 0 }; ex.forEach(function (r) { cnt[stg(r)]++; });
     var cos = {}; ex.forEach(function (r) { cos[r.co] = 1; });
@@ -1879,6 +1908,9 @@
     if (ds.sc) { subCond()[ds.sc] = ds.v === '1'; save(); soft(); subJudge(); return; }
     if (ds.pcgo) { subTab = 'pre'; SUB.sel = ds.pcgo; render(); window.scrollTo(0, 0); return; }
     if (ds.pctype) { SUB.sel = ds.pctype; soft(); return; }
+    if (ds.pcshare) { var pr = SUB.res[ds.pcshare]; if (pr && pr.log_id) srvJson('/api/precheck/share', { log_id: pr.log_id, company: (D.company || {}).name || '참가사', booth: ex().booth }).then(function (x) { if (x && x.ok) { pr.shared = true; toast('주최사 화면의 ‘서류 1차 검토 › 제출 전 점검 현황’에 보여요.'); soft(); } }).catch(function () {}); return; }
+    if (ds.rvmode) { revMode = ds.rvmode; if (revMode === 'pc') pcStatsLoad(); soft(); return; }
+    if (ds.act === 'pcstats') { pcStatsLoad(); return; }
     if (ds.pcsample) { var sm = SUB_SAMPLES.filter(function (x) { return x.f === ds.pcsample; })[0]; fetch('samples/' + sm.f).then(function (r) { return r.blob(); }).then(function (b) { subB64(b, function (b64) { subRun(sm.t, sm.dl, b64); }); }).catch(function () { SUB.res[sm.t] = { error: '예시 파일을 불러오지 못했어요.', filename: sm.dl }; soft(); }); return; }
     if (ds.subev) { var si = ((SUB.judge || {}).items || []).filter(function (x) { return x.id === ds.subev; })[0]; if (si) openModal('<div class="modal-h"><h2>' + esc(si.name) + ' · 공식 문서 근거</h2><button type="button" class="icon-btn" data-act="mclose" aria-label="닫기">' + ic('x', ' width="16" height="16"') + '</button></div><div class="modal-b">' + (si.evidence || []).map(function (e) { return '<div class="pc-ev"><b>' + esc(e.title) + '</b><q>' + esc(e.quote) + '</q></div>'; }).join('') + ((si.deadline || {}).note ? '<p class="pc-note">마감 메모 · ' + esc(si.deadline.note) + '</p>' : '') + '</div>', 'wide'); return; }
     if (ds.jd) { var J = judgeSt(); J.ans[ds.jd] = ds.v === '1'; save(); soft(); return; }

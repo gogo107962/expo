@@ -927,3 +927,11 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .pc-ev{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
 .pc-ev:last-of-type{border-bottom:0}
 @media (max-width:1000px){.pc-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ── 2026-11-17 제출 전 점검 결과 공유 · 주최사 점검 현황 ── */
+.pc-share{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pc-shared{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pc-fails{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.pc-fails li{padding-left:16px;position:relative}
+.pc-fails li::before{content:"✕";position:absolute;left:0;color:var(--bad);font-size:11px;top:1px}
+.pc-fails li.warn::before{content:"!";color:var(--warn);font-weight:700}
