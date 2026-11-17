@@ -821,9 +821,9 @@
      - PKG: '참가업체 마케팅 지원 패키지' 한 묶음으로 모아 보여주는 업체별 문서(+첨부 파일) */
   var LIB_HIDE_ALL = ['sourcing2026-att-ems-manual-2026-variant-form', 'team-sim2026-pdf-ems-manual', 'sourcing2026-att-brochure-2026-en', 'sourcing2026-att-sponsorship-2026', 'sourcing2026-web-sub-07',
     'sourcing2026-manual-49', 'sourcing2026-manual-50', 'sourcing2026-manual-51', 'sourcing2026-manual-27', 'hp2026-show-goods', 'hp2026-sub-17', 'sourcing2026-manual-12',
-    'sourcing2026-manual-13', 'coex-web-facilities-information', 'coex-web-parking-information'];   /* 2026-11-18: 영상 링크뿐인 쪽 · 'COEX 웹 지식'과 같은 쪽을 한 번 더 모은 수집본 */
+    'sourcing2026-manual-13', 'coex-web-facilities-information', 'coex-web-parking-information', 'coex-floor-diagrams-2d'];   /* coex-floor-diagrams-2d: 그림 없이 글로만 풀어 쓴 설명 + 3층 그림이 잘못 모인 덜 끝난 자료 */   /* 2026-11-18: 영상 링크뿐인 쪽 · 'COEX 웹 지식'과 같은 쪽을 한 번 더 모은 수집본 */
   var LIB_HIDE_EX = ['seoul-mice-esg-guideline', 'coex-eco-friendly-event-guide', 'coex-media-gate-manual', 'coex-venue-guide-2025', 'coex-hall-rental-rates-2026', 'coex-construction-safety-training',
-    'coex-lease-procedure', 'coex-rental-inquiry', 'coex-hall-a', 'coex-hall-b', 'coex-hall-d', 'coex-hall-the-platz'
+    'coex-lease-procedure', 'coex-rental-inquiry'   /* 2026-11-18: 홀(Hall A·B·D·더플라츠) 자료는 참가사에게도 전부 보이게 */
     ];   /* 2026-11-18: 도면은 세 역할 모두 전부 보이게(참가사 숨김에서 뺌) */
   var LIB_PKG = [['sourcing2026-manual-28'], ['sourcing2026-manual-29'], ['sourcing2026-manual-30', 'sourcing2026-att-emi-performance-service'], ['sourcing2026-manual-31'], ['sourcing2026-manual-34'],
     ['sourcing2026-manual-35', 'sourcing2026-att-goodplan-furniture-rental'], ['sourcing2026-manual-36'], ['sourcing2026-manual-37'], ['sourcing2026-manual-38']];
@@ -1614,7 +1614,8 @@
       /* 워드(DOCX): 읽을 내용이 있는 문서 → 조각 목록 대신 본문 전체를 바로 펼쳐 보여 준다(조각이 많지 않을 때) */
       var grp = libAllGroups().filter(function (x) { return x.id === LIB_PKG_SET[d.doc_id]; })[0];
       var pkgDoc = !!grp && !d.original_url && !isFaq && r.n_chunks <= 12;   /* 마케팅 지원 패키지 업체 문서: 요약·목차 없이 본문을 바로 */
-      var bodyInline = (isWord && !isFaq && r.n_chunks <= 12) || pkgDoc;
+      var dwgList = d.doc_id === 'coex-table-floor-plans';   /* 도면 목록: 가진 도면은 그림으로 바로 보여 주고, 나머지는 이름을 누르면 공식 파일이 열리는 표로 */
+      var bodyInline = (isWord && !isFaq && r.n_chunks <= 12) || pkgDoc || dwgList;
       if (fileOnly) summary = [d.doc_type || d.category, aud ? aud + ' 대상' : '', oext.toUpperCase() + ' 서식 파일', tp ? '주제 ' + tp : ''].filter(Boolean).join(' · ');
       var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(d.event_scope === 'coex' ? '코엑스 규정·안내' : ex().short + ' 공식 자료') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
         + (grp ? '<div><button type="button" class="link-row" data-lgrp="' + grp.id + '">← ' + esc(grp.title) + '</button></div>' : '') + (pkgDoc ? '<section class="dv-sum" hidden>' : '<section class="dv-sum">') + '<div class="dv-h">' + (d.overview ? '요약' : '한 줄 요약') + (d.overview && d.overview.basis ? ' <span class="muted" style="font-weight:500;font-size:12px">· ' + esc(d.overview.basis) + '</span>' : '') + '</div>'
@@ -1626,7 +1627,9 @@
           + (ext && srcU !== dlUrl ? '<a class="btn sm ghost" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '') + '</div></section>';
       } else if (bodyInline) {
         var att = pkgDoc ? (grp.items.filter(function (g) { return g[0] === d.doc_id; })[0] || []).slice(1).map(function (id) { return (EXPO_API.documents || []).filter(function (x) { return x.doc_id === id; })[0]; }).filter(Boolean) : [];
-        h += '<section>' + (pkgDoc ? '' : '<div class="dv-h">본문</div>') + (att.length ? '<div class="row" style="gap:8px;margin-bottom:10px">' + att.map(function (a) { return '<a class="btn sm" href="' + esc(EXPO_API.base + '/api/documents/' + encodeURIComponent(a.doc_id) + '/file') + '" target="_blank" rel="noopener">첨부 ' + esc((a.original_ext || '').toUpperCase()) + ' · ' + esc(libTitle(a.title)) + ' ↗</a>'; }).join('') + '</div>' : '') + r.chunks.map(function (c) {
+        if (dwgList) { var gal = DOCS.filter(function (x) { return x.ds === 'dwg' && x.img; });
+          if (gal.length) h += '<section><div class="dv-h">도면 그림 ' + gal.length + '장 <span class="muted" style="font-weight:500">· 오른쪽 위 − / + 로 확대·축소</span></div>' + gal.map(function (x) { return '<div style="margin-bottom:14px"><div style="font-weight:600;font-size:13.5px;margin-bottom:6px">' + esc(x.title) + ' <span class="muted" style="font-weight:500">' + esc(x.facility + ' · ' + x.year) + '</span></div><button type="button" class="img-thumb" data-imgv="' + esc(x.img) + '" data-alt="' + esc(x.title) + '"><img src="' + esc(x.img) + '" alt="' + esc(x.title) + '" loading="lazy"></button></div>'; }).join('') + '</section>'; }
+        h += '<section>' + (pkgDoc ? '' : dwgList ? '<div class="dv-h">코엑스 공식 도면 목록 <span class="muted" style="font-weight:500">· 이름을 누르면 공식 파일이 열려요</span></div>' : '<div class="dv-h">본문</div>') + (att.length ? '<div class="row" style="gap:8px;margin-bottom:10px">' + att.map(function (a) { return '<a class="btn sm" href="' + esc(EXPO_API.base + '/api/documents/' + encodeURIComponent(a.doc_id) + '/file') + '" target="_blank" rel="noopener">첨부 ' + esc((a.original_ext || '').toUpperCase()) + ' · ' + esc(libTitle(a.title)) + ' ↗</a>'; }).join('') + '</div>' : '') + r.chunks.map(function (c) {
           var hd = (c.display_title || c.heading_path || '').replace(/^\[.*?\]\s*/, '');
           return (hd && !pkgDoc && !/^절 ?\d+$/.test(hd) ? '<div class="dv-h" style="margin-top:14px;font-size:13.5px">' + esc(hd) + '</div>' : '') + '<div class="dv" data-inl="' + esc(c.chunk_id) + '"><p class="muted" style="font-size:12.5px">불러오는 중…</p></div>';
         }).join('') + '</section>';
