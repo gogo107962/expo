@@ -1490,6 +1490,11 @@
       SRV.inqBusy['rq:' + type] = false; save(); soft();
     }).catch(function () { SRV.inqBusy['rq:' + type] = false; S.reqAi[type] = { st: 'error' }; soft(); });
   }
+  function clipLines(t, n) {   /* 긴 답은 문장 중간이 아니라 줄 끝에서 자르고, 잘랐다는 것을 적는다 */
+    if (t.length <= n) return t;
+    var cut = t.lastIndexOf('\n', n); if (cut < n * 0.5) cut = n;
+    return t.slice(0, cut).trim() + '\n… (뒤는 줄였어요. 전체 답은 AI 어시스턴트에서 같은 질문으로 볼 수 있어요)';
+  }
   function reqRuleHtml(r) {
     if (!EMB.on || !REQ_Q[r.type]) return '';
     var ai = (S.reqAi || {})[r.type];
@@ -1497,7 +1502,7 @@
     if (ai.st === 'loading') return '<div class="rq-rule on"><span class="t-desc">AI가 코엑스 공식 문서에서 근거를 찾는 중이에요…</span></div>';
     if (ai.st === 'error') return '<div class="rq-rule on"><span class="t-desc">근거를 받지 못했어요.</span><button class="btn sm" data-rqrule="' + esc(r.type) + '">다시 찾기</button></div>';
     return '<div class="rq-rule on' + (ai.st === '근거 있음' ? '' : ' warn') + '"><div class="rq-rule-h">' + ic('spark', ' width="14" height="14"') + '<b>코엑스 규정 근거</b><span class="pill ' + (ai.st === '근거 있음' ? 'ok' : 'warn') + '">' + esc(ai.st === '확인 필요' ? '근거 못 찾음' : ai.st) + '</span><span class="t-desc">질문: ' + esc(REQ_Q[r.type]) + '</span></div>'
-      + '<div class="rq-rule-a">' + esc(draftText(ai).slice(0, 520)).replace(/\n/g, '<br>') + '</div>'
+      + '<div class="rq-rule-a">' + esc(clipLines(draftText(ai), 700)).replace(/\n/g, '<br>') + '</div>'
       + (ai.cites && ai.cites.length ? '<div class="chat-src"><span class="muted">근거</span>' + ai.cites.map(function (c, i) { return '<span class="pill">' + (i + 1) + ' · ' + esc(String(c.t).slice(0, 34)) + (c.loc && /^\d+$/.test(String(c.loc)) ? ' ' + c.loc + '쪽' : '') + '</span>'; }).join('') + '</div>' : '')
       + '<div class="t-desc">규정 문장만 찾아 준 것이에요. 이 신청이 규정에 맞는지는 AI가 판단하지 않았고, 신청 내용은 데모 데이터예요.</div></div>';
   }
