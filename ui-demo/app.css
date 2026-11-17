@@ -935,3 +935,8 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .pc-fails li{padding-left:16px;position:relative}
 .pc-fails li::before{content:"✕";position:absolute;left:0;color:var(--bad);font-size:11px;top:1px}
 .pc-fails li.warn::before{content:"!";color:var(--warn);font-weight:700}
+
+/* ── 2026-11-17 세부 일정표: 소싱인마켓 공식 일정 ── */
+.sch-past td{color:var(--text-3)}
+.sch-past .t-title{color:var(--text-3);font-weight:500}
+.sec-h{font-size:15px;margin:6px 0 -4px;display:flex;align-items:center;gap:8px}

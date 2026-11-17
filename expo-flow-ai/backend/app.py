@@ -327,6 +327,12 @@ def add_notice(body: NoticeIn):
     return svc.add_notice(body.event_id, body.title, body.body, body.author)
 
 
+@app.get("/api/schedule", tags=["행사"])
+def schedule(event_id: str = "sourcing2026"):
+    """공식 일정(매뉴얼에 적힌 날짜·시간과 인용문). 문서마다 다른 값은 함께 돌려준다."""
+    return svc.schedule(event_id)
+
+
 @app.get("/api/precheck/types", tags=["제출 전 점검"])
 def precheck_types(event_id: str = "sourcing2026"):
     """제출 전 점검을 할 수 있는 서류 종류와 점검 기준(공식 문서 근거 / 임의 기준 구분)."""

@@ -1,0 +1,257 @@
+{
+ "event_id": "sourcing2026",
+ "note": "소싱인마켓 2026 공식 일정. 각 항목의 source.quote 는 참가기업 매뉴얼 「2. 전시회 주요일정」에 그대로 있는 글이다(tests에서 DB와 대조). 전시 기간은 규칙 파일의 period 값이다. 날짜를 새로 만들지 않는다.",
+ "items": [
+  {
+   "id": "early",
+   "date": "2026-08-07",
+   "end": null,
+   "time": null,
+   "title": "조기신청 마감",
+   "group": "신청·납부",
+   "booths": null,
+   "note": null,
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "조기신청 마감 | 2026. 8. 7.(금)"
+   }
+  },
+  {
+   "id": "md_join",
+   "date": "2026-10-14",
+   "end": "2026-10-30",
+   "time": null,
+   "title": "MD 구매상담회 회원가입",
+   "group": "신청·납부",
+   "booths": null,
+   "note": null,
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "회원가입: 2026.10.14(수) ~ 10.30(금)"
+   }
+  },
+  {
+   "id": "facility",
+   "date": "2026-10-23",
+   "end": null,
+   "time": null,
+   "title": "부대시설 신청 마감",
+   "group": "신청·납부",
+   "booths": null,
+   "note": null,
+   "conflict_id": "sourcing2026:facility_deadline",
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "부대시설 신청 마감 | 2026. 10 .23. (금)"
+   }
+  },
+  {
+   "id": "apply",
+   "date": "2026-10-30",
+   "end": null,
+   "time": null,
+   "title": "참가신청 마감",
+   "group": "신청·납부",
+   "booths": null,
+   "note": null,
+   "conflict_id": "sourcing2026:apply_deadline",
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "참가신청 마감 | 2026. 10 .30. (금)"
+   }
+  },
+  {
+   "id": "balance",
+   "date": "2026-10-30",
+   "end": null,
+   "time": null,
+   "title": "잔금납부 마감",
+   "group": "신청·납부",
+   "booths": null,
+   "note": null,
+   "conflict_id": "sourcing2026:balance_deadline",
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "잔금납부 마감 | 2026. 10 .30. (금)"
+   }
+  },
+  {
+   "id": "md_apply",
+   "date": "2026-11-02",
+   "end": "2026-11-13",
+   "time": null,
+   "title": "MD 구매상담회 상담신청",
+   "group": "신청·납부",
+   "booths": null,
+   "note": null,
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "상담신청: 2026.11.02(월) ~ 11.13(금)"
+   }
+  },
+  {
+   "id": "build_indep",
+   "date": "2026-11-23",
+   "end": "2026-11-24",
+   "time": "08:00~20:00",
+   "title": "부스장치공사 (독립부스)",
+   "group": "공사·반입",
+   "booths": [
+    "독립"
+   ],
+   "note": null,
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "독립부스 | 1-2일차 | 2026.11.23(월) ~11.24(화) 08:00~20:00"
+   }
+  },
+  {
+   "id": "build_basic",
+   "date": "2026-11-23",
+   "end": "2026-11-24",
+   "time": "11.23 08:00~20:00 · 11.24 08:00~12:00",
+   "title": "부스장치공사 (조립·프리미엄·알파·픽셀)",
+   "group": "공사·반입",
+   "booths": [
+    "조립",
+    "알파",
+    "프리미엄",
+    "픽셀"
+   ],
+   "note": null,
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "1일차 2일차 | 2026.11.23(월) 08:00~20:00 2026.11.24(화) 08:00 ~12:00"
+   }
+  },
+  {
+   "id": "util",
+   "date": "2026-11-23",
+   "end": "2026-11-24",
+   "time": "08:00~16:00",
+   "title": "부대시설 장치공사 (전기·전화·급배수·압축공기·LAN)",
+   "group": "공사·반입",
+   "booths": null,
+   "note": "세부일정 변경가능",
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "2026.11.23(월) ~ 11.24(화) 08:00 ~ 16:00"
+   }
+  },
+  {
+   "id": "movein_indep",
+   "date": "2026-11-23",
+   "end": null,
+   "time": "08:00~20:00",
+   "title": "전시품 반입 (독립부스)",
+   "group": "공사·반입",
+   "booths": [
+    "독립"
+   ],
+   "note": "문서에 '1-2일차'로 적혀 있으나 날짜는 11.23만 적혀 있음",
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "전시품 반입 (입장 가능) | 독립부스 | 1-2일차 | 2026.11.23(월) 08:00~20:00"
+   }
+  },
+  {
+   "id": "movein_basic",
+   "date": "2026-11-24",
+   "end": null,
+   "time": "12:00~20:00",
+   "title": "전시품 반입 (조립·프리미엄·알파·픽셀)",
+   "group": "공사·반입",
+   "booths": [
+    "조립",
+    "알파",
+    "프리미엄",
+    "픽셀"
+   ],
+   "note": "11.24(화) 15:00 이후로는 전시장 홀 내부 차량 진입불가",
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "2일차 | 2026.11.24(화) 12:00 ~20:00"
+   }
+  },
+  {
+   "id": "badge",
+   "date": "2026-11-24",
+   "end": null,
+   "time": "14:00~",
+   "title": "출입증 배포",
+   "group": "공사·반입",
+   "booths": null,
+   "note": "전시장 C홀 등록입구 발급",
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "출입증 배포 | - | - | 2026.11.24(화) 14:00 ~"
+   }
+  },
+  {
+   "id": "show",
+   "date": "2026-11-25",
+   "end": "2026-11-27",
+   "time": null,
+   "title": "전시 기간",
+   "group": "전시",
+   "booths": null,
+   "note": "개장·폐장 시각은 이 자료에 넣지 않음(2026 문서에서 따로 확인하지 않았다)",
+   "conflict_id": null,
+   "source": null,
+   "from": "rules.period"
+  },
+  {
+   "id": "moveout",
+   "date": "2026-11-27",
+   "end": null,
+   "time": "17:30~21:00",
+   "title": "전시품 반출",
+   "group": "철거",
+   "booths": null,
+   "note": "반출신청서 확인 후 반출",
+   "conflict_id": null,
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "전시품 반출 | - | - | 2026.11.27(금) 17:30 ~ 21:00"
+   }
+  },
+  {
+   "id": "teardown",
+   "date": "2026-11-27",
+   "end": null,
+   "time": "21:00~23:59",
+   "title": "장치 철거",
+   "group": "철거",
+   "booths": null,
+   "note": "전시품 도난주의",
+   "conflict_id": "sourcing2026:teardown_time",
+   "source": {
+    "doc_id": "sourcing2026-manual-20",
+    "title": "참가기업 매뉴얼 · 2. 전시회 주요일정",
+    "quote": "장치 철거 | - | - | 2026.11.27(금) 21:00 ~ 23:59"
+   }
+  }
+ ]
+}

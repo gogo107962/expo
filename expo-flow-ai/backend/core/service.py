@@ -1334,6 +1334,19 @@ class Service:
         out.append("전체 명단과 홈페이지는 Library의 ‘협력업체 리스트’에서 업종을 골라 볼 수 있어요. 어느 업체가 맞는지는 제가 고르지 않아요 — 견적·일정은 업체에 직접 확인하세요.")
         return "\n".join(out)
 
+    def schedule(self, event_id):
+        """공식 일정(매뉴얼 '전시회 주요일정'에 적힌 날짜·시간). 문서마다 값이 다른 항목은 그 값들을 함께 붙인다 — 하나를 고르지 않는다."""
+        p = os.path.join(ROOT, "data", "schedule", f"{event_id}.json")
+        if not os.path.exists(p):
+            return {"event_id": event_id, "items": [], "note": "이 전시회에는 정리된 공식 일정이 아직 없어요."}
+        with open(p, encoding="utf-8") as f:
+            d = json.load(f)
+        conf = {c["conflict_id"]: c for c in self.conflicts(event_id)}
+        for it in d["items"]:
+            c = conf.get(it.get("conflict_id"))
+            it["conflict"] = {"topic": c["topic"], "values": list(dict.fromkeys(x["value"] for x in c["sources"]))} if c else None
+        return d
+
     # ── 제출 전 점검(소싱인마켓 데모 양식): 올린 파일을 읽어 정해 둔 기준으로 확인한다. LLM을 쓰지 않는다.
     def precheck_types(self, event_id):
         from . import precheck as pc
