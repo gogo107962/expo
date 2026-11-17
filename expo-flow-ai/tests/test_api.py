@@ -1037,9 +1037,8 @@ def test_official_schedule_quotes_exist():
     db = sqlite3.connect(os.path.join(root, "data", "db", "expo.db"))
     nz = lambda x: re.sub(r"\s|\|", "", x)
     for it in d["items"]:
-        if it["id"] == "show":
-            assert it["source"] is None and it["date"] == "2026-11-25" and it["end"] == "2026-11-27"
-            continue
+        if it["id"] == "show":      # 11/17 밤: 관람 시간도 매뉴얼 '전시회 개요'의 문장을 근거로 넣었다(수·목 18시, 금 17시)
+            assert it["date"] == "2026-11-25" and it["end"] == "2026-11-27" and it["hours"]["2026-11-27"] == "10:00~17:00"
         txt = nz("".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (it["source"]["doc_id"],))))
         assert nz(it["source"]["quote"]) in txt, it["id"]
         mm, dd = it["date"][5:7].lstrip("0"), it["date"][8:].lstrip("0")
