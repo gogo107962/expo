@@ -592,7 +592,7 @@ class Service:
         """질문이 '제출 항목 목록'만 묻는가: 핵심어가 부스 유형(조건 선택지)과 서류·준비·제출 같은 말뿐이다."""
         opts = tuple(o for c in self.db.conditions(event_id) for o in (c.get("options") or []))
         for w in qa._content_words(question):
-            if w in self._LIST_WORDS or any(w.startswith(x) for x in ("준비", "제출", "챙기", "챙겨")) or (opts and w.startswith(opts)):
+            if w in self._LIST_WORDS or any(w.startswith(x) for x in ("준비", "제출", "챙기", "챙겨", "뭐", "뭘", "무엇")) or (opts and w.startswith(opts)):
                 continue
             return False
         return True
@@ -935,11 +935,19 @@ class Service:
             if c["conflict_id"] not in seen:
                 res["conflicts"].append({**c, "origin": "DB(검수됨)"})
         tmp = {**res, "answer": "", "direct": None, "citations": res["citations"], "conflicts": res["conflicts"]}
+        n_cit = len(res["citations"])
         self._structured_direct(tmp, q2, event_id, ev, cond, topic_conf, orig=question)
         head = tmp["answer"].split("\n\n문서에서 찾은 관련 내용\n")[0].strip() if tmp.get("direct_kind") in ("rule", "fact", "conflict") else ""
         from . import compose
         if head.startswith("공식 자료에 적힌 금액") and compose.intent_of(question)[0] == "when":
             head = ""      # 날짜를 묻는 말("…며칠에 끝나요?")에 금액표를 머리로 올리지 않는다 — 아래 문서 문장(조기신청 마감 2026. 8. 7.)이 답이다(2026-11-12 문서 대조에서 확인)
+        if head and tmp.get("direct_kind") == "rule" and re.search(r"꼭 내야 하는 항목은 (?:모두 )?\d+가지", head.split("\n")[0]) and not self._list_only(question, event_id) \
+                and not rules.extract_conditions(question, self.db.conditions(event_id))[0]:
+            # 느슨하게 찾은 답에서는 '제출 항목 목록'을 머리로 올리지 않는다 — 질문이 다른 주제("점심은 뭘 준비해 줘요?")인데 '뭘 준비'라는 말만으로
+            # "꼭 내야 하는 항목 6가지"가 맨 위에 오고, 정작 찾은 내용(사무국 답변)은 아래로 밀렸다(11/17 임베딩을 켠 테스트에서 확인).
+            # 부스 유형·조건만 묻는 질문("독립부스는 뭘 준비해야 해요?", "위험물은 어떤 서류를 내요?")은 그대로 목록으로 답한다.
+            head = ""
+            del res["citations"][n_cit:]      # 목록을 만들며 붙인 출처도 함께 뺀다
         if head:
             res["answer"] = lead + "\n" + head + ("\n\n문서에서 찾은 관련 내용\n" + body.strip() if body.strip() else "") + ("" if "문서마다 다르게" in head else warn)
             res["related_head"] = tmp["direct_kind"]

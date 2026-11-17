@@ -1193,3 +1193,65 @@ def test_cargo_door_width_conflict():
     assert {s["value"][:4] for s in c["sources"]} == {"6m (", "5.4m"} and all(s.get("doc_id") for s in c["sources"])
     st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "전시장 화물출입구 규격은 얼마인가요?"})
     assert d["status"] == "사무국 확인 필요" and any(x.get("conflict_id") == "sourcing2026:cargo_door_width_c" for x in d["conflicts"]), (d["status"], d["answer"][:200])
+
+
+def test_eval_run_lock_and_rate_limit():
+    """11/17 밤: 배포본 평가 '실행'(run=1)은 관리자만(결과 읽기는 공개), /api/ask·/api/precheck 는 IP별·전체 횟수 제한(공개 배포에서만 켜짐)."""
+    from backend import devserver as ds
+    assert ds.is_admin_path("GET", "/api/eval/answers", {"run": "1"}) and ds.is_admin_path("GET", "/api/eval/answers", {"run": "true", "force": "1"})
+    assert not ds.is_admin_path("GET", "/api/eval/answers", {}) and not ds.is_admin_path("GET", "/api/eval/answers", {"run": "0"})
+    assert not ds.is_admin_path("POST", "/api/ask", {"run": "1"})
+    assert call("GET", "/api/eval/answers")[0] == 200                      # 읽기는 열려 있다(로컬은 실행도 열려 있지만 여기서 돌리지는 않는다)
+    ds._rate_hits.clear()
+    for i in range(3):
+        ds.rate_check("1.1.1.1", "t", now=100.0 + i, per_ip=3, total=5)
+    try:
+        ds.rate_check("1.1.1.1", "t", now=103.0, per_ip=3, total=5)
+        raise AssertionError("IP 한도를 넘었는데 통과")
+    except ds.TooMany as e:
+        assert e.status == 429 and e.body()["detail"]["retry_after_sec"] >= 1
+    ds.rate_check("2.2.2.2", "t", now=103.0, per_ip=3, total=5)            # 다른 IP는 통과
+    ds.rate_check("3.3.3.3", "t", now=103.5, per_ip=3, total=5)
+    try:
+        ds.rate_check("4.4.4.4", "t", now=104.0, per_ip=3, total=5)        # 전체 한도(5)는 IP를 바꿔도 못 넘는다
+        raise AssertionError("전체 한도를 넘었는데 통과")
+    except ds.TooMany:
+        pass
+    ds.rate_check("1.1.1.1", "t", now=170.0, per_ip=3, total=5)            # 1분이 지나면 다시 통과
+    ds.rate_check("1.1.1.1", "other", now=170.0, per_ip=1, total=5)        # 다른 종류(bucket)는 따로 센다
+    ds._rate_hits.clear()
+    assert not ds.rate_enabled() or os.environ.get("RATE_LIMIT") == "on"   # 테스트 서버(127.0.0.1)에서는 꺼져 있다
+
+
+def test_eval_answers_csv():
+    """사람 판정용: 평가를 돌리면 문항별 답 전문이 남고 CSV로 받을 수 있다. 번호는 사람 판정표와 같은 load() 순서. 돌린 적이 없으면 404."""
+    import csv
+    import io
+    from backend.eval import answers
+    keep = dict(answers._state)
+    try:
+        answers._state.update(state="idle", result=None, finished_at=None)
+        answers._state.pop("answers", None)
+        assert answers.answers_csv() is None
+
+        class Fake:
+            def ask(self, q, ev, record=True):
+                assert record is False
+                return {"status": "근거 있음", "mode": "extractive", "answer": "=1+1 첫 줄\n둘째 줄, 쉼표와 \"따옴표\"", "citations": [{"title": "문서 A"}, {"title": "문서 A"}, {"doc_id": "d2"}]}
+        res = answers.evaluate(Fake())
+        every = res.pop("_every")
+        items = answers.load()
+        assert len(every) == len(items) == 110 and [r["no"] for r in every] == list(range(1, 111)) and [r["q"] for r in every] == [i["q"] for i in items]
+        assert res["answerable"] == 84 and res["total"]["n_abs"] == 26 and "_every" not in res
+        answers._state.update(state="done", result=res, finished_at=1.0, answers=every)
+        data, fin = answers.answers_csv()
+        assert data[:3] == b"\xef\xbb\xbf"
+        rows = list(csv.reader(io.StringIO(data.decode("utf-8-sig"))))
+        assert rows[0][:3] == ["번호", "질문", "챗봇 답"] and len(rows) == 111
+        assert rows[1][2].startswith("'=1+1") and "둘째 줄, 쉼표와 \"따옴표\"" in rows[1][2] and rows[1][8] == "문서 A / d2"
+        assert "answers" not in answers.status() and "_every" not in answers.status()      # 상태 조회(JSON)에는 답 전문을 싣지 않는다
+    finally:
+        answers._state.clear()
+        answers._state.update(keep)
+    assert call("GET", "/api/eval/answers")[0] == 200
+
