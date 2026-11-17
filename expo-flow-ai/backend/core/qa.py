@@ -261,8 +261,13 @@ def _cite(c):
 _COLLECTOR_NOTE = re.compile(r"(?:^|\s)-\s*(?:\((?:참고|정정)\)|→)\s.*?(?=\s-\s|$)", re.S)
 
 
+# 소싱인마켓 2026 조립부스 매뉴얼(공식 PDF)의 쪽마다 다른 전시회('AI Summit Seoul & Expo') 사무국 연락처가 꼬리말로 찍혀 있다(시공사 양식의 흔적으로 보임).
+# LLM이 이것을 "사무국 연락처"로 옮겨 적었다(2026-11-17 배포본 답 2건에서 확인) → LLM에 주는 근거에서 이 꼬리말을 뺀다. 원문·Library 표시는 그대로 둔다.
+_FOREIGN_FOOTER = re.compile(r"AI Summit Seoul\s*&\s*Expo 사무국[\s/|TEH]*[\d\-/ ]{8,}[\s/|]*\S+@\S+[\s/|]*(?:aisummit\.co\.kr)?")
+
+
 def strip_collector_notes(text):
-    return _COLLECTOR_NOTE.sub("", text or "").strip()
+    return _COLLECTOR_NOTE.sub("", _FOREIGN_FOOTER.sub(" ", text or "")).strip()
 
 
 def _ctx(chunks, seen):

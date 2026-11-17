@@ -1009,3 +1009,18 @@ def test_compare_question_adds_both_sides():
     # 같은 PDF 안에서 다르게 적힌 양면테이프 안내는 문서 차이로 등록돼 있다
     st, cf = call("GET", "/api/conflicts?event_id=sourcing2026")
     assert any(c["topic"] == "기본부스 벽면 양면테이프 사용" and len({x["value"] for x in c["sources"]}) == 2 for c in cf)
+
+
+def test_foreign_footer_not_given_to_llm():
+    """조립부스 매뉴얼 꼬리말의 다른 전시회(AI Summit) 사무국 연락처는 LLM 근거에 넣지 않는다 — 소싱인마켓 사무국 연락처로 잘못 답한 일이 있었다."""
+    import sqlite3
+    from backend.core.qa import strip_collector_notes
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    db = sqlite3.connect(os.path.join(root, "data", "db", "expo.db"))
+    rows = [r[0] for r in db.execute("select content from chunks where doc_id='sourcing2026-att-booth-manual-assembly-2026' and content like '%AI Summit%'")]
+    assert rows
+    for t in rows:
+        out = strip_collector_notes(t)
+        assert "6000-1108" not in out and "aise@coex" not in out and "AI Summit" not in out, out[:200]
+        assert len(out) >= len(t) - 100 * t.count("AI Summit")      # 꼬리말(약 80자)만 빠지고 본문은 남는다
+    assert "양면테이프 사용 불가" in strip_collector_notes(next(t for t in rows if "양면테이프 사용 불가" in t))
