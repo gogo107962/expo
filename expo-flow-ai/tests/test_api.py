@@ -1024,3 +1024,44 @@ def test_foreign_footer_not_given_to_llm():
         assert "6000-1108" not in out and "aise@coex" not in out and "AI Summit" not in out, out[:200]
         assert len(out) >= len(t) - 100 * t.count("AI Summit")      # 꼬리말(약 80자)만 빠지고 본문은 남는다
     assert "양면테이프 사용 불가" in strip_collector_notes(next(t for t in rows if "양면테이프 사용 불가" in t))
+
+
+def test_official_schedule_quotes_exist():
+    """공식 일정의 날짜·시간은 매뉴얼 원문에 그대로 있어야 한다(지어낸 일정을 막는다)."""
+    import sqlite3
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    st, d = call("GET", "/api/schedule?event_id=sourcing2026")
+    assert st == 200 and len(d["items"]) == 15
+    db = sqlite3.connect(os.path.join(root, "data", "db", "expo.db"))
+    nz = lambda x: re.sub(r"\s|\|", "", x)
+    for it in d["items"]:
+        if it["id"] == "show":
+            assert it["source"] is None and it["date"] == "2026-11-25" and it["end"] == "2026-11-27"
+            continue
+        txt = nz("".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (it["source"]["doc_id"],))))
+        assert nz(it["source"]["quote"]) in txt, it["id"]
+        mm, dd = it["date"][5:7].lstrip("0"), it["date"][8:].lstrip("0")
+        assert re.search(rf"{mm}\s*\.\s*0?{dd}\b", it["source"]["quote"]), (it["id"], it["date"], it["source"]["quote"])      # 날짜가 인용문 안에 있다
+    td = next(x for x in d["items"] if x["id"] == "teardown")
+    assert td["conflict"] and len(td["conflict"]["values"]) == 2      # 철거 시간은 문서마다 다르다 — 두 값을 함께 준다
+    assert next(x for x in d["items"] if x["id"] == "badge")["conflict"] is None
+
+
+def test_other_hall_row_is_not_the_answer():
+    """"Hall C …"를 물었는데 'Hall A' 절의 같은 이름 행이 직접 답으로 나오면 안 된다(11/17: 14.4·18.6㎡이 답으로 나왔다)."""
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "Hall C 도우미 휴게실 면적은?"})
+    assert st == 200
+    head = d["answer"].split("함께 확인할 내용")[0]
+    assert "14.4" not in head and "28.64" in d["answer"], d["answer"]      # 다른 홀 값이 맨 위 답에 없고, 물은 홀의 값이 답 안에 있다
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "A홀 도우미 휴게실 면적은?"})
+    head = d["answer"].split("함께 확인할 내용")[0]
+    assert "28.64" not in head and "14.4" in d["answer"], d["answer"]
+
+
+def test_cost_word_variant_is_not_unknown():
+    """'손상비'는 문서의 '손상비용'과 같은 말이다 — '문서에 없는 표현'으로 보류하지 않고, 문서마다 다른 두 값을 함께 보여 준다."""
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "합판 손상비는 얼마예요?"})
+    assert st == 200 and d["status"] == "사무국 확인 필요", d["status"]
+    assert "70,000" in d["answer"] and "50,000" in d["answer"]
+    st, d = call("POST", "/api/ask", {"event_id": "sourcing2026", "question": "택시비는 얼마예요?"})      # 문서에 없는 비용은 여전히 답하지 않는다
+    assert d["status"] == "확인 필요", d["status"]

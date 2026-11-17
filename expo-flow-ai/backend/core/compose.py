@@ -456,6 +456,8 @@ def pick(question, chunks, index=None, event_id=None, limit=3, anchor_terms=None
                 score *= 0.15
             if u.get("clipped"):
                 score *= 0.75
+            if c.get("other_hall"):
+                score *= 0.4                                # 질문이 물은 홀이 아닌 다른 홀의 절(qa.hall_focus가 표시) — 같은 이름의 행이 있어도 직접 답으로 올리지 않는다
             score += 0.04 * max(0, 3 - rank)                # 검색 순위가 높은 청크를 조금 우대
             u = dict(u, has_anchor=bool(anchor) and any(v in hay + prev for v in anchors), has_want=has_want)
             cands.append((score, u, c))

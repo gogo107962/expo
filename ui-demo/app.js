@@ -265,6 +265,7 @@
       render();
     }).catch(function () {});
     srvJson('/api/judge', { event_id: SRV.ev, conditions: { booth: '독립' } }).then(function (j) { SRV.judge = j; render(); }).catch(function () {});
+    srvJson('/api/schedule?event_id=' + SRV.ev).then(function (d) { SRV.sched = (d && d.items) || []; render(); }).catch(function () {});
   }
   function confVals(c) { var seen = {}, out = []; (c.sources || []).forEach(function (x) { if (!seen[x.value]) { seen[x.value] = 1; out.push(x.value); } }); return out; }
   /* 문의 답변 초안을 서버 챗봇에서 받는다(문의마다 한 번, 이 브라우저에 저장 — 다시 열어도 LLM을 또 부르지 않는다) */
@@ -434,7 +435,7 @@
     /* [SERVER] 서버가 있으면 가상 제출 현황 대신 소싱인마켓 기준 필수 항목 수를 보여 준다(제출 여부는 EMS에서만 알 수 있다) */
     if (EMB.on) kReq = '<a class="card kpi" href="#submissions"><span class="k-l">꼭 내야 하는 항목</span><span class="k-v">' + (SRV.judge && SRV.judge.summary ? SRV.judge.summary.required : '–') + ' <small>건 · 독립부스 기준</small></span><span class="k-s">소싱인마켓 공식 문서 기준 · 제출 여부는 EMS에서 확인</span></a>';
     h += '<section class="grid g-main home-main"><div class="card"><div class="card-h"><h2>2026년 11월 일정</h2><div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#schedule">세부 일정표 →</a></div></div><div class="card-b">' + calendar(2026, 10)
-      + '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div>'
+      + (EMB.on && SRV.sched ? '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--info-weak)"></i>소싱인마켓 공식 일정</span><span><i style="background:var(--bad-weak)"></i>문서마다 값이 다른 일정</span></div></div></div>' : '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div>')
       + '<div class="home-side"><div class="grid g-2 kpi-pair">' + kTodo + kReq + '</div>'
       + (EMB.on ? aiFoundCard() : '<div class="card"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
       + '<details class="verdict need xpbox"><summary>' + ic('alert', ' width="18" height="18" style="color:var(--bad);flex:none"') + '<b>도면 수정본에 ' + precheckLine('sub-layout') + '가 남아 있어요</b></summary><div class="t-desc">통로 너비·벽면 이격거리·독립부스 색상 구분</div><a class="link-row" href="#check">제출 전 점검 결과 보기 →</a></details>'
@@ -543,7 +544,29 @@
   }
 
   /* ---------- 화면: 세부 일정표 ---------- */
+  /* [SERVER] 2026-11-17: 소싱인마켓 공식 일정 — 서버의 /api/schedule(매뉴얼 '전시회 주요일정'의 날짜·시간과 인용문). 문서마다 다른 값은 고르지 않고 함께 보여 준다 */
+  function schedMine() { var b = (S.subCond || {}).booth || '독립'; return (SRV.sched || []).filter(function (x) { return !x.booths || x.booths.indexOf(b) >= 0; }); }
+  function realDay() { var n = new Date(Date.now() + 9 * 3600000); return n.toISOString().slice(0, 10); }   /* 공식 일정의 '지난 일정'은 데모 기준일(11.05)이 아니라 실제 오늘(한국 시간)로 판단한다 — 챗봇과 같은 기준 */
+  function schedOfficialHtml() {
+    if (!SRV.sched) return '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 일정을 불러오는 중이에요…</p></div></div>';
+    var b = (S.subCond || {}).booth || '독립', L = schedMine(), other = SRV.sched.length - L.length, now = realDay();
+    return '<div class="card"><div class="card-h"><h2>소싱인마켓 2026 공식 일정</h2><span class="muted" style="font-size:12.5px">부스 유형 <b>' + esc(b) + '</b> 기준 · 참가기업 매뉴얼 「전시회 주요일정」</span></div>'
+      + '<div class="table-wrap"><table class="stack"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>구분</th><th>비고</th><th>근거</th></tr></thead><tbody>'
+      + L.map(function (x) {
+        var past = (x.end || x.date) < now;
+        return '<tr' + (past ? ' class="sch-past"' : '') + '><td data-l="날짜" class="tnum" style="white-space:nowrap"><b>' + md(x.date) + (x.end && x.end !== x.date ? ' ~ ' + md(x.end) : '') + '</b>' + (past ? '<div class="t-desc">지난 일정</div>' : '') + '</td><td data-l="시간" class="tnum" style="font-size:12.5px">' + esc(x.time || '—') + '</td>'
+          + '<td data-l="일정"><div class="t-title">' + esc(x.title) + '</div></td><td data-l="구분"><span class="pill">' + esc(x.group) + '</span></td>'
+          + '<td data-l="비고" style="font-size:12.5px">' + (x.conflict ? '<span class="pill warn">문서마다 달라요</span> <span class="tnum">' + x.conflict.values.map(function (v) { return esc(String(v).replace(/\(.*?\)/g, '').trim()); }).join(' / ') + '</span>' + (x.note ? '<div class="t-desc">' + esc(x.note) + '</div>' : '') : esc(x.note || '')) + '</td>'
+          + '<td data-l="근거">' + (x.source ? '<button class="btn sm" data-schev="' + x.id + '">원문</button>' : '<span class="muted" style="font-size:12px">행사 기간</span>') + '</td></tr>'; }).join('')
+      + '</tbody></table></div><div class="card-b muted" style="font-size:12.5px;border-top:1px solid var(--line)">날짜와 시간은 공식 문서에 적힌 그대로예요. \'지난 일정\' 표시는 실제 오늘(' + md(now) + ') 기준이에요. 문서마다 값이 다른 항목은 하나를 고르지 않았으니 사무국에 확인하세요.' + (other ? ' 다른 부스 유형의 일정 ' + other + '건은 숨겼어요(부스 유형은 제출·신청 관리에서 바꿔요).' : '') + '</div></div>';
+  }
   function viewSchedule() {
+    if (!EMB.on) return viewScheduleTasks();
+    return '<div class="page-h"><div><h1>세부 일정표</h1><p>위는 소싱인마켓 공식 일정, 아래는 우리 회사 할 일이에요.</p></div></div>' + schedOfficialHtml()
+      + '<h2 class="sec-h">우리 회사 할 일 <span class="pill demo">데모 데이터</span></h2>'
+      + viewScheduleTasks().replace('<div class="page-h"><div><h1>세부 일정표</h1><p>체크하면 대시보드와 캘린더에 바로 반영돼요.</p></div></div>', '');
+  }
+  function viewScheduleTasks() {
     var list = D.tasks.slice().sort(function (a, b) { return a.due < b.due ? -1 : 1; });
     var open = list.filter(function (t) { return !S.done[t.id]; });
     if (schedFilter === 'mine') open = open.filter(function (t) { return t.owner === D.user.name; });
@@ -577,8 +600,15 @@
   function calendar(y, m) {
     var first = new Date(y, m, 1), start = first.getDay(), dim = new Date(y, m + 1, 0).getDate();
     var ev = {};
+    if (EMB.on && SRV.sched) {   /* [SERVER] 가상 할 일 대신 소싱인마켓 공식 일정(매뉴얼 '전시회 주요일정')을 보여 준다. 우리 부스 유형에 해당하는 것만 */
+      schedMine().forEach(function (x) {
+        if (x.id === 'show') { for (var dd = new Date(x.date + 'T00:00:00'), de = new Date(x.end + 'T00:00:00'); dd <= de; dd.setDate(dd.getDate() + 1)) { var k = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'); (ev[k] = ev[k] || []).push({ t: '전시', c: 'host' }); } return; }
+        (ev[x.date] = ev[x.date] || []).push({ t: x.title.replace(/\s*\(.*\)/, '') + (x.end && x.end !== x.date ? ' (~' + md(x.end) + ')' : '') + (x.time && x.time.length < 12 ? ' ' + x.time : ''), c: x.conflict ? 'bad' : 'host' });
+      });
+    } else {
     D.tasks.forEach(function (t) { (ev[t.due] = ev[t.due] || []).push({ t: t.title, c: S.done[t.id] ? 'done' : days(t.due) <= 1 ? 'bad' : '' }); });
     D.calendarEvents.forEach(function (c) { (ev[c.date] = ev[c.date] || []).push({ t: c.title, c: c.who }); });
+    }
     var h = '<div class="cal">' + '일월화수목금토'.split('').map(function (d) { return '<div class="dow">' + d + '</div>'; }).join('');
     for (var i = 0; i < start; i++) h += '<div class="out"></div>';
     for (var d = 1; d <= dim; d++) {
@@ -1908,6 +1938,7 @@
     if (ds.sc) { subCond()[ds.sc] = ds.v === '1'; save(); soft(); subJudge(); return; }
     if (ds.pcgo) { subTab = 'pre'; SUB.sel = ds.pcgo; render(); window.scrollTo(0, 0); return; }
     if (ds.pctype) { SUB.sel = ds.pctype; soft(); return; }
+    if (ds.schev) { var sx = (SRV.sched || []).filter(function (x) { return x.id === ds.schev; })[0]; if (sx) openModal('<div class="modal-h"><h2>' + esc(sx.title) + ' · 공식 문서 원문</h2><button type="button" class="icon-btn" data-act="mclose" aria-label="닫기">' + ic('x', ' width="16" height="16"') + '</button></div><div class="modal-b"><div class="pc-ev"><b>' + esc(sx.source.title) + '</b><q>' + esc(sx.source.quote) + '</q></div>' + (sx.conflict ? '<p class="pc-note">문서마다 달라요 · ' + esc(sx.conflict.topic) + ': ' + sx.conflict.values.map(esc).join(' / ') + '</p>' : '') + '</div>', 'wide'); return; }
     if (ds.pcshare) { var pr = SUB.res[ds.pcshare]; if (pr && pr.log_id) srvJson('/api/precheck/share', { log_id: pr.log_id, company: (D.company || {}).name || '참가사', booth: ex().booth }).then(function (x) { if (x && x.ok) { pr.shared = true; toast('주최사 화면의 ‘서류 1차 검토 › 제출 전 점검 현황’에 보여요.'); soft(); } }).catch(function () {}); return; }
     if (ds.rvmode) { revMode = ds.rvmode; if (revMode === 'pc') pcStatsLoad(); soft(); return; }
     if (ds.act === 'pcstats') { pcStatsLoad(); return; }
