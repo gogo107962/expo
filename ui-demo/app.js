@@ -138,6 +138,7 @@
     'op-schedule': { t: '전시장 일정', icon: 'cal', group: '전시장 총괄' },
     'op-map': { t: '홀 맵', icon: 'map', group: '전시장 총괄' },
     'op-issues': { t: '현장 이슈', icon: 'alert', group: '전시장 총괄', hidden: true, badge: function () { return D.issues.filter(function (i) { return issueSt(i) === 'new'; }).length; } },
+    'op-diff': { t: '문서 차이 점검', icon: 'alert', group: '전시장 총괄', tag: 'AI', badge: function () { return SRV.confCoex ? SRV.confCoex.length : 0; } },
     'op-log': { t: '처리 이력', icon: 'doc', group: '전시장 총괄' },
     'op-mail': { t: '협력업체 메일', icon: 'mail', group: '협력', tag: 'NEW' },
     assistant: { t: 'AI 어시스턴트', icon: 'spark', group: '지식', tag: 'BETA' },
@@ -267,7 +268,9 @@
   function srvJson(path, body) { return fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.ok ? r.json() : null; }); }
   function srvLoad() {
     srvJson('/api/conflicts?event_id=' + SRV.ev).then(function (L) {
-      SRV.conf = (L || []).filter(function (c) { var v = {}; (c.sources || []).forEach(function (x) { v[x.value] = 1; }); return c.event_scope === SRV.ev && Object.keys(v).length >= 2; });
+      var two = function (c) { var v = {}; (c.sources || []).forEach(function (x) { v[x.value] = 1; }); return Object.keys(v).length >= 2; };
+      SRV.conf = (L || []).filter(function (c) { return c.event_scope === SRV.ev && two(c); });
+      SRV.confCoex = (L || []).filter(function (c) { return c.event_scope === 'coex' && two(c); });   /* 코엑스 공통 문서끼리 내용이 다른 곳 — 운영사 화면에서 쓴다 */
       render();
     }).catch(function () {});
     srvJson('/api/judge', { event_id: SRV.ev, conditions: { booth: '독립' } }).then(function (j) { SRV.judge = j; render(); }).catch(function () {});
@@ -440,7 +443,7 @@
       : kpi('#submissions', '필수 제출 서류', reqDone, '/ ' + reqs.length + ' 완료', '마감 임박 1건', reqDone / reqs.length);
     /* [SERVER] 서버가 있으면 가상 제출 현황 대신 소싱인마켓 기준 필수 항목 수를 보여 준다(제출 여부는 EMS에서만 알 수 있다) */
     if (EMB.on) kReq = '<a class="card kpi" href="#submissions"><span class="k-l">꼭 내야 하는 항목</span><span class="k-v">' + (SRV.judge && SRV.judge.summary ? SRV.judge.summary.required : '–') + ' <small>건 · 독립부스 기준</small></span><span class="k-s">소싱인마켓 공식 문서 기준 · 제출 여부는 EMS에서 확인</span></a>';
-    h += '<section class="grid g-main home-main"><div class="card"><div class="card-h"><h2>2026년 11월 일정</h2><div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#schedule">세부 일정표 →</a></div></div><div class="card-b">' + calendar(2026, 10)
+    h += '<section class="grid g-main home-main"><div class="card"><div class="card-h">' + calHead(' 일정') + '<div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#schedule">세부 일정표 →</a></div></div><div class="card-b">' + calendar(calYM()[0], calYM()[1])
       + (EMB.on && SRV.sched ? '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--info-weak)"></i>소싱인마켓 공식 일정</span><span><i style="background:var(--bad-weak)"></i>문서마다 값이 다른 일정</span></div></div></div>' : '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div>')
       + '<div class="home-side"><div class="grid g-2 kpi-pair">' + kTodo + kReq + '</div>'
       + (EMB.on ? aiFoundCard() : '<div class="card"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
@@ -584,7 +587,7 @@
     h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>체크리스트</h2><span class="muted tnum">' + done.length + ' / ' + list.length + ' 완료</span></div><div class="card-b">'
       + todoGroups(open, list) + (open.length ? '' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
       + '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') + '</div></div>'
-      + '<div class="card"><div class="card-h"><h2>2026년 11월</h2><span class="pill acc">오늘 ' + md(D.today) + '</span></div><div class="card-b">' + calendar(2026, 10) + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div></section>';
+      + '<div class="card"><div class="card-h">' + calHead('') + '<span class="pill acc">오늘 ' + md(D.today) + '</span></div><div class="card-b">' + calendar(calYM()[0], calYM()[1]) + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div></section>';
     return h;
   }
   /* 2026-11-16: 체크리스트를 담당자·날짜 한 줄이 아니라 '무슨 일인지'(큰 범주)로 묶는다.
@@ -603,6 +606,10 @@
     return '<div class="todo' + (d ? ' done' : '') + '"><input type="checkbox" id="task-' + t.id + '" data-task="' + t.id + '"' + (d ? ' checked' : '') + ' aria-label="' + esc(t.title) + ' 완료"><div class="tx"><div class="t-title">' + esc(t.title) + (t.badge === 'rejected' && !d ? ' <span class="pill bad">반려</span>' : '') + '</div><div class="t-desc">' + esc(t.desc) + '</div>' + (t.src ? '<div style="margin-top:6px">' + cite(t.src) + '</div>' : '') + '</div>'
       + '<div class="side-meta"><span class="tnum">' + md(t.due) + ' · ' + esc(t.owner) + '</span>' + ddayHtml(t.due, d) + '</div></div>';
   }
+  /* 2026-11-17: 달력이 2026년 11월로 고정돼 있던 것 → 전시가 열리는 달에서 시작하고 ‹ ›로 달을 넘긴다(기준일이 실제 오늘이라 12월에도 오늘 칸을 볼 수 있어야 한다) */
+  var CAL_YM = null;
+  function calYM() { if (!CAL_YM) { var o = ((D.exhibitions || {}).approved || {}).open || D.today; CAL_YM = [+o.slice(0, 4), +o.slice(5, 7) - 1]; } return CAL_YM; }
+  function calHead(suffix) { var ym = calYM(); return '<div class="cal-nav"><button type="button" class="icon-btn sm" data-calnav="-1" aria-label="이전 달">‹</button><h2 class="tnum">' + ym[0] + '년 ' + (ym[1] + 1) + '월' + suffix + '</h2><button type="button" class="icon-btn sm" data-calnav="1" aria-label="다음 달">›</button></div>'; }
   function calendar(y, m) {
     var first = new Date(y, m, 1), start = first.getDay(), dim = new Date(y, m + 1, 0).getDate();
     var ev = {};
@@ -1194,6 +1201,7 @@
       + '<div style="text-align:right;flex:none"><div class="tnum" style="font-size:12px">마감 ' + md(r.due) + '</div>' + ddayHtml(r.due, st.stage === 'approved') + '</div></div>'
       + '<div class="row" style="justify-content:space-between">' + chainHtml(st) + '<span>' + cite(r.src) + '</span></div>'
       + (st.stage === 'rejected' && st.reason ? '<div class="reject"><b>반려 사유 · ' + (st.by === 'op' ? '운영사' : '주최사') + '</b> ' + esc(st.reason) + '</div>' : '')
+      + (actor === 'op' ? reqRuleHtml(r) : '')
       + (canAct ? '<div class="row" style="justify-content:flex-end"><button class="btn sm" data-rqno="' + r.id + '">반려</button><button class="btn sm primary" data-rqok="' + r.id + '">' + (actor === 'org' ? '검토 통과 · 운영사로' : st.stage !== 'op' ? '직권 승인' : '승인') + '</button></div>' : '')
       + '</div></div>';
   }
@@ -1399,17 +1407,30 @@
   }
   /* [SERVER] 2026-11-17: 문서 차이 점검 — 공식 매뉴얼·FAQ·홈페이지·EMS 화면에 같은 항목이 서로 다른 값으로 적힌 곳. 어느 값이 맞는지는 고르지 않는다 */
   var diffQ = '';
-  function viewOrgDiff() {
+  /* [SERVER] 2026-11-17 저녁: 운영사용 문서 차이 점검 — 코엑스 공통 문서끼리 다른 곳(규정 개정 전 문구를 인용한 안내문 등)과, 행사(소싱인마켓) 문서의 차이를 탭으로 본다 */
+  var opDiffTab = 'coex';
+  function viewOpDiff() {
+    var head = '<div class="page-h"><div><h1>문서 차이 점검</h1><p>코엑스 공식 문서끼리, 또는 행사 문서끼리 같은 항목이 다르게 적힌 곳이에요. AI는 어느 쪽이 맞는지 고르지 않고, 챗봇 답에는 “확인 필요”로 안내해요.</p></div></div>';
+    if (!EMB.on) return head + '<div class="card">' + emptyState('alert', '서버에 연결되면 볼 수 있어요', '이 화면은 팀 DB(코엑스·소싱인마켓 공식 문서)에서 찾은 차이를 보여 줘요.', []) + '</div>';
+    if (!SRV.conf || !SRV.confCoex) return head + '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 문서를 대조하는 중이에요…</p></div></div>';
+    head += utabs([['coex', '코엑스 문서', SRV.confCoex.length], ['ev', '소싱인마켓 2026 문서', SRV.conf.length]], opDiffTab, 'opdiff');
+    return opDiffTab === 'coex' ? viewOrgDiff(SRV.confCoex, head, '코엑스 문서 정비 필요') : viewOrgDiff(SRV.conf, head, '사무국 확인 필요');
+  }
+  function viewOrgDiff(CF0, head0, tag0) {
+    if (CF0) return diffBody(CF0, head0, tag0);
     var head = '<div class="page-h"><div><h1>문서 차이 점검</h1><p>공식 매뉴얼·FAQ·홈페이지·EMS 화면에 같은 항목이 서로 다른 값으로 적힌 곳이에요. AI는 어느 값이 맞는지 고르지 않고, 참가사 답변에는 “사무국 확인 필요”로 안내해요.</p></div></div>';
     if (!EMB.on) return head + '<div class="card">' + emptyState('alert', '서버에 연결되면 볼 수 있어요', '이 화면은 팀 DB(소싱인마켓 2026 공식 문서)에서 찾은 차이를 보여 줘요.', []) + '</div>';
     if (!SRV.conf) return head + '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 문서를 대조하는 중이에요…</p></div></div>';
-    var kinds = {}; SRV.conf.forEach(function (c) { var k = /마감|기한|기간|기산/.test(c.topic) ? '날짜·기한' : /비|료|원|금액|단가/.test(c.topic + confVals(c).join('')) ? '금액' : '규정·표기'; c._k = k; kinds[k] = (kinds[k] || 0) + 1; });
-    var L = SRV.conf.filter(function (c) { return !diffQ || c._k === diffQ; });
-    var h = head + kstrip([{ l: '차이가 있는 항목', v: SRV.conf.length, u: '건', c: 'bad' }, { l: '날짜·기한', v: kinds['날짜·기한'] || 0, u: '건', c: 'warn' }, { l: '금액', v: kinds['금액'] || 0, u: '건' }, { l: '규정·표기', v: kinds['규정·표기'] || 0, u: '건' }], null, true);
+    return diffBody(SRV.conf, head, '사무국 확인 필요');
+  }
+  function diffBody(CF, head, tag) {
+    var kinds = {}; CF.forEach(function (c) { var k = /마감|기한|기간|기산/.test(c.topic) ? '날짜·기한' : /규정|문구|표기/.test(String(c.kind || '')) ? '규정·표기' : /비|료|원|금액|단가/.test(c.topic + confVals(c).join('')) ? '금액' : '규정·표기';   /* 서버가 '규정 문구'로 분류한 것은 그대로 따른다('설비'의 '비'가 금액으로 잡히던 것) */ c._k = k; kinds[k] = (kinds[k] || 0) + 1; });
+    var L = CF.filter(function (c) { return !diffQ || c._k === diffQ; });
+    var h = head + kstrip([{ l: '차이가 있는 항목', v: CF.length, u: '건', c: 'bad' }, { l: '날짜·기한', v: kinds['날짜·기한'] || 0, u: '건', c: 'warn' }, { l: '금액', v: kinds['금액'] || 0, u: '건' }, { l: '규정·표기', v: kinds['규정·표기'] || 0, u: '건' }], null, true);
     h += '<div class="toolbar"><div class="filters">' + [['', '전체'], ['날짜·기한', '날짜·기한'], ['금액', '금액'], ['규정·표기', '규정·표기']].map(function (t) { return '<button data-diffq="' + t[0] + '" class="' + (diffQ === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div></div>';
     h += '<section class="diff-list">' + L.map(function (c) {
       var by = {}, order = []; (c.sources || []).forEach(function (x) { if (!by[x.value]) { by[x.value] = []; order.push(x.value); } by[x.value].push(x); });
-      return '<div class="card diff-card"><div class="card-b"><div class="diff-top"><b class="t-title">' + esc(c.topic) + '</b><span class="pill">' + c._k + '</span><span class="pill warn">사무국 확인 필요</span></div>'
+      return '<div class="card diff-card"><div class="card-b"><div class="diff-top"><b class="t-title">' + esc(c.topic) + '</b><span class="pill">' + c._k + '</span><span class="pill warn">' + esc(tag) + '</span></div>'
         + '<div class="diff-vals">' + order.map(function (v) { return '<div class="diff-val"><b class="tnum">' + esc(v) + '</b>' + by[v].map(function (x) { return '<span class="diff-src">' + esc(String(x.title || x.doc_id || '').split(' · ')[0]) + (x.loc && /^\d+$/.test(String(x.loc)) ? ' ' + x.loc + '쪽' : x.loc ? ' · ' + esc(String(x.loc)) : '') + '</span>' + (x.quote ? '<q>' + esc(String(x.quote).slice(0, 90)) + '</q>' : ''); }).join('') + '</div>'; }).join('') + '</div>'
         + (c.note && !/^규칙 파일/.test(c.note) ? '<p class="diff-note">' + esc(c.note) + '</p>' : '') + '</div></div>';
     }).join('') + '</section>';
@@ -1444,6 +1465,47 @@
     });
     return h + '</div><div class="legend-row" style="margin-top:8px"><span><i style="background:var(--warn-weak)"></i>설치</span><span><i style="background:var(--accent-weak)"></i>전시</span><span><i style="background:var(--accent)"></i>소싱인마켓</span><span><i style="background:var(--bad)"></i>오늘</span></div>';
   }
+  /* [SERVER] 2026-11-17 저녁: 운영사 화면의 실제 AI — 가상 브리핑 대신 (1) 코엑스 문서로 답하는 질문 입력 (2) 코엑스 문서끼리 다른 곳 (3) 문서와 대조해 둔 운영 질문.
+     승인함의 신청 카드에는 '코엑스 규정 근거 찾기' — 신청 구분마다 정해 둔 질문을 운영사 역할(코엑스 문서 우선)로 서버 챗봇에 묻는다. 신청 자체는 데모 데이터다. */
+  var OP_QS = ['전시장 바닥 하중은 얼마인가요?', '전시장 안에서 톱질이나 용접해도 돼요?', '준비 기간에 20시 이후 야간작업을 하려면 어떻게 하나요?', '전시장에서 화재가 나면 어디로 신고하나요?'];
+  function opAiCard() {
+    var C = SRV.confCoex, h = '<div class="card ai-found"><div class="card-h"><h2>AI가 먼저 찾은 것</h2><span class="tag">AI · 코엑스 공식 문서 기준</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
+      + '<form class="ai-ask" data-aiask><label class="sr" for="ai-ask-q">AI에게 질문</label><input id="ai-ask-q" type="text" placeholder="코엑스 시설·시공·안전 규정, 무엇이든 물어보세요" autocomplete="off"><button class="btn primary sm" type="submit">' + ic('send', ' width="14" height="14"') + '묻기</button></form>';
+    if (!C) h += '<p class="muted" style="font-size:12.5px;margin:0">공식 문서에서 찾는 중이에요…</p>';
+    if (C && C.length) h += '<details class="verdict need xpbox" open><summary>' + ic('alert', ' width="18" height="18" style="color:var(--bad);flex:none"') + '<b>코엑스 문서끼리 내용이 다른 곳 ' + C.length + '건 — 문서 정비 필요</b></summary>'
+      + '<ul class="ai-diff">' + C.slice(0, 3).map(function (c) { return '<li><span>' + esc(c.topic) + '</span><b>' + confVals(c).map(function (v) { return esc(String(v).slice(0, 44) + (String(v).length > 44 ? '…' : '')); }).join(' / ') + '</b></li>'; }).join('') + '</ul>'
+      + '<div class="follow"><a class="btn sm" href="#op-diff">문서 차이 점검 열기</a></div></details>';
+    if (SRV.conf && SRV.conf.length) h += '<div class="t-desc">소싱인마켓 2026 문서에서도 값이 다른 항목 ' + SRV.conf.length + '건을 찾았어요. <a class="link-row" href="#op-diff" data-opdiff="ev">보기 →</a></div>';
+    h += '<details class="verdict xpbox" open><summary>' + ic('check', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>코엑스 문서로 바로 답하는 운영 질문</b></summary><div class="follow">' + OP_QS.map(function (q) { return '<button data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></details>';
+    return h + '<p class="t-desc" style="margin:0">승인 대기·현장 이슈 숫자와 신청 내용은 데모 데이터예요. 이 카드의 내용만 팀 DB의 공식 문서에서 가져와요.</p></div></div>';
+  }
+  var REQ_Q = { '위험물': '위험물을 반입하려면 어떻게 하나요?', '천장 배너': '천장 호이스트 1포인트 하중은 얼마까지예요?', '급배수': '급배수 공사는 아무 업체나 해도 되나요?', '부스 도면': '부스 최대 높이는 얼마인가요?', '방염': '방염 처리는 어떤 자재에 해야 하나요?', '광고시설물': '광고안내시설물은 어떻게 신청하나요?' };
+  function reqRule(type) {   /* 신청 구분마다 한 번만 묻고 이 브라우저에 저장한다(다시 열어도 LLM을 또 부르지 않는다) */
+    S.reqAi = S.reqAi || {};
+    if (!REQ_Q[type] || (S.reqAi[type] && S.reqAi[type].st !== 'error') || SRV.inqBusy['rq:' + type]) return;
+    SRV.inqBusy['rq:' + type] = true; S.reqAi[type] = { st: 'loading' }; soft();
+    srvJson('/api/ask', { question: REQ_Q[type], event_id: SRV.ev, session: 'desk-approvals', role: 'operator', today: realDay() }).then(function (r) {
+      if (!r) throw new Error('no answer');
+      S.reqAi[type] = { st: /딱 맞는 문장은 찾지 못했어요|확정 답은 아니에요/.test(String(r.answer || '')) ? '관련 내용' : r.status, a: String(r.answer || ''), cites: (r.citations || []).slice(0, 4).map(function (c) { return { t: c.title || c.doc_title || c.doc_id, loc: c.loc || c.page || '' }; }) };
+      SRV.inqBusy['rq:' + type] = false; save(); soft();
+    }).catch(function () { SRV.inqBusy['rq:' + type] = false; S.reqAi[type] = { st: 'error' }; soft(); });
+  }
+  function clipLines(t, n) {   /* 긴 답은 문장 중간이 아니라 줄 끝에서 자르고, 잘랐다는 것을 적는다 */
+    if (t.length <= n) return t;
+    var cut = t.lastIndexOf('\n', n); if (cut < n * 0.5) cut = n;
+    return t.slice(0, cut).trim() + '\n… (뒤는 줄였어요. 전체 답은 AI 어시스턴트에서 같은 질문으로 볼 수 있어요)';
+  }
+  function reqRuleHtml(r) {
+    if (!EMB.on || !REQ_Q[r.type]) return '';
+    var ai = (S.reqAi || {})[r.type];
+    if (!ai) return '<div class="rq-rule"><button class="btn sm" data-rqrule="' + esc(r.type) + '">' + ic('spark', ' width="14" height="14"') + '코엑스 규정 근거 찾기</button><span class="t-desc">“' + esc(REQ_Q[r.type]) + '” 를 코엑스 문서에서 찾아요</span></div>';
+    if (ai.st === 'loading') return '<div class="rq-rule on"><span class="t-desc">AI가 코엑스 공식 문서에서 근거를 찾는 중이에요…</span></div>';
+    if (ai.st === 'error') return '<div class="rq-rule on"><span class="t-desc">근거를 받지 못했어요.</span><button class="btn sm" data-rqrule="' + esc(r.type) + '">다시 찾기</button></div>';
+    return '<div class="rq-rule on' + (ai.st === '근거 있음' ? '' : ' warn') + '"><div class="rq-rule-h">' + ic('spark', ' width="14" height="14"') + '<b>코엑스 규정 근거</b><span class="pill ' + (ai.st === '근거 있음' ? 'ok' : 'warn') + '">' + esc(ai.st === '확인 필요' ? '근거 못 찾음' : ai.st) + '</span><span class="t-desc">질문: ' + esc(REQ_Q[r.type]) + '</span></div>'
+      + '<div class="rq-rule-a">' + esc(clipLines(draftText(ai), 700)).replace(/\n/g, '<br>') + '</div>'
+      + (ai.cites && ai.cites.length ? '<div class="chat-src"><span class="muted">근거</span>' + ai.cites.map(function (c, i) { return '<span class="pill">' + (i + 1) + ' · ' + esc(String(c.t).slice(0, 34)) + (c.loc && /^\d+$/.test(String(c.loc)) ? ' ' + c.loc + '쪽' : '') + '</span>'; }).join('') + '</div>' : '')
+      + '<div class="t-desc">규정 문장만 찾아 준 것이에요. 이 신청이 규정에 맞는지는 AI가 판단하지 않았고, 신청 내용은 데모 데이터예요.</div></div>';
+  }
   function viewOpHome() {
     var iss = D.issues.filter(function (i) { return issueSt(i) !== 'done'; }), esc2 = allInq().filter(function (q) { return inqSt(q) === 'escalated'; }).length;
     var h = '';   /* Lite v2: 인사·AI 입력창 구역 삭제 */
@@ -1452,11 +1514,11 @@
       + kpi('#op-issues', '현장 이슈·이관 문의', iss.length, '건 진행', '긴급 ' + iss.filter(function (i) { return i.lvl === 'high'; }).length + ' · 이관 문의 ' + esc2, null)
       + kpi('#op-schedule', '11~12월 행사', D.venueSchedule.reduce(function (n, r) { return n + r.items.length; }, 0), '건', '5개 홀 · 오늘 기준', null) + '</section>';
     h += '<section class="card"><div class="card-h"><h2>전시장 일정</h2><a class="link-row" href="#op-schedule">크게 보기 →</a></div><div class="card-b">' + gantt(true) + '</div></section>';
-    h += '<section class="grid g-main">' + briefing([
+    h += '<section class="grid g-main">' + (EMB.on ? opAiCard() : briefing([
       { need: true, t: '위험물(LPG) 반입 허가 1건이 승인 대기예요', d: '알파모션 · C-118 시연용. 코엑스 승인 물품 여부와 안전관리 계획 확인이 필요해요.', src: { label: '이용안내서 p.57' }, go: 'op-approvals', btn: '승인함 열기' },
       { need: true, t: 'Hall B 급배수 누수 · 담당 미배정', d: '푸드테크 쇼(데모) B-214 · 10:40 접수', i: 'alert', go: 'op-issues', btn: '이슈 배정' },
       { t: '주최사 검토 단계에 하중 초과 의심 신청이 있어요', d: '케이드라이브 천장 배너 180kg > 1Point 150kg. 운영사가 직권으로 반려할 수 있어요.', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' } }
-    ]) + '<div class="card"><div class="card-h"><h2>최근 처리 이력</h2><a class="link-row" href="#op-log">전체 →</a></div><div class="card-b tl">' + logRows().slice(0, 6).map(function (l) { return '<div><i>✓</i><span><b class="tnum">' + l.at + '</b> · ' + esc(l.who) + ' · ' + esc(l.text) + '</span></div>'; }).join('') + '</div></div></section>';
+    ])) + '<div class="card"><div class="card-h"><h2>최근 처리 이력</h2><a class="link-row" href="#op-log">전체 →</a></div><div class="card-b tl">' + logRows().slice(0, 6).map(function (l) { return '<div><i>✓</i><span><b class="tnum">' + l.at + '</b> · ' + esc(l.who) + ' · ' + esc(l.text) + '</span></div>'; }).join('') + '</div></div></section>';
     return h;
   }
   function viewOpApprovals() {
@@ -1948,6 +2010,7 @@
     if (ds.sc) { subCond()[ds.sc] = ds.v === '1'; save(); soft(); subJudge(); return; }
     if (ds.pcgo) { subTab = 'pre'; SUB.sel = ds.pcgo; render(); window.scrollTo(0, 0); return; }
     if (ds.pctype) { SUB.sel = ds.pctype; soft(); return; }
+    if (ds.calnav) { var cy = calYM(), cd = new Date(cy[0], cy[1] + (+ds.calnav), 1); CAL_YM = [cd.getFullYear(), cd.getMonth()]; soft(); return; }
     if (ds.schev) { var sx = (SRV.sched || []).filter(function (x) { return x.id === ds.schev; })[0]; if (sx) openModal('<div class="modal-h"><h2>' + esc(sx.title) + ' · 공식 문서 원문</h2><button type="button" class="icon-btn" data-act="mclose" aria-label="닫기">' + ic('x', ' width="16" height="16"') + '</button></div><div class="modal-b"><div class="pc-ev"><b>' + esc(sx.source.title) + '</b><q>' + esc(sx.source.quote) + '</q></div>' + (sx.conflict ? '<p class="pc-note">문서마다 달라요 · ' + esc(sx.conflict.topic) + ': ' + sx.conflict.values.map(esc).join(' / ') + '</p>' : '') + '</div>', 'wide'); return; }
     if (ds.pcshare) { var pr = SUB.res[ds.pcshare]; if (pr && pr.log_id) srvJson('/api/precheck/share', { log_id: pr.log_id, company: (D.company || {}).name || '참가사', booth: ex().booth }).then(function (x) { if (x && x.ok) { pr.shared = true; toast('주최사 화면의 ‘서류 1차 검토 › 제출 전 점검 현황’에 보여요.'); soft(); } }).catch(function () {}); return; }
     if (ds.rvmode) { revMode = ds.rvmode; if (revMode === 'pc') pcStatsLoad(); soft(); return; }
@@ -1975,6 +2038,8 @@
     if (ds.rqno) { rejectModal(ds.rqno); return; }
     if (ds.rjgo) { decide(ds.rjgo, false, $('#rj-text').value.trim() || '보완이 필요합니다.'); closeDrawer(); soft(); toast('반려 사유와 근거를 보냈어요.'); return; }
     if (ds.optab) { opTab = ds.optab; opSel = {}; render(); return; }
+    if (ds.opdiff) { opDiffTab = ds.opdiff; diffQ = ''; render(); return; }
+    if (ds.rqrule) { reqRule(ds.rqrule); return; }
     if (ds.inq) { inqSel = ds.inq; soft(); return; }
     if (ds.inqok) { var iv = $('#inq-reply').value.trim(); if (!iv) { $('#inq-reply').focus(); return; } var io = S.inq[ds.inqok] = S.inq[ds.inqok] || {}; io.st = 'new'; io.msgs = (io.msgs || []).concat([{ r: 'org', t: iv, at: nowStr() }]); io.reply = iv; logPush('문의 답변 · ' + (allInq().filter(function (q) { return q.id === ds.inqok; })[0] || {}).co); save(); soft(); toast('참가사에게 답변을 보냈어요. 대화가 끝나면 ‘대화 완료’를 눌러 주세요.'); return; }
     if (ds.inqclose) { var ic0 = S.inq[ds.inqclose] = S.inq[ds.inqclose] || {}; ic0.st = 'answered'; logPush('문의 대화 완료 · ' + (allInq().filter(function (q) { return q.id === ds.inqclose; })[0] || {}).co); save(); inqSel = null; soft(); toast('완료된 대화로 옮겼어요.'); return; }
@@ -2081,7 +2146,7 @@
 
   var VIEWS = { home: function () { return VIEWS_home(); }, apply: viewApply, schedule: viewSchedule, submissions: viewSubmissions, check: viewCheck, assistant: viewAssistant, library: viewLibrary, halls: viewHalls, company: viewCompany, booth: viewBooth,
     'org-home': viewOrgHome, 'org-exdetail': viewOrgExDetail, 'org-exhibitors': viewOrgExhibitors, 'org-review': viewOrgReview, 'org-inbox': viewOrgInbox, 'org-diff': viewOrgDiff, 'org-map': viewOrgMap, 'org-relay': viewOrgRelay,
-    'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'org-mail': viewMail, 'op-mail': viewMail };
+    'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'op-diff': viewOpDiff, 'org-mail': viewMail, 'op-mail': viewMail };
   var AFTER = { assistant: paintThreads, halls: mapAfter, 'org-map': mapAfter, 'op-map': mapAfter };
   window.addEventListener('hashchange', function () { var m = $('#modal'); if (m && !m.hidden && /exd-modal/.test(m.className)) closeDrawer(); });
   window.addEventListener('hashchange', render);
