@@ -978,6 +978,10 @@ def test_precheck_sourcing_documents():
         assert "공식 접수·승인이 아니" in r["notice"]
         # ui-demo 사본과 같아야 한다
         assert open(f, "rb").read() == open(os.path.join(os.path.dirname(ROOT), "ui-demo", "samples", os.path.basename(f)), "rb").read()
+    # data/rules 에는 행사 규칙 파일만 있어야 한다(다른 파일이 있으면 배포 빌드의 build_db가 멈춘다 — 2026-11-17에 실제로 멈춤)
+    for fn in os.listdir(os.path.join(ROOT, "data", "rules")):
+        if fn.endswith(".json") and fn != "coex_common.json":
+            assert "items" in json.load(open(os.path.join(ROOT, "data", "rules", fn), encoding="utf-8")), fn
     # 3) 칸을 읽지 못한 파일은 판정하지 않는다(빈 서류가 '통과'로 나오면 안 된다)
     st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.txt", "text": "아무 내용 없음"})
     assert r.get("error") and "verdict" not in r, r
