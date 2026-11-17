@@ -32,6 +32,7 @@ def _low_priority():
 
 LOW_PRIORITY = _low_priority()
 LOW_PRIORITY_W = float(os.environ.get("LOW_PRIORITY_W", "0.8"))
+PLATFORM_FIRST_W = float(os.environ.get("PLATFORM_FIRST_W", "1.3"))      # 운영사 화면: 코엑스 공통 문서의 키워드 점수에 곱하는 값
 LOW_PRIORITY_SEM = float(os.environ.get("LOW_PRIORITY_SEM", "0.02"))
 SEM_WEIGHT = float(os.environ.get("HYBRID_SEM_WEIGHT", "0.7"))     # 의미 순위의 무게(키워드 = 1.0). 1.0 이상이면 기존 질문의 1위 정답이 줄었다
 SEM_POOL = int(os.environ.get("HYBRID_SEM_POOL", "50"))            # 의미 순위는 위에서 이만큼만 본다
@@ -117,6 +118,7 @@ class Index:
         self.db_chunks = []     # expo.db에서 온 청크: 그대로 쓴다
         self.chunks = []
         self._tf = []
+        self.ctx = threading.local()      # 요청별 설정: ctx.prefer_platform=True 면 코엑스 공통 문서를 행사 문서보다 앞세운다(운영사 화면)
         self._df = Counter()
         self._len = []
         self._avg = 1.0
@@ -293,6 +295,7 @@ class Index:
         scored, eligible = [], []
         hall_w = self._hall_weights(query, event_id)
         allowed = ({event_id} | ({PLATFORM_EVENT} if include_platform else set())) if event_id else None
+        first = PLATFORM_EVENT if getattr(self.ctx, "prefer_platform", False) else event_id     # 앞세울 출처: 보통은 선택 행사, 운영사는 코엑스 공통 문서
         for i, c in enumerate(self.chunks):
             if not include_archive and not c.get("searchable", True):
                 continue
@@ -310,8 +313,8 @@ class Index:
                 idf = math.log(1 + (N - self._df[t] + 0.5) / (self._df[t] + 0.5))
                 s += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * self._len[i] / self._avg)) * min(qn, 2) * qw[t]
             # 선택 행사 문서를 공통 문서보다 살짝 우선
-            if event_id and c["event_id"] == event_id:
-                s *= 1.08
+            if event_id and c["event_id"] == first:
+                s *= 1.08 if first == event_id else PLATFORM_FIRST_W
             s *= hall_w.get(c.get("hall"), 1.0) if c.get("hall") else 1.0      # 전시홀별 문서(도면·홀 소개): 이 행사가 열리는 홀은 올리고 다른 홀은 내린다
             # 사무국이 직접 쓴 공지·승인 FAQ는 매뉴얼보다 최신 안내이므로 우선
             if c["doc_id"].startswith(("notice-", "approved-faq-")):
@@ -330,7 +333,7 @@ class Index:
             fused = defaultdict(float)
             for r, (_, i) in enumerate(scored[:200]):
                 fused[i] += 1.0 / (RRF_K + r + 1)
-            sem_rank = sorted(((i, v + (SEM_EVENT_BOOST if event_id and self.chunks[i]["event_id"] == event_id else 0.0) - (LOW_PRIORITY_SEM if self.chunks[i]["doc_id"] in LOW_PRIORITY else 0.0)
+            sem_rank = sorted(((i, v + (SEM_EVENT_BOOST * (1 if first == event_id else 2) if event_id and self.chunks[i]["event_id"] == first else 0.0) - (LOW_PRIORITY_SEM if self.chunks[i]["doc_id"] in LOW_PRIORITY else 0.0)
                                 + (0.06 * (hall_w.get(self.chunks[i].get("hall"), 1.0) - 1.0) if self.chunks[i].get("hall") else 0.0)) for i, v in sims.items()),
                               key=lambda x: -x[1])[:SEM_POOL]
             for r, (i, _) in enumerate(sem_rank):

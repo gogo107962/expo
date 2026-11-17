@@ -790,6 +790,15 @@ def test_partners():
     assert r.get("chat_kind") == "partners" and "15개 업종 707개사" in r["answer"], r["answer"][:200]
     st, r = call("POST", "/api/ask", {"question": "급배수 업체 연락처 알려주세요", "event_id": "sourcing2026"})
     assert "고려가스산업(주)" in r["answer"] and "케이디엔지니어링" in r["answer"], r["answer"]
+    # 운영사(role=operator)는 코엑스 공통 문서를 앞세워 답한다. 다른 역할의 답은 그대로다
+    st, r0 = call("POST", "/api/ask", {"question": "부스 최대 높이는 얼마인가요?", "event_id": "sourcing2026"})
+    st, r1 = call("POST", "/api/ask", {"question": "부스 최대 높이는 얼마인가요?", "event_id": "sourcing2026", "role": "operator"})
+    assert r1["status"] == "근거 있음" and r1["citations"][0]["doc_id"].startswith("coex-") and not r0["citations"][0]["doc_id"].startswith("coex-"), (r0["citations"][0]["doc_id"], r1["citations"][0]["doc_id"])
+    st, r1 = call("POST", "/api/ask", {"question": "전시장 화물출입구 규격은 얼마인가요?", "event_id": "sourcing2026", "role": "operator"})
+    assert r1["status"] != "확인 필요", r1["answer"][:120]        # 코엑스 문서로 못 찾으면 보통 순서로 다시 찾는다
+    # 답 글에 값이 나오지 않는 문서 차이는 경고로 붙이지 않는다
+    st, r = call("POST", "/api/ask", {"question": "화물차량 주차 할인은 어떻게 받나요?", "event_id": "sourcing2026"})
+    assert "⚠" not in r["answer"] and r["status"] == "근거 있음" and not r["conflicts"], (r["status"], r["answer"][-160:])
     st, r = call("POST", "/api/ask", {"question": "급배수 공사는 아무 업체나 해도 되나요?", "event_id": "sourcing2026"})
     assert r.get("chat_kind") != "partners" and r["status"] != "안내", (r.get("chat_kind"), r["answer"][:120])
 

@@ -78,6 +78,7 @@ class AskIn(BaseModel):
     session: str | None = Field(None, description="화면이 만든 세션 식별자(실험 참가자 구분용, 개인정보 아님)")
     conditions: dict | None = Field(None, description="참가 조건({조건키: 값}). 주면 부스 유형을 검색에 반영하고 관련 항목의 판정을 함께 돌려준다")
     today: str | None = Field(None, description="기준일(YYYY-MM-DD). 마감 답에 '이미 지난 날짜' 표시를 붙일 때 쓴다. 없으면 서버의 오늘")
+    role: str | None = Field(None, description="화면 역할(exhibitor·organizer·operator). operator면 코엑스 공통 문서를 앞세워 찾는다")
     prev: str | None = Field(None, description="같은 대화의 바로 앞 질문. 주면 '그럼 독립부스는요?' 같은 이어 묻는 질문을 앞 질문과 합쳐 이해하고, 합친 문장을 응답의 interpreted로 돌려준다")
 
 
@@ -223,7 +224,7 @@ def facts(event_id: Optional[str] = None, q: Optional[str] = None, kind: Optiona
 # ---------- 참가기업 ----------
 @app.post("/api/ask", tags=["참가기업"])
 def ask(body: AskIn):
-    return svc.ask(body.question, body.event_id, include_archive=body.include_archive, session=body.session, conditions=body.conditions, today=body.today, prev=body.prev)
+    return svc.ask(body.question, body.event_id, include_archive=body.include_archive, session=body.session, conditions=body.conditions, today=body.today, prev=body.prev, role=body.role)
 
 
 @app.post("/api/ask_log/{log_id}/feedback", tags=["참가기업"])
