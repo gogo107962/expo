@@ -434,7 +434,7 @@
       + '<div class="phases">' + e.phases.map(function (p) { return '<div class="phase ' + p.state + '"><i></i><b>' + p.name + '</b><span class="tnum">' + p.date + '</span></div>'; }).join('') + '</div></section>';
 
     var rej = D.submissions.filter(function (s) { return S.sub[s.id] === 'rejected'; }).length;
-    var kTodo = '<button type="button" class="card kpi kpi-btn" data-act="todopop" aria-haspopup="dialog"><span class="k-l">남은 할 일</span><span class="k-v">' + tasks.length + ' <small>/ ' + total + '건</small></span>'
+    var kTodo = '<button type="button" class="card kpi kpi-btn" data-act="todopop" aria-haspopup="dialog"><span class="k-l">남은 할 일 <span class="pill demo">데모</span></span><span class="k-v">' + tasks.length + ' <small>/ ' + total + '건</small></span>'
       + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(doneN / Math.max(1, total) * 100) + '%"></div></div><span class="k-s">완료 ' + doneN + ' · 7일 내 마감 ' + week + ' · <span class="k-more">눌러서 요약 보기</span></span></button>';
     /* 2026-11-16: 반려가 있으면 '남은 할 일'처럼 눌러서 반려된 서류 요약을 본다 */
     var kReq = rej
@@ -669,7 +669,7 @@
   /* ═══ [SERVER] 2026-11-17 제출·신청 관리(소싱인마켓 2026 공식 문서 기준) ═══
      서버가 있으면 이 화면을 쓴다. 가상 서류 목록 대신
        · 제출 서류 체크리스트 = 서버의 조건별 판정(/api/judge): 서류·필수 여부·제출처·마감·근거 문장 — 모두 공식 문서에서 온 값
-       · 제출 전 점검 = /api/precheck: 올린 파일(데모 양식)을 읽어 기준별로 확인. 기준마다 '공식 문서 근거'인지 '임의 기준(데모)'인지 표시
+       · 제출 전 점검 = /api/precheck: 올린 파일(데모 양식, 자체시공 서약서·작업신고서는 공식 양식의 칸)을 읽어 기준별로 확인. 기준마다 '공식 문서 근거'인지 '임의 기준(데모)'인지 표시
      제출·승인은 EMS에서 한다. 이 화면은 EMS 제출 상태를 알지 못한다. */
   var SUB = { judge: null, types: null, sel: 'sign', res: {}, busy: false, labels: { hazardous: '위험물(가스·난방·석유 등) 반입', heavy: '중량물(㎡당 1.5t 이상) 반입', bonded: '해외 반입 전시품(보세)', double_deck: '복층 구조물', self_build: '독립부스 자체시공(지정업체 미사용)', overtime: '준비·철거 중 20시 이후 작업' } };
   var SUB_KEYS = ['hazardous', 'heavy', 'bonded', 'double_deck', 'self_build', 'overtime'];
@@ -685,7 +685,11 @@
     { f: 's09_badge_fix.docx', t: 'badge', n: '출입증 신청서 (매수·명단 불일치)', dl: '09_출입증_신청서_매수불일치.docx' },
     { f: 's10_directory_fix.docx', t: 'directory', n: '온라인 디렉토리 등록 내용 (보완 필요)', dl: '10_온라인디렉토리_보완필요.docx' },
     { f: 's11_heavy_warn.docx', t: 'heavy', n: '중량물 반입 신고서 (하중 확인 필요)', dl: '11_중량물_반입신고서_확인필요.docx' },
-    { f: 's12_bonded_fix.docx', t: 'bonded', n: '보세 전시품 신고서 (보완 필요)', dl: '12_보세전시품_신고서_보완필요.docx' }
+    { f: 's12_bonded_fix.docx', t: 'bonded', n: '보세 전시품 신고서 (보완 필요)', dl: '12_보세전시품_신고서_보완필요.docx' },
+    { f: 's13_pledge_ok.docx', t: 'pledge', n: '자체시공 서약서 (통과)', dl: '13_자체시공_서약서_통과.docx' },
+    { f: 's14_pledge_fix.docx', t: 'pledge', n: '자체시공 서약서 (보완 필요)', dl: '14_자체시공_서약서_보완필요.docx' },
+    { f: 's15_workreport_ok.docx', t: 'workreport', n: '코엑스 작업신고서 (통과)', dl: '15_코엑스_작업신고서_통과.docx' },
+    { f: 's16_workreport_fix.docx', t: 'workreport', n: '코엑스 작업신고서 (보완 필요)', dl: '16_코엑스_작업신고서_보완필요.docx' }
   ];
   function subCond() { if (!S.subCond) S.subCond = { booth: '독립' }; return S.subCond; }
   function subOn() { return route() === 'submissions' || route() === 'check'; }
@@ -717,8 +721,9 @@
     if (!T.length) return '<div class="card">' + emptyState('doc', '점검 기준이 없어요', '', []) + '</div>';
     var t = T.filter(function (x) { return x.id === SUB.sel; })[0] || T[0], r = SUB.res[t.id], samples = SUB_SAMPLES.filter(function (x) { return x.t === t.id; });
     var h = '<div class="filters pc-types">' + T.map(function (x) { return '<button data-pctype="' + x.id + '" class="' + (x.id === t.id ? 'on' : '') + '">' + esc(x.name) + '</button>'; }).join('') + '</div>';
-    h += '<div class="pc-grid"><div class="card"><div class="card-h"><h2>' + esc(t.name) + '</h2><span class="tag">데모 양식</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
+    h += '<div class="pc-grid"><div class="card"><div class="card-h"><h2>' + esc(t.name) + '</h2><span class="tag"' + (t.official_form ? ' title="' + esc(t.official_form.note || '') + '"' : '') + '>' + (t.official_form ? '공식 양식의 칸' : '데모 양식') + '</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
       + '<div class="t-desc">실제 제출처 · ' + esc(t.where || '') + '</div>'
+      + (t.official_form ? '<div class="t-desc">양식 · 참가기업 매뉴얼에 첨부된 「' + esc(t.official_form.file || '') + '」의 칸을 그대로 옮겼어요. 점검은 hwp가 아니라 칸을 옮겨 적은 파일로 해요.</div>' : '')
       + '<label class="drop pc-drop">' + ic('upload', ' width="22" height="22" style="color:var(--accent)"') + '<div style="flex:1;min-width:0"><b>파일을 올려 점검하기</b><div class="t-desc">DOCX · 글자 PDF · TXT (5MB까지). 올린 파일은 점검만 하고 저장하지 않아요.</div></div><input type="file" id="pc-file" accept=".docx,.pdf,.txt" class="sr"><span class="btn sm">파일 선택</span></label>'
       + '<div><div class="pc-h">예시 파일로 해 보기 <span class="muted">(가상 회사 · 시연용)</span></div>' + samples.map(function (x) { return '<div class="pc-sample"><button class="btn sm" data-pcsample="' + x.f + '">' + ic('spark', ' width="14" height="14"') + esc(x.n) + '</button><a class="muted" href="samples/' + x.f + '" download="' + esc(x.dl) + '">내려받기</a></div>'; }).join('') + '</div>'
       + '<div><div class="pc-h">이 양식의 칸</div><div class="t-desc">' + t.fields.map(esc).join(' · ') + '</div></div>'
@@ -1206,7 +1211,7 @@
     return { org: '<span class="pill info">주최사 검토</span>', op: '<span class="pill warn">운영사 승인 대기</span>', approved: '<span class="pill ok">승인</span>', rejected: '<span class="pill bad">반려</span>' }[st.stage] || '';
   }
   function briefing(items) {
-    return '<div class="card"><div class="card-h"><h2>AI 브리핑</h2><span class="tag">AI</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
+    return '<div class="card"><div class="card-h"><h2>AI 브리핑</h2><span class="pill demo" title="참가사 수·도면 제출 현황·신청 내용은 데모 데이터예요. 문의 답변 초안과 문서 차이는 실제 서버 결과예요.">데모 데이터 포함</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
       + items.map(function (x) { return '<div class="verdict' + (x.need ? ' need' : '') + '">' + ic(x.i || 'alert', ' width="18" height="18" style="color:' + (x.need ? 'var(--bad)' : 'var(--accent)') + ';flex:none;margin-top:2px"') + '<div style="flex:1;min-width:0"><b>' + x.t + '</b><div class="t-desc">' + x.d + '</div>' + (x.src ? '<div style="margin-top:6px">' + cite(x.src) + '</div>' : '') + (x.go ? '<div style="margin-top:8px"><a class="btn sm" href="#' + x.go + '">' + x.btn + '</a></div>' : '') + '</div></div>'; }).join('') + '</div></div>';
   }
   function reqCard(r, actor) {
@@ -1285,7 +1290,7 @@
       + kpi('#org-inbox', '새 문의', newInq, '건', EMB.on ? '열면 AI가 공식 문서로 초안을 써요' : 'AI 답변 초안 준비됨', null, true)
       + '<button type="button" class="card kpi kpi-btn" data-act="relaylist"><span class="k-l">운영사에 낸 신청</span><span class="k-v">' + mine.filter(function (r) { return reqState(r).stage === 'op'; }).length + ' <small>/ ' + mine.length + '건 승인 대기</small></span><span class="k-s">누르면 신청서 내용을 볼 수 있어요</span></button></section>';   /* Q13: 운영사 제출 현황 탭 → 카드 + 팝업 */
     if (EMB.on) h += orgSchedCard();
-    h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>전시 준비 단계별 현황</h2><span class="muted" style="font-size:12px">참가사 ' + L.length + '곳 기준</span></div><div class="card-b stage-bars">'
+    h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>전시 준비 단계별 현황</h2><span class="muted" style="font-size:12px;display:inline-flex;align-items:center;gap:6px"><span class="pill demo">데모 데이터</span>참가사 ' + L.length + '곳 · 마감일도 가상</span></div><div class="card-b stage-bars">'
       + D.orgStages.map(function (s) { var p = s.done / s.total; return '<div class="sb"><span style="min-width:0">' + esc(s.n) + '<br><span class="muted tnum" style="font-size:11.5px">마감 ' + s.due + '</span></span><div class="bar-track"><div class="bar-fill" style="width:' + Math.round(p * 100) + '%;' + (p < .5 ? 'background:var(--warn)' : '') + '"></div></div><span class="tnum" style="text-align:right">' + s.done + '/' + s.total + '</span></div>'; }).join('') + '</div></div>'
       + briefing([
         { need: true, t: '천장 배너 신청 1건이 기준 하중을 넘어요', d: EMB.on ? '케이드라이브 로고 배너 2개 · 각 180kg(데모 데이터). Hall C 1Point 하중은 도면·협력업체 매뉴얼 150kg, 시설운영규정 100kg으로 문서마다 달라요. 어느 값으로 봐도 넘어요.' : '케이드라이브 로고 배너 2개 · 각 180kg. Hall C 1Point 적정 인양하중은 150kg이에요.', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' }, go: 'org-review', btn: '검토하러 가기' },
@@ -1542,12 +1547,12 @@
       + kpi('#op-approvals', '주최사 검토 중', reqCount('org'), '건', '직권 처리 가능', null)
       + kpi('#op-issues', '현장 이슈·이관 문의', iss.length, '건 진행', '긴급 ' + iss.filter(function (i) { return i.lvl === 'high'; }).length + ' · 이관 문의 ' + esc2, null)
       + kpi('#op-schedule', '11~12월 행사', D.venueSchedule.reduce(function (n, r) { return n + r.items.length; }, 0), '건', '5개 홀 · 오늘 기준', null) + '</section>';
-    h += '<section class="card"><div class="card-h"><h2>전시장 일정</h2><a class="link-row" href="#op-schedule">크게 보기 →</a></div><div class="card-b">' + gantt(true) + '</div></section>';
+    h += '<section class="card"><div class="card-h"><h2>전시장 일정 <span class="pill demo">데모</span></h2><a class="link-row" href="#op-schedule">크게 보기 →</a></div><div class="card-b">' + gantt(true) + '</div></section>';
     h += '<section class="grid g-main">' + (EMB.on ? opAiCard() : briefing([
       { need: true, t: '위험물(LPG) 반입 허가 1건이 승인 대기예요', d: '알파모션 · C-118 시연용. 코엑스 승인 물품 여부와 안전관리 계획 확인이 필요해요.', src: { label: '이용안내서 p.57' }, go: 'op-approvals', btn: '승인함 열기' },
       { need: true, t: 'Hall B 급배수 누수 · 담당 미배정', d: '푸드테크 쇼(데모) B-214 · 10:40 접수', i: 'alert', go: 'op-issues', btn: '이슈 배정' },
       { t: '주최사 검토 단계에 하중 초과 의심 신청이 있어요', d: '케이드라이브 천장 배너 180kg > 1Point 150kg. 운영사가 직권으로 반려할 수 있어요.', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' } }
-    ])) + '<div class="card"><div class="card-h"><h2>최근 처리 이력</h2><a class="link-row" href="#op-log">전체 →</a></div><div class="card-b tl">' + logRows().slice(0, 6).map(function (l) { return '<div><i>✓</i><span><b class="tnum">' + l.at + '</b> · ' + esc(l.who) + ' · ' + esc(l.text) + '</span></div>'; }).join('') + '</div></div></section>';
+    ])) + '<div class="card"><div class="card-h"><h2>최근 처리 이력 <span class="pill demo">데모</span></h2><a class="link-row" href="#op-log">전체 →</a></div><div class="card-b tl">' + logRows().slice(0, 6).map(function (l) { return '<div><i>✓</i><span><b class="tnum">' + l.at + '</b> · ' + esc(l.who) + ' · ' + esc(l.text) + '</span></div>'; }).join('') + '</div></div></section>';
     return h;
   }
   function viewOpApprovals() {

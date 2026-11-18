@@ -1,6 +1,6 @@
 {
  "event_id": "sourcing2026",
- "note": "제출 전 점검 기준. basis=doc 은 소싱인마켓 공식 문서에 있는 문장(quote)이 근거이고, basis=demo 는 공식 문서에 없어 팀이 임의로 정한 데모 기준이다. infer=true 는 문서 문장을 해석·계산한 것(예: 'D-3주'를 날짜로 바꿈, 송장 작성 규정을 신고서 칸에 적용함). 양식(칸 구성)은 실제 EMS·hwp 양식이 아니라 데모용이다.",
+ "note": "제출 전 점검 기준. basis=doc 은 소싱인마켓 공식 문서에 있는 문장(quote)이 근거이고, basis=demo 는 공식 문서에 없어 팀이 임의로 정한 데모 기준이다. infer=true 는 문서 문장을 해석·계산한 것(예: 'D-3주'를 날짜로 바꿈, 송장 작성 규정을 신고서 칸에 적용함). 양식(칸 구성)은 실제 EMS·hwp 양식이 아니라 데모용이다 — 단, official_form 이 붙은 서류(자체시공 서약서·코엑스 작업신고서)는 참가기업 매뉴얼에 첨부된 공식 hwp 양식의 칸을 그대로 옮긴 것이다(점검은 hwp가 아니라 칸을 옮겨 적은 파일로 한다).",
  "open_date": "2026-11-25",
  "types": [
   {
@@ -1082,6 +1082,351 @@
       "doc_id": "sourcing2026-manual-41",
       "title": "참가기업 매뉴얼 · 통관·운송 1. 일반 사항",
       "quote": "해당 참가기업은 반드시 보세전시품의 상세내역을 0000년 00월 00일까지"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pledge",
+   "item": "self_build",
+   "name": "자체시공 서약서",
+   "where": "홀매니저실 제출 서류(매뉴얼 첨부 hwp 양식)",
+   "official_form": {
+    "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+    "file": "11_자체시공서약서양식.hwp",
+    "note": "참가기업 매뉴얼 「1. 일반 준비사항 안내」에 첨부된 공식 양식의 칸을 그대로 옮겼다. 점검은 hwp 파일이 아니라 칸을 옮겨 적은 DOCX·PDF·TXT로 한다."
+   },
+   "fields": [
+    "전시회명",
+    "참가업체명",
+    "부스번호",
+    "자체시공 사유",
+    "전기공사 업체",
+    "카페트시공업체",
+    "작성일",
+    "신청인 회사명",
+    "대표자",
+    "담당자",
+    "전화"
+   ],
+   "checks": [
+    {
+     "id": "event",
+     "label": "‘전시회명’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "전시회명",
+     "infer": true,
+     "fail": "‘전시회명’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "■ 전시회명 :"
+     }
+    },
+    {
+     "id": "company",
+     "label": "‘참가업체명’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "참가업체명",
+     "infer": true,
+     "fail": "‘참가업체명’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "■ 참가업체명 : (부스번호:)"
+     }
+    },
+    {
+     "id": "booth",
+     "label": "‘부스번호’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "부스번호",
+     "infer": true,
+     "fail": "‘부스번호’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "■ 참가업체명 : (부스번호:)"
+     }
+    },
+    {
+     "id": "reason",
+     "label": "‘자체시공 사유’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "자체시공 사유",
+     "infer": true,
+     "fail": "‘자체시공 사유’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "■ 자체시공 사유 :"
+     }
+    },
+    {
+     "id": "elec",
+     "label": "전기공사 업체가 코엑스 등록업체(전기시설) 명단에 있는지",
+     "kind": "partner",
+     "field": "전기공사 업체",
+     "category": "전기시설",
+     "list": true,
+     "fail": "전기공사 업체가 「2026년 코엑스 전시장 등록업체」의 전기시설 업종 명단에서 확인되지 않아요. 전기공사는 참가업체가 직접 할 수 없어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "전시장내 장치시공에 있어 모든 전기공사는 COEX 등록업체가 시공하며 참가업체 시공은 절대 불허한다."
+     }
+    },
+    {
+     "id": "applicant",
+     "label": "‘신청인 회사명’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "신청인 회사명",
+     "infer": true,
+     "fail": "‘신청인 회사명’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "신청인 회사명:"
+     }
+    },
+    {
+     "id": "ceo",
+     "label": "‘대표자’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "대표자",
+     "infer": true,
+     "fail": "‘대표자’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "대표자: (인)"
+     }
+    },
+    {
+     "id": "contact",
+     "label": "‘담당자’와 전화를 적었는지",
+     "kind": "req",
+     "field": "담당자",
+     "infer": true,
+     "fail": "‘담당자’ 또는 ‘전화’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "담당자: (인) (전화：)"
+     },
+     "also": "전화"
+    },
+    {
+     "id": "attach",
+     "label": "함께 내는 서류",
+     "kind": "notice",
+     "severity": "info",
+     "fail": "서약서와 함께 도면(입면도·평면도), 사업자등록증 사본, 작업신고서를 내야 해요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "※ 기타사항: 도면(입면도, 평면도), 사업자 등록증 사본, 작업신고서 제출"
+     }
+    },
+    {
+     "id": "flame",
+     "label": "방염 자재 · 후방염이면 필증",
+     "kind": "notice",
+     "severity": "info",
+     "fail": "자재는 방염처리됐거나 불연성이어야 하고, 후방염이면 필증을 내야 해요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "자재는 방염처리 되었거나 불연성인 자재를 사용한다.(후방염시 필증 제출)"
+     }
+    },
+    {
+     "id": "approve",
+     "label": "미리 내고 승인받은 뒤 공사",
+     "kind": "notice",
+     "severity": "info",
+     "fail": "자료를 미리 내고 승인을 받은 뒤에만 공사할 수 있어요. 매뉴얼 본문에 제출 날짜는 적혀 있지 않으니 사무국에 확인하세요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-manual-24",
+      "title": "참가기업 매뉴얼 · 1. 일반 준비사항 안내",
+      "quote": "사전에 자료 제출 후 승인을 받은 후에 공사 가능"
+     }
+    }
+   ]
+  },
+  {
+   "id": "workreport",
+   "item": "self_build",
+   "name": "코엑스 작업신고서",
+   "where": "홀매니저실 제출 서류(매뉴얼 첨부 hwp 양식)",
+   "official_form": {
+    "doc_id": "sourcing2026-att-hwp-coex-work-report",
+    "file": "11_ 코엑스 작업신고서.hwp",
+    "note": "참가기업 매뉴얼 「1. 일반 준비사항 안내」에 첨부된 공식 양식의 칸을 그대로 옮겼다. 점검은 hwp 파일이 아니라 칸을 옮겨 적은 DOCX·PDF·TXT로 한다."
+   },
+   "fields": [
+    "행사명",
+    "부스번호",
+    "작업내용",
+    "공사업체(전기시설)",
+    "공사업체(바닥·카페트 시공)",
+    "작업자 명단",
+    "작성일",
+    "신청인 회사명",
+    "대표자",
+    "담당자",
+    "전화"
+   ],
+   "checks": [
+    {
+     "id": "event",
+     "label": "‘행사명’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "행사명",
+     "infer": true,
+     "fail": "‘행사명’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-coex-work-report",
+      "title": "코엑스 작업신고서 양식(매뉴얼 첨부 hwp)",
+      "quote": "행사명: 부스번호:"
+     }
+    },
+    {
+     "id": "booth",
+     "label": "‘부스번호’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "부스번호",
+     "infer": true,
+     "fail": "‘부스번호’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-coex-work-report",
+      "title": "코엑스 작업신고서 양식(매뉴얼 첨부 hwp)",
+      "quote": "행사명: 부스번호:"
+     }
+    },
+    {
+     "id": "work",
+     "label": "‘작업내용’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "작업내용",
+     "infer": true,
+     "fail": "‘작업내용’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-coex-work-report",
+      "title": "코엑스 작업신고서 양식(매뉴얼 첨부 hwp)",
+      "quote": "작업내용:"
+     }
+    },
+    {
+     "id": "elec",
+     "label": "전기시설 공사업체가 코엑스 등록업체(전기시설) 명단에 있는지",
+     "kind": "partner",
+     "field": "공사업체(전기시설)",
+     "category": "전기시설",
+     "list": true,
+     "fail": "전기시설 공사업체가 「2026년 코엑스 전시장 등록업체」의 전기시설 업종 명단에서 확인되지 않아요. 전기공사는 참가업체가 직접 할 수 없어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-self-construction-pledge",
+      "title": "자체시공 서약서 양식(매뉴얼 첨부 hwp)",
+      "quote": "전시장내 장치시공에 있어 모든 전기공사는 COEX 등록업체가 시공하며 참가업체 시공은 절대 불허한다."
+     }
+    },
+    {
+     "id": "workers",
+     "label": "작업자 명단을 적었는지(성명·직종·연락처)",
+     "kind": "req",
+     "field": "작업자 명단",
+     "infer": true,
+     "fail": "‘작업자 명단’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-coex-work-report",
+      "title": "코엑스 작업신고서 양식(매뉴얼 첨부 hwp)",
+      "quote": "■작업자 명단 주)“란”부족 시 별지 사용"
+     }
+    },
+    {
+     "id": "applicant",
+     "label": "‘신청인 회사명’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "신청인 회사명",
+     "infer": true,
+     "fail": "‘신청인 회사명’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-coex-work-report",
+      "title": "코엑스 작업신고서 양식(매뉴얼 첨부 hwp)",
+      "quote": "신청인 회사명:"
+     }
+    },
+    {
+     "id": "ceo",
+     "label": "‘대표자’ 칸을 채웠는지",
+     "kind": "req",
+     "field": "대표자",
+     "infer": true,
+     "fail": "‘대표자’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-coex-work-report",
+      "title": "코엑스 작업신고서 양식(매뉴얼 첨부 hwp)",
+      "quote": "대표자: (인)"
+     }
+    },
+    {
+     "id": "contact",
+     "label": "‘담당자’와 전화를 적었는지",
+     "kind": "req",
+     "field": "담당자",
+     "infer": true,
+     "fail": "‘담당자’ 또는 ‘전화’ 칸이 비어 있어요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-att-hwp-coex-work-report",
+      "title": "코엑스 작업신고서 양식(매뉴얼 첨부 hwp)",
+      "quote": "담당자: (인) (전화：)"
+     },
+     "also": "전화"
+    },
+    {
+     "id": "set",
+     "label": "자체시공이면 함께 내는 서류",
+     "kind": "notice",
+     "severity": "info",
+     "fail": "자체시공이면 작업신고서와 함께 자체시공 서약서, 방염서류(필증), 부스 사양 첨부자료, 설계도면(평면도·입면도·조감도)을 내야 해요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-manual-24",
+      "title": "참가기업 매뉴얼 · 1. 일반 준비사항 안내",
+      "quote": "만약, 지정업체가 아닌 참가업체에서 직접 자체 시공 시 필수 제출서류를 제출하셔야 합니다."
+     }
+    },
+    {
+     "id": "approve",
+     "label": "미리 내고 승인받은 뒤 공사",
+     "kind": "notice",
+     "severity": "info",
+     "fail": "자료를 미리 내고 승인을 받은 뒤에만 공사할 수 있어요. 매뉴얼 본문에 제출 날짜는 적혀 있지 않으니 사무국에 확인하세요.",
+     "basis": "doc",
+     "source": {
+      "doc_id": "sourcing2026-manual-24",
+      "title": "참가기업 매뉴얼 · 1. 일반 준비사항 안내",
+      "quote": "사전에 자료 제출 후 승인을 받은 후에 공사 가능"
      }
     }
    ]

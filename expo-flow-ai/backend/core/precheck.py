@@ -243,7 +243,8 @@ def run(spec, type_id, filename, text, partners=None):
             n = _num(v)
             st = "fail" if n is not None and n >= c["n"] else "skip"
         elif kind == "partner":
-            names = {_norm_co(p.get("company")) for p in (partners or [])}
+            # category 가 있으면 그 업종의 등록업체만 본다(예: 전기공사는 '전기시설' 업종)
+            names = {_norm_co(p.get("company")) for p in (partners or []) if not c.get("category") or p.get("category") == c["category"]}
             st = "fail" if not _filled(v) or _norm_co(v) not in names else "ok"
         if st == "fail" and c.get("severity") in ("warn", "info"):
             st = c["severity"]
