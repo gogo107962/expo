@@ -242,6 +242,21 @@ def run(spec, type_id, filename, text, partners=None):
         elif kind == "atleast":          # 값이 n 이상이면 안내한다(아니면 해당 없음)
             n = _num(v)
             st = "fail" if n is not None and n >= c["n"] else "skip"
+        elif kind == "row_parts":        # 명단의 줄마다 n개 항목(예: 성명 · 부서 · 직위)이 다 있는지. 줄은 '/'·줄바꿈·';', 항목은 '·'·','·'|'로 나눈다
+            rows = [re.sub(r"^\s*\d+[.)]\s*", "", x).strip() for x in re.split(r"[/\n;]+", v or "")]
+            rows = [x for x in rows if x]
+            bad = [i + 1 for i, x in enumerate(rows) if len([y for y in re.split(r"[·,|]+", x) if y.strip()]) < c["n"]]
+            if not rows:
+                st = "skip"              # 명단이 비었으면 '적었는지' 기준에서 잡는다
+            else:
+                st, seen = ("fail" if bad else "ok"), (f"{', '.join(map(str, bad))}번째 줄에 항목이 빠짐 (명단 {len(rows)}명)" if bad else f"명단 {len(rows)}명")
+        elif kind == "sum_min":          # 여러 칸의 숫자를 더한 값이 n 이상인지(예: 전기 6개 품목의 합)
+            total = sum(_num(f.get(x)) or 0 for x in c["fields"])
+            st, seen = ("ok" if total >= c["n"] else "fail"), f"합계 {total:g}"
+        elif kind == "integers":         # 여러 칸의 숫자가 모두 정수인지(0·빈칸은 '신청 없음')
+            vals = [(x, _num(f.get(x))) for x in c["fields"]]
+            bad = [f"{x} {n:g}" for x, n in vals if n and n != int(n)]
+            st, seen = ("skip", None) if not any(n for _, n in vals) else (("fail", ", ".join(bad)) if bad else ("ok", ", ".join(f"{x} {n:g}" for x, n in vals if n)))
         elif kind == "partner":
             # category 가 있으면 그 업종의 등록업체만 본다(예: 전기공사는 '전기시설' 업종)
             names = {_norm_co(p.get("company")) for p in (partners or []) if not c.get("category") or p.get("category") == c["category"]}
@@ -249,7 +264,7 @@ def run(spec, type_id, filename, text, partners=None):
         if st == "fail" and c.get("severity") in ("warn", "info"):
             st = c["severity"]
         row = {"id": c["id"], "label": c["label"], "status": st, "basis": c["basis"], "infer": bool(c.get("infer")),
-               "field": c.get("field"), "seen": seen if c.get("field") else None,
+               "field": c.get("field") or (c.get("fields_label") or "여러 칸" if c.get("fields") else None), "seen": seen if (c.get("field") or c.get("fields")) else None,
                "message": c["fail"] if st in ("fail", "warn", "info") else None}
         if c.get("source"):
             row["source"] = c["source"]
@@ -263,7 +278,9 @@ def run(spec, type_id, filename, text, partners=None):
         "filename": filename, "fields": f, "fields_missing": missing, "results": res, "summary": cnt,
         "verdict": "고칠 항목 있음" if cnt["fail"] else ("확인 필요" if cnt["warn"] else "점검 통과"),
         "basis_count": {"doc": sum(1 for r in res if r["basis"] == "doc"), "demo": sum(1 for r in res if r["basis"] == "demo")},
-        "notice": "제출 전 점검 결과예요. 주최사·코엑스의 공식 접수·승인이 아니고, 이 서비스는 EMS 제출 상태를 알 수 없어요. 양식은 데모용이에요.",
+        "notice": "제출 전 점검 결과예요. 주최사·코엑스의 공식 접수·승인이 아니고, 이 서비스는 EMS 제출 상태를 알 수 없어요. "
+                  + ({"ems": "칸 구성은 EMS 매뉴얼의 화면 그림에서 옮긴 것이고, 실제 EMS 화면을 직접 읽은 것은 아니에요.",
+                      "hwp": "칸 구성은 매뉴얼에 첨부된 hwp 양식에서 옮긴 것이고, hwp 파일을 직접 읽은 것은 아니에요."}.get((t.get("official_form") or {}).get("kind"), "양식은 데모용이에요.")),
         "readable": bool(f),
     }
 
