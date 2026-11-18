@@ -1671,7 +1671,9 @@
       }
       var seen = {}, imgs = r.chunks.map(function (c) { return c.loc; }).filter(function (l) { return l && /^img\/[\w.-]+\.(png|jpg)$/.test(l) && !seen[l] && (seen[l] = 1); });
       if (imgs.length) h += '<section><div class="dv-h">그림 ' + imgs.length + '장</div>' + imgs.map(function (l) { return '<button type="button" class="img-thumb" data-imgv="' + esc(l) + '" data-alt="' + esc(d.title) + ' 도면"><img src="' + esc(l) + '" alt="' + esc(d.title) + ' 도면" loading="lazy"></button>'; }).join('') + '<div class="muted" style="font-size:12px;margin-top:4px">처음엔 전체가 보여요. 오른쪽 위 − / + 로 확대·축소할 수 있어요. 본문 글은 이 도면을 읽어 적은 판독문이에요.</div></section>';
-      /* 2026-11-18: 문서 창의 '원문 쪽 그림' 목록은 뺌 — 쪽 그림은 절을 눌렀을 때 그 절의 글과 함께 보인다(openSrvSrc) */
+      if (LIB_PAGES[d.doc_id]) { var pgs = []; for (var pi = 1; pi <= LIB_PAGES[d.doc_id].n; pi++) pgs.push(libPageThumb(d.doc_id, pi, libTitle(d.title)));
+        pgs = pgs.filter(Boolean);
+        h += '<section><div class="dv-h">원문 쪽 그림 ' + pgs.length + '장 <span class="muted" style="font-weight:500">· 오른쪽 위 − / + 로 확대·축소</span></div>' + pgs.join('') + '</section>'; }
       h += (fileOnly ? '<section hidden>' : '<section>') + '<div class="dv-h">원문</div><div class="row" style="gap:8px">'
         + (d.original_url ? '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc((d.original_name || '').replace(/^.*\./, '').toUpperCase() || '파일') + ' 열기 ↗</a>' : '')
         + (ext ? '<a class="btn sm' + (d.original_url ? ' ghost' : '') + '" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '')
