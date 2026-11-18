@@ -765,7 +765,7 @@
     if (!j) return h + '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 문서 기준으로 필요한 서류를 정리하는 중이에요…</p></div></div>';
     var s = j.summary, order = function (x) { var g = x.judgement; return /^필수$/.test(g) ? 0 : /해당\)/.test(g) ? 1 : /확인 필요/.test(g) ? 2 : /추가 질문/.test(g) ? 3 : /해당 없음/.test(g) ? 5 : 4; };
     var rows = j.items.filter(function (x) { return order(x) < 5; }).sort(function (a, b) { return order(a) - order(b); }), na = j.items.filter(function (x) { return order(x) === 5; });
-    var typeOf = {}; (SUB.types || []).forEach(function (t) { typeOf[t.item] = t.id; });
+    var typeOf = {}; (SUB.types || []).forEach(function (t) { if (!typeOf[t.item]) typeOf[t.item] = t.id;      /* 한 항목에 서류가 둘이면(자체시공: 서약서·작업신고서) 앞의 것을 연다 */ });
     h += kstrip([{ l: '꼭 내야 하는 항목', v: s.required, u: '건', c: 'bad' }, { l: '필수 여부가 문서마다 다름', v: s.level_conflicts, u: '건', c: 'warn' }, { l: '조건을 답하면 정해짐', v: s.pending, u: '건' }, { l: '마감이 문서마다 다름', v: s.deadline_conflicts, u: '건', c: 'warn' }], null, true);
     h += '<div class="card"><div class="card-h"><h2>제출 서류 체크리스트</h2><span class="muted" style="font-size:12.5px">제출 여부는 EMS에서 확인하세요 · 이 화면은 EMS 제출 상태를 알 수 없어요</span></div>'
       + '<div class="table-wrap"><table class="stack"><thead><tr><th>서류 / 신청</th><th>구분</th><th>제출처</th><th>마감</th><th>근거</th><th></th></tr></thead><tbody>'
