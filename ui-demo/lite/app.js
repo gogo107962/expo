@@ -819,7 +819,7 @@
      - ALL: 겹치는 판본, 홍보·지난 사례 등 참가 준비와 거리가 먼 문서
      - EX: 주최자용이거나 C홀과 무관한 코엑스 자료 → 참가사 Library에서만 숨김(주최사·운영사는 그대로)
      - PKG: '참가업체 마케팅 지원 패키지' 한 묶음으로 모아 보여주는 업체별 문서(+첨부 파일) */
-  var LIB_HIDE_ALL = ['sourcing2026-att-ems-manual-2026-variant-form', 'team-sim2026-pdf-ems-manual', 'sourcing2026-att-brochure-2026-en', 'sourcing2026-att-sponsorship-2026', 'sourcing2026-web-sub-07',
+  var LIB_HIDE_ALL = ['sourcing2026-att-ems-manual-2026-variant-form', 'team-sim2026-pdf-ems-manual', 'sourcing2026-att-brochure-2026-en', 'sourcing2026-att-result-report-2025', 'sourcing2026-att-sponsorship-2026', 'sourcing2026-web-sub-07',
     'sourcing2026-manual-49', 'sourcing2026-manual-50', 'sourcing2026-manual-51', 'sourcing2026-manual-27', 'hp2026-show-goods', 'hp2026-sub-17', 'sourcing2026-manual-12',
     'sourcing2026-manual-13', 'coex-web-facilities-information', 'coex-web-parking-information', 'coex-floor-diagrams-2d',
     'sourcing2026-manual-17', 'sourcing2026-att-coex-designated-firms-2026', 'coex-table-cooperative-firms'];   /* 협력업체는 '협력업체 리스트'(등록업체 현황) 한 곳에서 본다 */   /* coex-floor-diagrams-2d: 그림 없이 글로만 풀어 쓴 설명 + 3층 그림이 잘못 모인 덜 끝난 자료 */   /* 2026-11-18: 영상 링크뿐인 쪽 · 'COEX 웹 지식'과 같은 쪽을 한 번 더 모은 수집본 */
