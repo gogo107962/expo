@@ -435,6 +435,14 @@ def test_llm_compose_guards():
         if "50,000" in seen["user"]:
             assert "70,000" in seen["user"] and "[문서마다 다른 값]" in seen["user"], seen["user"][-400:]
             assert not r["mode"].startswith("llm") or "70,000" in r["answer"], (r["mode"], r["answer"][:200])
+        # 11/18: 값이 글로 된 문서 차이(양면테이프)는 LLM이 다른 말로 옮겨 적어도 차이 표시가 떨어지지 않는다
+        # — 배포본에서 아래와 같은 답이 '양면테이프 사용 불가'와 다르다는 표시 없이 나갔다.
+        llm.call = fake("아니요, 기본부스 벽면에는 피스, 타카, 압정을 쓸 수 없어요. [1]\n• 부착이 필요하면 흔적 없는 양면테이프나 라인테이프를 먼저 합판에 붙이고 그 위에 양면테이프를 쓰라고 안내돼 있어요. [1]")
+        st, r = call("POST", "/api/ask", {"question": "기본부스 벽면에 타카나 피스를 써도 되나요?", "event_id": "sourcing2026"})
+        if r["mode"].startswith("llm"):
+            assert any("양면테이프" in (c.get("topic") or "") for c in r.get("conflicts") or []), (r["mode"], [c.get("topic") for c in r.get("conflicts") or []])
+            assert "⚠" in r["answer"] and "양면테이프 사용」" in r["answer"], r["answer"][-200:]
+        seen["tape_mode"] = r["mode"]
         # LLM 답도 화면 말투(해요체)로 맞춘다 — 숫자·출처 번호는 그대로
         llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다. [1]")
         st, r = call("POST", "/api/ask", q)
