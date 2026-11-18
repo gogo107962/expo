@@ -949,7 +949,14 @@ def test_precheck_sourcing_documents():
     import base64, glob, sqlite3
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     st, t = call("GET", "/api/precheck/types?event_id=sourcing2026")
-    assert st == 200 and [x["id"] for x in t["types"]] == ["sign", "indep", "facility", "hazard", "deck", "badge", "directory", "heavy", "bonded", "pledge", "workreport"]
+    assert st == 200 and [x["id"] for x in t["types"]] == ["badge", "sign", "directory", "event", "facility", "hazard", "heavy", "bonded", "indep", "deck", "pledge", "workreport"]
+    # 11/18: 서류 목록은 EMS 매뉴얼 2쪽 「제출서류」 표의 8종(번호 그대로)이 먼저 온다 — 표의 줄이 DB(그림 전사)에 그대로 있어야 한다
+    _db = sqlite3.connect(os.path.join(ROOT, "data", "db", "expo.db"))
+    _tbl = re.sub(r"\s", "", "".join(r[0] for r in _db.execute("select content from chunks where chunk_id='sourcing2026-manual-23#004'")))
+    _names = {1: "출입증신청서", 2: "상호간판명신청서", 3: "온라인디렉토리(e-소싱)", 4: "체험/이벤트", 5: "부대시설사용신청서", 6: "위험물반입신고서", 7: "중량물반입신고서", 8: "보세전시품신고서"}
+    assert [x.get("ems_no") for x in t["types"]] == [1, 2, 3, 4, 5, 6, 7, 8, None, None, None, None]
+    for x in t["types"][:8]:
+        assert f"{x['ems_no']}.{_names[x['ems_no']]}" in _tbl and _names[x["ems_no"]].replace("(e-소싱)", "")[:4] in re.sub(r"\s", "", x["name"]), x["name"]
     # 1) basis=doc 인 기준의 인용문이 그 문서의 조각에 실제로 있다(공백·표 기호 무시) — 지어낸 근거를 막는다
     db = sqlite3.connect(os.path.join(ROOT, "data", "db", "expo.db"))
     nz = lambda x: re.sub(r"\s|/|\|", "", x)
@@ -963,19 +970,27 @@ def test_precheck_sourcing_documents():
             n_doc += 1
             txt = "".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (c["source"]["doc_id"],)))
             assert nz(c["source"]["quote"]) in nz(txt), (ty["id"], c["id"], c["source"]["quote"])
-    assert n_doc == 70 and n_demo == 18, (n_doc, n_demo)      # 11/17 저녁: 서류 4종 추가(공식 문서 근거 20 · 임의 기준 11) · 11/18: 공식 양식 2종 추가(근거 21 · 임의 0)
+    assert n_doc == 87 and n_demo == 10, (n_doc, n_demo)      # 11/18 밤: EMS 화면의 칸으로 4종 다시 만듦(상호간판·출입증·부대시설·체험/이벤트) → 임의 기준 18 → 10      # 11/17 저녁: 서류 4종 추가(공식 문서 근거 20 · 임의 기준 11) · 11/18: 공식 양식 2종 추가(근거 21 · 임의 0)
     # 11/18: 자체시공 서약서·코엑스 작업신고서는 매뉴얼에 첨부된 공식 hwp 양식의 칸을 옮긴 것 — 양식의 칸 이름이 그 양식 문서에 실제로 있어야 한다. 임의 기준은 없다.
     for ty in t["types"]:
+        of = ty.get("official_form")
         if ty["id"] in ("pledge", "workreport"):
-            form = nz("".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (ty["official_form"]["doc_id"],))))
-            assert form and ty["basis_count"]["demo"] == 0 and ty["item"] == "self_build", ty["id"]
+            form = nz("".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (of["doc_id"],))))
+            assert form and of["kind"] == "hwp" and ty["basis_count"]["demo"] == 0 and ty["item"] == "self_build", ty["id"]
             for fld in ty["fields"]:
                 if fld in ("작성일", "전화"):       # 양식에는 날짜 칸('20. ..')과 '(전화：)'로만 있다
                     continue
                 key = {"공사업체(전기시설)": "전기시설-", "공사업체(바닥·카페트 시공)": "바닥(카페트)시공-"}.get(fld, fld)
                 assert nz(key) in form, (ty["id"], fld)
+        elif ty["id"] in ("badge", "sign", "event", "facility"):
+            # EMS 화면의 칸: 칸 이름이 EMS 매뉴얼 화면을 옮겨 적은 문서에 실제로 있어야 한다. 임의 기준은 없다.
+            form = nz("".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (of["doc_id"],))))
+            assert form and of["kind"] == "ems" and of["tag"] == "EMS 화면의 칸" and ty["basis_count"]["demo"] == 0, ty["id"]
+            for fld in of["fields"]:
+                key = re.sub(r"\((kW|포트|개소)\)$", "", fld).replace(" 24시간", " (24시간)")
+                assert nz(key) in form, (ty["id"], fld)
         else:
-            assert not ty.get("official_form"), ty["id"]
+            assert not of, ty["id"]
     # 전기공사 업체는 등록업체 중에서도 '전기시설' 업종이어야 한다(다른 업종의 등록업체는 통과시키지 않는다)
     base = "전시회명: 소싱인마켓 2026\n참가업체명: 가나다\n부스번호: C-1\n자체시공 사유: 직접 조립\n카페트시공업체: 없음\n작성일: 2026-10-20\n신청인 회사명: 가나다\n대표자: 홍길동\n담당자: 김철수\n전화: 02-555-0100\n전기공사 업체: "
     for co, ok in (("영도전기공사", True), ("(주)우림샤인", True), ("선우데코", False), ("없음", False)):
@@ -983,14 +998,15 @@ def test_precheck_sourcing_documents():
         assert ({x["id"]: x["status"] for x in r["results"]}["elec"] == "ok") is ok, (co, r["verdict"])
     # 2) 예시 파일
     want = {"s01": ("sign", "점검 통과", set()), "s02": ("sign", "고칠 항목 있음", {"en", "logo_ext"}), "s03": ("indep", "점검 통과", set()),
-            "s04": ("indep", "고칠 항목 있음", {"des", "elev", "h", "partner"}), "s05": ("facility", "고칠 항목 있음", {"indep_power", "kind", "router"}),
+            "s04": ("indep", "고칠 항목 있음", {"des", "elev", "h", "partner"}), "s05": ("facility", "고칠 항목 있음", {"indep_power", "unit", "router"}),
             "s06": ("facility", "점검 통과", set()), "s07": ("hazard", "확인 필요", set()), "s08": ("deck", "고칠 항목 있음", {"due"}),
-            "s09": ("badge", "고칠 항목 있음", {"cnt"}), "s10": ("directory", "고칠 항목 있음", {"intro", "img"}),
+            "s09": ("badge", "고칠 항목 있음", {"rows"}), "s10": ("directory", "고칠 항목 있음", {"intro", "img"}),
             "s11": ("heavy", "확인 필요", set()), "s12": ("bonded", "고칠 항목 있음", {"price", "nov", "hs"}),
             "s13": ("pledge", "점검 통과", set()), "s14": ("pledge", "고칠 항목 있음", {"reason", "elec", "ceo"}),
+            "s17": ("event", "점검 통과", set()), "s18": ("event", "고칠 항목 있음", {"target", "email", "thumb_ext"}),
             "s15": ("workreport", "점검 통과", set()), "s16": ("workreport", "고칠 항목 있음", {"elec", "workers", "contact"})}
     files = sorted(glob.glob(os.path.join(ROOT, "frontend", "desk", "samples", "*.docx")))
-    assert len(files) == 16
+    assert len(files) == 18
     for f in files:
         ty, verdict, fails = want[os.path.basename(f)[:3]]
         st, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": ty, "filename": os.path.basename(f), "content_b64": base64.b64encode(open(f, "rb").read()).decode()})
@@ -1005,12 +1021,26 @@ def test_precheck_sourcing_documents():
             assert "items" in json.load(open(os.path.join(ROOT, "data", "rules", fn), encoding="utf-8")), fn
     # 점검 기록: 결과만 남고, 참가사가 공유한 것만 주최사 화면에 회사 이름과 함께 보인다
     st, s0 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
-    assert s0["total"] == 20 and s0["pass"] == 7 and s0["fix"] == 11 and s0["shared"] == [] and s0["top_fails"], s0
+    assert s0["total"] == 22 and s0["pass"] == 8 and s0["fix"] == 12 and s0["shared"] == [] and s0["top_fails"], s0
     f4 = os.path.join(ROOT, "frontend", "desk", "samples", "s04_indep_fix.docx")
     st, r = call("POST", "/api/precheck", {"type": "indep", "filename": "s04.docx", "content_b64": base64.b64encode(open(f4, "rb").read()).decode()})
     st, sh = call("POST", "/api/precheck/share", {"log_id": r["log_id"], "company": "테스트상사", "booth": "C-101"})
     st, s1 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
-    assert sh["ok"] and s1["total"] == 21 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
+    assert sh["ok"] and s1["total"] == 23 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
+    # 11/18 밤: EMS 화면의 칸으로 바꾸며 넣은 점검 종류 — 명단 줄마다 항목 수(row_parts) · 여러 칸의 합(sum_min) · 여러 칸이 정수인지(integers)
+    def pc(ty, text):
+        return {x["id"]: x["status"] for x in call("POST", "/api/precheck", {"type": ty, "filename": "t.txt", "text": text, "record": False})[1]["results"]}
+    assert pc("badge", "업체명: 가\n출입자 명단: 김가 · 영업 · 대리 / 이나 · 영업 · 사원")["rows"] == "ok"
+    assert pc("badge", "업체명: 가\n출입자 명단: 1. 김가, 영업, 대리; 2. 이나")["rows"] == "fail"
+    r0 = pc("badge", "업체명: 가\n출입자 명단: ")
+    assert r0["rows"] == "skip" and r0["names"] == "fail"       # 빈 명단은 '적었는지'에서만 잡는다
+    base = "부스 유형: {b}\n전기 단상 220V(kW): {a}\n전기 삼상 380V 24시간(kW): {c}\n유선 LAN(포트): {l}\n사용 장비: 노트북"
+    r1 = pc("facility", base.format(b="독립", a="0", c="0", l="1"))
+    assert r1["indep_power"] == "fail" and r1["items"] == "ok" and r1["unit"] == "skip", r1      # 전기 0 → 독립부스 기준에 걸리고, 1kW 단위 기준은 해당 없음
+    r2 = pc("facility", base.format(b="독립", a="2", c="1.5", l="0"))
+    assert r2["indep_power"] == "ok" and r2["unit"] == "fail", r2
+    r3 = pc("facility", base.format(b="조립", a="0", c="0", l="0"))
+    assert r3["indep_power"] == "skip" and r3["items"] == "fail", r3                              # 아무 품목도 없으면 고칠 항목
     # 3) 칸을 읽지 못한 파일은 판정하지 않는다(빈 서류가 '통과'로 나오면 안 된다)
     st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.txt", "text": "아무 내용 없음"})
     assert r.get("error") and "verdict" not in r, r
@@ -1170,9 +1200,9 @@ def test_hostile_inputs_20261117_second_pass():
         assert st == 200 and r.get("error"), (name, r)
         assert time.time() - t < 5, (name, time.time() - t)      # 고치기 전에는 20초를 넘겼다
     # 정상 표 양식은 그대로 읽힌다
-    ok = docx(("<w:tbl><w:tr><w:tc><w:p>회사명(국문)</w:p></w:tc><w:tc><w:p>한빛</w:p></w:tc></w:tr><w:tr><w:tc><w:p>부스 번호</w:p></w:tc><w:tc><w:p>C-228</w:p></w:tc></w:tr></w:tbl>").encode())
+    ok = docx(("<w:tbl><w:tr><w:tc><w:p>간판명(국문)</w:p></w:tc><w:tc><w:p>한빛</w:p></w:tc></w:tr><w:tr><w:tc><w:p>부스 유형</w:p></w:tc><w:tc><w:p>조립</w:p></w:tc></w:tr></w:tbl>").encode())
     st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "ok.docx", "content_b64": base64.b64encode(ok).decode()})
-    assert r["fields"]["회사명(국문)"] == "한빛" and r["fields"]["부스 번호"] == "C-228", r.get("fields")
+    assert r["fields"]["간판명(국문)"] == "한빛" and r["fields"]["부스 유형"] == "조립", r.get("fields")
     # 잘못된 값은 500이 아니라 400
     for body in ({"log_id": None, "company": "a"}, {"log_id": "x'; DROP", "company": "a"}, {"log_id": [], "company": "a"}):
         st, r = call("POST", "/api/precheck/share", body)
