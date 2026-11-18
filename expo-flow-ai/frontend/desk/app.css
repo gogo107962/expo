@@ -974,3 +974,8 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .dev-entry .de-ps{font:600 13px var(--mono,ui-monospace,monospace);color:#4CC799;background:#161A27;border:1px solid #2E3650;border-radius:7px;padding:4px 7px;flex:none}
 .dev-entry b{display:block;font-size:13.5px}.dev-entry small{display:block;font-size:11.5px;color:#8B92AB}
 .dev-entry .de-go{margin-left:auto;color:#B6ABFF;font-weight:700}
+/* 2026-11-19 외부 연동 1단계 바 */
+.int-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px;padding:10px 12px;border:1px dashed var(--line-2);border-radius:var(--r);background:var(--surface-2)}
+.int-l{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--text-2);margin-right:4px}
+.int-note{font-size:11.5px;color:var(--text-3);flex-basis:100%}
+@media (min-width:1100px){.int-note{flex-basis:auto;margin-left:auto}}

@@ -584,13 +584,39 @@
     if (schedFilter === 'week') open = open.filter(function (t) { return days(t.due) <= 7; });
     var done = list.filter(function (t) { return S.done[t.id]; });
     var openAll = list.filter(function (t) { return !S.done[t.id]; });
-    var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>체크하면 대시보드와 캘린더에 바로 반영돼요.</p></div></div>'
+    var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>체크하면 대시보드와 캘린더에 바로 반영돼요.</p></div></div>' + intBar()
       + utabs([['all', '전체', openAll.length], ['mine', '내 할 일', openAll.filter(function (t) { return t.owner === D.user.name; }).length], ['week', '7일 내 마감', openAll.filter(function (t) { return days(t.due) <= 7; }).length]], schedFilter, 'sf');
     h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>체크리스트</h2><span class="muted tnum">' + done.length + ' / ' + list.length + ' 완료</span></div><div class="card-b">'
       + todoGroups(open, list) + (open.length ? '' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
       + '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') + '</div></div>'
       + '<div class="card"><div class="card-h">' + calHead('') + '<span class="pill acc">오늘 ' + md(D.today) + '</span></div><div class="card-b">' + calendar(calYM()[0], calYM()[1]) + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div></section>';
     return h;
+  }
+  /* 2026-11-19 외부 연동 1단계(로그인 없이): 남은 할 일을 내 캘린더 파일(.ics)로, 노션에 붙여넣을 체크리스트로.
+     .ics는 구글 캘린더·아웃룩·애플 캘린더 모두 가져오기 가능. 계정 연결(OAuth)은 2단계. */
+  function intBar() {
+    return '<div class="int-bar"><span class="int-l">' + ic('cal', ' width="15" height="15"') + '내 도구로 보내기</span>'
+      + '<button class="btn sm" data-act="ics">' + ic('cal', ' width="14" height="14"') + '캘린더에 추가 (.ics)</button>'
+      + '<button class="btn sm" data-act="mdcopy">' + ic('doc', ' width="14" height="14"') + '노션·메모용 복사</button>'
+      + '<span class="int-note">구글·아웃룩·애플 캘린더에서 파일 가져오기로 넣을 수 있어요. 계정 바로 연결은 준비 중이에요.</span></div>';
+  }
+  function openTasks() { return D.tasks.filter(function (t) { return !S.done[t.id] && t.due; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); }
+  function icsFile() {
+    var e = ex(), pad = function (n) { return (n < 10 ? '0' : '') + n; }, stamp = new Date(), ds = stamp.getUTCFullYear() + pad(stamp.getUTCMonth() + 1) + pad(stamp.getUTCDate()) + 'T' + pad(stamp.getUTCHours()) + pad(stamp.getUTCMinutes()) + '00Z';
+    var esc2 = function (t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); };
+    var day = function (iso) { return iso.replace(/-/g, ''); }, next = function (iso) { var d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + 1); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EXPO DESK//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc2(e.name + ' 준비')];
+    openTasks().forEach(function (t) {
+      L.push('BEGIN:VEVENT', 'UID:' + t.id + '-' + e.id + '@expo-desk', 'DTSTAMP:' + ds, 'DTSTART;VALUE=DATE:' + day(t.due), 'DTEND;VALUE=DATE:' + next(t.due),
+        'SUMMARY:' + esc2('[마감] ' + t.title), 'DESCRIPTION:' + esc2((t.desc || '') + (t.owner ? '\n담당: ' + t.owner : '') + (t.src && t.src.label ? '\n근거: ' + t.src.label : '') + '\nEXPO DESK에서 보냄'),
+        'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2('내일 마감: ' + t.title), 'END:VALARM', 'END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    return L.join('\r\n');
+  }
+  function tasksMd() {
+    var e = ex();
+    return '## ' + e.name + ' 준비 체크리스트\n\n' + openTasks().map(function (t) { return '- [ ] ' + t.title + ' — 마감 ' + md(t.due) + (t.owner ? ' · ' + t.owner : '') + (t.src && t.src.label ? ' · 근거 ' + t.src.label : ''); }).join('\n') + '\n\n_EXPO DESK에서 ' + md(D.today) + ' 기준으로 복사_\n';
   }
   /* 2026-11-16: 체크리스트를 담당자·날짜 한 줄이 아니라 '무슨 일인지'(큰 범주)로 묶는다.
      묶음 제목 줄에 진행(끝낸 수 / 전체)과 가장 급한 마감을 보여 주고, 급한 묶음이 위로 온다. 묶음 안은 마감일 순. */
@@ -2137,6 +2163,8 @@
     else if (a === 'exnudge') { var cs2 = Object.keys(exSel).filter(function (k) { return exSel[k]; }); logPush('선택 독려 · ' + cs2.join(', ')); exSel = {}; save(); soft(); toast(cs2.length + '곳에 서류 제출 독려 알림을 보냈어요. (데모)'); }
     else if (a === 'newchat') { S.active = null; save(); paintThreads(); }
     else if (a === 'menu') { $('#side').classList.toggle('open'); }
+    else if (a === 'ics') { var bl = new Blob([icsFile()], { type: 'text/calendar;charset=utf-8' }), u = URL.createObjectURL(bl), dl = document.createElement('a'); dl.href = u; dl.download = 'expo-desk-' + ex().id + '-schedule.ics'; document.body.appendChild(dl); dl.click(); setTimeout(function () { dl.parentNode.removeChild(dl); URL.revokeObjectURL(u); }, 2000); toast('남은 할 일 ' + openTasks().length + '건을 캘린더 파일로 받았어요'); }
+    else if (a === 'mdcopy') { var txt = tasksMd(); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('체크리스트를 복사했어요. 노션에 붙여넣으면 할 일 목록이 돼요'); }, function () { toast('복사가 막혀 있어요. 브라우저 권한을 확인해 주세요'); }); }
     else if (a === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); if (mapRedraw) mapRedraw(); if (EMB.frame) embPost({ type: 'expo-desk-theme', theme: S.theme === 'dark' ? 'dark' : 'light' }); miniPost({ type: 'expo-desk-theme', theme: S.theme === 'dark' ? 'dark' : 'light' }); }   /* [SERVER] 끼워 넣은 화면도 같은 테마로 */
     else if (a === 'logout') { S.role = null; save(); history.replaceState(null, '', location.pathname); render(); }
     else if (a === 'mclose') closeDrawer();
