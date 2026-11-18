@@ -671,7 +671,7 @@
        · 제출 서류 체크리스트 = 서버의 조건별 판정(/api/judge): 서류·필수 여부·제출처·마감·근거 문장 — 모두 공식 문서에서 온 값
        · 제출 전 점검 = /api/precheck: 올린 파일을 읽어 기준별로 확인. 서류 목록은 EMS 매뉴얼 2쪽의 제출서류 8종 + 매뉴얼 본문의 서류 4종. 칸 구성은 EMS 화면의 칸(4종) · 공식 hwp 양식의 칸(2종) · 데모 양식(6종). 기준마다 '공식 문서 근거'인지 '임의 기준(데모)'인지 표시
      제출·승인은 EMS에서 한다. 이 화면은 EMS 제출 상태를 알지 못한다. */
-  var SUB = { judge: null, types: null, sel: 'sign', res: {}, busy: false, labels: { hazardous: '위험물(가스·난방·석유 등) 반입', heavy: '중량물(㎡당 1.5t 이상) 반입', bonded: '해외 반입 전시품(보세)', double_deck: '복층 구조물', self_build: '독립부스 자체시공(지정업체 미사용)', overtime: '준비·철거 중 20시 이후 작업' } };
+  var SUB = { judge: null, types: null, sel: 'badge', res: {}, busy: false, labels: { hazardous: '위험물(가스·난방·석유 등) 반입', heavy: '중량물(㎡당 1.5t 이상) 반입', bonded: '해외 반입 전시품(보세)', double_deck: '복층 구조물', self_build: '독립부스 자체시공(지정업체 미사용)', overtime: '준비·철거 중 20시 이후 작업' } };
   var SUB_KEYS = ['hazardous', 'heavy', 'bonded', 'double_deck', 'self_build', 'overtime'];
   var SUB_SAMPLES = [
     { f: 's01_sign_ok.docx', t: 'sign', n: '상호간판명 신청서 (통과)', dl: '01_상호간판명_신청서_통과.docx' },
