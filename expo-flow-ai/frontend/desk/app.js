@@ -865,7 +865,7 @@
   };
   var dwSel = {};
   /* ---------- 홀 맵 (2D 기본 / 3D 전환 / 길찾기) ---------- */
-  var MS = { mode: '2d', filter: 'all', sel: null, dest: null, angle: -28, zoom: 1, q: '' };
+  var MS = { mode: '2d', filter: 'all', sel: null, dest: null, from: null, pick: 'to', angle: -28, zoom: 1, q: '' };
   var mapRedraw = null;
   function hmModel(key) {
     var M0 = HallMap.model(key);
@@ -876,20 +876,29 @@
       return b;
     }) };
   }
+  /* 길찾기 끝점 id → 대상: 'booth:C-112' 또는 출입구·시설 id (2026-11-19 출발도 자유 지정) */
+  function mapResolve(M, id) {
+    if (!id) return null;
+    if (id.indexOf('booth:') === 0) { var bid = id.slice(6), b = M.booths.filter(function (x) { return x.id === bid; })[0]; return b ? { booth: true, id: id, x: b.x + 1.5, y: b.y + 1.5, n: b.id + (b.co ? ' · ' + b.co : '') } : null; }
+    return HallMap.poiList(M).filter(function (p) { return p.id === id; })[0] || null;
+  }
   function mapStart(M) {
+    var f = mapResolve(M, MS.from);
+    if (f) return { label: f.booth ? f.n : f.n, obj: f, pt: HallMap.anchor(M, f), custom: true };
     var mine = M.booths.filter(function (b) { return b.st === 'mine'; });
     if (S.role === 'exhibitor' && mine.length) { var a = mine[0], z = mine[mine.length - 1]; return { label: '내 부스 ' + a.id + '~' + z.id.split('-')[1], pt: [(a.x + z.x + 3) / 2, a.y + 1.5] }; }
     var g = M.hall.gates[0]; return { label: g.n, pt: [g.x, M.hall.h - .5] };
   }
-  function mapDestObj(M) {
-    if (!MS.dest) return null;
-    if (MS.dest.indexOf('booth:') === 0) { var id = MS.dest.slice(6), b = M.booths.filter(function (x) { return x.id === id; })[0]; return b ? { booth: true, x: b.x + 1.5, y: b.y + 1.5, n: b.id + (b.co ? ' · ' + b.co : '') } : null; }
-    return HallMap.poiList(M).filter(function (p) { return p.id === MS.dest; })[0] || null;
+  function mapDestObj(M) { return mapResolve(M, MS.dest); }
+  function mapSet(id) {
+    if (MS.pick === 'from') { MS.from = id; MS.pick = 'to'; if (MS.dest === id) MS.dest = null; }
+    else { MS.dest = id; if (MS.from === id) MS.from = null; }
   }
   function mapBlock(key, opt) {
     opt = opt || {};
     var M = hmModel(key), H = M.hall, start = mapStart(M), dest = mapDestObj(M);
     var rt = dest ? HallMap.route(M, start.pt, dest) : null;
+    var fromId = MS.from && start.custom ? MS.from : null;
     var booked = M.booths.filter(function (b) { return b.st === 'booked'; }).length, vac = M.booths.filter(function (b) { return b.st === 'vacant'; }).length;
     var sel = MS.sel && M.booths.filter(function (b) { return b.id === MS.sel; })[0];
     var nameN = {}; HallMap.poiList(M).forEach(function (p) { nameN[p.n] = (nameN[p.n] || 0) + 1; });
@@ -898,19 +907,22 @@
     var h = '<section class="map-shell"><div class="card map-card"><div class="map-tools"><div class="seg" role="group" aria-label="보기 방식" style="width:150px"><button data-mm="2d" class="' + (MS.mode === '2d' ? 'on' : '') + '">2D 평면</button><button data-mm="3d" class="' + (MS.mode === '3d' ? 'on' : '') + '">3D 입체</button></div>'
       + '<div class="filters"><button data-mf="all" class="' + (MS.filter === 'all' ? 'on' : '') + '">전체 부스</button><button data-mf="vacant" class="' + (MS.filter === 'vacant' ? 'on' : '') + '">공실만</button></div>'
       + '<div class="legend-row" style="margin-left:auto">' + (H.mine.length && S.role === 'exhibitor' ? '<span><i style="background:var(--accent)"></i>내 부스</span>' : '') + '<span><i style="background:var(--map-booked)"></i>입실 ' + booked + '</span><span><i style="background:var(--map-vacant);border:1.5px dashed var(--map-vacant-line)"></i>공실 ' + vac + '</span><span><i style="background:var(--map-door)"></i>화물출입구</span><span><i style="background:var(--map-gate)"></i>주출입구</span></div></div>'
-      + '<div class="map-stage">' + (MS.mode === '2d' ? '<div class="map-scroll">' + HallMap.svg2D(M, { sel: MS.sel, dest: MS.dest, route: rt, filter: MS.filter, mine: S.role === 'exhibitor', hi: opt.hi }) + '</div>'
+      + '<div class="map-stage">' + (MS.mode === '2d' ? '<div class="map-scroll">' + HallMap.svg2D(M, { sel: MS.sel, dest: MS.dest, from: fromId, route: rt, filter: MS.filter, mine: S.role === 'exhibitor', hi: opt.hi }) + '</div>'
         : '<canvas id="hm3d" aria-label="' + H.name + ' 3D 입체 보기"></canvas><div class="map-3d-ctl"><button data-rot="-15" aria-label="왼쪽으로 회전">⟲</button><button data-rot="15" aria-label="오른쪽으로 회전">⟳</button><button data-zm="1.15" aria-label="확대">＋</button><button data-zm="0.87" aria-label="축소">－</button></div><div class="map-hint">드래그해서 돌려 보세요</div>')
       + '</div><div class="row" style="padding:10px 14px;border-top:1px solid var(--line);justify-content:space-between"><span class="muted" style="font-size:12px">홀 외곽·구역·화물출입구 규격은 2024 CAD 기준 · 부스 배치·번호·예약 현황·편의시설 위치는 데모 개략값</span><button class="btn sm" data-cad="' + key + '">' + ic('doc') + '원본 CAD 도면</button></div></div>';
     h += '<div class="map-side">';
     if (opt.side) h += opt.side(M, sel);
-    h += '<div class="card"><div class="card-h"><h2>길찾기</h2>' + (rt ? '<button class="link-row" data-mclear="1">지우기</button>' : '') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
-      + '<div class="verdict"><span class="ck ok" style="background:var(--accent);color:var(--on-accent)">●</span><div><div class="t-desc">출발</div><b>' + esc(start.label) + '</b></div></div>'
+    h += '<div class="card"><div class="card-h"><h2>길찾기</h2>' + (rt || MS.from ? '<button class="link-row" data-mclear="1">처음으로</button>' : '') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
+      + '<div class="nav-ends"><button class="nav-end from' + (MS.pick === 'from' ? ' on' : '') + '" data-mpick="from"><i></i><span><small>출발' + (start.custom ? '' : ' · 기본') + '</small><b>' + esc(start.custom && !start.obj.booth ? poiName(start.obj) : start.label) + '</b></span>' + (MS.pick === 'from' ? '<em>지도에서 고르는 중</em>' : '') + '</button>'
+      + '<button class="nav-swap" data-mswap="1" aria-label="출발과 도착 바꾸기" title="출발·도착 바꾸기">⇅</button>'
+      + '<button class="nav-end to' + (MS.pick === 'to' ? ' on' : '') + '" data-mpick="to"><i></i><span><small>도착</small><b>' + (dest ? esc(dest.booth ? dest.n : poiName(dest)) : '<span class="muted" style="font-weight:500">어디로 갈까요?</span>') + '</b></span>' + (MS.pick === 'to' ? '<em>지도에서 고르는 중</em>' : '') + '</button></div>'
+      + '<p class="muted" style="font-size:12px;margin:-4px 0 0">' + (MS.pick === 'from' ? '출발할 곳을 지도나 아래 목록에서 누르세요. 부스·출입구·시설 어디든 돼요.' : '도착할 곳을 지도나 아래 목록에서 누르세요. 출발을 바꾸려면 출발 칸을 먼저 누르세요.') + '</p>'
       + '<form class="row" id="booth-find" style="flex-wrap:nowrap"><label class="sr" for="booth-q">부스 번호</label><input id="booth-q" placeholder="부스 번호 예) ' + H.letter + '-112" value="' + esc(MS.q) + '" style="flex:1;min-width:0;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:7px 10px;background:var(--surface)"><button class="btn sm" type="submit">찾기</button></form>'
-      + groups.map(function (g) { return '<div><div class="t-desc" style="margin-bottom:6px">' + g[0] + '</div><div class="poi-list">' + g[1].map(function (p) { return '<button data-dest="' + p.id + '" class="' + (MS.dest === p.id ? 'on' : '') + '">' + esc(poiName(p)) + '</button>'; }).join('') + '</div></div>'; }).join('')
+      + groups.map(function (g) { return '<div><div class="t-desc" style="margin-bottom:6px">' + g[0] + '</div><div class="poi-list">' + g[1].map(function (p) { return '<button data-mset="' + p.id + '" class="' + (MS.dest === p.id || MS.from === p.id ? 'on' : '') + '">' + (MS.from === p.id ? '출발 · ' : MS.dest === p.id ? '도착 · ' : '') + esc(poiName(p)) + '</button>'; }).join('') + '</div></div>'; }).join('')
       + (rt ? '<div style="border-top:1px solid var(--line);padding-top:12px"><div class="t-desc">도착 · ' + esc(dest.booth ? dest.n : poiName(dest)) + (dest.spec ? ' · ' + dest.spec : '') + '</div><div class="big-metric"><b>' + Math.round(rt.len) + 'm</b><span class="muted">도보 약 ' + Math.max(1, Math.round(rt.len / 70)) + '분</span></div><div class="nav-steps" style="margin-top:6px">' + rt.steps.map(function (s) { return '<div>' + esc(s.dir) + '으로 ' + s.d + 'm</div>'; }).join('') + '<div>도착</div></div></div>' : dest ? '<div class="verdict">경로를 찾지 못했어요.</div>' : '<p class="muted" style="font-size:12.5px;margin:0">가고 싶은 곳을 누르거나 지도의 부스를 눌러 보세요. 통로만 따라 가장 짧은 길을 계산해요.</p>')
       + '</div></div>';
     if (sel) h += '<div class="card"><div class="card-h"><h2>' + sel.id + '</h2>' + (sel.st === 'vacant' ? '<span class="pill ok">공실</span>' : sel.st === 'mine' ? '<span class="pill acc">내 부스</span>' : '<span class="pill">입실</span>') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px"><dl class="meta-grid"><dt>참가사</dt><dd>' + esc(sel.co || '—') + '</dd><dt>규격</dt><dd>3 × 3m (9㎡)</dd><dt>구역</dt><dd>' + esc((H.zones.filter(function (z) { return sel.x >= z.x && sel.x < z.x + z.w; })[0] || {}).n || '') + '</dd></dl>'
-      + '<div class="row"><button class="btn sm primary" data-dest="booth:' + sel.id + '">여기로 길찾기</button>' + (opt.selAct ? opt.selAct(sel) : '') + '</div></div></div>';
+      + '<div class="row"><button class="btn sm primary" data-dest="booth:' + sel.id + '">여기로 길찾기</button><button class="btn sm" data-mfrom="booth:' + sel.id + '">여기서 출발</button>' + (opt.selAct ? opt.selAct(sel) : '') + '</div></div></div>';
     return h + '</div></section>';
   }
   function mapAfter() {
@@ -923,7 +935,7 @@
     if (!cv) { mapRedraw = function () {}; return; }
     var key = cv.closest('[data-hallkey]') ? cv.closest('[data-hallkey]').dataset.hallkey : 'c';
     var M = hmModel(key), start = mapStart(M), dest = mapDestObj(M), rt = dest ? HallMap.route(M, start.pt, dest) : null;
-    mapRedraw = function () { HallMap.draw3D(cv, M, { angle: MS.angle, zoom: MS.zoom, route: rt, dest: MS.dest, mine: S.role === 'exhibitor' }); };
+    mapRedraw = function () { HallMap.draw3D(cv, M, { angle: MS.angle, zoom: MS.zoom, route: rt, dest: MS.dest, from: MS.from, mine: S.role === 'exhibitor' }); };
     mapRedraw();
     var drag = null;
     cv.addEventListener('pointerdown', function (e) { drag = e.clientX; cv.setPointerCapture(e.pointerId); });
@@ -2102,7 +2114,7 @@
     if (ds.subev) { var si = ((SUB.judge || {}).items || []).filter(function (x) { return x.id === ds.subev; })[0]; if (si) openModal('<div class="modal-h"><h2>' + esc(si.name) + ' · 공식 문서 근거</h2><button type="button" class="icon-btn" data-act="mclose" aria-label="닫기">' + ic('x', ' width="16" height="16"') + '</button></div><div class="modal-b">' + (si.evidence || []).map(function (e) { return '<div class="pc-ev"><b>' + esc(e.title) + '</b><q>' + esc(e.quote) + '</q></div>'; }).join('') + ((si.deadline || {}).note ? '<p class="pc-note">마감 메모 · ' + esc(si.deadline.note) + '</p>' : '') + '</div>', 'wide'); return; }
     if (ds.jd) { var J = judgeSt(); J.ans[ds.jd] = ds.v === '1'; save(); soft(); return; }
     if (ds.cond) { S.cond[ds.cond] = ds.v === '1'; save(); render(); return; }
-    if (ds.hall) { hallSel = ds.hall; MS.sel = MS.dest = null; MS.q = ''; soft(); return; }
+    if (ds.hall) { hallSel = ds.hall; MS.sel = MS.dest = MS.from = null; MS.pick = 'to'; MS.q = ''; soft(); return; }
     if (ds.lrole) { loginRole = ds.lrole; render(); return; }
     if (ds.lmode) { S.mode = ds.lmode; save(); render(); return; }
     if (ds.mm) { MS.mode = ds.mm; soft(); return; }
@@ -2110,9 +2122,13 @@
     if (ds.rot) { MS.angle += +ds.rot; if (mapRedraw) mapRedraw(); return; }
     if (ds.zm) { MS.zoom = Math.max(.6, Math.min(2.5, MS.zoom * +ds.zm)); if (mapRedraw) mapRedraw(); return; }
     if (ds.dest) { MS.dest = ds.dest; soft(); return; }
-    if (ds.mclear) { MS.dest = null; soft(); return; }
-    if (ds.booth) { MS.sel = ds.booth; soft(); return; }
-    if (ds.poi) { MS.dest = ds.poi; soft(); return; }
+    if (ds.mclear) { MS.dest = MS.from = null; MS.pick = 'to'; soft(); return; }
+    if (ds.mpick) { MS.pick = ds.mpick; soft(); return; }
+    if (ds.mswap) { var fr = MS.from; if (!MS.dest && !fr) return; MS.from = MS.dest; MS.dest = fr; soft(); return; }
+    if (ds.mset) { mapSet(ds.mset); soft(); return; }
+    if (ds.mfrom) { MS.from = ds.mfrom; MS.pick = 'to'; if (MS.dest === ds.mfrom) MS.dest = null; soft(); return; }
+    if (ds.booth) { MS.sel = ds.booth; mapSet('booth:' + ds.booth); soft(); return; }
+    if (ds.poi) { mapSet(ds.poi); soft(); return; }
     if (ds.cad) { openCad(ds.cad); return; }
     if (ds.assign) { assignModal(ds.assign); return; }
     if (ds.asgo) { var co = $('#as-co').value; S.assign[ds.asgo] = co; logPush('부스 배정 · ' + ds.asgo + ' → ' + co); save(); closeDrawer(); soft(); toast(ds.asgo + ' 부스를 ' + co + '에 배정했어요.'); return; }
@@ -2178,7 +2194,7 @@
     else toast({ attach: '데모: 파일 첨부는 알림으로만 보여줘요.', forms: '데모: 양식 일괄 다운로드는 연결 전이에요.', view: '데모: 원본 파일 열기는 연결 전이에요.', reupload: '데모: 점검할 파일은 고정 예시를 써요.', report: '데모: 점검 요약 공유는 다음 단계에서 연결해요.', invite: '데모: 담당자 초대는 연결 전이에요.', pdf: '데모: 원문 PDF 열기는 연결 전이에요.', scan: '데모: 명함 스캔은 사진 업로드로 연결될 예정이에요.', req: '데모: 현장 요청을 접수한 것처럼 보여줘요.' }[a] || '데모 동작이에요.');
   });
   document.addEventListener('click', function (ev) {
-    if (ev.target.closest('#reset')) { var keepR = S.role, keepT = S.theme; S = fresh(); S.role = keepR; S.theme = keepT; save(); hallSel = null; miniOpen = false; MS.sel = MS.dest = null; location.hash = keepR === 'organizer' ? 'org-home' : keepR === 'operator' ? 'op-home' : 'home'; render(); toast('데모 데이터를 처음 상태로 돌렸어요.'); }
+    if (ev.target.closest('#reset')) { var keepR = S.role, keepT = S.theme; S = fresh(); S.role = keepR; S.theme = keepT; save(); hallSel = null; miniOpen = false; MS.sel = MS.dest = MS.from = null; MS.pick = 'to'; location.hash = keepR === 'organizer' ? 'org-home' : keepR === 'operator' ? 'op-home' : 'home'; render(); toast('데모 데이터를 처음 상태로 돌렸어요.'); }
     if (ev.target.closest('#apply-submit') && !ev.target.closest('#apply-submit').disabled) toast('데모: 신청서를 제출한 것으로 표시했어요. 실제 제출은 주최사 시스템에서 해요.');
     if (ev.target.closest('#drawing')) $('#drawing').classList.toggle('zoom');
     if (ev.target.id === 'scrim') closeDrawer();
@@ -2211,7 +2227,7 @@
       var v = $('#booth-q').value.trim().toUpperCase().replace(/\s/g, ''), key = (f.closest('[data-hallkey]') || {}).dataset ? f.closest('[data-hallkey]').dataset.hallkey : 'c';
       if (/^\d+$/.test(v)) v = key.toUpperCase() + '-' + v;
       MS.q = v; var b = hmModel(key).booths.filter(function (x) { return x.id === v; })[0];
-      if (b) { MS.sel = b.id; MS.dest = 'booth:' + b.id; soft(); } else toast(v + ' 부스를 찾지 못했어요. 예) ' + key.toUpperCase() + '-112');
+      if (b) { MS.sel = b.id; mapSet('booth:' + b.id); soft(); } else toast(v + ' 부스를 찾지 못했어요. 예) ' + key.toUpperCase() + '-112');
     }
   });
   document.addEventListener('keydown', function (ev) {

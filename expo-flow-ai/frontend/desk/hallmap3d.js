@@ -47,6 +47,11 @@
       accent: col(css('--accent', '#5B4DF6')), vacant: col(css('--map-vacant-line', '#12A06E')), door: col(css('--map-door', '#F2B24F')), gate: col(css('--map-gate', '#5CC3E8')),
       warn: col(css('--warn', '#A85A00')), wall: col(dk ? '#2B3350' : '#E9E8F4'), text: css('--text', '#1b1b2b'), part: col(css('--map-part', '#B9B9CC'))
     };
+    /* 2026-11-19 길찾기 집중: 경로 근처만 색, 나머지는 회색 */
+    var near = o.route && HallMap.nearRoute ? HallMap.nearRoute(M, o.route) : null;
+    C.gray = col(dk ? '#2A2E3C' : '#E4E4EA'); C.graySign = col(dk ? '#363A4A' : '#CFCFD8');
+    function on3(id) { return o.dest === id || o.from === id; }
+    function fade(c, id) { return near && !on3(id) ? c.clone().lerp(C.gray, .75) : c; }
     S.background = C.bg.clone();
     S.fog = new T.Fog(C.bg.clone(), 180, 420);
     /* 조명 */
@@ -75,14 +80,14 @@
     cut(0, H.doors, wallH); cut(H.h, H.gates, 1.2); wall(0, 0, 0, H.h, wallH); wall(H.w, 0, H.w, H.h, 1.2);
     /* 화물출입구 (북쪽 벽, 셔터 + 바닥 띠) */
     H.doors.forEach(function (d) {
-      var on = o.dest === d.id, m = new T.Mesh(new T.BoxGeometry(d.w, 4.6, .5), new T.MeshStandardMaterial({ color: on ? C.accent : C.door, emissive: on ? C.accent : C.door, emissiveIntensity: on ? .45 : .18, roughness: .4 }));
+      var on = on3(d.id), m = new T.Mesh(new T.BoxGeometry(d.w, 4.6, .5), new T.MeshStandardMaterial({ color: on ? C.accent : fade(C.door, d.id), emissive: on ? C.accent : fade(C.door, d.id), emissiveIntensity: on ? .45 : .18, roughness: .4 }));
       m.position.set(d.x, 2.3, -.1); S.add(m);
       var strip = new T.Mesh(new T.PlaneGeometry(d.w, 4), new T.MeshBasicMaterial({ color: C.door, transparent: true, opacity: .22 })); strip.rotation.x = -Math.PI / 2; strip.position.set(d.x, .02, 2); S.add(strip);
       var lb = label(d.n.replace('화물출입구 ', '화물 '), { size: 3.2, color: '#fff', bg: on ? '#' + C.accent.getHexString() : 'rgba(30,30,46,.82)' }); lb.position.set(d.x, 6.6, -.2); S.add(lb);
     });
     /* 주출입구 (남쪽, 아치) */
     H.gates.forEach(function (g) {
-      var on = o.dest === g.id, mat = new T.MeshStandardMaterial({ color: on ? C.accent : C.gate, emissive: on ? C.accent : C.gate, emissiveIntensity: on ? .5 : .2, roughness: .35 });
+      var on = on3(g.id), mat = new T.MeshStandardMaterial({ color: on ? C.accent : fade(C.gate, g.id), emissive: on ? C.accent : fade(C.gate, g.id), emissiveIntensity: on ? .5 : .2, roughness: .35 });
       [-1, 1].forEach(function (s) { var p = new T.Mesh(new T.BoxGeometry(.5, 3.6, .5), mat); p.position.set(g.x + s * g.w / 2, 1.8, H.h); p.castShadow = true; S.add(p); });
       var top = new T.Mesh(new T.BoxGeometry(g.w + .5, .5, .6), mat); top.position.set(g.x, 3.6, H.h); top.castShadow = true; S.add(top);
       var lb = label(g.n, { size: 3.1, color: '#fff', bg: on ? '#' + C.accent.getHexString() : 'rgba(30,30,46,.82)' }); lb.position.set(g.x, 5.6, H.h + .2); S.add(lb);
@@ -90,7 +95,7 @@
     /* 편의시설 (벽을 따라 낮은 방) */
     var FC = { wc: col(css('--info', '#0F7FA8')), office: C.accent, room: col(dk ? '#59607a' : '#B8BACB') };
     H.fac.forEach(function (f) {
-      var on = o.dest === f.id, z = f.side === 'n' ? 2.1 : H.h - 2.1, c = on ? C.accent : (FC[f.t] || FC.room);
+      var on = on3(f.id), z = f.side === 'n' ? 2.1 : H.h - 2.1, c = on ? C.accent : fade(FC[f.t] || FC.room, f.id);
       var m = new T.Mesh(new T.BoxGeometry(f.w, 2.8, 3), new T.MeshStandardMaterial({ color: c.clone().lerp(new T.Color(0xffffff), dk ? .1 : .55), roughness: .7 }));
       m.position.set(f.x, 1.4, z); m.castShadow = m.receiveShadow = true; S.add(m);
       var lb = label(f.n, { size: 2.2, color: dk ? '#E8E9F5' : '#2a2b3a', weight: 600, pad: 10 }); lb.position.set(f.x, 3.8, z); S.add(lb);
@@ -106,14 +111,15 @@
     occ.forEach(function (b, i) {
       var hi = o.hi && o.hi.indexOf(b.id) >= 0;
       dummy.position.set(b.x + b.w / 2, bh / 2, b.y + b.h / 2); dummy.scale.set(b.w - .35, bh, b.h - .35); dummy.updateMatrix(); body.setMatrixAt(i, dummy.matrix);
-      body.setColorAt(i, hi ? C.warn : (b.assigned ? C.accent.clone().lerp(C.booked, .75) : C.booked));
+      var gr = near && !near[b.id];
+      body.setColorAt(i, gr ? C.gray : hi ? C.warn : (b.assigned ? C.accent.clone().lerp(C.booked, .75) : C.booked));
       var front = b.side === 'u' ? -1 : 1;   /* 간판은 통로 쪽 */
       dummy.position.set(b.x + b.w / 2, bh + .28, b.y + b.h / 2 + front * (b.h / 2 - .3)); dummy.scale.set(b.w - .35, .5, .12); dummy.updateMatrix(); sign.setMatrixAt(i, dummy.matrix);
-      sign.setColorAt(i, col(HUES[hash(b.co || b.id) % HUES.length]));
+      sign.setColorAt(i, gr ? C.graySign : col(HUES[hash(b.co || b.id) % HUES.length]));
     });
     body.count = occ.length; sign.count = occ.length; if (occ.length) { S.add(body, sign); }
     if (vac.length) {
-      var tile = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: C.vacant, transparent: true, opacity: dk ? .22 : .14, roughness: .9 }), vac.length);
+      var tile = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: near ? C.gray : C.vacant, transparent: true, opacity: dk ? .22 : .14, roughness: .9 }), vac.length);
       var ep = [];
       vac.forEach(function (b, i) {
         dummy.position.set(b.x + b.w / 2, .05, b.y + b.h / 2); dummy.scale.set(b.w - .35, .1, b.h - .35); dummy.updateMatrix(); tile.setMatrixAt(i, dummy.matrix);
@@ -121,13 +127,13 @@
       });
       tile.receiveShadow = true; S.add(tile);
       var eg = new T.BufferGeometry(); eg.setAttribute('position', new T.Float32BufferAttribute(ep, 3));
-      var el = new T.LineSegments(eg, new T.LineDashedMaterial({ color: C.vacant, dashSize: .45, gapSize: .3 })); el.computeLineDistances(); S.add(el);
+      var el = new T.LineSegments(eg, new T.LineDashedMaterial({ color: near ? C.graySign : C.vacant, dashSize: .45, gapSize: .3 })); el.computeLineDistances(); S.add(el);
     }
     if (mine.length) {
       var x0 = Math.min.apply(null, mine.map(function (b) { return b.x; })), x1 = Math.max.apply(null, mine.map(function (b) { return b.x + b.w; }));
       var z0 = Math.min.apply(null, mine.map(function (b) { return b.y; })), z1 = Math.max.apply(null, mine.map(function (b) { return b.y + b.h; }));
-      var mg = new T.Group(), mh = 3.6;
-      var mb = new T.Mesh(new T.BoxGeometry(x1 - x0 - .3, mh, z1 - z0 - .3), new T.MeshStandardMaterial({ color: C.accent, emissive: C.accent, emissiveIntensity: .25, roughness: .3, metalness: .1 }));
+      var mg = new T.Group(), mh = 3.6, mGray = near && !mine.some(function (b) { return near[b.id]; });
+      var mb = new T.Mesh(new T.BoxGeometry(x1 - x0 - .3, mh, z1 - z0 - .3), new T.MeshStandardMaterial({ color: mGray ? C.accent.clone().lerp(C.gray, .7) : C.accent, emissive: C.accent, emissiveIntensity: mGray ? .05 : .25, roughness: .3, metalness: .1 }));
       mb.position.set((x0 + x1) / 2, mh / 2, (z0 + z1) / 2); mb.castShadow = mb.receiveShadow = true; mg.add(mb);
       var halo = new T.Mesh(new T.PlaneGeometry(x1 - x0 + 3, z1 - z0 + 3), new T.MeshBasicMaterial({ color: C.accent, transparent: true, opacity: .18, depthWrite: false }));
       halo.rotation.x = -Math.PI / 2; halo.position.set((x0 + x1) / 2, .03, (z0 + z1) / 2); mg.add(halo);
@@ -135,7 +141,7 @@
       S.add(mg); st.mine = mg;
     }
     /* 길찾기: 바닥에 붙은 선 + 흐르는 빛 점 + 출발·도착 핀 */
-    st.flow = [];
+    st.flow = []; st.walker = null; st.path = null;
     if (o.route && o.route.pts.length > 1) {
       var pts = o.route.pts.map(function (p) { return new T.Vector3(p[0], .25, p[1]); });
       var path = new T.CurvePath(); for (var i = 1; i < pts.length; i++) path.add(new T.LineCurve3(pts[i - 1], pts[i]));
@@ -144,6 +150,13 @@
       var glow = new T.Mesh(new T.TubeGeometry(path, Math.max(32, pts.length * 24), .9, 8, false), new T.MeshBasicMaterial({ color: C.accent, transparent: true, opacity: .14, depthWrite: false })); S.add(glow);
       for (var k = 0; k < 6; k++) { var dot = new T.Mesh(new T.SphereGeometry(.42, 16, 12), new T.MeshBasicMaterial({ color: 0xffffff })); S.add(dot); st.flow.push({ m: dot, off: k / 6 }); }
       st.path = path;
+      /* 걷는 사람: 머리·몸통 + 발밑 고리, 출발→도착 걷고 잠깐 멈춤 */
+      var wk = new T.Group(), wm = new T.MeshStandardMaterial({ color: C.accent, emissive: C.accent, emissiveIntensity: .35, roughness: .35 });
+      var torso = new T.Mesh(new T.CapsuleGeometry(.75, 1.7, 6, 14), wm); torso.position.y = 1.6; torso.castShadow = true; wk.add(torso);
+      var head = new T.Mesh(new T.SphereGeometry(.62, 18, 14), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .4 })); head.position.y = 3.55; head.castShadow = true; wk.add(head);
+      var ring = new T.Mesh(new T.RingGeometry(1.1, 1.6, 40), new T.MeshBasicMaterial({ color: C.accent, transparent: true, opacity: .45, depthWrite: false, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = .06; wk.add(ring);
+      wk.scale.setScalar(1.6); wk.position.copy(pts[0]); wk.position.y = 0; S.add(wk);
+      st.walker = { g: wk, ring: ring, dur: Math.max(3.5, Math.min(11, (o.route.len || 60) / 14)) };
       [[pts[0], '출발', '#' + C.accent.getHexString()], [pts[pts.length - 1], '도착', dk ? '#E8E9F5' : '#1E1E2A']].forEach(function (pp, j) {
         var pin = new T.Mesh(new T.CylinderGeometry(.12, .12, 6, 8), new T.MeshBasicMaterial({ color: pp[2] })); pin.position.set(pp[0].x, 3, pp[0].z); S.add(pin);
         var lb = label(pp[1], { size: 3.2, color: j ? (dk ? '#1E1E2A' : '#fff') : '#fff', bg: pp[2], top: true }); lb.position.set(pp[0].x, 7.2, pp[0].z); S.add(lb);
@@ -185,6 +198,12 @@
     (function f(now) {
       if (!document.body.contains(st.canvas)) { st.raf = 0; try { st.renderer.dispose(); } catch (e) {} if (tip) tip.hidden = true; return; }
       var t = (now - t0) / 1000;
+      if (st.walker && st.path && !RM) {
+        var W = st.walker, cyc = W.dur + 1.6, ph = t % cyc, u = Math.max(0, Math.min(1, (ph - .5) / W.dur)), q = st.path.getPointAt(u);
+        W.g.position.set(q.x, Math.abs(Math.sin(t * 9)) * (u > 0 && u < 1 ? .18 : 0), q.z);
+        var q2 = st.path.getPointAt(Math.min(1, u + .01)); if (u < 1) W.g.rotation.y = Math.atan2(q2.x - q.x, q2.z - q.z);
+        var rs = 1 + (t * 1.2 % 1) * .8; W.ring.scale.set(rs, rs, rs); W.ring.material.opacity = .5 * (1 - t * 1.2 % 1);
+      }
       if (st.path && !RM) st.flow.forEach(function (d) { var u = (t * .12 + d.off) % 1; d.m.position.copy(st.path.getPointAt(u)); d.m.position.y = .35; });
       if (st.pinY && !RM) st.pinY.position.y = 9.6 + Math.sin(t * 2.2) * .35;
       st.renderer.render(st.scene, st.cam);
@@ -215,7 +234,7 @@
     var cw = canvas.clientWidth || 600, ch = canvas.clientHeight || 400;
     st.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); st.renderer.setSize(cw, ch, false);
     st.cam.aspect = cw / ch; st.cam.updateProjectionMatrix();
-    var sig = [M.hall.key, o.route ? o.route.pts.length + ':' + Math.round(o.route.len) : '', o.dest || '', o.filter || '', (o.hi || []).join(','), o.mine ? 1 : 0, M.booths.length, document.documentElement.getAttribute('data-theme') || ''].join('|');
+    var sig = [M.hall.key, o.route ? o.route.pts.length + ':' + Math.round(o.route.len) : '', o.dest || '', o.from || '', o.filter || '', (o.hi || []).join(','), o.mine ? 1 : 0, M.booths.length, document.documentElement.getAttribute('data-theme') || ''].join('|');
     if (st.sig !== sig) { st.sig = sig; st.scene = build(st, M, o); }
     st.M = M; st.o = o;
     camPlace(st, M.hall, o);
