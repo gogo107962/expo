@@ -1671,13 +1671,7 @@
       }
       var seen = {}, imgs = r.chunks.map(function (c) { return c.loc; }).filter(function (l) { return l && /^img\/[\w.-]+\.(png|jpg)$/.test(l) && !seen[l] && (seen[l] = 1); });
       if (imgs.length) h += '<section><div class="dv-h">그림 ' + imgs.length + '장</div>' + imgs.map(function (l) { return '<button type="button" class="img-thumb" data-imgv="' + esc(l) + '" data-alt="' + esc(d.title) + ' 도면"><img src="' + esc(l) + '" alt="' + esc(d.title) + ' 도면" loading="lazy"></button>'; }).join('') + '<div class="muted" style="font-size:12px;margin-top:4px">처음엔 전체가 보여요. 오른쪽 위 − / + 로 확대·축소할 수 있어요. 본문 글은 이 도면을 읽어 적은 판독문이에요.</div></section>';
-      if (LIB_PAGES[d.doc_id]) { /* 2026-11-18: 10쪽이 넘는 문서만 1~10 / 11~20 … 묶음 버튼으로 나눠 보여 준다 */
-        var pN = LIB_PAGES[d.doc_id].n, pT = libTitle(d.title), pCnt = 0, pBar = '', pBody = '';
-        for (var pg0 = 1; pg0 <= pN; pg0 += 10) { var pEnd = Math.min(pg0 + 9, pN), pHtml = '';
-          for (var pi = pg0; pi <= pEnd; pi++) { var th = libPageThumb(d.doc_id, pi, pT); if (th) { pHtml += th; pCnt++; } }
-          if (pN > 10) { pBar += '<button type="button" class="pgj' + (pg0 === 1 ? ' on' : '') + '" data-pgjump="' + pg0 + '">' + pg0 + '~' + pEnd + '</button>'; pBody += '<div data-pgrp="' + pg0 + '"' + (pg0 === 1 ? '' : ' hidden') + '>' + pHtml + '</div>'; }
-          else pBody += pHtml; }
-        h += '<section><div class="dv-h">원문 쪽 그림 ' + pCnt + '장 <span class="muted" style="font-weight:500">· 오른쪽 위 − / + 로 확대·축소</span></div>' + (pBar ? '<div class="pgj-bar"><span class="muted" style="font-size:12px;font-weight:600;margin-right:4px">쪽 이동</span>' + pBar + '</div>' : '') + pBody + '</section>'; }
+      /* 2026-11-18: 문서 창의 '원문 쪽 그림' 목록은 뺌 — 쪽 그림은 절을 눌렀을 때 그 절의 글과 함께 보인다(openSrvSrc) */
       h += (fileOnly ? '<section hidden>' : '<section>') + '<div class="dv-h">원문</div><div class="row" style="gap:8px">'
         + (d.original_url ? '<a class="btn primary sm" href="' + esc(EXPO_API.base + d.original_url) + '" target="_blank" rel="noopener">원문 ' + esc((d.original_name || '').replace(/^.*\./, '').toUpperCase() || '파일') + ' 열기 ↗</a>' : '')
         + (ext ? '<a class="btn sm' + (d.original_url ? ' ghost' : '') + '" href="' + esc(String(d.source_url).split(/\s/)[0]) + '" target="_blank" rel="noopener">출처 페이지 ↗</a>' : '')
@@ -2332,7 +2326,6 @@
     if (ds.stg != null) { schStage = ds.stg && ds.stg !== schStage ? ds.stg : null; render(); var pn = ds.stg && document.getElementById('stg-panel'); if (pn && pn.getBoundingClientRect().top > innerHeight - 120) pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (!schStage) { var c = document.querySelector('[data-stg="' + ds.stg + '"]') || document.querySelector('.stg-cards'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); } return; }
     if (ds.subf) { subFilter = ds.subf; render(); return; }
     if (ds.lgrp) { openGroup(ds.lgrp); return; }
-    if (ds.pgjump) { var pjBar = t.closest ? t.closest('.pgj-bar') : null, pjSec = pjBar && pjBar.parentNode; if (pjSec) { pjSec.querySelectorAll('[data-pgrp]').forEach(function (g) { g.hidden = g.dataset.pgrp !== ds.pgjump; }); pjBar.querySelectorAll('.pgj').forEach(function (x) { x.classList.toggle('on', x.dataset.pgjump === ds.pgjump); }); pjBar.scrollIntoView({ block: 'start' }); } return; }
     if (ds.ltel != null) { LIB.telCat = ds.ltel; render(); return; }
     if (ds.lview) { LIB.view = ds.lview; render(); return; }
     if (ds.lgclear) { LIB.gq = ''; LIB.q = ''; LIB.docs = null; loadLib(); render(); return; }
