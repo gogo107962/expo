@@ -949,7 +949,7 @@ def test_precheck_sourcing_documents():
     import base64, glob, sqlite3
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     st, t = call("GET", "/api/precheck/types?event_id=sourcing2026")
-    assert st == 200 and [x["id"] for x in t["types"]] == ["sign", "indep", "facility", "hazard", "deck", "badge", "directory", "heavy", "bonded"]
+    assert st == 200 and [x["id"] for x in t["types"]] == ["sign", "indep", "facility", "hazard", "deck", "badge", "directory", "heavy", "bonded", "pledge", "workreport"]
     # 1) basis=doc 인 기준의 인용문이 그 문서의 조각에 실제로 있다(공백·표 기호 무시) — 지어낸 근거를 막는다
     db = sqlite3.connect(os.path.join(ROOT, "data", "db", "expo.db"))
     nz = lambda x: re.sub(r"\s|/|\|", "", x)
@@ -963,15 +963,34 @@ def test_precheck_sourcing_documents():
             n_doc += 1
             txt = "".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (c["source"]["doc_id"],)))
             assert nz(c["source"]["quote"]) in nz(txt), (ty["id"], c["id"], c["source"]["quote"])
-    assert n_doc == 49 and n_demo == 18, (n_doc, n_demo)      # 11/17 저녁: 서류 4종 추가(공식 문서 근거 20 · 임의 기준 11)
+    assert n_doc == 70 and n_demo == 18, (n_doc, n_demo)      # 11/17 저녁: 서류 4종 추가(공식 문서 근거 20 · 임의 기준 11) · 11/18: 공식 양식 2종 추가(근거 21 · 임의 0)
+    # 11/18: 자체시공 서약서·코엑스 작업신고서는 매뉴얼에 첨부된 공식 hwp 양식의 칸을 옮긴 것 — 양식의 칸 이름이 그 양식 문서에 실제로 있어야 한다. 임의 기준은 없다.
+    for ty in t["types"]:
+        if ty["id"] in ("pledge", "workreport"):
+            form = nz("".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (ty["official_form"]["doc_id"],))))
+            assert form and ty["basis_count"]["demo"] == 0 and ty["item"] == "self_build", ty["id"]
+            for fld in ty["fields"]:
+                if fld in ("작성일", "전화"):       # 양식에는 날짜 칸('20. ..')과 '(전화：)'로만 있다
+                    continue
+                key = {"공사업체(전기시설)": "전기시설-", "공사업체(바닥·카페트 시공)": "바닥(카페트)시공-"}.get(fld, fld)
+                assert nz(key) in form, (ty["id"], fld)
+        else:
+            assert not ty.get("official_form"), ty["id"]
+    # 전기공사 업체는 등록업체 중에서도 '전기시설' 업종이어야 한다(다른 업종의 등록업체는 통과시키지 않는다)
+    base = "전시회명: 소싱인마켓 2026\n참가업체명: 가나다\n부스번호: C-1\n자체시공 사유: 직접 조립\n카페트시공업체: 없음\n작성일: 2026-10-20\n신청인 회사명: 가나다\n대표자: 홍길동\n담당자: 김철수\n전화: 02-555-0100\n전기공사 업체: "
+    for co, ok in (("영도전기공사", True), ("(주)우림샤인", True), ("선우데코", False), ("없음", False)):
+        st, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": "pledge", "filename": "p.txt", "text": base + co})
+        assert ({x["id"]: x["status"] for x in r["results"]}["elec"] == "ok") is ok, (co, r["verdict"])
     # 2) 예시 파일
     want = {"s01": ("sign", "점검 통과", set()), "s02": ("sign", "고칠 항목 있음", {"en", "logo_ext"}), "s03": ("indep", "점검 통과", set()),
             "s04": ("indep", "고칠 항목 있음", {"des", "elev", "h", "partner"}), "s05": ("facility", "고칠 항목 있음", {"indep_power", "kind", "router"}),
             "s06": ("facility", "점검 통과", set()), "s07": ("hazard", "확인 필요", set()), "s08": ("deck", "고칠 항목 있음", {"due"}),
             "s09": ("badge", "고칠 항목 있음", {"cnt"}), "s10": ("directory", "고칠 항목 있음", {"intro", "img"}),
-            "s11": ("heavy", "확인 필요", set()), "s12": ("bonded", "고칠 항목 있음", {"price", "nov", "hs"})}
+            "s11": ("heavy", "확인 필요", set()), "s12": ("bonded", "고칠 항목 있음", {"price", "nov", "hs"}),
+            "s13": ("pledge", "점검 통과", set()), "s14": ("pledge", "고칠 항목 있음", {"reason", "elec", "ceo"}),
+            "s15": ("workreport", "점검 통과", set()), "s16": ("workreport", "고칠 항목 있음", {"elec", "workers", "contact"})}
     files = sorted(glob.glob(os.path.join(ROOT, "frontend", "desk", "samples", "*.docx")))
-    assert len(files) == 12
+    assert len(files) == 16
     for f in files:
         ty, verdict, fails = want[os.path.basename(f)[:3]]
         st, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": ty, "filename": os.path.basename(f), "content_b64": base64.b64encode(open(f, "rb").read()).decode()})
@@ -986,12 +1005,12 @@ def test_precheck_sourcing_documents():
             assert "items" in json.load(open(os.path.join(ROOT, "data", "rules", fn), encoding="utf-8")), fn
     # 점검 기록: 결과만 남고, 참가사가 공유한 것만 주최사 화면에 회사 이름과 함께 보인다
     st, s0 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
-    assert s0["total"] == 12 and s0["pass"] == 3 and s0["fix"] == 7 and s0["shared"] == [] and s0["top_fails"], s0
+    assert s0["total"] == 20 and s0["pass"] == 7 and s0["fix"] == 11 and s0["shared"] == [] and s0["top_fails"], s0
     f4 = os.path.join(ROOT, "frontend", "desk", "samples", "s04_indep_fix.docx")
     st, r = call("POST", "/api/precheck", {"type": "indep", "filename": "s04.docx", "content_b64": base64.b64encode(open(f4, "rb").read()).decode()})
     st, sh = call("POST", "/api/precheck/share", {"log_id": r["log_id"], "company": "테스트상사", "booth": "C-101"})
     st, s1 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
-    assert sh["ok"] and s1["total"] == 13 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
+    assert sh["ok"] and s1["total"] == 21 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
     # 3) 칸을 읽지 못한 파일은 판정하지 않는다(빈 서류가 '통과'로 나오면 안 된다)
     st, r = call("POST", "/api/precheck", {"type": "sign", "filename": "x.txt", "text": "아무 내용 없음"})
     assert r.get("error") and "verdict" not in r, r

@@ -1416,7 +1416,7 @@ class Service:
         if not spec:
             return {"event_id": event_id, "types": [], "note": "이 전시회에는 점검 기준이 아직 없어요."}
         return {"event_id": event_id, "note": spec["note"], "types": [
-            {"id": t["id"], "name": t["name"], "item": t.get("item"), "where": t.get("where"), "fields": t["fields"],
+            {"id": t["id"], "name": t["name"], "item": t.get("item"), "where": t.get("where"), "fields": t["fields"], "official_form": t.get("official_form"),
              "checks": [{"id": c["id"], "label": c["label"], "basis": c["basis"], "infer": bool(c.get("infer")), "source": c.get("source")} for c in t["checks"]],
              "basis_count": {"doc": sum(1 for c in t["checks"] if c["basis"] == "doc"), "demo": sum(1 for c in t["checks"] if c["basis"] == "demo")}}
             for t in spec["types"]]}

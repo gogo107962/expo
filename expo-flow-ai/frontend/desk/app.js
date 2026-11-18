@@ -669,7 +669,7 @@
   /* ═══ [SERVER] 2026-11-17 제출·신청 관리(소싱인마켓 2026 공식 문서 기준) ═══
      서버가 있으면 이 화면을 쓴다. 가상 서류 목록 대신
        · 제출 서류 체크리스트 = 서버의 조건별 판정(/api/judge): 서류·필수 여부·제출처·마감·근거 문장 — 모두 공식 문서에서 온 값
-       · 제출 전 점검 = /api/precheck: 올린 파일(데모 양식)을 읽어 기준별로 확인. 기준마다 '공식 문서 근거'인지 '임의 기준(데모)'인지 표시
+       · 제출 전 점검 = /api/precheck: 올린 파일(데모 양식, 자체시공 서약서·작업신고서는 공식 양식의 칸)을 읽어 기준별로 확인. 기준마다 '공식 문서 근거'인지 '임의 기준(데모)'인지 표시
      제출·승인은 EMS에서 한다. 이 화면은 EMS 제출 상태를 알지 못한다. */
   var SUB = { judge: null, types: null, sel: 'sign', res: {}, busy: false, labels: { hazardous: '위험물(가스·난방·석유 등) 반입', heavy: '중량물(㎡당 1.5t 이상) 반입', bonded: '해외 반입 전시품(보세)', double_deck: '복층 구조물', self_build: '독립부스 자체시공(지정업체 미사용)', overtime: '준비·철거 중 20시 이후 작업' } };
   var SUB_KEYS = ['hazardous', 'heavy', 'bonded', 'double_deck', 'self_build', 'overtime'];
@@ -685,7 +685,11 @@
     { f: 's09_badge_fix.docx', t: 'badge', n: '출입증 신청서 (매수·명단 불일치)', dl: '09_출입증_신청서_매수불일치.docx' },
     { f: 's10_directory_fix.docx', t: 'directory', n: '온라인 디렉토리 등록 내용 (보완 필요)', dl: '10_온라인디렉토리_보완필요.docx' },
     { f: 's11_heavy_warn.docx', t: 'heavy', n: '중량물 반입 신고서 (하중 확인 필요)', dl: '11_중량물_반입신고서_확인필요.docx' },
-    { f: 's12_bonded_fix.docx', t: 'bonded', n: '보세 전시품 신고서 (보완 필요)', dl: '12_보세전시품_신고서_보완필요.docx' }
+    { f: 's12_bonded_fix.docx', t: 'bonded', n: '보세 전시품 신고서 (보완 필요)', dl: '12_보세전시품_신고서_보완필요.docx' },
+    { f: 's13_pledge_ok.docx', t: 'pledge', n: '자체시공 서약서 (통과)', dl: '13_자체시공_서약서_통과.docx' },
+    { f: 's14_pledge_fix.docx', t: 'pledge', n: '자체시공 서약서 (보완 필요)', dl: '14_자체시공_서약서_보완필요.docx' },
+    { f: 's15_workreport_ok.docx', t: 'workreport', n: '코엑스 작업신고서 (통과)', dl: '15_코엑스_작업신고서_통과.docx' },
+    { f: 's16_workreport_fix.docx', t: 'workreport', n: '코엑스 작업신고서 (보완 필요)', dl: '16_코엑스_작업신고서_보완필요.docx' }
   ];
   function subCond() { if (!S.subCond) S.subCond = { booth: '독립' }; return S.subCond; }
   function subOn() { return route() === 'submissions' || route() === 'check'; }
@@ -717,8 +721,9 @@
     if (!T.length) return '<div class="card">' + emptyState('doc', '점검 기준이 없어요', '', []) + '</div>';
     var t = T.filter(function (x) { return x.id === SUB.sel; })[0] || T[0], r = SUB.res[t.id], samples = SUB_SAMPLES.filter(function (x) { return x.t === t.id; });
     var h = '<div class="filters pc-types">' + T.map(function (x) { return '<button data-pctype="' + x.id + '" class="' + (x.id === t.id ? 'on' : '') + '">' + esc(x.name) + '</button>'; }).join('') + '</div>';
-    h += '<div class="pc-grid"><div class="card"><div class="card-h"><h2>' + esc(t.name) + '</h2><span class="tag">데모 양식</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
+    h += '<div class="pc-grid"><div class="card"><div class="card-h"><h2>' + esc(t.name) + '</h2><span class="tag"' + (t.official_form ? ' title="' + esc(t.official_form.note || '') + '"' : '') + '>' + (t.official_form ? '공식 양식의 칸' : '데모 양식') + '</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
       + '<div class="t-desc">실제 제출처 · ' + esc(t.where || '') + '</div>'
+      + (t.official_form ? '<div class="t-desc">양식 · 참가기업 매뉴얼에 첨부된 「' + esc(t.official_form.file || '') + '」의 칸을 그대로 옮겼어요. 점검은 hwp가 아니라 칸을 옮겨 적은 파일로 해요.</div>' : '')
       + '<label class="drop pc-drop">' + ic('upload', ' width="22" height="22" style="color:var(--accent)"') + '<div style="flex:1;min-width:0"><b>파일을 올려 점검하기</b><div class="t-desc">DOCX · 글자 PDF · TXT (5MB까지). 올린 파일은 점검만 하고 저장하지 않아요.</div></div><input type="file" id="pc-file" accept=".docx,.pdf,.txt" class="sr"><span class="btn sm">파일 선택</span></label>'
       + '<div><div class="pc-h">예시 파일로 해 보기 <span class="muted">(가상 회사 · 시연용)</span></div>' + samples.map(function (x) { return '<div class="pc-sample"><button class="btn sm" data-pcsample="' + x.f + '">' + ic('spark', ' width="14" height="14"') + esc(x.n) + '</button><a class="muted" href="samples/' + x.f + '" download="' + esc(x.dl) + '">내려받기</a></div>'; }).join('') + '</div>'
       + '<div><div class="pc-h">이 양식의 칸</div><div class="t-desc">' + t.fields.map(esc).join(' · ') + '</div></div>'
