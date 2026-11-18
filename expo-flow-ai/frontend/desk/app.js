@@ -118,7 +118,8 @@
     halls: { t: '홀 맵·도면', icon: 'map', group: '지식', tag: 'NEW' },
     company: { t: '기업 정보·담당자', icon: 'building', group: '회사' },
     booth: { t: '부스 App', icon: 'phone', group: '현장' },
-    'ex-mail': { t: '바이어 초청 메일', icon: 'mail', group: '현장', tag: 'NEW' }   /* 2026-11-19: 참가사 콜드메일 활성화 — 주최사 콜드메일 기능을 참가사 바이어 초청용으로 */
+    'ex-mail': { t: '바이어 초청 메일', icon: 'mail', group: '현장', tag: 'NEW' },   /* 2026-11-19: 참가사 콜드메일 활성화 — 주최사 콜드메일 기능을 참가사 바이어 초청용으로 */
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }   /* 2026-11-19 외부 연동 데모(integrations.js) */
   };
   var ORG_ROUTES = {
     'org-home': { t: '주최사 대시보드', icon: 'home', group: '전시 운영' },
@@ -131,7 +132,8 @@
     'org-exdetail': { t: '참가사 상세', icon: 'users', group: '전시 운영', hidden: true },   /* Q9: 오른쪽 상세 창의 '전체 화면' */
     'org-mail': { t: '콜드메일 발송', icon: 'mail', group: '섭외·협력', tag: 'NEW' },
     assistant: { t: 'AI 어시스턴트', icon: 'spark', group: '지식', tag: 'BETA' },
-    library: { t: 'Library', icon: 'book', group: '지식' }
+    library: { t: 'Library', icon: 'book', group: '지식' },
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }
   };
   var OP_ROUTES = {
     'op-home': { t: '통합 관제', icon: 'home', group: '전시장 총괄' },
@@ -143,10 +145,11 @@
     'op-log': { t: '처리 이력', icon: 'doc', group: '전시장 총괄' },
     'op-mail': { t: '협력업체 메일', icon: 'mail', group: '협력', tag: 'NEW' },
     assistant: { t: 'AI 어시스턴트', icon: 'spark', group: '지식', tag: 'BETA' },
-    library: { t: 'Library', icon: 'book', group: '지식' }
+    library: { t: 'Library', icon: 'book', group: '지식' },
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }
   };
   function routesFor() { return S.role === 'organizer' ? ORG_ROUTES : S.role === 'operator' ? OP_ROUTES : ROUTES; }
-  var PRE_OPEN = { apply: 1, assistant: 1, library: 1, halls: 1, company: 1 };
+  var PRE_OPEN = { apply: 1, assistant: 1, library: 1, halls: 1, company: 1, apps: 1 };
   var hallSel = null, libFilter = 'all', subFilter = 'all', schedFilter = 'all', boothTab = 'today', checkSel = 'sub-layout', homeFlow = 0, asstScope = { ev: true, coex: true, hall: true };
 
   var subTab = 'list', exDetail = null;
@@ -2247,7 +2250,9 @@
 
   var VIEWS = { home: function () { return VIEWS_home(); }, apply: viewApply, schedule: viewSchedule, submissions: viewSubmissions, check: viewCheck, assistant: viewAssistant, library: viewLibrary, halls: viewHalls, company: viewCompany, booth: viewBooth,
     'org-home': viewOrgHome, 'org-exdetail': viewOrgExDetail, 'org-exhibitors': viewOrgExhibitors, 'org-review': viewOrgReview, 'org-inbox': viewOrgInbox, 'org-diff': viewOrgDiff, 'org-map': viewOrgMap, 'org-relay': viewOrgRelay,
-    'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'op-diff': viewOpDiff, 'org-mail': viewMail, 'op-mail': viewMail, 'ex-mail': viewMail };
+    'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'op-diff': viewOpDiff, 'org-mail': viewMail, 'op-mail': viewMail, 'ex-mail': viewMail,
+    apps: function () { return window.Integ ? window.Integ.view(S.role) : '<div class="page-h"><h1>연동 센터</h1></div>'; } };
+  if (window.Integ) window.Integ.onChange = soft;
   var AFTER = { assistant: paintThreads, halls: mapAfter, 'org-map': mapAfter, 'op-map': mapAfter };
   window.addEventListener('hashchange', function () { var m = $('#modal'); if (m && !m.hidden && /exd-modal/.test(m.className)) closeDrawer(); });
   window.addEventListener('hashchange', render);
