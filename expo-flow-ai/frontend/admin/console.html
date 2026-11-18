@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXPO DESK · 개발자 모드</title>
+<!-- 2026-11-19 개발자 모드(웹 터미널형). /admin/ 아래라 관리자 비밀번호(HTTP Basic)로 보호된다.
+     서버는 바꾸지 않고, 이미 있는 /api/* 를 명령어로 부른다. 맥·윈도우 상관없이 브라우저에서 동작. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0B0D14;--panel:#11141E;--panel-2:#161A27;--line:#232A3D;--line-2:#2E3650;--text:#E7E9F3;--muted:#8B92AB;--dim:#5B6380;--accent:#8B7CFF;--accent-2:#B6ABFF;--accent-weak:rgba(139,124,255,.14);--ok:#4CC799;--warn:#F2B24F;--bad:#FF7F72;--info:#5CC3E8;--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:"IBM Plex Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,rgba(139,124,255,.16),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(92,195,232,.08),transparent 60%),var(--bg);color:var(--text);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(11,13,20,.7);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 12px var(--sans);color:#fff;background:linear-gradient(135deg,#7C6CF6,#4F7CF7);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 18px rgba(124,108,246,.35)}
+.brand{display:flex;align-items:center;gap:10px}.brand b{font-size:15px;letter-spacing:-.2px}.brand small{font:500 11px var(--mono);color:var(--accent-2);border:1px solid rgba(139,124,255,.35);padding:2px 7px;border-radius:999px;background:var(--accent-weak)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--mono);padding:3px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--dim)}.pill.ok i{background:var(--ok);box-shadow:0 0 10px var(--ok)}.pill.bad i{background:var(--bad)}.pill.warn i{background:var(--warn)}.pill.wait i{background:var(--warn);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.3}}
+.top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.top nav a{font-size:12.5px;color:var(--muted);padding:6px 10px;border-radius:8px}.top nav a:hover{background:var(--panel-2);color:var(--text);text-decoration:none}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;padding:16px 20px 20px;max-width:1500px;margin:0 auto;height:calc(100vh - 56px)}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px circle at var(--mx,50%) var(--my,-40%),rgba(139,124,255,.12),transparent 70%);opacity:0;transition:opacity .25s}.card:hover::before{opacity:1}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.card-b{padding:6px 14px 14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.015)}
+.kpi .v{font:600 22px var(--mono);letter-spacing:-.5px}.kpi .l{font-size:11.5px;color:var(--muted)}.kpi .s{font:400 11px var(--mono);color:var(--dim);margin-top:2px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:12px var(--mono);color:var(--muted)}.meta b{color:var(--text);font-weight:500;word-break:break-all}
+.feed{display:flex;flex-direction:column;gap:6px;font:12px var(--mono)}
+.feed div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:baseline;color:var(--muted)}
+.feed span:nth-child(2){color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--sans)}
+.tag{font:500 10.5px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid var(--line-2)}.tag.ok{color:var(--ok);border-color:rgba(76,199,153,.35)}.tag.warn{color:var(--warn);border-color:rgba(242,178,79,.35)}.tag.n{color:var(--dim)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}.quick button{font:500 12px var(--mono);color:var(--accent-2);background:var(--accent-weak);border:1px solid rgba(139,124,255,.28);border-radius:7px;padding:5px 9px;cursor:pointer}.quick button:hover{background:rgba(139,124,255,.24)}
+.term{display:flex;flex-direction:column;min-height:0;background:#07080D;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 1px rgba(139,124,255,.06) inset;overflow:hidden}
+.term-h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#121521,#0D0F18)}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}.dots i:nth-child(2){background:#FEBC2E}.dots i:nth-child(3){background:#28C840}
+.term-h span{margin:0 auto;font:500 12px var(--mono);color:var(--dim)}
+.out{flex:1;overflow:auto;padding:16px 18px 8px;font:13px/1.65 var(--mono);color:#D5D9E8;white-space:pre-wrap;word-break:break-word}
+.out .ln{animation:in .18s ease-out both}@keyframes in{from{opacity:0;transform:translateY(3px)}}
+.c-acc{color:var(--accent-2)}.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-bad{color:var(--bad)}.c-info{color:var(--info)}.c-dim{color:var(--dim)}.c-b{color:#fff;font-weight:600}
+.out table{border-collapse:collapse;margin:4px 0;white-space:normal}.out td,.out th{padding:2px 14px 2px 0;text-align:left;vertical-align:top}.out th{color:var(--dim);font-weight:500}
+.inrow{display:flex;align-items:center;gap:10px;padding:12px 18px 14px;border-top:1px solid var(--line);font:13px var(--mono)}
+.ps{color:var(--ok);white-space:nowrap}.ps em{font-style:normal;color:var(--accent-2)}
+#cmd{flex:1;background:transparent;border:0;outline:0;color:#fff;font:13px var(--mono);caret-color:var(--accent)}
+.hint{font:11.5px var(--mono);color:var(--dim);padding:0 18px 10px}
+kbd{font:11px var(--mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted)}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--line-2);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);height:auto}.term{height:70vh}.side{overflow:visible}}
+@media (max-width:480px){.top{padding:10px 16px}.wrap{padding:12px 16px}.top nav{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.out .ln{animation:none}.pill.wait i,.spin{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">ED</div><b>EXPO DESK</b><small>DEV MODE</small></div>
+  <span class="pill wait" id="conn"><i></i>연결 확인 중</span>
+  <nav id="topnav"><a href="/admin/">관리자 화면</a><a href="/docs" target="_blank" rel="noopener">API 문서</a><a href="/desk/">서비스로 돌아가기 ↗</a></nav>
+</header>
+<div class="wrap">
+  <aside class="side">
+    <section class="card"><div class="card-h">System<span id="upd" style="text-transform:none;letter-spacing:0"></span></div><div class="card-b"><div class="kpis" id="kpis"></div></div></section>
+    <section class="card"><div class="card-h">Build</div><div class="card-b"><div class="meta" id="meta"></div></div></section>
+    <section class="card"><div class="card-h">Recent asks</div><div class="card-b"><div class="feed" id="feed"><span class="c-dim">불러오는 중…</span></div></div></section>
+    <section class="card"><div class="card-h">Quick commands</div><div class="card-b"><div class="quick">
+      <button data-run="status">status</button><button data-run="events">events</button><button data-run="log 10">log 10</button><button data-run="inbox">inbox</button><button data-run="eval">eval</button><button data-run="facts 하중">facts 하중</button><button data-run="ask Hall C 화물출입구 크기는?">ask …</button><button data-run="help">help</button>
+    </div></div></section>
+  </aside>
+  <section class="term" aria-label="개발자 터미널">
+    <div class="term-h"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span>expo@desk — zsh · PowerShell 공통 명령</span></div>
+    <div class="out" id="out" role="log" aria-live="polite"></div>
+    <form class="inrow" id="f" autocomplete="off"><label class="ps" for="cmd">expo@desk <em>~</em> $</label><input id="cmd" spellcheck="false" autofocus aria-label="명령 입력"></form>
+    <div class="hint"><kbd>Tab</kbd> 자동완성 · <kbd>↑</kbd><kbd>↓</kbd> 이전 명령 · <kbd>Ctrl</kbd>+<kbd>L</kbd> 지우기 · <span class="c-acc">help</span>로 명령 목록</div>
+  </section>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function res(r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); }
+  var live = { get: function (p) { return fetch(p).then(res); }, post: function (p, b) { return fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then(res); } };
+  /* 2026-11-19 데모 모드: 서버(/api)가 없는 곳(정적 미리보기 등)에서 열면 예시 데이터로 동작. 401(비밀번호)은 실제 서버라 그대로 둔다. */
+  var DEMO = null;
+  var probe = fetch('/api/health').then(function (r) { if (r.status === 401) return false; return r.json().then(function (j) { return !(r.ok && j && j.knowledge_db !== undefined); }); }).catch(function () { return true; }).then(function (d) { DEMO = d; return d; });
+  var MK = {
+    '/api/health': { llm: 'claude (데모)', chunks_indexed: 1868, knowledge_db: { documents: 142, chunks: 1868, built_at: '2026-11-18 22:40' } },
+    '/api/stats': { chunks_searchable: 1792, open_questions: 3 },
+    '/api/events': [{ event_id: 'sourcing2026', name: '소싱인마켓 2026', has_checklist: true }, { event_id: 'coex-common', name: '코엑스 공통 규정', has_checklist: false }],
+    '/api/ask_log': { stats: { count: 214, avg_elapsed_ms: 2380 }, rows: [
+      { at: '2026-11-19T05:41', question: 'Hall C 화물출입구 크기는?', status: '근거 있음', elapsed_ms: 2140 },
+      { at: '2026-11-19T05:32', question: '전기 추가 신청 마감이 언제야?', status: '근거 있음', elapsed_ms: 2610 },
+      { at: '2026-11-19T05:20', question: '부스 철거는 몇 시까지?', status: '근거 있음', elapsed_ms: 1980 },
+      { at: '2026-11-19T05:02', question: '지게차 대여 단가 알려줘', status: '사무국 확인 필요', elapsed_ms: 2870 },
+      { at: '2026-11-19T04:48', question: '시공업체 등록 서류 뭐 필요해?', status: '근거 있음', elapsed_ms: 2410 },
+      { at: '2026-11-19T04:31', question: '주차 등록은 몇 대까지?', status: '사무국 확인 필요', elapsed_ms: 2550 }] },
+    '/api/questions': [{ id: 31, question: '지게차 대여 단가 알려줘', event_id: 'sourcing2026', count: 2 }, { id: 32, question: '주차 등록은 몇 대까지?', event_id: 'sourcing2026', count: 1 }, { id: 33, question: '해외 바이어 통역 지원 있어?', event_id: 'sourcing2026', count: 1 }],
+    '/api/eval': [{ event: 'sourcing2026', set: '데모 예시', n: 40, recall_hits: '-', recall_at_5: '예시', abstain_ok: '-' }],
+    '/api/facts': { total: 2, rows: [{ topic: '설치 기간 (예시)', value_raw: '11.23–11.24', unit: '', ref_title: '데모 일정' }, { topic: '전시 기간 (예시)', value_raw: '11.25–11.27', unit: '', ref_title: '데모 일정' }] },
+    '/api/documents': [{ title: '소싱인마켓 2026 참가업체 이용안내서', event_id: 'sourcing2026', doc_type: 'manual', chunks: 186 }, { title: '코엑스 전시장 이용 규정', event_id: 'coex-common', doc_type: 'rule', chunks: 241 }, { title: 'Hall C 평면 도면 (2024 CAD)', event_id: 'coex-common', doc_type: 'drawing', chunks: 4 }, { title: '부대시설 신청 안내', event_id: 'sourcing2026', doc_type: 'form', chunks: 38 }],
+    '/api/notices': [{ created_at: '2026-11-03', title: '출입증 사전 등록 오픈 · 부스당 8매' }, { created_at: '2026-11-01', title: '설치 1일차 반입 시간대 배정 (C-2xx 08:00~11:00)' }]
+  };
+  probe.then(function (d) { if (!d) return; var n = document.getElementById('topnav'); if (n) n.innerHTML = '<a href="../index.html" onclick="if(history.length>1){history.back();return false}">서비스로 돌아가기 ↗</a>'; });
+  function mock(p, b) {
+    var k = p.split('?')[0];
+    if (k === '/api/ask') return { status: '근거 있음', answer: '데모 답변이에요. **' + (b && b.question || '') + '** 에 대해 서버가 연결되면 근거 문서를 찾아 답해요. (데모라 아래 근거는 예시예요)', citations: [{ title: '코엑스 Hall C 도면(2024) · 예시', page: 1 }, { title: '소싱인마켓 이용안내서 · 예시', page: 12 }] };
+    return JSON.parse(JSON.stringify(MK[k] || {}));
+  }
+  var api = {
+    get: function (p) { return probe.then(function (d) { return d ? new Promise(function (ok) { setTimeout(function () { ok(mock(p)); }, 160); }) : live.get(p); }); },
+    post: function (p, b) { return probe.then(function (d) { return d ? new Promise(function (ok) { setTimeout(function () { ok(mock(p, b)); }, 900); }) : live.post(p, b); }); }
+  };
+  var out = $('#out'), cmd = $('#cmd'), hist = [], hi = 0, EV = 'sourcing2026';
+
+  function line(html, cls) { var d = document.createElement('div'); d.className = 'ln' + (cls ? ' ' + cls : ''); d.innerHTML = html; out.appendChild(d); out.scrollTop = out.scrollHeight; return d; }
+  function table(head, rows) { return '<table><thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; }
+  function tag(st) { var c = st === '근거 있음' || st === 'approved' ? 'ok' : st === '사무국 확인 필요' || st === 'open' ? 'warn' : 'n'; return '<span class="tag ' + c + '">' + esc(st) + '</span>'; }
+  function args(s) { var m = s.match(/--event[= ](\S+)/); var ev = m ? m[1] : EV; return { ev: ev, rest: s.replace(/--event[= ]\S+/, '').trim() }; }
+
+  var CMDS = {
+    help: { d: '명령 목록', f: function () {
+      line(table(['명령', '하는 일'], Object.keys(CMDS).map(function (k) { return ['<span class="c-acc">' + esc(k + (CMDS[k].a ? ' ' + CMDS[k].a : '')) + '</span>', esc(CMDS[k].d)]; })));
+      line('<span class="c-dim">행사 바꾸기: 명령 뒤에 --event &lt;id&gt; (기본 ' + EV + ')</span>');
+    } },
+    status: { d: '서버·지식 DB 상태', f: function () { return Promise.all([api.get('/api/health'), api.get('/api/stats')]).then(function (r) {
+      var h = r[0], s = r[1], k = h.knowledge_db || {};
+      line('<span class="c-ok">●</span> 서버 정상 · LLM <span class="c-b">' + esc(h.llm) + '</span>');
+      line(table(['항목', '값'], [['지식 DB 문서', '<span class="c-b">' + esc(k.documents) + '</span>'], ['지식 DB 청크', esc(k.chunks)], ['색인 중 청크', esc(h.chunks_indexed)], ['검색 대상', esc(s.chunks_searchable || '-')], ['질문함 대기', '<span class="c-warn">' + esc(s.open_questions) + '</span>'], ['DB 빌드', esc(k.built_at || '-')]]));
+    }); } },
+    events: { d: '행사 목록', f: function () { return api.get('/api/events').then(function (L) { line(table(['event_id', '이름', '규칙'], L.map(function (e) { return ['<span class="c-acc">' + esc(e.event_id) + '</span>', esc(e.name), e.has_checklist ? '<span class="c-ok">있음</span>' : '<span class="c-dim">-</span>']; }))); }); } },
+    ask: { a: '<질문>', d: '챗봇에 질문(근거·상태 표시, LLM 사용)', f: function (s) { var a = args(s); if (!a.rest) { line('<span class="c-warn">사용법: ask Hall C 화물출입구 크기는?</span>'); return; }
+      var w = line('<span class="spin"></span> <span class="c-dim">근거 문서를 찾는 중…</span>'), t0 = performance.now();
+      return api.post('/api/ask', { question: a.rest, event_id: a.ev, session: 'devmode' }).then(function (r) {
+        w.remove(); var ms = Math.round(performance.now() - t0);
+        line(tag(r.status || '-') + ' <span class="c-dim">' + ms + 'ms</span>');
+        line(esc(r.answer || r.text || JSON.stringify(r)).replace(/\*\*(.+?)\*\*/g, '<span class="c-b">$1</span>'));
+        var cites = r.citations || r.cites || r.sources || [];
+        if (cites.length) line('<span class="c-dim">근거</span>\n' + cites.slice(0, 6).map(function (c, i) { return '  <span class="c-acc">[' + (i + 1) + ']</span> ' + esc(c.title || c.doc_title || c.doc_id || '') + (c.page ? ' <span class="c-dim">p.' + esc(c.page) + '</span>' : '') + (c.chunk_id ? ' <span class="c-dim">' + esc(c.chunk_id) + '</span>' : ''); }).join('\n'));
+      }).catch(function (e) { w.remove(); throw e; }); } },
+    log: { a: '[개수]', d: '최근 질문-답변 기록', f: function (s) { var n = Math.min(100, parseInt(s, 10) || 10); return api.get('/api/ask_log?limit=' + n).then(function (r) {
+      var st = r.stats || {}; line('<span class="c-dim">전체 ' + esc(st.count) + '건 · 평균 ' + esc(st.avg_elapsed_ms) + 'ms</span>');
+      line(table(['시각', '질문', '상태', 'ms'], (r.rows || []).slice(0, n).map(function (x) { return ['<span class="c-dim">' + esc((x.at || '').slice(5, 16).replace('T', ' ')) + '</span>', esc(x.question), tag(x.status), esc(x.elapsed_ms || '')]; })));
+    }); } },
+    inbox: { d: '근거를 못 찾은 질문(대기)', f: function () { return api.get('/api/questions?status=open').then(function (L) {
+      if (!L.length) { line('<span class="c-ok">대기 중인 질문이 없어요.</span>'); return; }
+      line(table(['#', '질문', '행사', '횟수'], L.slice(0, 30).map(function (q) { return ['<span class="c-dim">' + esc(q.id) + '</span>', esc(q.question), esc(q.event_id), esc(q.count || 1)]; })));
+      line('<span class="c-dim">답 승인은 관리자 화면 › 질문함에서</span>');
+    }); } },
+    eval: { d: '평가 결과(Recall@5 등)', f: function () { return api.get('/api/eval').then(function (L) { line(table(['행사', '세트', '문항', 'Recall@5', '보류'], L.map(function (e) { return [esc(e.event), esc(e.set), esc(e.n), '<span class="c-b">' + esc(e.recall_hits) + '</span> <span class="c-dim">(' + esc(e.recall_at_5) + ')</span>', esc(e.abstain_ok)]; }))); }); } },
+    facts: { a: '<검색어>', d: '사실값(단가·마감·규격) 찾기', f: function (s) { return api.get('/api/facts?limit=20' + (s ? '&q=' + encodeURIComponent(s) : '')).then(function (r) {
+      line('<span class="c-dim">' + esc(r.total) + '건 중 ' + (r.rows || []).length + '건</span>');
+      line(table(['주제', '값', '출처'], (r.rows || []).map(function (f) { return [esc(f.topic), '<span class="c-b">' + esc(f.value_raw) + '</span>' + (f.unit ? ' <span class="c-dim">' + esc(f.unit) + '</span>' : ''), '<span class="c-dim">' + esc(f.ref_title || f.doc_id || '-') + '</span>']; })));
+    }); } },
+    docs: { a: '[검색어]', d: '지식 DB 문서 목록', f: function (s) { return api.get('/api/documents').then(function (L) {
+      var q = (s || '').toLowerCase(), M = L.filter(function (d) { return !q || (d.title || '').toLowerCase().indexOf(q) >= 0; });
+      line('<span class="c-dim">' + M.length + '건' + (M.length > 25 ? ' (25건만 표시)' : '') + '</span>');
+      line(table(['문서', '행사', '종류', '청크'], M.slice(0, 25).map(function (d) { return [esc(d.title), esc(d.event_id), esc(d.doc_type || ''), esc(d.chunks == null ? '' : d.chunks)]; })));
+    }); } },
+    notices: { d: '최근 공지', f: function () { return api.get('/api/notices').then(function (L) { line(L.length ? table(['날짜', '제목'], L.slice(0, 15).map(function (n) { return ['<span class="c-dim">' + esc((n.created_at || '').slice(0, 10)) + '</span>', esc(n.title)]; })) : '<span class="c-dim">공지가 없어요.</span>'); }); } },
+    open: { a: 'admin|desk|lite|docs', d: '다른 화면 열기', f: function (s) { if (DEMO && s.trim() === 'desk') { line('<span class="c-dim">→ 화면으로 돌아가요</span>'); setTimeout(function () { history.length > 1 ? history.back() : (location.href = '../index.html'); }, 250); return; }
+      if (DEMO) { line('<span class="c-warn">데모 모드에서는 desk 로만 돌아갈 수 있어요. 서버 배포판에서는 admin·lite·docs 도 열려요.</span>'); return; }
+      var m = { admin: '/admin/', desk: '/desk/', lite: '/lite/', docs: '/docs' }[s.trim()]; if (!m) { line('<span class="c-warn">open admin | desk | lite | docs</span>'); return; } line('<span class="c-dim">→ ' + m + '</span>'); setTimeout(function () { location.href = m; }, 250); } },
+    connect: { d: '맥·윈도우 터미널, 클로드 코드에서 쓰는 방법', f: function () {
+      var o = location.origin;
+      line('<span class="c-b">맥 터미널 · 윈도우 PowerShell 공통 (curl은 둘 다 기본 설치)</span>');
+      line('  <span class="c-acc">curl -s ' + esc(o) + '/api/health</span>');
+      line('  <span class="c-acc">curl -s -X POST ' + esc(o) + '/api/ask -H "Content-Type: application/json" -d "{\\"question\\":\\"Hall C 화물출입구 크기는?\\",\\"event_id\\":\\"' + EV + '\\"}"</span>');
+      line('  <span class="c-dim">윈도우 PowerShell 5에서는 curl 대신 curl.exe 로 적어 주세요.</span>');
+      line('<span class="c-b">클로드 코드</span>  <span class="c-dim">다음 단계: 이 API를 MCP 서버로 감싸 "질문함 보여줘"처럼 말로 조작 (준비 중)</span>');
+    } },
+    clear: { d: '화면 지우기', f: function () { out.innerHTML = ''; } },
+    history: { d: '이전 명령', f: function () { line(hist.map(function (h, i) { return '<span class="c-dim">' + (i + 1) + '</span>  ' + esc(h); }).join('\n') || '<span class="c-dim">없음</span>'); } }
+  };
+
+  function run(raw) {
+    raw = (raw || '').trim(); if (!raw) return;
+    hist.push(raw); hi = hist.length;
+    line('<span class="c-ok">expo@desk</span> <span class="c-acc">~</span> $ ' + esc(raw));
+    var sp = raw.indexOf(' '), name = (sp < 0 ? raw : raw.slice(0, sp)).toLowerCase(), rest = sp < 0 ? '' : raw.slice(sp + 1);
+    var c = CMDS[name];
+    if (!c) { line('<span class="c-bad">명령을 찾을 수 없어요: ' + esc(name) + '</span>  <span class="c-dim">help 로 목록 보기</span>'); return; }
+    try {
+      var p = c.f(rest);
+      if (p && p.catch) p.catch(function (e) { line('<span class="c-bad">오류 ' + esc(e.status || '') + '</span> ' + esc(e.message) + (e.status === 401 ? '  <span class="c-dim">관리자 비밀번호로 다시 들어와 주세요</span>' : '')); });
+    } catch (e) { line('<span class="c-bad">' + esc(e.message) + '</span>'); }
+  }
+
+  $('#f').addEventListener('submit', function (e) { e.preventDefault(); var v = cmd.value; cmd.value = ''; run(v); });
+  cmd.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) cmd.value = hist[--hi] || ''; }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); if (hi < hist.length) cmd.value = hist[++hi] || ''; }
+    else if (e.key === 'Tab') { e.preventDefault(); var v = cmd.value.trim().toLowerCase(), m = Object.keys(CMDS).filter(function (k) { return k.indexOf(v) === 0; }); if (m.length === 1) cmd.value = m[0] + ' '; else if (m.length) line('<span class="c-dim">' + m.join('   ') + '</span>'); }
+    else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); out.innerHTML = ''; }
+  });
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-run]'); if (b) { run(b.dataset.run); cmd.focus(); } else if (e.target.closest('.term')) cmd.focus(); });
+  document.addEventListener('pointermove', function (e) { var c = e.target.closest && e.target.closest('.card'); if (!c) return; var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+
+  /* 왼쪽 패널: 30초마다 새로고침 */
+  function panel() {
+    return Promise.all([api.get('/api/health'), api.get('/api/stats'), api.get('/api/events'), api.get('/api/ask_log?limit=8')]).then(function (r) {
+      var h = r[0], s = r[1], E = r[2], L = r[3], k = h.knowledge_db || {}, st = L.stats || {};
+      $('#conn').className = 'pill ' + (DEMO ? 'warn' : 'ok'); $('#conn').innerHTML = '<i></i>' + (DEMO ? '데모 모드 · 예시 데이터' : '서버 연결됨');
+      $('#kpis').innerHTML = [['문서', k.documents, '청크 ' + k.chunks], ['검색 대상', s.chunks_searchable || h.chunks_indexed, '색인 ' + h.chunks_indexed], ['질문함 대기', s.open_questions, '승인 시 FAQ'], ['평균 응답', (st.avg_elapsed_ms || 0) + 'ms', '질문 ' + (st.count || 0) + '건']]
+        .map(function (x) { return '<div class="kpi"><div class="l">' + esc(x[0]) + '</div><div class="v">' + esc(x[1]) + '</div><div class="s">' + esc(x[2]) + '</div></div>'; }).join('');
+      $('#meta').innerHTML = '<span>LLM</span><b>' + esc(h.llm) + '</b><span>DB 빌드</span><b>' + esc(k.built_at || '-') + '</b><span>행사</span><b>' + E.length + '개 · 규칙 ' + E.filter(function (e) { return e.has_checklist; }).length + '</b><span>호스트</span><b>' + esc(location.host) + '</b>';
+      $('#feed').innerHTML = (L.rows || []).length ? L.rows.map(function (x) { return '<div><span>' + esc((x.at || '').slice(11, 16)) + '</span><span title="' + esc(x.question) + '">' + esc(x.question) + '</span>' + tag(x.status) + '</div>'; }).join('') : '<span class="c-dim">아직 질문이 없어요.</span>';
+      $('#upd').textContent = new Date().toTimeString().slice(0, 8);
+    }).catch(function (e) { $('#conn').className = 'pill bad'; $('#conn').innerHTML = '<i></i>' + (e.status === 401 ? '비밀번호 필요' : '서버 없음'); });
+  }
+  panel(); setInterval(panel, 30000);
+
+  /* 시작 배너 */
+  var banner = [
+    '<span style="font:700 26px/1.2 var(--sans);letter-spacing:-.5px;background:linear-gradient(90deg,#B6ABFF,#5CC3E8);-webkit-background-clip:text;background-clip:text;color:transparent">EXPO DESK</span> <span class="c-dim">developer console · v1 · ' + new Date().toISOString().slice(0, 10) + '</span>',
+    '<span class="c-dim">공식 문서 근거로 답하는 참가사·주최사·운영사 통합 플랫폼의 서버를 여기서 봐요.</span>',
+    '<span class="c-warn" data-demo-note hidden>지금은 서버가 없는 미리보기라 예시 데이터로 보여 줘요. 배포 서버(/admin/console.html)에서는 실제 값이 나와요.</span>',
+    '',
+    '<span class="c-dim">브라우저 안에서 도는 터미널이라 맥·윈도우 모두 같아요. </span><span class="c-acc">help</span><span class="c-dim"> 로 시작하고, 내 PC 터미널에서 쓰려면 </span><span class="c-acc">connect</span><span class="c-dim"> 를 입력하세요.</span>',
+    ''
+  ];
+  probe.then(function (d) { banner = banner.filter(function (b) { return d || b.indexOf('data-demo-note') < 0; }).map(function (b) { return b.replace(' data-demo-note hidden', ''); });
+  banner.forEach(function (b, i) { setTimeout(function () { line(b); if (i === banner.length - 1) run('status'); }, i * 40); }); });
+})();
+</script>
+</body>
+</html>

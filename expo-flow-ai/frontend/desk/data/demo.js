@@ -278,6 +278,21 @@ window.DEMO.mailContacts = {
     { id: 'p21', co: '스마트그리퍼', cat: '로봇·자동화', who: '노건우 과장', email: 'gw.noh@smartgripper-demo.kr', past: '2025 참가', st: 'new' },
     { id: 'p22', co: '팩토리OS', cat: '스마트팩토리 SW', who: '백나은 팀장', email: 'ne.baek@factoryos-demo.kr', past: '미참가', st: 'new' }
   ],
+  /* 2026-11-19: 참가사(한빛로보틱스) 바이어 초청 메일용 — 모두 가상 회사·주소 */
+  buyer: [
+    { id: 'b1', co: '대한물류센터(데모)', cat: '물류', who: '김도윤 팀장', email: 'dy.kim@dhlogis-demo.kr', past: '기존 고객', st: 'replied' },
+    { id: 'b2', co: '세원자동차부품(데모)', cat: '자동차부품', who: '박지민 과장', email: 'jm.park@sewonap-demo.kr', past: '기존 고객', st: 'opened' },
+    { id: 'b3', co: '그린식품(데모)', cat: '식품·포장', who: '이서연 매니저', email: 'sy.lee@greenfood-demo.kr', past: '상담 이력', st: 'sent' },
+    { id: 'b4', co: '미래전자(데모)', cat: '전자·반도체', who: '최준호 부장', email: 'jh.choi@miraeelec-demo.kr', past: '신규', st: 'new' },
+    { id: 'b5', co: '한성정밀(데모)', cat: '자동차부품', who: '정하은 대리', email: 'he.jung@hansung-demo.kr', past: '상담 이력', st: 'new' },
+    { id: 'b6', co: '스마트팜코리아(데모)', cat: '식품·포장', who: '강민수 대표', email: 'ms.kang@smartfarm-demo.kr', past: '신규', st: 'new' },
+    { id: 'b7', co: '태광화학(데모)', cat: '화학·소재', who: '윤채원 팀장', email: 'cw.yoon@tkchem-demo.kr', past: '기존 고객', st: 'new' },
+    { id: 'b8', co: '오션로지스(데모)', cat: '물류', who: '임재현 과장', email: 'jh.lim@oceanlogis-demo.kr', past: '신규', st: 'new' },
+    { id: 'b9', co: '누리반도체(데모)', cat: '전자·반도체', who: '서지우 매니저', email: 'jw.seo@nurisemi-demo.kr', past: '상담 이력', st: 'opened' },
+    { id: 'b10', co: '하나패키징(데모)', cat: '식품·포장', who: '조은비 과장', email: 'eb.cho@hanapack-demo.kr', past: '신규', st: 'optout' },
+    { id: 'b11', co: '동양기계(데모)', cat: '화학·소재', who: '한승우 차장', email: 'sw.han@dymach-demo.kr', past: '기존 고객', st: 'new' },
+    { id: 'b12', co: '케이로지텍(데모)', cat: '물류', who: '배수진 매니저', email: 'sj.bae@klogitech-demo.kr', past: '신규', st: 'new' }
+  ],
   partner: [
     { id: 'v1', co: '한빛전력설비(데모)', cat: '전기', who: '김태성 소장', email: 'power@hbpower-demo.kr', past: '코엑스 등록', st: 'replied' },
     { id: 'v2', co: '맑은물설비(데모)', cat: '급배수', who: '이준영 실장', email: 'water@clearwater-demo.kr', past: '코엑스 등록', st: 'sent' },
@@ -296,9 +311,15 @@ window.DEMO.mailTemplates = {
   quote: { n: '견적 요청 (협력업체)', kind: 'partner', subject: '[견적 요청] 소싱인마켓 설치기간 {분야} 작업 · 11.23~24', body: '{담당자}님, 안녕하세요. 소싱인마켓 2026 사무국입니다.\n\n설치기간(11.23~24) Hall C {분야} 작업 견적을 요청드립니다. 참가사 12곳, 부스 약 60개 규모이며 기술지원 신청은 11.16에 취합됩니다.\n\n가능 인원·단가·작업 가능 시간대를 11.12까지 회신 부탁드립니다. 급배수는 코엑스 등록 서비스협력업체만 시공할 수 있어 등록 여부도 함께 알려 주세요.\n\n소싱인마켓 사무국(데모) 드림', cites: [{ label: '급배수 주의사항 서약 1항' }, { chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }] },
   schedule: { n: '설치 일정 안내 (협력업체)', kind: 'partner', subject: '[안내] Hall C 설치일 반입 시간대 · {회사명}', body: '{담당자}님, 설치일 반입 시간대를 안내드립니다.\n\nHall C 북측 화물출입구 4개소는 모두 W 5.4m × H 5.0m입니다. 차량 높이를 확인해 배정된 출입구로 들어와 주세요. 준비기간에는 1톤 이상 화물차가 1일 1회 3시간 무료주차됩니다.\n\n소싱인마켓 사무국(데모) 드림', cites: [{ chunk: 'coex-dwg-hall-c-floor-2024#03-loading' }, { chunk: 'coex-parking-information#03-truck-free-parking' }] }
 };
+/* 참가사 바이어 초청 템플릿 — {부스위치}·{전시일정}은 참가 승인 내역에서 채움 */
+window.DEMO.mailTemplates.invite = { n: '부스 초청 (바이어)', kind: 'buyer', subject: '[초청] 소싱인마켓 2026 한빛로보틱스 부스 · {회사명}', body: '{담당자}님, 안녕하세요. 한빛로보틱스 마케팅팀 김서윤입니다.\n\n{전시일정} 코엑스에서 열리는 소싱인마켓 2026에 참가합니다. 저희 부스는 {부스위치}이고, {분야} 현장에 맞춘 협동로봇·AMR 데모를 준비했습니다.\n\n방문 가능하신 날짜와 시간을 알려 주시면 상담 자리를 먼저 잡아 두겠습니다.\n\n감사합니다.\n김서윤 드림', cites: [{ label: '참가 승인 내역 · 부스 C-228 외 3' }, { chunk: 'coex-hall-c#02-spec-detail' }] };
+window.DEMO.mailTemplates.meeting = { n: '상담 예약 제안 (바이어)', kind: 'buyer', subject: '{회사명} 맞춤 데모 상담 예약 안내 · 소싱인마켓 2026', body: '{담당자}님, 안녕하세요. 한빛로보틱스 김서윤입니다.\n\n지난번 문의 주신 {분야} 자동화 건으로, 전시 기간({전시일정}) 중 30분 맞춤 데모 상담을 제안드립니다. 장소는 {부스위치} 상담 테이블입니다.\n\n가능한 시간을 회신해 주시면 일정을 확정해 드리겠습니다.\n\n김서윤 드림', cites: [{ label: '참가 승인 내역 · 부스 C-228 외 3' }] };
+window.DEMO.mailTemplates.thanks = { n: '방문 감사 (바이어)', kind: 'buyer', subject: '방문 감사드립니다 · 한빛로보틱스 ({회사명})', body: '{담당자}님, 소싱인마켓 2026 한빛로보틱스 부스({부스위치})에 들러 주셔서 감사합니다.\n\n상담 때 말씀드린 제품 소개서와 견적 안내를 첨부합니다. 궁금한 점은 이 메일로 회신해 주세요.\n\n김서윤 드림', cites: [{ label: '참가 승인 내역 · 부스 C-228 외 3' }] };
 window.DEMO.mailSeed = [
   { id: 'm1', title: '2차 참가 모집 · 미참가 섭외 대상', kind: 'prospect', tpl: 'recruit', to: ['p1', 'p2', 'p3', 'p6', 'p9', 'p10', 'p16'], at: '11.02 10:00', st: 'sent', open: 5, reply: 2, owner: 'organizer' },
   { id: 'm2', title: '설치기간 전기·급배수 견적 요청', kind: 'partner', tpl: 'quote', to: ['v1', 'v2', 'v4', 'v6'], at: '11.03 14:20', st: 'sent', open: 4, reply: 2, owner: 'organizer' },
   { id: 'm3', title: '3차 참가 모집 (작성 중)', kind: 'prospect', tpl: 'recruit', to: ['p4', 'p5', 'p7'], at: __DEMO_MD + ' 09:10', st: 'draft', open: 0, reply: 0, owner: 'organizer' },
-  { id: 'm4', title: 'Hall B 급배수 긴급 점검 협조 요청', kind: 'partner', tpl: 'schedule', to: ['v2', 'v9'], at: __DEMO_MD + ' 10:50', st: 'sent', open: 2, reply: 1, owner: 'operator' }
+  { id: 'm4', title: 'Hall B 급배수 긴급 점검 협조 요청', kind: 'partner', tpl: 'schedule', to: ['v2', 'v9'], at: __DEMO_MD + ' 10:50', st: 'sent', open: 2, reply: 1, owner: 'operator' },
+  { id: 'm5', title: '기존 고객 부스 초청 1차', kind: 'buyer', tpl: 'invite', to: ['b1', 'b2', 'b3', 'b9'], at: '11.10 10:30', st: 'sent', open: 3, reply: 1, owner: 'exhibitor' },
+  { id: 'm6', title: '신규 바이어 초청 (작성 중)', kind: 'buyer', tpl: 'invite', to: ['b4', 'b6', 'b8'], at: __DEMO_MD + ' 09:40', st: 'draft', open: 0, reply: 0, owner: 'exhibitor' }
 ];

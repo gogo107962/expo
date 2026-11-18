@@ -117,7 +117,9 @@
     library: { t: 'Library', icon: 'book', group: '지식' },
     halls: { t: '홀 맵·도면', icon: 'map', group: '지식', tag: 'NEW' },
     company: { t: '기업 정보·담당자', icon: 'building', group: '회사' },
-    booth: { t: '부스 App', icon: 'phone', group: '현장' }
+    booth: { t: '부스 App', icon: 'phone', group: '현장' },
+    'ex-mail': { t: '바이어 초청 메일', icon: 'mail', group: '현장', tag: 'NEW' },   /* 2026-11-19: 참가사 콜드메일 활성화 — 주최사 콜드메일 기능을 참가사 바이어 초청용으로 */
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }   /* 2026-11-19 외부 연동 데모(integrations.js) */
   };
   var ORG_ROUTES = {
     'org-home': { t: '주최사 대시보드', icon: 'home', group: '전시 운영' },
@@ -130,7 +132,8 @@
     'org-exdetail': { t: '참가사 상세', icon: 'users', group: '전시 운영', hidden: true },   /* Q9: 오른쪽 상세 창의 '전체 화면' */
     'org-mail': { t: '콜드메일 발송', icon: 'mail', group: '섭외·협력', tag: 'NEW' },
     assistant: { t: 'AI 어시스턴트', icon: 'spark', group: '지식', tag: 'BETA' },
-    library: { t: 'Library', icon: 'book', group: '지식' }
+    library: { t: 'Library', icon: 'book', group: '지식' },
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }
   };
   var OP_ROUTES = {
     'op-home': { t: '통합 관제', icon: 'home', group: '전시장 총괄' },
@@ -142,10 +145,11 @@
     'op-log': { t: '처리 이력', icon: 'doc', group: '전시장 총괄' },
     'op-mail': { t: '협력업체 메일', icon: 'mail', group: '협력', tag: 'NEW' },
     assistant: { t: 'AI 어시스턴트', icon: 'spark', group: '지식', tag: 'BETA' },
-    library: { t: 'Library', icon: 'book', group: '지식' }
+    library: { t: 'Library', icon: 'book', group: '지식' },
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }
   };
   function routesFor() { return S.role === 'organizer' ? ORG_ROUTES : S.role === 'operator' ? OP_ROUTES : ROUTES; }
-  var PRE_OPEN = { apply: 1, assistant: 1, library: 1, halls: 1, company: 1 };
+  var PRE_OPEN = { apply: 1, assistant: 1, library: 1, halls: 1, company: 1, apps: 1 };
   var hallSel = null, libFilter = 'all', subFilter = 'all', schedFilter = 'all', boothTab = 'today', checkSel = 'sub-layout', homeFlow = 0, asstScope = { ev: true, coex: true, hall: true };
 
   var subTab = 'list', exDetail = null;
@@ -207,7 +211,8 @@
       + '<div class="field"><label for="login-id">아이디</label><input id="login-id" value="' + esc(r.id) + '" autocomplete="off"></div>'
       + '<div class="field"><label for="login-pw">비밀번호</label><input id="login-pw" type="password" value="demo-only" autocomplete="off"></div>'
       + (loginRole === 'exhibitor' ? '<div class="field"><label>데모 계정 상태</label><div class="seg"><button type="button" data-lmode="pre" class="' + (S.mode === 'pre' ? 'on' : '') + '">참가 신청 전 · 소싱인마켓 2027(가상)</button><button type="button" data-lmode="approved" class="' + (S.mode !== 'pre' ? 'on' : '') + '">신청 승인 완료 · 소싱인마켓 2026</button></div></div>' : '')
-      + '<button class="btn primary lg" type="submit">' + r.label + '로 로그인</button><p class="muted" style="font-size:12px;margin:0;text-align:center">' + esc(r.org) + ' · ' + esc(r.name) + ' 님 · 화면 기준일 ' + D.today.replace(/-/g, '.') + ' (실제 오늘)</p></form></div>';
+      + '<button class="btn primary lg" type="submit">' + r.label + '로 로그인</button><p class="muted" style="font-size:12px;margin:0;text-align:center">' + esc(r.org) + ' · ' + esc(r.name) + ' 님 · 화면 기준일 ' + D.today.replace(/-/g, '.') + ' (실제 오늘)</p>'
+      + '<a class="dev-entry" href="' + (/\/desk\//.test(location.pathname) || !/^https?:$/.test(location.protocol) ? '/admin/console.html' : 'admin/console.html') + '"><span class="de-ps">&gt;_</span><span><b>개발자 모드</b><small>서버 상태·질문 기록·평가를 터미널 화면에서 · 관리자 비밀번호 필요</small></span><span class="de-go">→</span></a></form></div>';   /* 2026-11-19: 개발자 모드 입구(웹 터미널형, 맥·윈도우 공통) */
   }
 
   /* ---------- 셸 ---------- */
@@ -342,7 +347,7 @@
     if (login) { $('#login').innerHTML = viewLogin(); $('#fab').innerHTML = ''; $('#mini').hidden = true; document.title = '로그인 · EXPO DESK'; lastRoute = null; return; }
     syncSub();
     var cur = route(), R = routesFor(), changed = cur !== lastRoute; lastRoute = cur;
-    if (changed && cur !== 'org-mail' && cur !== 'op-mail') mailEd = null;
+    if (changed && cur !== 'org-mail' && cur !== 'op-mail' && cur !== 'ex-mail') mailEd = null;
     $('#side').innerHTML = renderSide(cur); acctBtn(); noticeBar();
     $('.app').classList.toggle('side-mini', !!S.sideMini);   /* Lite v2: 사이드바 접기 */
     $('#side').classList.remove('open');
@@ -582,13 +587,39 @@
     if (schedFilter === 'week') open = open.filter(function (t) { return days(t.due) <= 7; });
     var done = list.filter(function (t) { return S.done[t.id]; });
     var openAll = list.filter(function (t) { return !S.done[t.id]; });
-    var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>체크하면 대시보드와 캘린더에 바로 반영돼요.</p></div></div>'
+    var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>체크하면 대시보드와 캘린더에 바로 반영돼요.</p></div></div>' + intBar()
       + utabs([['all', '전체', openAll.length], ['mine', '내 할 일', openAll.filter(function (t) { return t.owner === D.user.name; }).length], ['week', '7일 내 마감', openAll.filter(function (t) { return days(t.due) <= 7; }).length]], schedFilter, 'sf');
     h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>체크리스트</h2><span class="muted tnum">' + done.length + ' / ' + list.length + ' 완료</span></div><div class="card-b">'
       + todoGroups(open, list) + (open.length ? '' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
       + '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') + '</div></div>'
       + '<div class="card"><div class="card-h">' + calHead('') + '<span class="pill acc">오늘 ' + md(D.today) + '</span></div><div class="card-b">' + calendar(calYM()[0], calYM()[1]) + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div></section>';
     return h;
+  }
+  /* 2026-11-19 외부 연동 1단계(로그인 없이): 남은 할 일을 내 캘린더 파일(.ics)로, 노션에 붙여넣을 체크리스트로.
+     .ics는 구글 캘린더·아웃룩·애플 캘린더 모두 가져오기 가능. 계정 연결(OAuth)은 2단계. */
+  function intBar() {
+    return '<div class="int-bar"><span class="int-l">' + ic('cal', ' width="15" height="15"') + '내 도구로 보내기</span>'
+      + '<button class="btn sm" data-act="ics">' + ic('cal', ' width="14" height="14"') + '캘린더에 추가 (.ics)</button>'
+      + '<button class="btn sm" data-act="mdcopy">' + ic('doc', ' width="14" height="14"') + '노션·메모용 복사</button>'
+      + '<span class="int-note">구글·아웃룩·애플 캘린더에서 파일 가져오기로 넣을 수 있어요. 계정 바로 연결은 준비 중이에요.</span></div>';
+  }
+  function openTasks() { return D.tasks.filter(function (t) { return !S.done[t.id] && t.due; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); }
+  function icsFile() {
+    var e = ex(), pad = function (n) { return (n < 10 ? '0' : '') + n; }, stamp = new Date(), ds = stamp.getUTCFullYear() + pad(stamp.getUTCMonth() + 1) + pad(stamp.getUTCDate()) + 'T' + pad(stamp.getUTCHours()) + pad(stamp.getUTCMinutes()) + '00Z';
+    var esc2 = function (t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); };
+    var day = function (iso) { return iso.replace(/-/g, ''); }, next = function (iso) { var d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + 1); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EXPO DESK//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc2(e.name + ' 준비')];
+    openTasks().forEach(function (t) {
+      L.push('BEGIN:VEVENT', 'UID:' + t.id + '-' + e.id + '@expo-desk', 'DTSTAMP:' + ds, 'DTSTART;VALUE=DATE:' + day(t.due), 'DTEND;VALUE=DATE:' + next(t.due),
+        'SUMMARY:' + esc2('[마감] ' + t.title), 'DESCRIPTION:' + esc2((t.desc || '') + (t.owner ? '\n담당: ' + t.owner : '') + (t.src && t.src.label ? '\n근거: ' + t.src.label : '') + '\nEXPO DESK에서 보냄'),
+        'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2('내일 마감: ' + t.title), 'END:VALARM', 'END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    return L.join('\r\n');
+  }
+  function tasksMd() {
+    var e = ex();
+    return '## ' + e.name + ' 준비 체크리스트\n\n' + openTasks().map(function (t) { return '- [ ] ' + t.title + ' — 마감 ' + md(t.due) + (t.owner ? ' · ' + t.owner : '') + (t.src && t.src.label ? ' · 근거 ' + t.src.label : ''); }).join('\n') + '\n\n_EXPO DESK에서 ' + md(D.today) + ' 기준으로 복사_\n';
   }
   /* 2026-11-16: 체크리스트를 담당자·날짜 한 줄이 아니라 '무슨 일인지'(큰 범주)로 묶는다.
      묶음 제목 줄에 진행(끝낸 수 / 전체)과 가장 급한 마감을 보여 주고, 급한 묶음이 위로 온다. 묶음 안은 마감일 순. */
@@ -837,7 +868,7 @@
   };
   var dwSel = {};
   /* ---------- 홀 맵 (2D 기본 / 3D 전환 / 길찾기) ---------- */
-  var MS = { mode: '2d', filter: 'all', sel: null, dest: null, angle: -28, zoom: 1, q: '' };
+  var MS = { mode: '2d', filter: 'all', sel: null, dest: null, from: null, pick: 'to', angle: -28, zoom: 1, q: '' };
   var mapRedraw = null;
   function hmModel(key) {
     var M0 = HallMap.model(key);
@@ -848,20 +879,29 @@
       return b;
     }) };
   }
+  /* 길찾기 끝점 id → 대상: 'booth:C-112' 또는 출입구·시설 id (2026-11-19 출발도 자유 지정) */
+  function mapResolve(M, id) {
+    if (!id) return null;
+    if (id.indexOf('booth:') === 0) { var bid = id.slice(6), b = M.booths.filter(function (x) { return x.id === bid; })[0]; return b ? { booth: true, id: id, x: b.x + 1.5, y: b.y + 1.5, n: b.id + (b.co ? ' · ' + b.co : '') } : null; }
+    return HallMap.poiList(M).filter(function (p) { return p.id === id; })[0] || null;
+  }
   function mapStart(M) {
+    var f = mapResolve(M, MS.from);
+    if (f) return { label: f.booth ? f.n : f.n, obj: f, pt: HallMap.anchor(M, f), custom: true };
     var mine = M.booths.filter(function (b) { return b.st === 'mine'; });
     if (S.role === 'exhibitor' && mine.length) { var a = mine[0], z = mine[mine.length - 1]; return { label: '내 부스 ' + a.id + '~' + z.id.split('-')[1], pt: [(a.x + z.x + 3) / 2, a.y + 1.5] }; }
     var g = M.hall.gates[0]; return { label: g.n, pt: [g.x, M.hall.h - .5] };
   }
-  function mapDestObj(M) {
-    if (!MS.dest) return null;
-    if (MS.dest.indexOf('booth:') === 0) { var id = MS.dest.slice(6), b = M.booths.filter(function (x) { return x.id === id; })[0]; return b ? { booth: true, x: b.x + 1.5, y: b.y + 1.5, n: b.id + (b.co ? ' · ' + b.co : '') } : null; }
-    return HallMap.poiList(M).filter(function (p) { return p.id === MS.dest; })[0] || null;
+  function mapDestObj(M) { return mapResolve(M, MS.dest); }
+  function mapSet(id) {
+    if (MS.pick === 'from') { MS.from = id; MS.pick = 'to'; if (MS.dest === id) MS.dest = null; }
+    else { MS.dest = id; if (MS.from === id) MS.from = null; }
   }
   function mapBlock(key, opt) {
     opt = opt || {};
     var M = hmModel(key), H = M.hall, start = mapStart(M), dest = mapDestObj(M);
     var rt = dest ? HallMap.route(M, start.pt, dest) : null;
+    var fromId = MS.from && start.custom ? MS.from : null;
     var booked = M.booths.filter(function (b) { return b.st === 'booked'; }).length, vac = M.booths.filter(function (b) { return b.st === 'vacant'; }).length;
     var sel = MS.sel && M.booths.filter(function (b) { return b.id === MS.sel; })[0];
     var nameN = {}; HallMap.poiList(M).forEach(function (p) { nameN[p.n] = (nameN[p.n] || 0) + 1; });
@@ -870,19 +910,22 @@
     var h = '<section class="map-shell"><div class="card map-card"><div class="map-tools"><div class="seg" role="group" aria-label="보기 방식" style="width:150px"><button data-mm="2d" class="' + (MS.mode === '2d' ? 'on' : '') + '">2D 평면</button><button data-mm="3d" class="' + (MS.mode === '3d' ? 'on' : '') + '">3D 입체</button></div>'
       + '<div class="filters"><button data-mf="all" class="' + (MS.filter === 'all' ? 'on' : '') + '">전체 부스</button><button data-mf="vacant" class="' + (MS.filter === 'vacant' ? 'on' : '') + '">공실만</button></div>'
       + '<div class="legend-row" style="margin-left:auto">' + (H.mine.length && S.role === 'exhibitor' ? '<span><i style="background:var(--accent)"></i>내 부스</span>' : '') + '<span><i style="background:var(--map-booked)"></i>입실 ' + booked + '</span><span><i style="background:var(--map-vacant);border:1.5px dashed var(--map-vacant-line)"></i>공실 ' + vac + '</span><span><i style="background:var(--map-door)"></i>화물출입구</span><span><i style="background:var(--map-gate)"></i>주출입구</span></div></div>'
-      + '<div class="map-stage">' + (MS.mode === '2d' ? '<div class="map-scroll">' + HallMap.svg2D(M, { sel: MS.sel, dest: MS.dest, route: rt, filter: MS.filter, mine: S.role === 'exhibitor', hi: opt.hi }) + '</div>'
+      + '<div class="map-stage">' + (MS.mode === '2d' ? '<div class="map-scroll">' + HallMap.svg2D(M, { sel: MS.sel, dest: MS.dest, from: fromId, route: rt, filter: MS.filter, mine: S.role === 'exhibitor', hi: opt.hi }) + '</div>'
         : '<canvas id="hm3d" aria-label="' + H.name + ' 3D 입체 보기"></canvas><div class="map-3d-ctl"><button data-rot="-15" aria-label="왼쪽으로 회전">⟲</button><button data-rot="15" aria-label="오른쪽으로 회전">⟳</button><button data-zm="1.15" aria-label="확대">＋</button><button data-zm="0.87" aria-label="축소">－</button></div><div class="map-hint">드래그해서 돌려 보세요</div>')
       + '</div><div class="row" style="padding:10px 14px;border-top:1px solid var(--line);justify-content:space-between"><span class="muted" style="font-size:12px">홀 외곽·구역·화물출입구 규격은 2024 CAD 기준 · 부스 배치·번호·예약 현황·편의시설 위치는 데모 개략값</span><button class="btn sm" data-cad="' + key + '">' + ic('doc') + '원본 CAD 도면</button></div></div>';
     h += '<div class="map-side">';
     if (opt.side) h += opt.side(M, sel);
-    h += '<div class="card"><div class="card-h"><h2>길찾기</h2>' + (rt ? '<button class="link-row" data-mclear="1">지우기</button>' : '') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
-      + '<div class="verdict"><span class="ck ok" style="background:var(--accent);color:var(--on-accent)">●</span><div><div class="t-desc">출발</div><b>' + esc(start.label) + '</b></div></div>'
+    h += '<div class="card"><div class="card-h"><h2>길찾기</h2>' + (rt || MS.from ? '<button class="link-row" data-mclear="1">처음으로</button>' : '') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
+      + '<div class="nav-ends"><button class="nav-end from' + (MS.pick === 'from' ? ' on' : '') + '" data-mpick="from"><i></i><span><small>출발' + (start.custom ? '' : ' · 기본') + '</small><b>' + esc(start.custom && !start.obj.booth ? poiName(start.obj) : start.label) + '</b></span>' + (MS.pick === 'from' ? '<em>지도에서 고르는 중</em>' : '') + '</button>'
+      + '<button class="nav-swap" data-mswap="1" aria-label="출발과 도착 바꾸기" title="출발·도착 바꾸기">⇅</button>'
+      + '<button class="nav-end to' + (MS.pick === 'to' ? ' on' : '') + '" data-mpick="to"><i></i><span><small>도착</small><b>' + (dest ? esc(dest.booth ? dest.n : poiName(dest)) : '<span class="muted" style="font-weight:500">어디로 갈까요?</span>') + '</b></span>' + (MS.pick === 'to' ? '<em>지도에서 고르는 중</em>' : '') + '</button></div>'
+      + '<p class="muted" style="font-size:12px;margin:-4px 0 0">' + (MS.pick === 'from' ? '출발할 곳을 지도나 아래 목록에서 누르세요. 부스·출입구·시설 어디든 돼요.' : '도착할 곳을 지도나 아래 목록에서 누르세요. 출발을 바꾸려면 출발 칸을 먼저 누르세요.') + '</p>'
       + '<form class="row" id="booth-find" style="flex-wrap:nowrap"><label class="sr" for="booth-q">부스 번호</label><input id="booth-q" placeholder="부스 번호 예) ' + H.letter + '-112" value="' + esc(MS.q) + '" style="flex:1;min-width:0;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:7px 10px;background:var(--surface)"><button class="btn sm" type="submit">찾기</button></form>'
-      + groups.map(function (g) { return '<div><div class="t-desc" style="margin-bottom:6px">' + g[0] + '</div><div class="poi-list">' + g[1].map(function (p) { return '<button data-dest="' + p.id + '" class="' + (MS.dest === p.id ? 'on' : '') + '">' + esc(poiName(p)) + '</button>'; }).join('') + '</div></div>'; }).join('')
+      + groups.map(function (g) { return '<div><div class="t-desc" style="margin-bottom:6px">' + g[0] + '</div><div class="poi-list">' + g[1].map(function (p) { return '<button data-mset="' + p.id + '" class="' + (MS.dest === p.id || MS.from === p.id ? 'on' : '') + '">' + (MS.from === p.id ? '출발 · ' : MS.dest === p.id ? '도착 · ' : '') + esc(poiName(p)) + '</button>'; }).join('') + '</div></div>'; }).join('')
       + (rt ? '<div style="border-top:1px solid var(--line);padding-top:12px"><div class="t-desc">도착 · ' + esc(dest.booth ? dest.n : poiName(dest)) + (dest.spec ? ' · ' + dest.spec : '') + '</div><div class="big-metric"><b>' + Math.round(rt.len) + 'm</b><span class="muted">도보 약 ' + Math.max(1, Math.round(rt.len / 70)) + '분</span></div><div class="nav-steps" style="margin-top:6px">' + rt.steps.map(function (s) { return '<div>' + esc(s.dir) + '으로 ' + s.d + 'm</div>'; }).join('') + '<div>도착</div></div></div>' : dest ? '<div class="verdict">경로를 찾지 못했어요.</div>' : '<p class="muted" style="font-size:12.5px;margin:0">가고 싶은 곳을 누르거나 지도의 부스를 눌러 보세요. 통로만 따라 가장 짧은 길을 계산해요.</p>')
       + '</div></div>';
     if (sel) h += '<div class="card"><div class="card-h"><h2>' + sel.id + '</h2>' + (sel.st === 'vacant' ? '<span class="pill ok">공실</span>' : sel.st === 'mine' ? '<span class="pill acc">내 부스</span>' : '<span class="pill">입실</span>') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:8px"><dl class="meta-grid"><dt>참가사</dt><dd>' + esc(sel.co || '—') + '</dd><dt>규격</dt><dd>3 × 3m (9㎡)</dd><dt>구역</dt><dd>' + esc((H.zones.filter(function (z) { return sel.x >= z.x && sel.x < z.x + z.w; })[0] || {}).n || '') + '</dd></dl>'
-      + '<div class="row"><button class="btn sm primary" data-dest="booth:' + sel.id + '">여기로 길찾기</button>' + (opt.selAct ? opt.selAct(sel) : '') + '</div></div></div>';
+      + '<div class="row"><button class="btn sm primary" data-dest="booth:' + sel.id + '">여기로 길찾기</button><button class="btn sm" data-mfrom="booth:' + sel.id + '">여기서 출발</button>' + (opt.selAct ? opt.selAct(sel) : '') + '</div></div></div>';
     return h + '</div></section>';
   }
   function mapAfter() {
@@ -895,7 +938,7 @@
     if (!cv) { mapRedraw = function () {}; return; }
     var key = cv.closest('[data-hallkey]') ? cv.closest('[data-hallkey]').dataset.hallkey : 'c';
     var M = hmModel(key), start = mapStart(M), dest = mapDestObj(M), rt = dest ? HallMap.route(M, start.pt, dest) : null;
-    mapRedraw = function () { HallMap.draw3D(cv, M, { angle: MS.angle, zoom: MS.zoom, route: rt, dest: MS.dest, mine: S.role === 'exhibitor' }); };
+    mapRedraw = function () { HallMap.draw3D(cv, M, { angle: MS.angle, zoom: MS.zoom, route: rt, dest: MS.dest, from: MS.from, mine: S.role === 'exhibitor' }); };
     mapRedraw();
     var drag = null;
     cv.addEventListener('pointerdown', function (e) { drag = e.clientX; cv.setPointerCapture(e.pointerId); });
@@ -1098,7 +1141,7 @@
   function ask(q, opts) {
     q = (q || '').trim(); if (!q) return;
     var nav = NAV_FOLLOW[q];
-    if (nav) { if (nav === 'toast') { toast('데모에서는 양식 파일 연결 대신 안내만 보여줘요.'); return; } var p = nav.split(':'); if (p[0] === 'mail') p[0] = S.role === 'operator' ? 'op-mail' : 'org-mail'; if (p[0] === 'halls') hallSel = p[1]; if (p[0] === 'library') libFilter = p[1]; miniOpen = false; go(p[0]); return; }
+    if (nav) { if (nav === 'toast') { toast('데모에서는 양식 파일 연결 대신 안내만 보여줘요.'); return; } var p = nav.split(':'); if (p[0] === 'mail') p[0] = S.role === 'operator' ? 'op-mail' : S.role === 'exhibitor' ? 'ex-mail' : 'org-mail'; if (p[0] === 'halls') hallSel = p[1]; if (p[0] === 'library') libFilter = p[1]; miniOpen = false; go(p[0]); return; }
     if (EMB.on) { if (route() === 'assistant') { embPost({ type: 'expo-desk-ask', q: q }); return; } miniOpen = true; renderFab(route()); miniPost({ type: 'expo-desk-ask', q: q }); return; }   /* [SERVER] 질문은 서버 챗봇으로. 2026-11-16 Q7: 다른 화면에서는 그 화면의 작은 창에서 답한다 */
     var chat = activeChat();
     if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [] }; S.chats.unshift(chat); S.active = chat.id; }
@@ -1202,6 +1245,7 @@
     'op-map': '홀 규격은 코엑스 공식 자료예요. 부스 배치·입실 현황은 데모 데이터예요.',
     'op-log': '처리 이력은 데모 데이터예요.',
     'op-mail': '받는 회사·발송 기록·열람률은 데모 데이터예요. 실제 메일은 나가지 않아요.',
+    'ex-mail': '바이어 회사·발송 기록·열람률은 데모 데이터예요. 실제 메일은 나가지 않아요.',
     'op-approvals': '신청 건·회사·첨부 파일은 데모 데이터예요. 「코엑스 규정 근거 찾기」만 서버 챗봇이 공식 문서에서 찾아요.'
   };
   function demoNote(r) { return EMB.on && DEMO_NOTE[r] ? '<div class="demo-note"><span class="pill demo">데모 데이터</span><span>' + esc(DEMO_NOTE[r]) + '</span></div>' : ''; }
@@ -1782,7 +1826,8 @@
     'op-map': { q: '홀 맵', know: ['홀별 입실·공실과 동선'], parts: ['홀 탭', '맵', '길찾기'] },
     'op-issues': { q: '현장 이슈', know: ['홀별 현장 문제와 등급', '주최사가 넘긴 문의'], parts: ['상태 스트립', '필터 칩', '이슈 표 · 담당 배정'] },
     'op-log': { q: '처리 이력', know: ['세 역할의 승인·반려·배정 기록'], parts: ['처리자 필터', '이력 표'] },
-    'op-mail': { q: '협력업체 메일', know: ['전기·급배수·통신 등 협력업체에 일괄 안내·요청'], parts: ['이용 현황', '상태 탭', '3단계 편집기'], warn: '데모라 실제 메일은 나가지 않아요.' }
+    'op-mail': { q: '협력업체 메일', know: ['전기·급배수·통신 등 협력업체에 일괄 안내·요청'], parts: ['이용 현황', '상태 탭', '3단계 편집기'], warn: '데모라 실제 메일은 나가지 않아요.' },
+    'ex-mail': { q: '바이어 초청 메일은 어떻게 쓰나요?', know: ['바이어·기존 고객·잠재 고객에게 부스 초청·상담 예약 메일을 한 번에 발송', '{회사명}·{담당자}·{부스위치}가 받는 곳마다 채워짐', '발송·열람·회신 현황'], parts: ['이용 현황', '상태 탭', '3단계 편집기(받는 사람 → 작성 → 확인)', '메일 앱으로 열기'], warn: '데모라 실제 메일은 나가지 않아요. 수신 거부한 곳은 자동으로 빠져요.' }
   };
   function helpPop(r) {
     var H = HELP[r] || { q: '이 화면은?', know: [routesFor()[r].t + ' 화면이에요.'], parts: [] };
@@ -1819,7 +1864,8 @@
     'op-issues': [['누수 이슈의 점검 기준을 볼까요?', { q: '전시 기간 중 급배수 점검은?' }]],
     'op-schedule': [['Hall C 반입 계획 승인 건을 볼까요?', { go: 'op-approvals' }]],
     'op-map': [['화물출입구 규격을 알려 드릴까요?', { q: 'Hall C 화물출입구 크기는?' }]],
-    'op-mail': [['협력업체 회신 현황을 알려 드릴까요?', { q: '협력업체 회신 현황 알려줘' }]]
+    'op-mail': [['협력업체 회신 현황을 알려 드릴까요?', { q: '협력업체 회신 현황 알려줘' }]],
+    'ex-mail': [['아직 연락 안 한 기존 고객에게 초청 메일을 쓸까요?', { go: 'ex-mail' }]]
   };
   /* [SERVER] 서버가 있으면 가상 행사 시나리오 질문을 던지는 넛지는 띄우지 않는다(서버 챗봇은 소싱인마켓 자료로만 답한다). 화면 이동·동작 넛지는 그대로. */
   function nudgesFor(r) { var L = NUDGES[r]; if (L && EMB.on) L = r === 'submissions' || r === 'check' ? null : L.filter(function (x) { return !x[1].q && x[1].go !== 'check' && x[1].go !== 'submissions'; }); return L && L.length ? L : null; }   /* 제출·신청 관리의 넛지는 가상 서류(반려된 도면) 이야기라 서버 연결 시 띄우지 않는다 */
@@ -1846,23 +1892,29 @@
   /* ================= 콜드메일 일괄 발송 ================= */
   var MC = D.mailContacts, MT = D.mailTemplates, mailTab = 'all', mailEd = null;
   var MST = { new: ['', '미접촉'], sent: ['info', '발송함'], opened: ['acc', '열람'], replied: ['ok', '회신'], optout: ['bad', '수신 거부'] };
-  function mailOwner() { return S.role === 'operator' ? 'operator' : 'organizer'; }
+  function mailOwner() { return S.role === 'operator' ? 'operator' : S.role === 'exhibitor' ? 'exhibitor' : 'organizer'; }
+  /* 받는 곳 종류: prospect 개별섭외(주최사) · partner 협력업체(주최사·운영사) · buyer 바이어(참가사) */
+  var MKIND = { prospect: ['acc', '개별섭외'], partner: ['info', '협력업체'], buyer: ['ok', '바이어'] };
+  function kindsFor() { return S.role === 'operator' ? ['partner'] : S.role === 'exhibitor' ? ['buyer'] : ['prospect', 'partner']; }
+  function adKind(k) { return k === 'prospect' || k === 'buyer'; }
+  function pastLabel(k) { return k === 'prospect' ? '참가 이력' : k === 'buyer' ? '거래 이력' : '코엑스 등록'; }
+  function pastOpts(k) { return k === 'prospect' ? ['2025 참가', '2024 참가', '미참가'] : k === 'buyer' ? ['기존 고객', '상담 이력', '신규'] : ['코엑스 등록', '미등록']; }
   function mailsAll() {
     var mine = (S.mails || []), ids = {}; mine.forEach(function (m) { ids[m.id] = 1; });
     return mine.concat(D.mailSeed.filter(function (m) { return !ids[m.id]; })).filter(function (m) { return m.owner === mailOwner() && !S.mailDel[m.id]; });
   }
-  function contactOf(id) { return MC.prospect.concat(MC.partner).filter(function (c) { return c.id === id; })[0]; }
+  function contactOf(id) { return MC.prospect.concat(MC.partner, MC.buyer || []).filter(function (c) { return c.id === id; })[0]; }
   function cst(c) { return S.cst[c.id] || c.st; }
-  function merge(s, c) { return String(s || '').replace(/\{회사명\}/g, c.co).replace(/\{담당자\}/g, c.who).replace(/\{분야\}/g, c.cat).replace(/\{부스위치\}/g, 'Hall C 공실 구역'); }
+  function merge(s, c) { return String(s || '').replace(/\{회사명\}/g, c.co).replace(/\{담당자\}/g, c.who).replace(/\{분야\}/g, c.cat).replace(/\{부스위치\}/g, S.role === 'exhibitor' ? ex().hall + ' ' + ex().booth.replace(' 외 3', '~231') : 'Hall C 공실 구역').replace(/\{전시일정\}/g, ex().show); }
   function mailCounts(L) { return { all: L.length, draft: L.filter(function (m) { return m.st === 'draft'; }).length, sent: L.filter(function (m) { return m.st === 'sent'; }).length }; }
   function monthUsed() { return mailsAll().filter(function (m) { return m.st !== 'draft'; }).reduce(function (n, m) { return n + m.to.length; }, 0) + 41; }
   function viewMail() {
     if (mailEd) return viewMailEditor();
-    var op = S.role === 'operator', L = mailsAll(), cnt = mailCounts(L), sent = L.filter(function (m) { return m.st === 'sent'; });
+    var op = S.role === 'operator', exr = S.role === 'exhibitor', L = mailsAll(), cnt = mailCounts(L), sent = L.filter(function (m) { return m.st === 'sent'; });
     var nTo = sent.reduce(function (n, m) { return n + m.to.length; }, 0), nOpen = sent.reduce(function (n, m) { return n + m.open; }, 0), nRep = sent.reduce(function (n, m) { return n + m.reply; }, 0);
-    var optout = (op ? MC.partner : MC.prospect.concat(MC.partner)).filter(function (c) { return cst(c) === 'optout'; }).length;
+    var optout = kindsFor().reduce(function (a, k) { return a.concat(MC[k]); }, []).filter(function (c) { return cst(c) === 'optout'; }).length;
     var shown = L.filter(function (m) { return mailTab === 'all' || m.st === mailTab; });
-    var h = '<div class="page-h"><div><h1>' + (op ? '협력업체 메일' : '콜드메일 발송') + '</h1><p>' + (op ? '전기·급배수·통신 협력업체에' : '협력업체와 개별섭외업체에') + ' 근거 문서 값이 들어간 메일을 한 번에 보내요.</p></div><div class="row"><button class="btn" data-help="' + route() + '">' + ic('book') + '발송 가이드</button><button class="btn primary" data-mx="new">+ 새 ' + (op ? '메일' : '콜드메일') + '</button></div></div>';
+    var h = '<div class="page-h"><div><h1>' + (op ? '협력업체 메일' : exr ? '바이어 초청 메일' : '콜드메일 발송') + '</h1><p>' + (op ? '전기·급배수·통신 협력업체에 근거 문서 값이 들어간 메일을 한 번에 보내요.' : exr ? '바이어·고객사에 ' + esc(ex().short) + ' 부스 초청과 상담 예약 메일을 한 번에 보내요.' : '협력업체와 개별섭외업체에 근거 문서 값이 들어간 메일을 한 번에 보내요.') + '</p></div><div class="row"><button class="btn" data-help="' + route() + '">' + ic('book') + '발송 가이드</button><button class="btn primary" data-mx="new">+ 새 ' + (op ? '메일' : exr ? '초청 메일' : '콜드메일') + '</button></div></div>';
     h += infoBanner('send', '받는 사람 고르기 → AI 초안 → 확인·발송, 3단계예요', '받는 사람마다 {회사명}·{담당자}가 채워지고, 수신 거부한 곳은 자동으로 빠져요. 데모라 실제 메일은 나가지 않아요.', '<button class="btn sm" data-help="' + route() + '">사용 방법 보기</button>');
     h += kstrip([{ l: '보낸 메일', v: sent.length, u: '건' }, { l: '받은 곳', v: nTo, u: '곳' }, { l: '열람률', v: nTo ? Math.round(nOpen / nTo * 100) : 0, u: '%', c: 'acc' }, { l: '회신', v: nRep, u: '곳', c: 'ok' }, { l: '수신 거부', v: optout, u: '곳', c: 'bad' }], quota(monthUsed(), 500, '이번 달 발송'));
     h += utabs([['all', '전체', cnt.all], ['draft', '작성 중', cnt.draft], ['sent', '발송 완료', cnt.sent]], mailTab, 'mtab');
@@ -1870,7 +1922,7 @@
     var stp = { draft: '<span class="pill warn">작성 중</span>', sent: '<span class="pill ok">발송 완료</span>' };
     h += '<div class="card"><div class="table-wrap"><table class="stack hov"><thead><tr><th>메일</th><th>받는 곳</th><th>열람</th><th>회신</th><th>상태</th><th>날짜</th><th></th></tr></thead><tbody>'
       + shown.map(function (m) {
-        return '<tr class="clickrow" data-mopen="' + m.id + '"><td><div class="t-title trunc" data-tip="' + esc(m.title) + '">' + esc(m.title) + '</div><div class="t-desc"><span class="pill ' + (m.kind === 'partner' ? 'info' : 'acc') + '" style="font-size:10.5px">' + (m.kind === 'partner' ? '협력업체' : '개별섭외') + '</span> ' + esc(MT[m.tpl].n.split(' (')[0]) + '</div></td>'
+        return '<tr class="clickrow" data-mopen="' + m.id + '"><td><div class="t-title trunc" data-tip="' + esc(m.title) + '">' + esc(m.title) + '</div><div class="t-desc"><span class="pill ' + MKIND[m.kind][0] + '" style="font-size:10.5px">' + MKIND[m.kind][1] + '</span> ' + esc(MT[m.tpl].n.split(' (')[0]) + '</div></td>'
           + '<td data-l="받는 곳" class="tnum">' + m.to.length + '곳</td><td data-l="열람" class="tnum">' + (m.st === 'sent' ? m.open + ' <span class="muted">(' + Math.round(m.open / m.to.length * 100) + '%)</span>' : '—') + '</td><td data-l="회신" class="tnum">' + (m.st === 'sent' ? m.reply : '—') + '</td><td data-l="상태">' + stp[m.st] + '</td><td data-l="날짜" class="tnum">' + esc(m.at) + '</td>'
           + '<td><button class="rowmenu" data-rowmenu="mail|' + m.id + '" aria-label="더 보기">' + ic('more') + '</button></td></tr>';
       }).join('') + '</tbody></table></div></div>';
@@ -1878,8 +1930,8 @@
   }
   /* 편집기 */
   function newMail(kind, to) {
-    kind = S.role === 'operator' ? 'partner' : (kind || 'prospect');
-    mailEd = { id: 'mx' + Date.now(), step: 1, kind: kind, to: {}, tpl: kind === 'prospect' ? 'recruit' : 'quote', title: '', ad: kind === 'prospect', saved: nowStr().slice(6), pv: 0, q: '', excl: true };
+    var ks = kindsFor(); kind = ks.indexOf(kind) >= 0 ? kind : ks[0];
+    mailEd = { id: 'mx' + Date.now(), step: 1, kind: kind, to: {}, tpl: kind === 'prospect' ? 'recruit' : kind === 'buyer' ? 'invite' : 'quote', title: '', ad: adKind(kind), saved: nowStr().slice(6), pv: 0, q: '', excl: true };
     (to || []).forEach(function (id) { mailEd.to[id] = true; });
     applyTpl();
   }
@@ -1895,7 +1947,7 @@
   }
   function edSaved() { mailEd.saved = nowStr().slice(6); var s = $('#ed-saved'); if (s) { s.textContent = '자동 저장됨 ' + mailEd.saved; s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); } }
   function edValid() { if (mailEd.step === 1) return edTo().length > 0; if (mailEd.step === 2) return !!(mailEd.subject.trim() && mailEd.body.trim()); return true; }
-  function edSubject(c) { return (mailEd.kind === 'prospect' && mailEd.ad ? '(광고) ' : '') + merge(mailEd.subject, c); }
+  function edSubject(c) { return (adKind(mailEd.kind) && mailEd.ad ? '(광고) ' : '') + merge(mailEd.subject, c); }
   function viewMailEditor() {
     var E = mailEd, n = edTo().length, steps = ['받는 사람', '메일 작성', '확인·발송'];
     var h = '<div class="ed-head"><div class="row" style="min-width:0;flex:1"><span class="stepb">STEP ' + E.step + '</span><label class="sr" for="ed-title">메일 이름</label><input class="ed-title" id="ed-title" value="' + esc(E.title) + '">' + ic('pencil', ' width="15" height="15" style="color:var(--text-3)"') + '<span class="saved" id="ed-saved">자동 저장됨 ' + E.saved + '</span></div>'
@@ -1905,19 +1957,19 @@
     return h;
   }
   function edStep1() {
-    var E = mailEd, pool = MC[E.kind], L = edPool(), n = edTo().length, op = S.role === 'operator';
+    var E = mailEd, pool = MC[E.kind], L = edPool(), n = edTo().length, op = kindsFor().length < 2;
     var pg = L, cats = {}; pool.forEach(function (c) { cats[c.cat] = (cats[c.cat] || 0) + 1; });
     var selectable = function (c) { var s = cst(c); return s !== 'optout' && !(E.excl && s === 'replied'); };
     var pgSel = pg.filter(selectable), allOn = pgSel.length && pgSel.every(function (c) { return E.to[c.id]; });
     var h = (op ? '' : '<div class="seg" role="group" aria-label="받는 사람 종류" style="max-width:420px"><button data-mkind="prospect" class="' + (E.kind === 'prospect' ? 'on' : '') + '">개별섭외업체 <span class="muted tnum">' + MC.prospect.length + '</span></button><button data-mkind="partner" class="' + (E.kind === 'partner' ? 'on' : '') + '">협력업체 <span class="muted tnum">' + MC.partner.length + '</span></button></div>');
     h += '<div class="toolbar">' + fchip('mr', 'cat', '분야', Object.keys(cats).map(function (k) { return [k, k, null, cats[k]]; }))
       + fchip('mr', 'st', '상태', Object.keys(MST).map(function (k) { return [k, MST[k][1], MST[k][0] || 'n', pool.filter(function (c) { return cst(c) === k; }).length]; }))
-      + fchip('mr', 'past', E.kind === 'prospect' ? '참가 이력' : '코엑스 등록', (E.kind === 'prospect' ? ['2025 참가', '2024 참가', '미참가'] : ['코엑스 등록', '미등록']).map(function (k) { return [k, k]; }))
+      + fchip('mr', 'past', pastLabel(E.kind), pastOpts(E.kind).map(function (k) { return [k, k]; }))
       + '<label class="search grow-s">' + ic('search', ' width="14" height="14"') + '<span class="sr">회사 검색</span><input id="mr-q" placeholder="회사·담당자·이메일 검색" value="' + esc(E.q) + '"></label>'
       + '<label class="row" style="gap:6px;font-size:12.5px;color:var(--text-2)"><input type="checkbox" data-mexcl="1"' + (E.excl ? ' checked' : '') + '>이미 회신한 곳 빼기</label></div>';
     h += fsum(L.length, pool.length, '곳', 'mr');
     if (!L.length) return h + '<div class="card">' + emptyState('search', '조건에 맞는 곳이 없어요', '필터를 바꾸거나 초기화해 보세요.', ['<button class="btn sm" data-freset="mr">필터 초기화</button>']) + '</div>' + edBar();
-    h += '<div class="card"><div class="table-wrap tall freeze"><table class="hov"><thead><tr><th class="cbx"><input type="checkbox" data-mall="1" aria-label="보이는 곳 전체 선택"' + (allOn ? ' checked' : '') + '></th><th>회사</th><th>분야</th><th>담당</th><th>이메일</th><th>' + (E.kind === 'prospect' ? '참가 이력' : '코엑스 등록') + '</th><th>상태</th></tr></thead><tbody>'
+    h += '<div class="card"><div class="table-wrap tall freeze"><table class="hov"><thead><tr><th class="cbx"><input type="checkbox" data-mall="1" aria-label="보이는 곳 전체 선택"' + (allOn ? ' checked' : '') + '></th><th>회사</th><th>분야</th><th>담당</th><th>이메일</th><th>' + pastLabel(E.kind) + '</th><th>상태</th></tr></thead><tbody>'
       + pg.map(function (c) {
         var s = cst(c), can = selectable(c), on = !!E.to[c.id];
         return '<tr class="' + (on ? 'sel' : '') + (can ? '' : ' off') + '"><td class="cbx"><input type="checkbox" data-mto="' + c.id + '" aria-label="' + esc(c.co) + ' 선택"' + (on ? ' checked' : '') + (can ? '' : ' disabled') + '></td><td><b>' + esc(c.co) + '</b></td><td>' + esc(c.cat) + '</td><td>' + esc(c.who) + '</td><td class="mono trunc" style="max-width:220px" data-tip="' + esc(c.email) + '">' + esc(c.email) + '</td><td>' + esc(c.past) + '</td><td><span class="pill ' + MST[s][0] + '">' + MST[s][1] + '</span></td></tr>';
@@ -1931,35 +1983,41 @@
     var h = '<div class="ed2"><div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
       + '<div class="field"><label for="ed-tpl">템플릿</label><select id="ed-tpl" data-mtpl="1">' + tpls.map(function (k) { return '<option value="' + k + '"' + (k === E.tpl ? ' selected' : '') + '>' + esc(MT[k].n) + '</option>'; }).join('') + '</select></div>'
       + '<div class="field"><label for="ed-subj">제목 <span class="req">*</span></label><input id="ed-subj" value="' + esc(E.subject) + '">'
-      + (E.kind === 'prospect' ? '<label class="row hint" style="gap:6px"><input type="checkbox" data-mad="1"' + (E.ad ? ' checked' : '') + '>제목 앞에 (광고) 붙이고 끝에 수신 거부 안내 넣기 <span class="pill warn" style="font-size:10.5px">권장</span></label>' : '') + '</div>'
-      + '<div class="field"><label for="ed-body">본문 <span class="req">*</span></label><div class="row" style="gap:6px">' + ['{회사명}', '{담당자}', '{분야}', '{부스위치}'].map(function (t) { return '<button class="chip" data-mtag="' + t + '">' + t + '</button>'; }).join('') + '</div><textarea id="ed-body" rows="12">' + esc(E.body) + '</textarea><p class="hint"><span class="tnum" id="ed-len">' + E.body.length + '</span>자 · {중괄호} 자리는 받는 곳마다 바뀌어요</p></div>'
+      + (adKind(E.kind) ? '<label class="row hint" style="gap:6px"><input type="checkbox" data-mad="1"' + (E.ad ? ' checked' : '') + '>제목 앞에 (광고) 붙이고 끝에 수신 거부 안내 넣기 <span class="pill warn" style="font-size:10.5px">권장</span></label>' : '') + '</div>'
+      + '<div class="field"><label for="ed-body">본문 <span class="req">*</span></label><div class="row" style="gap:6px">' + ['{회사명}', '{담당자}', '{분야}', '{부스위치}', '{전시일정}'].map(function (t) { return '<button class="chip" data-mtag="' + t + '">' + t + '</button>'; }).join('') + '</div><textarea id="ed-body" rows="12">' + esc(E.body) + '</textarea><p class="hint"><span class="tnum" id="ed-len">' + E.body.length + '</span>자 · {중괄호} 자리는 받는 곳마다 바뀌어요</p></div>'
       + '<div><div class="t-desc" style="margin-bottom:6px">초안에 들어간 근거 · 원문 값으로 확인했어요</div><div class="row">' + MT[E.tpl].cites.map(function (s, i) { return cite(s, String(i + 1)); }).join('') + '</div></div>'
-      + '<div class="row"><span class="t-desc">첨부</span><span class="chip">' + ic('clip', ' width="12" height="12"') + (E.kind === 'prospect' ? '참가 안내서(데모).pdf' : '설치 일정표(데모).xlsx') + '</span><span class="chip">' + ic('map', ' width="12" height="12"') + 'Hall C 부스 배치도(데모).png</span></div>'
+      + '<div class="row"><span class="t-desc">첨부</span><span class="chip">' + ic('clip', ' width="12" height="12"') + (E.kind === 'prospect' ? '참가 안내서(데모).pdf' : E.kind === 'buyer' ? '제품 소개서(데모).pdf' : '설치 일정표(데모).xlsx') + '</span><span class="chip">' + ic('map', ' width="12" height="12"') + (E.kind === 'buyer' ? '내 부스 위치 안내(데모).png' : 'Hall C 부스 배치도(데모).png') + '</span></div>'
       + '</div></div><div class="card pv"><div class="card-h"><h2>미리보기</h2><div class="row" style="gap:4px"><button class="icon-btn" style="width:28px;height:28px" data-mpv="-1" aria-label="이전 받는 곳">‹</button><span class="tnum muted" style="font-size:12px" id="pv-n">' + ((E.pv % to.length) + 1) + ' / ' + to.length + '</span><button class="icon-btn" style="width:28px;height:28px" data-mpv="1" aria-label="다음 받는 곳">›</button></div></div><div class="card-b" id="pv">' + pvHtml(c) + '</div></div></div>';
     return h;
   }
   function pvHtml(c) {
     var E = mailEd;
-    return '<dl class="meta-grid"><dt>받는 사람</dt><dd>' + esc(c.who) + ' · ' + esc(c.co) + '<br><span class="mono muted">' + esc(c.email) + '</span></dd><dt>제목</dt><dd><b>' + esc(edSubject(c)) + '</b></dd></dl><div class="mail-body">' + esc(merge(E.body, c)).replace(/\n/g, '<br>') + (E.kind === 'prospect' && E.ad ? '<div class="optout">이 메일은 전시 참가 제안을 위해 보냈어요. 더 받지 않으려면 회신으로 "수신 거부"라고 보내 주세요.</div>' : '') + '</div>';
+    return '<dl class="meta-grid"><dt>받는 사람</dt><dd>' + esc(c.who) + ' · ' + esc(c.co) + '<br><span class="mono muted">' + esc(c.email) + '</span></dd><dt>제목</dt><dd><b>' + esc(edSubject(c)) + '</b></dd></dl><div class="mail-body">' + esc(merge(E.body, c)).replace(/\n/g, '<br>') + (adKind(E.kind) && E.ad ? '<div class="optout">이 메일은 ' + (E.kind === 'buyer' ? '전시 부스 초청' : '전시 참가 제안') + '을 위해 보냈어요. 더 받지 않으려면 회신으로 "수신 거부"라고 보내 주세요.</div>' : '') + '</div>';
   }
   function paintPv() { var to = edTo().map(contactOf), c = to[mailEd.pv % to.length]; var p = $('#pv'); if (p && c) p.innerHTML = pvHtml(c); var n = $('#pv-n'); if (n) n.textContent = ((mailEd.pv % to.length) + 1) + ' / ' + to.length; var l = $('#ed-len'); if (l) l.textContent = mailEd.body.length; var nx = $('[data-mx=next]'); if (nx) nx.disabled = !edValid(); }
   function edStep3() {
     var E = mailEd, to = edTo().map(contactOf), pool = MC[E.kind];
     var excluded = pool.filter(function (c) { var s = cst(c); return s === 'optout' || (E.excl && s === 'replied'); }).length;
-    var unknown = (E.subject + E.body).match(/\{[^}]+\}/g) || [], bad = unknown.filter(function (t) { return ['{회사명}', '{담당자}', '{분야}', '{부스위치}'].indexOf(t) < 0; });
+    var unknown = (E.subject + E.body).match(/\{[^}]+\}/g) || [], bad = unknown.filter(function (t) { return ['{회사명}', '{담당자}', '{분야}', '{부스위치}', '{전시일정}'].indexOf(t) < 0; });
     var checks = [[true, '받는 곳 ' + to.length + '곳 모두 {회사명}·{담당자}가 채워져요'], [!bad.length, bad.length ? '알 수 없는 자리표시 ' + bad.join(', ') + ' 가 있어요' : '알 수 없는 자리표시가 없어요'], [true, '수신 거부·' + (E.excl ? '이미 회신한 곳 ' : '') + excluded + '곳은 자동으로 뺐어요'], [true, '근거 값 ' + MT[E.tpl].cites.length + '개는 원문과 대조했어요']];
-    if (E.kind === 'prospect') checks.push([E.ad, E.ad ? '제목에 (광고) 표기와 수신 거부 안내가 들어가요' : '(광고) 표기가 꺼져 있어요. 영리 목적 제안 메일이면 켜 두세요']);
-    return '<div class="grid g-2"><div class="card"><div class="card-h"><h2>보내기 전 확인</h2></div><div class="card-b"><dl class="meta-grid"><dt>메일 이름</dt><dd>' + esc(E.title) + '</dd><dt>받는 곳</dt><dd>' + to.length + '곳 · ' + (E.kind === 'prospect' ? '개별섭외업체' : '협력업체') + '<div class="t-desc">' + esc(to.slice(0, 4).map(function (c) { return c.co; }).join(', ')) + (to.length > 4 ? ' 외 ' + (to.length - 4) + '곳' : '') + '</div></dd><dt>제목</dt><dd>' + esc(edSubject(to[0])) + '</dd><dt>템플릿</dt><dd>' + esc(MT[E.tpl].n) + '</dd></dl>'
+    if (adKind(E.kind)) checks.push([E.ad, E.ad ? '제목에 (광고) 표기와 수신 거부 안내가 들어가요' : '(광고) 표기가 꺼져 있어요. 영리 목적 제안 메일이면 켜 두세요']);
+    return '<div class="grid g-2"><div class="card"><div class="card-h"><h2>보내기 전 확인</h2></div><div class="card-b"><dl class="meta-grid"><dt>메일 이름</dt><dd>' + esc(E.title) + '</dd><dt>받는 곳</dt><dd>' + to.length + '곳 · ' + MKIND[E.kind][1] + (E.kind === 'buyer' ? '' : '업체') + '<div class="t-desc">' + esc(to.slice(0, 4).map(function (c) { return c.co; }).join(', ')) + (to.length > 4 ? ' 외 ' + (to.length - 4) + '곳' : '') + '</div></dd><dt>제목</dt><dd>' + esc(edSubject(to[0])) + '</dd><dt>템플릿</dt><dd>' + esc(MT[E.tpl].n) + '</dd></dl>'
       + '<div style="margin-top:14px">' + checks.map(function (x) { return '<div class="check-item"><span class="ck ' + (x[0] ? 'ok' : 'warn') + '">' + (x[0] ? '✓' : '!') + '</span><div style="font-size:13px">' + esc(x[1]) + '</div></div>'; }).join('') + '</div></div></div>'
-      + '<div class="card"><div class="card-h"><h2>보내기 전에</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px"><p class="muted" style="font-size:13px;margin:0">받는 곳마다 따로 한 통씩 나가요. 다른 받는 사람의 주소는 보이지 않아요.</p><div class="verdict">' + ic('alert', ' width="16" height="16" style="flex:none;margin-top:2px;color:var(--warn)"') + '<div class="t-desc" style="margin:0">보낸 메일은 되돌릴 수 없어요. 데모라 실제로는 나가지 않고 상태만 바뀌어요.</div></div></div></div></div>';
+      + '<div class="card"><div class="card-h"><h2>보내기 전에</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px"><p class="muted" style="font-size:13px;margin:0">받는 곳마다 따로 한 통씩 나가요. 다른 받는 사람의 주소는 보이지 않아요.</p>' + mailtoBtn(to[0]) + '<div class="verdict">' + ic('alert', ' width="16" height="16" style="flex:none;margin-top:2px;color:var(--warn)"') + '<div class="t-desc" style="margin:0">보낸 메일은 되돌릴 수 없어요. 데모라 실제로는 나가지 않고 상태만 바뀌어요.</div></div></div></div></div>';
   }
   function edSaveDraft() {
     var E = mailEd, m = { id: E.id, title: E.title || '제목 없는 메일', kind: E.kind, tpl: E.tpl, to: edTo(), at: nowStr(), st: 'draft', open: 0, reply: 0, owner: mailOwner(), subject: E.subject, body: E.body, ad: E.ad };
     S.mails = (S.mails || []).filter(function (x) { return x.id !== E.id; }); S.mails.unshift(m); save();
   }
   function openDraft(m) {
-    mailEd = { id: m.id, step: 1, kind: m.kind, to: {}, tpl: m.tpl, title: m.title, subject: m.subject || MT[m.tpl].subject, body: m.body || MT[m.tpl].body, ad: m.ad !== false && m.kind === 'prospect', saved: nowStr().slice(6), pv: 0, q: '', excl: true };
+    mailEd = { id: m.id, step: 1, kind: m.kind, to: {}, tpl: m.tpl, title: m.title, subject: m.subject || MT[m.tpl].subject, body: m.body || MT[m.tpl].body, ad: m.ad !== false && adKind(m.kind), saved: nowStr().slice(6), pv: 0, q: '', excl: true };
     m.to.forEach(function (id) { mailEd.to[id] = true; });
+  }
+  /* 지메일 연동 1단계(로그인 없이): 내 메일 앱에 초안을 연다. 받는 사람·제목·본문이 채워진 상태. 실제 발송은 사용자가 메일 앱에서 직접 */
+  function mailtoBtn(c) {
+    if (!c) return '';
+    var u = 'mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent(edSubject(c)) + '&body=' + encodeURIComponent(merge(mailEd.body, c));
+    return '<a class="btn sm" style="align-self:flex-start" href="' + esc(u) + '">' + ic('mail') + '내 메일 앱으로 열기 (' + esc(c.co) + ')</a><p class="hint" style="margin:0">지메일·아웃룩 등 이 기기의 기본 메일 앱에 첫 번째 받는 곳 초안이 열려요. 계정 연결(2단계)은 준비 중이에요.</p>';
   }
   function sendMail() {
     var E = mailEd, to = edTo();
@@ -1974,12 +2032,12 @@
     var m = mailsAll().filter(function (x) { return x.id === id; })[0]; if (!m) return;
     var rs = m.to.map(function (cid, i) { var c = contactOf(cid); return { c: c, s: m.st !== 'sent' ? 'draft' : i < m.reply ? 'replied' : i < m.open ? 'opened' : 'sent' }; });
     var lbl = { replied: ['ok', '회신'], opened: ['acc', '열람'], sent: ['info', '발송'], draft: ['warn', '작성 중'] };
-    var c0 = contactOf(m.to[0]), subj = (m.kind === 'prospect' && m.ad !== false ? '(광고) ' : '') + merge(m.subject || MT[m.tpl].subject, c0);
-    $('#drawer').innerHTML = '<div class="drawer-h"><div><div class="row"><span class="pill ' + (m.kind === 'partner' ? 'info' : 'acc') + '">' + (m.kind === 'partner' ? '협력업체' : '개별섭외') + '</span><span class="pill ' + lbl[m.st === 'sent' ? 'replied' : m.st][0] + '">' + (m.st === 'sent' ? '발송 완료' : '작성 중') + '</span></div><h2 style="font-size:17px;margin-top:8px">' + esc(m.title) + '</h2><div class="muted" style="font-size:12.5px">' + m.at + ' · ' + m.to.length + '곳</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'
+    var c0 = contactOf(m.to[0]), subj = (adKind(m.kind) && m.ad !== false ? '(광고) ' : '') + merge(m.subject || MT[m.tpl].subject, c0);
+    $('#drawer').innerHTML = '<div class="drawer-h"><div><div class="row"><span class="pill ' + MKIND[m.kind][0] + '">' + MKIND[m.kind][1] + '</span><span class="pill ' + lbl[m.st === 'sent' ? 'replied' : m.st][0] + '">' + (m.st === 'sent' ? '발송 완료' : '작성 중') + '</span></div><h2 style="font-size:17px;margin-top:8px">' + esc(m.title) + '</h2><div class="muted" style="font-size:12.5px">' + m.at + ' · ' + m.to.length + '곳</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'
       + '<div class="drawer-b">' + (m.st === 'sent' ? kstrip([{ l: '받은 곳', v: m.to.length, u: '곳' }, { l: '열람', v: m.open, u: '곳', c: 'acc' }, { l: '회신', v: m.reply, u: '곳', c: 'ok' }]) : '')
       + '<div><div class="t-desc" style="margin-bottom:6px">받는 곳별 상태</div><div class="rcp">' + rs.map(function (r) { return '<div><span style="min-width:0"><b>' + esc(r.c.co) + '</b> <span class="muted">' + esc(r.c.who) + '</span></span><span class="pill ' + lbl[r.s][0] + '">' + lbl[r.s][1] + '</span></div>'; }).join('') + '</div></div>'
       + '<div><div class="t-desc" style="margin-bottom:6px">보낸 내용 · ' + esc(c0.co) + ' 기준</div><div class="quote"><b>' + esc(subj) + '</b><br><br>' + esc(merge(m.body || MT[m.tpl].body, c0)).replace(/\n/g, '<br>') + '</div><div class="row" style="margin-top:8px">' + MT[m.tpl].cites.map(function (s, i) { return cite(s, String(i + 1)); }).join('') + '</div></div>'
-      + (m.reply ? '<div class="verdict"><span class="ck ok">↩</span><div><b>' + esc(contactOf(m.to[0]).co) + ' 회신</b><div class="t-desc">"' + (m.kind === 'prospect' ? '부스 3곳 정도 검토 중입니다. 안내서와 Hall C 잔여 위치를 보내 주세요.' : '설치기간 2일 모두 인원 배치 가능합니다. 견적서 첨부드립니다.') + '" (데모)</div></div></div>' : '')
+      + (m.reply ? '<div class="verdict"><span class="ck ok">↩</span><div><b>' + esc(contactOf(m.to[0]).co) + ' 회신</b><div class="t-desc">"' + (m.kind === 'prospect' ? '부스 3곳 정도 검토 중입니다. 안내서와 Hall C 잔여 위치를 보내 주세요.' : m.kind === 'buyer' ? '11.26 오후 2시에 부스로 방문하겠습니다. 협동로봇 데모 시연 부탁드립니다.' : '설치기간 2일 모두 인원 배치 가능합니다. 견적서 첨부드립니다.') + '" (데모)</div></div></div>' : '')
       + (m.st === 'draft' ? '<div class="row"><button class="btn primary" data-medit="' + m.id + '">이어서 쓰기</button></div>' : '') + '</div>';
     $('#drawer').hidden = false; $('#scrim').hidden = false;
   }
@@ -2059,7 +2117,7 @@
     if (ds.subev) { var si = ((SUB.judge || {}).items || []).filter(function (x) { return x.id === ds.subev; })[0]; if (si) openModal('<div class="modal-h"><h2>' + esc(si.name) + ' · 공식 문서 근거</h2><button type="button" class="icon-btn" data-act="mclose" aria-label="닫기">' + ic('x', ' width="16" height="16"') + '</button></div><div class="modal-b">' + (si.evidence || []).map(function (e) { return '<div class="pc-ev"><b>' + esc(e.title) + '</b><q>' + esc(e.quote) + '</q></div>'; }).join('') + ((si.deadline || {}).note ? '<p class="pc-note">마감 메모 · ' + esc(si.deadline.note) + '</p>' : '') + '</div>', 'wide'); return; }
     if (ds.jd) { var J = judgeSt(); J.ans[ds.jd] = ds.v === '1'; save(); soft(); return; }
     if (ds.cond) { S.cond[ds.cond] = ds.v === '1'; save(); render(); return; }
-    if (ds.hall) { hallSel = ds.hall; MS.sel = MS.dest = null; MS.q = ''; soft(); return; }
+    if (ds.hall) { hallSel = ds.hall; MS.sel = MS.dest = MS.from = null; MS.pick = 'to'; MS.q = ''; soft(); return; }
     if (ds.lrole) { loginRole = ds.lrole; render(); return; }
     if (ds.lmode) { S.mode = ds.lmode; save(); render(); return; }
     if (ds.mm) { MS.mode = ds.mm; soft(); return; }
@@ -2067,9 +2125,13 @@
     if (ds.rot) { MS.angle += +ds.rot; if (mapRedraw) mapRedraw(); return; }
     if (ds.zm) { MS.zoom = Math.max(.6, Math.min(2.5, MS.zoom * +ds.zm)); if (mapRedraw) mapRedraw(); return; }
     if (ds.dest) { MS.dest = ds.dest; soft(); return; }
-    if (ds.mclear) { MS.dest = null; soft(); return; }
-    if (ds.booth) { MS.sel = ds.booth; soft(); return; }
-    if (ds.poi) { MS.dest = ds.poi; soft(); return; }
+    if (ds.mclear) { MS.dest = MS.from = null; MS.pick = 'to'; soft(); return; }
+    if (ds.mpick) { MS.pick = ds.mpick; soft(); return; }
+    if (ds.mswap) { var fr = MS.from; if (!MS.dest && !fr) return; MS.from = MS.dest; MS.dest = fr; soft(); return; }
+    if (ds.mset) { mapSet(ds.mset); soft(); return; }
+    if (ds.mfrom) { MS.from = ds.mfrom; MS.pick = 'to'; if (MS.dest === ds.mfrom) MS.dest = null; soft(); return; }
+    if (ds.booth) { MS.sel = ds.booth; mapSet('booth:' + ds.booth); soft(); return; }
+    if (ds.poi) { mapSet(ds.poi); soft(); return; }
     if (ds.cad) { openCad(ds.cad); return; }
     if (ds.assign) { assignModal(ds.assign); return; }
     if (ds.asgo) { var co = $('#as-co').value; S.assign[ds.asgo] = co; logPush('부스 배정 · ' + ds.asgo + ' → ' + co); save(); closeDrawer(); soft(); toast(ds.asgo + ' 부스를 ' + co + '에 배정했어요.'); return; }
@@ -2120,6 +2182,8 @@
     else if (a === 'exnudge') { var cs2 = Object.keys(exSel).filter(function (k) { return exSel[k]; }); logPush('선택 독려 · ' + cs2.join(', ')); exSel = {}; save(); soft(); toast(cs2.length + '곳에 서류 제출 독려 알림을 보냈어요. (데모)'); }
     else if (a === 'newchat') { S.active = null; save(); paintThreads(); }
     else if (a === 'menu') { $('#side').classList.toggle('open'); }
+    else if (a === 'ics') { var bl = new Blob([icsFile()], { type: 'text/calendar;charset=utf-8' }), u = URL.createObjectURL(bl), dl = document.createElement('a'); dl.href = u; dl.download = 'expo-desk-' + ex().id + '-schedule.ics'; document.body.appendChild(dl); dl.click(); setTimeout(function () { dl.parentNode.removeChild(dl); URL.revokeObjectURL(u); }, 2000); toast('남은 할 일 ' + openTasks().length + '건을 캘린더 파일로 받았어요'); }
+    else if (a === 'mdcopy') { var txt = tasksMd(); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('체크리스트를 복사했어요. 노션에 붙여넣으면 할 일 목록이 돼요'); }, function () { toast('복사가 막혀 있어요. 브라우저 권한을 확인해 주세요'); }); }
     else if (a === 'theme') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); if (mapRedraw) mapRedraw(); if (EMB.frame) embPost({ type: 'expo-desk-theme', theme: S.theme === 'dark' ? 'dark' : 'light' }); miniPost({ type: 'expo-desk-theme', theme: S.theme === 'dark' ? 'dark' : 'light' }); }   /* [SERVER] 끼워 넣은 화면도 같은 테마로 */
     else if (a === 'logout') { S.role = null; save(); history.replaceState(null, '', location.pathname); render(); }
     else if (a === 'mclose') closeDrawer();
@@ -2133,7 +2197,7 @@
     else toast({ attach: '데모: 파일 첨부는 알림으로만 보여줘요.', forms: '데모: 양식 일괄 다운로드는 연결 전이에요.', view: '데모: 원본 파일 열기는 연결 전이에요.', reupload: '데모: 점검할 파일은 고정 예시를 써요.', report: '데모: 점검 요약 공유는 다음 단계에서 연결해요.', invite: '데모: 담당자 초대는 연결 전이에요.', pdf: '데모: 원문 PDF 열기는 연결 전이에요.', scan: '데모: 명함 스캔은 사진 업로드로 연결될 예정이에요.', req: '데모: 현장 요청을 접수한 것처럼 보여줘요.' }[a] || '데모 동작이에요.');
   });
   document.addEventListener('click', function (ev) {
-    if (ev.target.closest('#reset')) { var keepR = S.role, keepT = S.theme; S = fresh(); S.role = keepR; S.theme = keepT; save(); hallSel = null; miniOpen = false; MS.sel = MS.dest = null; location.hash = keepR === 'organizer' ? 'org-home' : keepR === 'operator' ? 'op-home' : 'home'; render(); toast('데모 데이터를 처음 상태로 돌렸어요.'); }
+    if (ev.target.closest('#reset')) { var keepR = S.role, keepT = S.theme; S = fresh(); S.role = keepR; S.theme = keepT; save(); hallSel = null; miniOpen = false; MS.sel = MS.dest = MS.from = null; MS.pick = 'to'; location.hash = keepR === 'organizer' ? 'org-home' : keepR === 'operator' ? 'op-home' : 'home'; render(); toast('데모 데이터를 처음 상태로 돌렸어요.'); }
     if (ev.target.closest('#apply-submit') && !ev.target.closest('#apply-submit').disabled) toast('데모: 신청서를 제출한 것으로 표시했어요. 실제 제출은 주최사 시스템에서 해요.');
     if (ev.target.closest('#drawing')) $('#drawing').classList.toggle('zoom');
     if (ev.target.id === 'scrim') closeDrawer();
@@ -2166,7 +2230,7 @@
       var v = $('#booth-q').value.trim().toUpperCase().replace(/\s/g, ''), key = (f.closest('[data-hallkey]') || {}).dataset ? f.closest('[data-hallkey]').dataset.hallkey : 'c';
       if (/^\d+$/.test(v)) v = key.toUpperCase() + '-' + v;
       MS.q = v; var b = hmModel(key).booths.filter(function (x) { return x.id === v; })[0];
-      if (b) { MS.sel = b.id; MS.dest = 'booth:' + b.id; soft(); } else toast(v + ' 부스를 찾지 못했어요. 예) ' + key.toUpperCase() + '-112');
+      if (b) { MS.sel = b.id; mapSet('booth:' + b.id); soft(); } else toast(v + ' 부스를 찾지 못했어요. 예) ' + key.toUpperCase() + '-112');
     }
   });
   document.addEventListener('keydown', function (ev) {
@@ -2186,7 +2250,9 @@
 
   var VIEWS = { home: function () { return VIEWS_home(); }, apply: viewApply, schedule: viewSchedule, submissions: viewSubmissions, check: viewCheck, assistant: viewAssistant, library: viewLibrary, halls: viewHalls, company: viewCompany, booth: viewBooth,
     'org-home': viewOrgHome, 'org-exdetail': viewOrgExDetail, 'org-exhibitors': viewOrgExhibitors, 'org-review': viewOrgReview, 'org-inbox': viewOrgInbox, 'org-diff': viewOrgDiff, 'org-map': viewOrgMap, 'org-relay': viewOrgRelay,
-    'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'op-diff': viewOpDiff, 'org-mail': viewMail, 'op-mail': viewMail };
+    'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'op-diff': viewOpDiff, 'org-mail': viewMail, 'op-mail': viewMail, 'ex-mail': viewMail,
+    apps: function () { return window.Integ ? window.Integ.view(S.role) : '<div class="page-h"><h1>연동 센터</h1></div>'; } };
+  if (window.Integ) window.Integ.onChange = soft;
   var AFTER = { assistant: paintThreads, halls: mapAfter, 'org-map': mapAfter, 'op-map': mapAfter };
   window.addEventListener('hashchange', function () { var m = $('#modal'); if (m && !m.hidden && /exd-modal/.test(m.className)) closeDrawer(); });
   window.addEventListener('hashchange', render);
