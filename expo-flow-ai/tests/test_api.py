@@ -435,6 +435,14 @@ def test_llm_compose_guards():
         if "50,000" in seen["user"]:
             assert "70,000" in seen["user"] and "[문서마다 다른 값]" in seen["user"], seen["user"][-400:]
             assert not r["mode"].startswith("llm") or "70,000" in r["answer"], (r["mode"], r["answer"][:200])
+        # 11/18: 값이 글로 된 문서 차이(양면테이프)는 LLM이 다른 말로 옮겨 적어도 차이 표시가 떨어지지 않는다
+        # — 배포본에서 아래와 같은 답이 '양면테이프 사용 불가'와 다르다는 표시 없이 나갔다.
+        llm.call = fake("아니요, 기본부스 벽면에는 피스, 타카, 압정을 쓸 수 없어요. [1]\n• 부착이 필요하면 흔적 없는 양면테이프나 라인테이프를 먼저 합판에 붙이고 그 위에 양면테이프를 쓰라고 안내돼 있어요. [1]")
+        st, r = call("POST", "/api/ask", {"question": "기본부스 벽면에 타카나 피스를 써도 되나요?", "event_id": "sourcing2026"})
+        if r["mode"].startswith("llm"):
+            assert any("양면테이프" in (c.get("topic") or "") for c in r.get("conflicts") or []), (r["mode"], [c.get("topic") for c in r.get("conflicts") or []])
+            assert "⚠" in r["answer"] and "양면테이프 사용」" in r["answer"], r["answer"][-200:]
+        seen["tape_mode"] = r["mode"]
         # LLM 답도 화면 말투(해요체)로 맞춘다 — 숫자·출처 번호는 그대로
         llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다. [1]")
         st, r = call("POST", "/api/ask", q)
@@ -970,7 +978,7 @@ def test_precheck_sourcing_documents():
             n_doc += 1
             txt = "".join(r[0] for r in db.execute("select content from chunks where doc_id=?", (c["source"]["doc_id"],)))
             assert nz(c["source"]["quote"]) in nz(txt), (ty["id"], c["id"], c["source"]["quote"])
-    assert n_doc == 87 and n_demo == 10, (n_doc, n_demo)      # 11/18 밤: EMS 화면의 칸으로 4종 다시 만듦(상호간판·출입증·부대시설·체험/이벤트) → 임의 기준 18 → 10      # 11/17 저녁: 서류 4종 추가(공식 문서 근거 20 · 임의 기준 11) · 11/18: 공식 양식 2종 추가(근거 21 · 임의 0)
+    assert n_doc == 89 and n_demo == 10, (n_doc, n_demo)      # 11/18 밤: EMS 화면의 칸으로 4종 다시 만듦(상호간판·출입증·부대시설·체험/이벤트) → 임의 기준 18 → 10      # 11/17 저녁: 서류 4종 추가(공식 문서 근거 20 · 임의 기준 11) · 11/18: 공식 양식 2종 추가(근거 21 · 임의 0)
     # 11/18: 자체시공 서약서·코엑스 작업신고서는 매뉴얼에 첨부된 공식 hwp 양식의 칸을 옮긴 것 — 양식의 칸 이름이 그 양식 문서에 실제로 있어야 한다. 임의 기준은 없다.
     for ty in t["types"]:
         of = ty.get("official_form")
@@ -996,6 +1004,10 @@ def test_precheck_sourcing_documents():
     for co, ok in (("영도전기공사", True), ("(주)우림샤인", True), ("선우데코", False), ("없음", False)):
         st, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": "pledge", "filename": "p.txt", "text": base + co})
         assert ({x["id"]: x["status"] for x in r["results"]}["elec"] == "ok") is ok, (co, r["verdict"])
+    # 카펫 시공업체: 적었다면 '카펫/파이텍스' 업종의 등록업체여야 한다(공식 FAQ "전기(배선), 카펫 공사는 반드시 코엑스 지정 협력업체"). 비우면 보지 않는다.
+    for co, want_st in (("주식회사 인스라인", "ok"), ("영도전기공사", "fail"), ("없음", "skip")):
+        st, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": "pledge", "filename": "p.txt", "text": base.replace("카페트시공업체: 없음", "카페트시공업체: " + co) + "영도전기공사"})
+        assert {x["id"]: x["status"] for x in r["results"]}["carpet"] == want_st, (co, r["verdict"])
     # 2) 예시 파일
     want = {"s01": ("sign", "점검 통과", set()), "s02": ("sign", "고칠 항목 있음", {"en", "logo_ext"}), "s03": ("indep", "점검 통과", set()),
             "s04": ("indep", "고칠 항목 있음", {"des", "elev", "h", "partner"}), "s05": ("facility", "고칠 항목 있음", {"indep_power", "unit", "router"}),
@@ -1021,12 +1033,12 @@ def test_precheck_sourcing_documents():
             assert "items" in json.load(open(os.path.join(ROOT, "data", "rules", fn), encoding="utf-8")), fn
     # 점검 기록: 결과만 남고, 참가사가 공유한 것만 주최사 화면에 회사 이름과 함께 보인다
     st, s0 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
-    assert s0["total"] == 22 and s0["pass"] == 8 and s0["fix"] == 12 and s0["shared"] == [] and s0["top_fails"], s0
+    assert s0["total"] == 25 and s0["pass"] == 10 and s0["fix"] == 13 and s0["shared"] == [] and s0["top_fails"], s0
     f4 = os.path.join(ROOT, "frontend", "desk", "samples", "s04_indep_fix.docx")
     st, r = call("POST", "/api/precheck", {"type": "indep", "filename": "s04.docx", "content_b64": base64.b64encode(open(f4, "rb").read()).decode()})
     st, sh = call("POST", "/api/precheck/share", {"log_id": r["log_id"], "company": "테스트상사", "booth": "C-101"})
     st, s1 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
-    assert sh["ok"] and s1["total"] == 23 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
+    assert sh["ok"] and s1["total"] == 26 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
     # 11/18 밤: EMS 화면의 칸으로 바꾸며 넣은 점검 종류 — 명단 줄마다 항목 수(row_parts) · 여러 칸의 합(sum_min) · 여러 칸이 정수인지(integers)
     def pc(ty, text):
         return {x["id"]: x["status"] for x in call("POST", "/api/precheck", {"type": ty, "filename": "t.txt", "text": text, "record": False})[1]["results"]}

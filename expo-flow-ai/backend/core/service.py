@@ -843,6 +843,14 @@ class Service:
                 v, qt = re.sub(r"\s", "", str(sc.get("value") or "")), re.sub(r"\s", "", str(sc.get("quote") or ""))[:20]
                 if (len(v) >= 2 and v in flat) or (len(qt) >= 8 and qt in flat):
                     return True
+            # 값이 글로 된 차이(값에 숫자가 없음)는 LLM이 다른 말로 옮겨 적으면 위 글자 대조에 걸리지 않는다 → 주제의 핵심 낱말(둘 이상)이 답에 모두 나오면 그 차이를 다룬 답으로 본다.
+            # — 2026-11-18 배포본: "기본부스 벽면에 타카나 피스를 써도 되나요?"의 LLM 답이 "흔적 없는 양면테이프를 먼저 붙이고…"만 적고, '양면테이프 사용 불가'와 다르다는 표시가 떨어졌다.
+            vals = [str(sc.get("value") or "") for sc in c.get("sources") or []]
+            if vals and not any(re.search(r"\d", v) for v in vals):
+                from .text import word_tokens
+                tw = [w for w in word_tokens(re.sub(r"[()]", " ", c.get("topic") or "")) if len(w) >= 2 and w not in self.db._CONFLICT_GENERIC]
+                if len(tw) >= 2 and all(w in flat for w in tw):
+                    return True
             return False
         # 경고 줄 때문에 '사무국 확인 필요'가 된 답(warned)은 질문 낱말로 붙은 차이도 같은 기준으로 본다
         kept = [c for c in res.get("conflicts") or [] if shown(c) or (not warned and c.get("via") != "evidence")]
