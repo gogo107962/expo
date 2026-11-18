@@ -799,7 +799,11 @@ class Service:
             srcs = c.get("sources") or []
             one_doc = len({(sc.get("title") or sc.get("doc_id") or "") for sc in srcs}) == 1      # 한 문서 안에서 쪽마다 값이 다른 경우: 쪽을 적어야 구별된다
             for sc in srcs:
-                t = (sc.get("title") or sc.get("doc_id") or "").split(" · ")[-1][:24]
+                # 문서 이름의 마지막 마디를 24자까지. 괄호 안의 ' · '에서는 자르지 않고, 자른 끝에 괄호가 열린 채 남으면 괄호 앞까지만 쓴다
+                # ('코엑스 3F Hall C 평면도(2024년 도면 · 판독본)'이 '판독본)'으로 나오던 것 — 11/18)
+                t = re.split(r" · (?![^()]*\))", sc.get("title") or sc.get("doc_id") or "")[-1][:24]
+                if t.count("(") > t.count(")"):
+                    t = t[:t.rfind("(")].rstrip()
                 by.setdefault(sc["value"], []).append(t + (f" {sc['loc']}쪽" if one_doc and t and str(sc.get("loc") or "").isdigit() else ""))
             if len(by) >= 2:
                 head = f"「{c['topic']}」{self._eun(c['topic'])} 공식 문서마다 다르게 적혀 있어 하나로 답할 수 없어요.\n" + "\n".join(
@@ -1032,8 +1036,9 @@ class Service:
                 res["answer"] = "질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.\n" + "\n".join(lines) + warn
                 res["direct"], res["direct_kind"] = None, None
             return
-        allowed = question + "\n" + ev_line + "\n" + (head or "") + "\n" + "\n".join(t for _, _, t in ctx) + "\n" + " ".join(
-            str(v) for c in conflicts for v, _ in c["values"])
+        # 근거 조각의 제목(라벨)도 LLM이 읽는다 → 제목에 있는 숫자(예: '2024년 도면')를 옮겨 적은 답을 '근거에 없는 숫자'로 버리지 않는다(운영사 화물출입구 답, 11/17)
+        allowed = question + "\n" + ev_line + "\n" + (head or "") + "\n" + "\n".join(f"{lb}\n{t}" for _, lb, t in ctx) + "\n" + " ".join(
+            f"{v} {src}" for c in conflicts for v, src in c["values"])      # 출처 이름도 LLM이 읽는다(예: '평면도(2024년 도면 · 판독본)')
         ok, why = llm.check(text, allowed, max(n for n, _, _ in ctx))
         if ok and conflicts and not head:
             # 문서마다 다른 값을 LLM이 하나만 골라 단정하지 않았는지: 충돌 값 가운데 하나만 답에 나오면 버린다

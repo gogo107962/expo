@@ -279,6 +279,57 @@ def strip_collector_notes(text):
     return _COLLECTOR_NOTE.sub("", _FOREIGN_FOOTER.sub(" ", text or "")).strip()
 
 
+# 장소 표현(홀·층·입구·데스크…): "어디" 질문에서 근거에 장소가 적혀 있는지 볼 때 쓴다
+_PLACE_CUE = re.compile(r"[A-D]\s?홀|Hall\s?[A-D]|\d\s?층|입구|데스크|로비|게이트|주차장|하역장|로딩독|\d{3}\s?호")
+
+
+def _where_lines(question, ctx_chunks, seen, index, event_id):
+    """장소를 묻는 질문("어디")인데 LLM에 줄 근거에 '핵심 낱말 + 장소 표현'이 함께 든 줄이 없으면,
+    이미 인용한 문서(같은 출처 번호)의 다른 조각에서 그런 줄을 찾아 돌려준다(최대 3줄, 없으면 None).
+    — 2026-11-18 배포본: "출입증은 언제 어디서 받아요?"의 답이 "발급대의 구체적인 위치는 확인하지 못했어요"라고 했다.
+      인용한 「전시회 주요일정」의 다른 조각에 '출입증 배포 | 11.24(화) 14:00 ~ | 전시장 C홀 등록입구 발급' 줄이 있었는데 근거에 들어가지 않았다.
+    검색 순위·추출형 답·출처 번호는 바꾸지 않는다(LLM이 읽는 근거에 줄만 더한다)."""
+    if "어디" not in question or not ctx_chunks:
+        return None
+    try:
+        words = [w for w in compose._stem(compose.qwords(question), index, event_id) if len(w) >= 2 and index.word_df(w, event_id) > 0]
+    except Exception:  # noqa: BLE001 — 근거 보충은 실패해도 답은 그대로 만든다
+        return None
+    if not words:
+        return None
+    key = min(words, key=lambda w: index.word_df(w, event_id))      # 문서에 가장 드물게 나오는 낱말이 질문의 주제
+
+    def lines_of(text):
+        """핵심 낱말에서 60자 안에 장소 표현이 있는 곳을, 표의 한 행(또는 앞뒤 문장) 단위로 잘라 돌려준다. 조각 본문은 줄바꿈 없이 이어져 있다."""
+        text, out = re.sub(r"\s+", " ", text or ""), []
+        for m in re.finditer(re.escape(key), text):
+            cue = next((c for c in _PLACE_CUE.finditer(text, max(0, m.start() - 60), min(len(text), m.end() + 60))), None)
+            if not cue:
+                continue
+            lo, hi = min(m.start(), cue.start()), max(m.end(), cue.end())
+            a0 = max(text.rfind("| |", max(0, lo - 150), lo), text.rfind(". ", max(0, lo - 150), lo), text.rfind("• ", max(0, lo - 150), lo) - 2 if "|" not in text[max(0, lo - 150):lo] else -1)
+            b0 = min([x for x in (text.find("| |", hi, hi + 200), text.find(". ", hi, hi + 200)) if x >= 0] or [min(len(text), hi + 80)])
+            seg = text[(a0 + 3 if a0 >= 0 else max(0, lo - 40)):b0].strip(" |")
+            if seg and seg not in out:
+                out.append(seg)
+        return out
+    if any(lines_of(strip_collector_notes(c.get("text") or "")) for c in ctx_chunks):
+        return None                                                 # 이미 장소가 적힌 줄이 근거에 있다
+    have = {c["id"] for c in ctx_chunks}
+    for base in ctx_chunks:
+        k = (base["doc_id"], base["page"])
+        if k not in seen:
+            continue
+        found = []
+        for c in index.chunks:
+            if c.get("doc_id") != base["doc_id"] or c.get("page") != base["page"] or c["id"] in have or not c.get("searchable", True):
+                continue
+            found += [ln[:300] for ln in lines_of(strip_collector_notes(c.get("text") or ""))]
+        if found:
+            return {**base, "id": base["id"] + "+where", "text": "(같은 문서의 다른 부분)\n" + "\n".join(list(dict.fromkeys(found))[:3])}
+    return None
+
+
 def _ctx(chunks, seen):
     """LLM에 줄 근거: [(출처 번호, 라벨, 본문)] 번호 순. 같은 문서·쪽(=같은 번호)의 청크는 본문을 이어 붙인다."""
     by = {}
@@ -681,10 +732,12 @@ def answer(index, question, event_id, conflicts=None, topics=None, k=5, include_
             text += "\n\n⚠ 이 항목은 문서 안에서 날짜가 서로 다르게 적혀 있습니다. 어느 쪽이 맞는지 임의로 고르지 않으니 사무국에 확인하세요."
 
     status = "사무국 확인 필요" if related else "근거 있음"
+    _ctx_chunks = [c for _, c, _ in picked] + used + (hits[3:5] if _LIST_KINDS.search(question) else [])
+    _where = _where_lines(question, [c for c in _ctx_chunks if (c["doc_id"], c["page"]) in seen], seen, index, event_id)
     return {"status": status, "mode": mode, "answer": text, "evidence": evidence, "citations": citations,
             "direct": direct, "intent": intent, "tier": tier,
             # LLM에 줄 근거: 고른 문장의 조각 + 검색 상위 3개. "어떤 종류가 있어요?"처럼 목록을 묻는 말은 상위 5개까지 준다
             # (상담회 4종을 모두 적은 조각이 4~6위에 있어 LLM이 3종만 답하던 것 — 2026-11-12 문서 대조)
-            "_ctx": _ctx([c for _, c, _ in picked] + used + (hits[3:5] if _LIST_KINDS.search(question) else []), seen),
+            "_ctx": _ctx(_ctx_chunks + ([_where] if _where else []), seen),
             "conflicts": related, "debug": {"top_score": top["score"], "coverage": round(coverage, 2), "coverage_top1": round(coverage1, 2), "retrieval": retrieval, "tier": tier, "sem_rank": sem[0] if sem else None, "sem_cos": sem[1] if sem else None,
                                             "pick_score": round(picked[0][2], 2) if picked else 0}}

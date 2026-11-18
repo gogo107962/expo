@@ -443,6 +443,18 @@ def test_llm_compose_guards():
             assert any("양면테이프" in (c.get("topic") or "") for c in r.get("conflicts") or []), (r["mode"], [c.get("topic") for c in r.get("conflicts") or []])
             assert "⚠" in r["answer"] and "양면테이프 사용」" in r["answer"], r["answer"][-200:]
         seen["tape_mode"] = r["mode"]
+        # 11/18 밤: 장소를 묻는 질문("어디")인데 근거에 '핵심 낱말 + 장소'가 함께 든 줄이 없으면, 인용한 문서의 다른 조각에서 그 줄을 LLM 근거에 더한다
+        # — 배포본 "출입증은 언제 어디서 받아요?"가 "발급대의 구체적인 위치는 확인하지 못했어요"라고 답했다(주요일정 표에는 'C홀 등록입구 발급'이 있다).
+        llm.call = fake("근거부족")
+        st, r = call("POST", "/api/ask", {"question": "출입증은 언제 어디서 받아요?", "event_id": "sourcing2026"})
+        if "주요일정" in seen["user"]:
+            assert "C홀 등록입구 발급" in seen["user"] and "(같은 문서의 다른 부분)" in seen["user"], seen["user"][-600:]
+        llm.call = fake("근거부족")
+        st, r = call("POST", "/api/ask", {"question": "주차는 어디에 해요?", "event_id": "sourcing2026"})
+        assert "(같은 문서의 다른 부분)" not in seen["user"]      # 근거에 이미 장소가 있으면 더하지 않는다
+        # 문서마다 다른 값의 출처 이름이 '판독본)'처럼 잘려 나오지 않는다
+        st, r = call("POST", "/api/ask", {"question": "C홀 화물출입구 크기는 얼마인가요?", "event_id": "sourcing2026"})
+        assert "— 판독본)" not in r["answer"] and ("코엑스 3F Hall C 평면도" in r["answer"] or "5.4m" not in r["answer"]), r["answer"][:300]
         # LLM 답도 화면 말투(해요체)로 맞춘다 — 숫자·출처 번호는 그대로
         llm.call = fake("공유기는 전시장 안에서 사용할 수 없습니다. [1]")
         st, r = call("POST", "/api/ask", q)
