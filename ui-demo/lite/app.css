@@ -1049,3 +1049,8 @@ html.embed-mini .sugg{display:none}
 .lrow-g:first-child{border-top:0}
 .lgrp-h{grid-column:1/-1;font-size:13px;font-weight:700;margin-top:6px}
 .lgrp-h:first-child{margin-top:0}
+
+/* 2026-11-18: 원문 쪽 그림 — 쪽 이동 */
+.pgj-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.pgj{min-width:30px;height:26px;padding:0 6px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
+.pgj:hover{border-color:var(--acc,#5b4bdb)}
