@@ -984,10 +984,23 @@
     if (/인터넷|전화 \/|케이터링|연회|폐기물/.test(t)) return '부대 서비스';
     return '전시장 운영·문의'; }
   function telName(c) { var tp = String(c.topic || '').split(' — '); return tp[1] || tp[0]; }
-  function telGrouped(list, card) { var g = {}; list.forEach(function (c) { var k = telGroup(c); (g[k] = g[k] || []).push(c); });
-    return Object.keys(g).sort(function (a, b) { return a.localeCompare(b, 'ko'); }).map(function (k) {
-      var it = g[k].slice().sort(function (a, b) { return telName(a).localeCompare(telName(b), 'ko') || String(a.value_raw).localeCompare(String(b.value_raw)); });
-      return '<div class="' + (card ? 'lgrp-h' : 'lrow-g') + '">' + esc(k) + ' <span class="muted tnum" style="font-weight:500">' + it.length + '</span></div>' + it.map(card ? telCard : telRow).join(''); }).join(''); }
+  var TEL_NOTE = { '부대 서비스': '인터넷 · 전화 · 케이터링 · 폐기물', '비상·안전': '화재 · 응급 · 가스 · 정전 · 안전상황실', '전시장 운영·문의': '대관 · 현장운영 · 종합안내', '주차·차량': '주차 고객서비스센터 · 전기차 충전소', '행사 사무국': '참가 관련 문의' };
+  function telSorted(list) { return list.slice().sort(function (a, b) { return telName(a).localeCompare(telName(b), 'ko') || String(a.value_raw).localeCompare(String(b.value_raw)); }); }
+  function telBuckets(list) { var g = {}; list.forEach(function (c) { var k = telGroup(c); (g[k] = g[k] || []).push(c); });
+    return Object.keys(g).sort(function (a, b) { return a.localeCompare(b, 'ko'); }).map(function (k) { return [k, telSorted(g[k])]; }); }
+  /* 공식 문서 묶음과 같은 모양: 범주가 한 줄(묶음)이고, 누르면 오른쪽 창에 그 범주의 연락처가 나온다 */
+  function telGrouped(list, card) { LIB.telList = list;
+    return telBuckets(list).map(function (g) { var k = g[0], n = g[1].length, note = TEL_NOTE[k] || '';
+      return card ? '<button class="doc" data-ltel="' + esc(k) + '"><span class="kind">묶음 · 연락처</span><b>' + esc(k) + '</b><p>' + esc(note) + '</p><span class="row"><span class="pill acc">연락처 ' + n + '건</span></span></button>'
+        : '<button type="button" class="lrow" data-ltel="' + esc(k) + '"><span class="lrow-k f">묶음</span><span class="lrow-t"><b>' + esc(k) + '</b><small>' + esc(note) + '</small></span><span class="lrow-m">연락처 ' + n + '건</span><span class="lrow-m"></span><span class="lrow-o">' + ic('chev', ' width="14" height="14"') + '</span></button>'; }).join(''); }
+  function openTelGroup(k) { var g = telBuckets(LIB.telList || []).filter(function (x) { return x[0] === k; })[0]; if (!g) return;
+    var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">연락처</span><span class="pill">' + esc(TEL_NOTE[k] || '') + '</span></div><h2 style="font-size:17px;margin-top:8px">' + esc(k) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
+      + '<section><div class="dv-h">연락처 ' + g[1].length + '건 <span class="muted" style="font-weight:500">· 공식 문서에 적힌 부서·업체 대표번호</span></div><div style="display:flex;flex-direction:column;gap:6px">'
+      + g[1].map(function (c) { var tp = String(c.topic || '').split(' — ');
+        return '<div class="src-card" style="text-align:left;cursor:default"><div class="h">' + esc(tp[1] || tp[0]) + ' <span class="pill">' + esc(c.event_scope === 'coex' ? '코엑스 공통' : ex().short) + '</span></div>' + (tp[1] ? '<div class="q">' + esc(tp[0]) + '</div>' : '')
+          + '<div class="row" style="gap:8px;margin-top:6px"><span class="mono" style="user-select:all;font-size:13.5px">' + esc(c.value_raw) + '</span><button class="btn sm" data-copy="' + esc(c.value_raw) + '">복사</button></div></div>'; }).join('')
+      + '</div></section></div>';
+    $('#drawer').innerHTML = h; $('#drawer').hidden = false; $('#scrim').hidden = false; }
   function locRow(d, kind, sub, cat, orig) {
     return '<button class="lrow" data-doc="' + esc(d.id) + '"><span class="lrow-k">' + esc(kind) + '</span><span class="lrow-t"><b>' + esc(d.title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="lrow-m">' + esc(cat || '') + '</span><span class="lrow-m">' + (kind === 'RAW' ? '이 브라우저' : '코엑스 공통') + '</span>'
       + (orig ? '<span class="pill acc lrow-o" data-orig="' + esc(orig) + '" title="원본 도면 파일 열기">원문 ↗</span>' : '<span class="lrow-o"></span>') + '</button>';
@@ -1006,7 +1019,7 @@
     var h = '<p class="lib-res">‘' + esc(q) + '’ 검색 결과 — 문서 ' + (LIB.busy ? '…' : docs.length) + ' · 연락처 ' + tel.length + ' · 협력업체 ' + P.length + ' · 도면·웹 ' + loc.length + '</p>';
     if (LIB.busy && !docs.length) h += '<p class="muted" style="font-size:12.5px">문서를 찾는 중…</p>';
     if (docs.length) h += sec('문서', docs.length + '건 · 제목이 맞는 문서가 먼저 나와요', '<div class="lrows">' + docs.map(function (d) { return libRow(d, d.match || ''); }).join('') + '</div>');
-    if (tel.length) h += sec('연락처', tel.length + '건', (LIB.view === 'card' ? '<div class="grid g-3">' + telGrouped(tel, true) + '</div>' : '<div class="lrows">' + telGrouped(tel, false) + '</div>'));
+    if (tel.length) h += sec('연락처', tel.length + '건', (LIB.view === 'card' ? '<div class="grid g-3">' + telSorted(tel).map(telCard).join('') + '</div>' : '<div class="lrows">' + telSorted(tel).map(telRow).join('') + '</div>'));
     if (P.length) h += sec('협력업체', P.length + '개사' + (P.length > 30 ? ' 중 30개만 보여요 — 검색어를 더 적으면 좁혀져요' : ''), (LIB.view === 'card' ? '<div class="grid g-3">' + P.slice(0, 30).map(partCard).join('') + '</div>' : '<div class="lrows">' + P.slice(0, 30).map(partRow).join('') + '</div>'));
     if (loc.length) h += sec('도면·코엑스 웹 지식', loc.length + '건', '<div class="lrows">' + loc.map(function (d) { return '<button class="lrow" data-doc="' + esc(d.id) + '"><span class="lrow-k">' + (d.ds === 'dwg' ? '도면' : '웹') + '</span><span class="lrow-t"><b>' + esc(d.title) + '</b><small>' + esc(d.ds === 'dwg' ? d.facility + ' · ' + d.year : d.type) + '</small></span><span class="lrow-m"></span><span class="lrow-m">코엑스 공통</span><span class="lrow-o"></span></button>'; }).join('') + '</div>');
     if (!LIB.busy && !docs.length && !tel.length && !P.length && !loc.length) h += '<div class="doc"><p>맞는 자료가 없어요. 검색어를 바꿔 보세요.</p></div>';
@@ -2324,6 +2337,7 @@
     if (ds.stg != null) { schStage = ds.stg && ds.stg !== schStage ? ds.stg : null; render(); var pn = ds.stg && document.getElementById('stg-panel'); if (pn && pn.getBoundingClientRect().top > innerHeight - 120) pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (!schStage) { var c = document.querySelector('[data-stg="' + ds.stg + '"]') || document.querySelector('.stg-cards'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); } return; }
     if (ds.subf) { subFilter = ds.subf; render(); return; }
     if (ds.lgrp) { openGroup(ds.lgrp); return; }
+    if (ds.ltel) { openTelGroup(ds.ltel); return; }
     if (ds.lview) { LIB.view = ds.lview; render(); return; }
     if (ds.lgclear) { LIB.gq = ''; LIB.q = ''; LIB.docs = null; loadLib(); render(); return; }
     if (ds.lf) { libFilter = ds.lf; render(); return; }
