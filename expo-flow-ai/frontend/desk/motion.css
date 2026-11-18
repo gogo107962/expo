@@ -1,0 +1,44 @@
+/* EXPO DESK 모션 레이어 (2026-11-19) — Claude Motion Pack 9종을 업무 화면에 맞게 줄여 적용.
+   규칙: transform·opacity만 움직임(60fps), prefers-reduced-motion이면 전부 끔, 360px까지 확인.
+   끄려면 index.html에서 motion.css·motion.js 두 줄만 지우면 된다. */
+@keyframes mx-rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes mx-row{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@keyframes mx-blur{from{opacity:0;filter:blur(8px);transform:translateY(6px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes mx-word{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes mx-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes mx-swap-in{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+@keyframes mx-confetti{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+@keyframes mx-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* 14 블러 인 · 로그인 제목 */
+.mx-bw{display:inline-block;opacity:0;animation:mx-blur .55s cubic-bezier(.2,.7,.2,1) forwards}
+.login-brand .mx-after{opacity:0;animation:mx-rise .5s cubic-bezier(.2,.7,.2,1) forwards}
+
+/* 01 단어 교체 · 보라 알약 */
+.mx-swap{display:flex;align-items:center;margin:14px 0 0;font-size:15px;color:var(--text-2);gap:8px;flex-wrap:wrap}
+.mx-pill{display:inline-grid;overflow:hidden;padding:3px 12px;border-radius:999px;background:var(--accent-weak);color:var(--accent);font-weight:700;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 0 18px color-mix(in srgb,var(--accent) 25%,transparent)}
+.mx-pill span{grid-area:1/1;white-space:nowrap;animation:mx-swap-in .4s cubic-bezier(.2,.7,.2,1)}
+
+/* 10 스포트라이트 · 로그인 역할 카드 */
+.role-cards button{position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+.role-cards button::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(160px circle at var(--mx-x,50%) var(--mx-y,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+.role-cards button:hover::before{opacity:1}
+.role-cards button:hover{transform:translateY(-1px)}
+
+/* 11 벤토 스냅 · 화면 전환 시 카드가 차례로 */
+.mx-in{opacity:0;animation:mx-rise .45s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--mx-i,0) * 55ms)}
+/* 13 표 한 줄씩 */
+.mx-tr{opacity:0;animation:mx-row .35s ease-out forwards;animation-delay:calc(120ms + var(--mx-i,0) * 35ms)}
+/* 06 경로 그리기 · 단계 표시 연결선 */
+.stepper li.done:not(:last-child)::after{background:var(--accent);transform-origin:left;animation:mx-line .5s ease-out both}
+.stepper li.on i{animation:mx-pop .4s cubic-bezier(.2,.7,.2,1)}
+/* 07 AI 답변 · 단어별로 */
+.mx-w{opacity:0;animation:mx-word .3s ease-out forwards}
+/* 15 완료 축하 */
+.mx-burst{position:fixed;z-index:9999;pointer-events:none;width:7px;height:10px;border-radius:2px;animation:mx-confetti .9s cubic-bezier(.15,.6,.3,1) forwards}
+
+@media (prefers-reduced-motion:reduce){
+  .mx-bw,.mx-in,.mx-tr,.mx-w,.login-brand .mx-after,.mx-pill span,.stepper li.on i,.stepper li.done::after{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
+  .mx-burst{display:none}
+  .role-cards button,.role-cards button:hover{transform:none}
+}
