@@ -976,6 +976,18 @@
     var tp = String(c.topic || '').split(' — ');
     return '<div class="lrow lrow-c"><span class="lrow-k">TEL</span><span class="lrow-t"><b>' + esc(tp[1] || tp[0]) + '</b>' + (tp[1] ? '<small>' + esc(tp[0]) + '</small>' : '') + '</span><span class="lrow-m">' + esc(c.event_scope === 'coex' ? '코엑스 공통' : ex().short) + '</span><span class="mono lrow-v" style="user-select:all">' + esc(c.value_raw) + '</span><span class="lrow-b"><button class="btn sm" data-copy="' + esc(c.value_raw) + '">복사</button></span></div>';
   }
+  /* 2026-11-18: 연락처를 큰 범주로 묶고(범주·항목 모두 한글 사전 순) 보여 준다. 범주는 화면 정리용 이름일 뿐, 번호·이름은 DB 값 그대로 */
+  function telGroup(c) { var t = String(c.topic || '');
+    if (/사무국/.test(t)) return '행사 사무국';
+    if (/주차|충전소/.test(t)) return '주차·차량';
+    if (/가스|비상|안전|응급|정전|테러|화재|범죄/.test(t)) return '비상·안전';
+    if (/인터넷|전화 \/|케이터링|연회|폐기물/.test(t)) return '부대 서비스';
+    return '전시장 운영·문의'; }
+  function telName(c) { var tp = String(c.topic || '').split(' — '); return tp[1] || tp[0]; }
+  function telGrouped(list, card) { var g = {}; list.forEach(function (c) { var k = telGroup(c); (g[k] = g[k] || []).push(c); });
+    return Object.keys(g).sort(function (a, b) { return a.localeCompare(b, 'ko'); }).map(function (k) {
+      var it = g[k].slice().sort(function (a, b) { return telName(a).localeCompare(telName(b), 'ko') || String(a.value_raw).localeCompare(String(b.value_raw)); });
+      return '<div class="' + (card ? 'lgrp-h' : 'lrow-g') + '">' + esc(k) + ' <span class="muted tnum" style="font-weight:500">' + it.length + '</span></div>' + it.map(card ? telCard : telRow).join(''); }).join(''); }
   function locRow(d, kind, sub, cat, orig) {
     return '<button class="lrow" data-doc="' + esc(d.id) + '"><span class="lrow-k">' + esc(kind) + '</span><span class="lrow-t"><b>' + esc(d.title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="lrow-m">' + esc(cat || '') + '</span><span class="lrow-m">' + (kind === 'RAW' ? '이 브라우저' : '코엑스 공통') + '</span>'
       + (orig ? '<span class="pill acc lrow-o" data-orig="' + esc(orig) + '" title="원본 도면 파일 열기">원문 ↗</span>' : '<span class="lrow-o"></span>') + '</button>';
@@ -994,7 +1006,7 @@
     var h = '<p class="lib-res">‘' + esc(q) + '’ 검색 결과 — 문서 ' + (LIB.busy ? '…' : docs.length) + ' · 연락처 ' + tel.length + ' · 협력업체 ' + P.length + ' · 도면·웹 ' + loc.length + '</p>';
     if (LIB.busy && !docs.length) h += '<p class="muted" style="font-size:12.5px">문서를 찾는 중…</p>';
     if (docs.length) h += sec('문서', docs.length + '건 · 제목이 맞는 문서가 먼저 나와요', '<div class="lrows">' + docs.map(function (d) { return libRow(d, d.match || ''); }).join('') + '</div>');
-    if (tel.length) h += sec('연락처', tel.length + '건', (LIB.view === 'card' ? '<div class="grid g-3">' + tel.map(telCard).join('') + '</div>' : '<div class="lrows">' + tel.map(telRow).join('') + '</div>'));
+    if (tel.length) h += sec('연락처', tel.length + '건', (LIB.view === 'card' ? '<div class="grid g-3">' + telGrouped(tel, true) + '</div>' : '<div class="lrows">' + telGrouped(tel, false) + '</div>'));
     if (P.length) h += sec('협력업체', P.length + '개사' + (P.length > 30 ? ' 중 30개만 보여요 — 검색어를 더 적으면 좁혀져요' : ''), (LIB.view === 'card' ? '<div class="grid g-3">' + P.slice(0, 30).map(partCard).join('') + '</div>' : '<div class="lrows">' + P.slice(0, 30).map(partRow).join('') + '</div>'));
     if (loc.length) h += sec('도면·코엑스 웹 지식', loc.length + '건', '<div class="lrows">' + loc.map(function (d) { return '<button class="lrow" data-doc="' + esc(d.id) + '"><span class="lrow-k">' + (d.ds === 'dwg' ? '도면' : '웹') + '</span><span class="lrow-t"><b>' + esc(d.title) + '</b><small>' + esc(d.ds === 'dwg' ? d.facility + ' · ' + d.year : d.type) + '</small></span><span class="lrow-m"></span><span class="lrow-m">코엑스 공통</span><span class="lrow-o"></span></button>'; }).join('') + '</div>');
     if (!LIB.busy && !docs.length && !tel.length && !P.length && !loc.length) h += '<div class="doc"><p>맞는 자료가 없어요. 검색어를 바꿔 보세요.</p></div>';
@@ -1053,7 +1065,7 @@
     }
     if (srvOn && LIB.contacts === null) { LIB.contacts = []; EXPO_API.contacts().then(function (rows) { LIB.contacts = rows; if (route() === 'library') render(); }).catch(function () {}); }
     if (srvC) { /* [SERVER] 연락처: 팀 DB 사실값(공식 문서의 부서·업체 대표번호, 근거 문서로 이동). 문서마다 번호가 다른 항목은 값마다 따로 보여준다 */
-      if (srvC.length && (libFilter === 'all' || libFilter === 'tel')) h += grid('연락처 <span class="muted" style="font-weight:500;font-size:12.5px">공식 문서에 적힌 부서·업체 대표번호 ' + srvC.length + '건 · 담당자 개인 연락처는 넣지 않아요</span>', srvC.slice().sort(function (a, b) { return (a.event_scope === 'coex') - (b.event_scope === 'coex'); }).map(telCard).join(''), srvC.slice().sort(function (a, b) { return (a.event_scope === 'coex') - (b.event_scope === 'coex'); }).map(telRow).join(''));
+      if (srvC.length && (libFilter === 'all' || libFilter === 'tel')) h += grid('연락처 <span class="muted" style="font-weight:500;font-size:12.5px">공식 문서에 적힌 부서·업체 대표번호 ' + srvC.length + '건 · 담당자 개인 연락처는 넣지 않아요</span>', telGrouped(srvC, true), telGrouped(srvC, false));
     } else
     if (contacts.length && (libFilter === 'all' || libFilter === 'tel')) h += grid('연락처', contacts.map(function (c) { return '<div class="doc"><span class="kind">TEL</span><b>' + esc(c.name) + '</b><p>' + esc(c.what) + '</p><div class="row"><span class="mono" style="user-select:all;font-size:13px">' + esc(c.tel) + '</span><button class="btn sm" data-copy="' + esc(c.tel) + '">복사</button></div></div>'; }).join(''), contacts.map(function (c) { return '<div class="lrow lrow-c"><span class="lrow-k">TEL</span><span class="lrow-t"><b>' + esc(c.name) + '</b><small>' + esc(c.what) + '</small></span><span class="lrow-m"></span><span class="mono lrow-v" style="user-select:all">' + esc(c.tel) + '</span><span class="lrow-b"><button class="btn sm" data-copy="' + esc(c.tel) + '">복사</button></span></div>'; }).join(''));
     if (showPartners && LIB.partners && LIB.partners.total && (libFilter === 'all' || libFilter === 'partners')) h += partnersHtml(libFilter === 'all');
