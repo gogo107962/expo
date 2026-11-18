@@ -1052,5 +1052,6 @@ html.embed-mini .sugg{display:none}
 
 /* 2026-11-18: 원문 쪽 그림 — 쪽 이동 */
 .pgj-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
-.pgj{min-width:30px;height:26px;padding:0 6px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
+.pgj{min-width:30px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
 .pgj:hover{border-color:var(--acc,#5b4bdb)}
+.pgj.on{background:var(--text);color:var(--surface);border-color:var(--text)}
