@@ -140,9 +140,14 @@
       s += '<text x="' + (z.x + z.w / 2) + '" y="' + (H.h / 2 + 4) + '" class="hm-zone">' + z.n + '</text>';
       if (z.ss) s += '<rect x="' + z.x + '" y="' + (H.h - 40) / 2 + '" width="' + z.w + '" height="40" class="hm-ss"/>';
     });
+    /* 2026-11-19 고도화: 부스 그림자 + 통로 쪽 간판 색 띠(회사별) + 내 부스 빛 */
+    s += '<defs><filter id="hm-sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy=".25" stdDeviation=".25" flood-color="#1E1B4B" flood-opacity=".18"/></filter><filter id="hm-glow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#6E56CF" flood-opacity=".55"/></filter></defs>';
+    var HUES = ['#7C6CF6', '#3BA7D9', '#2FB58A', '#F2A541', '#EF6F6C', '#A26CF0', '#4F7CF7', '#F28AB2'];
+    function hsh(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
     M.booths.forEach(function (b) {
       var cls = 'hm-b ' + b.st + (o.sel === b.id ? ' sel' : '') + (o.hi && o.hi.indexOf(b.id) >= 0 ? ' hi' : '') + (o.filter === 'vacant' && b.st !== 'vacant' ? ' dim' : '');
-      s += '<rect data-booth="' + b.id + '" x="' + (b.x + .15) + '" y="' + (b.y + .15) + '" width="' + (b.w - .3) + '" height="' + (b.h - .3) + '" rx="0.35" class="' + cls + '"><title>' + b.id + ' · ' + (b.st === 'vacant' ? '공실' : b.co) + '</title></rect>';
+      s += '<rect data-booth="' + b.id + '" x="' + (b.x + .15) + '" y="' + (b.y + .15) + '" width="' + (b.w - .3) + '" height="' + (b.h - .3) + '" rx="0.35" class="' + cls + '"' + (b.st === 'mine' ? ' filter="url(#hm-glow)"' : b.st === 'booked' ? ' filter="url(#hm-sh)"' : '') + '><title>' + b.id + ' · ' + (b.st === 'vacant' ? '공실' : b.co) + '</title></rect>';
+      if (b.st === 'booked' && !(o.filter === 'vacant')) s += '<rect x="' + (b.x + .4) + '" y="' + (b.side === 'u' ? b.y + .32 : b.y + b.h - .62) + '" width="' + (b.w - .8) + '" height=".3" rx=".15" fill="' + HUES[hsh(b.co || b.id) % HUES.length] + '" class="hm-sign"/>';
     });
     /* 벽: 문 위치는 비워 둠 */
     function wall(y, gaps) {

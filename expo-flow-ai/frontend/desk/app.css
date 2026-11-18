@@ -955,3 +955,16 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 
 /* ── 2026-11-17 가상 데이터 화면 안내 ── */
 .demo-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);background:var(--surface-2,rgba(0,0,0,.03));border:1px dashed var(--line-2);border-radius:var(--r-sm);padding:7px 12px;margin-bottom:12px}
+/* 2026-11-19 홀 맵 고도화: 2D 부스 질감·간판 띠, 3D 마우스 정보창 */
+.hm-floor{fill:var(--map-floor)}
+.hm-b.booked{fill:var(--surface);stroke:var(--line-2);stroke-width:.14}
+.hm-b.booked:hover{fill:var(--accent-weak);stroke:var(--accent)}
+.hm-sign{pointer-events:none;opacity:.9}
+.hm-b.dim+.hm-sign{opacity:.2}
+.hm-b.mine{fill:var(--accent);stroke:none}
+.hm3d-tip{position:fixed;z-index:60;pointer-events:none;display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,16,60,.16);font-size:12px;color:var(--text-2);backdrop-filter:blur(6px)}
+.hm3d-tip b{color:var(--text);font-size:13px}
+.hm3d-tip[hidden]{display:none}
+.map-stage canvas{background:var(--surface)}
+.hm-b.booked.hi{fill:var(--warn);stroke:var(--warn)}
+.hm-b.booked.sel,.hm-b.sel{stroke:var(--text);stroke-width:.5}
