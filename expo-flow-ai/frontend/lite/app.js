@@ -955,7 +955,7 @@
         + (href ? '<a class="btn sm" href="' + esc(href) + '" target="_blank" rel="noopener">홈페이지 ↗</a>' : '') + '</div></div>';
   }
   /* 2026-11-16: Library 목록을 카드 대신 한 줄 목록으로 — [종류] 제목 · 설명 · 출처 · 상태 · 원문. 제목 끝의 .pdf 같은 확장자는 떼고 종류 표시로 뺀다 */
-  function libTitle(t) { return String(t || '').replace(/\s*\(Sourcing in Market 2026\)/, '').replace(/\.(pdf|hwpx?|xlsx?|docx?|pptx?|zip)\s*(\(다른 판본\))?$/i, function (m, e, v) { return v ? ' ' + v : ''; }).trim(); }
+  function libTitle(t) { return String(t || '').replace(/^\d{1,2}_\s*/, '').replace(/\s*\(Sourcing in Market 2026\)/, '').replace(/\.(pdf|hwpx?|xlsx?|docx?|pptx?|zip)\s*(\(다른 판본\))?$/i, function (m, e, v) { return v ? ' ' + v : ''; }).trim(); }
   function libRow(d, sub) {
     var ext = (d.original_ext || '').toUpperCase(), web = d.source_url && /^http/.test(d.source_url);
     var vs = d.validation_status || '', vcls = /2025|지난/.test(vs) ? 'n' : vStatusOk(vs) ? 'ok' : 'warn';
@@ -1627,7 +1627,7 @@
       var dwgList = d.doc_id === 'coex-table-floor-plans';   /* 도면 목록: 가진 도면은 그림으로 바로 보여 주고, 나머지는 이름을 누르면 공식 파일이 열리는 표로 */
       var bodyInline = (isWord && !isFaq && r.n_chunks <= 12) || pkgDoc || dwgList;
       if (fileOnly) summary = [d.doc_type || d.category, aud ? aud + ' 대상' : '', oext.toUpperCase() + ' 서식 파일', tp ? '주제 ' + tp : ''].filter(Boolean).join(' · ');
-      var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(d.event_scope === 'coex' ? '코엑스 규정·안내' : ex().short + ' 공식 자료') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
+      var h = '<div class="drawer-h"><div><div class="row"><span class="pill acc">' + esc(d.event_scope === 'coex' ? '코엑스 규정·안내' : ex().short + ' 공식 자료') + '</span>' + (d.category ? '<span class="pill">' + esc(d.category) + '</span>' : '') + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(String(d.title || '').replace(/^\d{1,2}_\s*/, '')) + '</h2></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div><div class="drawer-b dv-doc">'
         + (grp ? '<div><button type="button" class="link-row" data-lgrp="' + grp.id + '">← ' + esc(grp.title) + '</button></div>' : '') + (pkgDoc ? '<section class="dv-sum" hidden>' : '<section class="dv-sum">') + '<div class="dv-h">' + (d.overview ? '요약' : '한 줄 요약') + (d.overview && d.overview.basis ? ' <span class="muted" style="font-weight:500;font-size:12px">· ' + esc(d.overview.basis) + '</span>' : '') + '</div>'
         + (d.overview ? '<p>' + esc(d.overview.text) + '</p><p class="muted" style="font-size:12.5px;margin-top:2px">' + esc(summary) + '</p>' : '<p>' + esc(summary) + '</p>')
         + '<span class="pill ' + (vOk ? 'ok' : 'warn') + '">' + esc(d.validation_status || '검증 상태 미확인') + '</span></section>';
