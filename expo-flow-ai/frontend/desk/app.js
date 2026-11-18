@@ -212,7 +212,7 @@
       + '<div class="field"><label for="login-pw">비밀번호</label><input id="login-pw" type="password" value="demo-only" autocomplete="off"></div>'
       + (loginRole === 'exhibitor' ? '<div class="field"><label>데모 계정 상태</label><div class="seg"><button type="button" data-lmode="pre" class="' + (S.mode === 'pre' ? 'on' : '') + '">참가 신청 전 · 소싱인마켓 2027(가상)</button><button type="button" data-lmode="approved" class="' + (S.mode !== 'pre' ? 'on' : '') + '">신청 승인 완료 · 소싱인마켓 2026</button></div></div>' : '')
       + '<button class="btn primary lg" type="submit">' + r.label + '로 로그인</button><p class="muted" style="font-size:12px;margin:0;text-align:center">' + esc(r.org) + ' · ' + esc(r.name) + ' 님 · 화면 기준일 ' + D.today.replace(/-/g, '.') + ' (실제 오늘)</p>'
-      + '<a class="dev-entry" href="/admin/console.html"><span class="de-ps">&gt;_</span><span><b>개발자 모드</b><small>서버 상태·질문 기록·평가를 터미널 화면에서 · 관리자 비밀번호 필요</small></span><span class="de-go">→</span></a></form></div>';   /* 2026-11-19: 개발자 모드 입구(웹 터미널형, 맥·윈도우 공통) */
+      + '<a class="dev-entry" href="' + (/\/desk\//.test(location.pathname) || !/^https?:$/.test(location.protocol) ? '/admin/console.html' : 'admin/console.html') + '"><span class="de-ps">&gt;_</span><span><b>개발자 모드</b><small>서버 상태·질문 기록·평가를 터미널 화면에서 · 관리자 비밀번호 필요</small></span><span class="de-go">→</span></a></form></div>';   /* 2026-11-19: 개발자 모드 입구(웹 터미널형, 맥·윈도우 공통) */
   }
 
   /* ---------- 셸 ---------- */
