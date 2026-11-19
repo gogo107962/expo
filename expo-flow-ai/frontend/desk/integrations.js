@@ -114,10 +114,13 @@
     .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-route'] });
 
   /* ---------- 연동 센터 화면 ---------- */
+  function logOf(app) { var L = window.MCP_LOG; if (!L) return null; return Object.keys(L.acts).filter(function (k) { return L.acts[k].app === app; })[0] || null; }
   function view(role) {
     var ids = Object.keys(APPS), n = ids.filter(function (k) { return ON[k]; }).length;
     var h = '<div class="page-h"><div><h1>연동 센터</h1><p>EXPO DESK에 붙는 외부 도구예요. 지금은 데모라 실제 계정에 연결하지 않고, 붙었을 때의 모습만 보여 줘요.</p></div>'
       + '<div class="ig-sum"><b>' + n + '</b><span>/ ' + ids.length + ' 연결됨 · 데모</span></div></div>';
+    if (window.MCP_LOG) h += '<div class="ig-mcp card"><div><b><span class="ig-live-dot"></span>MCP 실제 실행 검증</b><span>구글 캘린더 · Gmail · 드라이브 · 노션은 Claude가 MCP 커넥터로 시연자 개인 계정에서 실제로 실행해 봤어요 (' + esc(window.MCP_LOG.at) + '). 각 카드의 \'MCP 실행 기록\'으로 호출 과정을 다시 볼 수 있어요.</span></div>'
+      + '<div class="row">' + Object.keys(window.MCP_LOG.acts).map(function (k) { return '<button class="btn sm" data-ig-log="' + k + '">' + tile(window.MCP_LOG.acts[k].app, 18) + esc(APPS[window.MCP_LOG.acts[k].app].n) + '</button>'; }).join('') + '</div></div>';
     h += '<div class="ig-flow card"><div class="ig-flow-s"><i>1</i><div><b>앱 고르기</b><span>필요한 도구만 켜요</span></div></div><span class="ig-flow-a">›</span><div class="ig-flow-s"><i>2</i><div><b>권한 확인</b><span>EXPO DESK가 할 수 있는 일만 요청</span></div></div><span class="ig-flow-a">›</span><div class="ig-flow-s"><i>3</i><div><b>업무 화면에서 바로</b><span>각 화면 위 \'연결된 앱\' 띠</span></div></div></div>';
     AREAS.forEach(function (ar) {
       var list = ids.filter(function (k) { return APPS[k].area === ar[0]; });
@@ -127,7 +130,7 @@
           return '<article class="ig-card' + (on ? ' on' : '') + '"><div class="ig-card-h">' + tile(k, 40) + '<div class="ig-card-t"><b>' + esc(a.n) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</div>'
             + '<button class="ig-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(a.n) + ' 연결" data-ig-toggle="' + k + '"><i></i></button></div>'
             + '<p>' + esc(a.what) + '</p><div class="ig-at"><span>붙는 곳</span>' + a.at.map(function (x) { return '<em>' + esc(x) + '</em>'; }).join('') + '</div>'
-            + '<div class="ig-card-f">' + (on ? '<span class="ig-st ok">● 연결됨 (데모)</span>' : '<span class="ig-st">연결 안 됨</span>') + '<button class="btn sm" data-ig-try="' + k + '">미리 보기</button></div></article>';
+            + '<div class="ig-card-f">' + (logOf(k) ? '<button class="ig-st live" data-ig-log="' + logOf(k) + '"><span class="ig-live-dot"></span>MCP 기록</button>' : '') + (on ? '<span class="ig-st ok">● 연결됨 (데모)</span>' : '<span class="ig-st">연결 안 됨</span>') + '<button class="btn sm" data-ig-try="' + k + '">미리 보기</button></div></article>';
         }).join('') + '</div></section>';
     });
     h += '<p class="ig-foot">정식 연결(2단계)은 각 서비스의 계정 로그인(OAuth)·API 키가 필요해요. 키는 서버 환경 변수에만 두고, 화면에는 저장하지 않아요. 범위는 팀장·백엔드 담당과 정한 뒤 진행해요.</p>';
@@ -164,11 +167,31 @@
     var s = ensure(), P = PREV[actKey] || PREV._;
     var steps = ['연결 확인', P.mid || '내용 만들기', P.end || '보내기'];
     s.firstChild.innerHTML = frame(A.app, A.t, '<ol class="ig-steps">' + steps.map(function (x, i) { return '<li data-i="' + i + '"><i></i>' + esc(x) + '</li>'; }).join('') + '</ol><div class="ig-prev" hidden>' + P.html() + '</div>'
-      + '<div class="ig-sh-f"><span class="ig-demo">데모: 실제로 보내거나 저장하지 않았어요</span><button class="btn primary" data-ig-close>확인</button></div>');
+      + '<div class="ig-sh-f"><span class="ig-demo">데모: 실제로 보내거나 저장하지 않았어요</span>' + (LOG(actKey) ? '<button class="btn" data-ig-log="' + actKey + '">' + '<span class="ig-live-dot"></span>실제 실행 기록 (MCP)</button>' : '') + '<button class="btn primary" data-ig-close>확인</button></div>');
     s.hidden = false;
     clearTimeout(timer);
     var lis = s.querySelectorAll('.ig-steps li'), k = 0, box = s.firstChild.innerHTML;
     (function nx() { if (!document.body.contains(lis[0])) return; if (k > 0) lis[k - 1].className = 'done'; if (k < lis.length) { lis[k].className = 'on'; k++; timer = setTimeout(nx, 420); } else { var pv = s.querySelector('.ig-prev'); pv.hidden = false; pv.classList.add('in'); } })();
+  }
+  /* 2026-11-19 MCP 실제 실행 기록 재생 (data/mcp-log.js). 데모 미리보기와 달리, 같은 작업을 Claude가 MCP 커넥터로 시연자 개인 계정에서 실제로 실행한 호출 기록을 순서대로 다시 보여 준다 */
+  function LOG(k) { var L = window.MCP_LOG; return L && L.acts && L.acts[k]; }
+  function jsonLine(o) { return Object.keys(o).map(function (k) { return '<span class="k">' + esc(k) + '</span>: <span class="v">' + esc(typeof o[k] === 'string' ? '"' + o[k] + '"' : String(o[k])) + '</span>'; }).join(', '); }
+  function replay(actKey) {
+    var R = LOG(actKey), M = window.MCP_LOG, A = APPS[R.app], s = ensure();
+    s.firstChild.innerHTML = frame(R.app, '실제 실행 기록 · ' + ACT[actKey].t,
+      '<div class="ig-log-meta"><span class="ig-live"><span class="ig-live-dot"></span>실제 실행</span><span>' + esc(M.who) + '</span><span>' + esc(M.by) + '</span><span class="tnum">' + esc(M.at) + '</span></div>'
+      + '<div class="ig-flow-line"><span class="ig-node">EXPO DESK</span><i></i><span class="ig-node acc">Claude</span><i></i><span class="ig-node">' + esc(R.server) + '</span><i></i>' + tile(R.app, 22) + '</div>'
+      + '<ol class="ig-log">' + R.calls.map(function (c, i) { return '<li data-i="' + i + '"><div class="ig-log-h"><i></i><code>' + esc(R.server.replace(/ MCP$/, '')) + ' · ' + esc(c.tool) + '</code><span class="ms tnum">' + c.ms + 'ms</span></div><div class="ig-log-in">' + jsonLine(c.in) + '</div><div class="ig-log-out">→ ' + esc(c.out) + '</div></li>'; }).join('') + '</ol>'
+      + '<div class="ig-log-res" hidden><b>✓ ' + esc(R.result) + '</b><div class="row">' + R.links.map(function (l) { return '<a class="btn sm" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + ' ↗</a>'; }).join('') + '</div><small>링크는 시연자 계정에서만 열려요. 다른 사람에게는 권한 없음으로 보여요.</small></div>'
+      + '<div class="ig-sh-f"><span class="ig-demo">기록 재생 · 화면에서 다시 실행하지는 않아요</span><button class="btn" data-ig-log="' + actKey + '">다시 재생</button><button class="btn primary" data-ig-close>확인</button></div>');
+    s.hidden = false; clearTimeout(timer);
+    var lis = s.querySelectorAll('.ig-log li'), k = 0;
+    (function nx() {
+      if (!lis.length || !document.body.contains(lis[0])) return;
+      if (k > 0) lis[k - 1].className = 'done';
+      if (k < lis.length) { lis[k].className = 'on'; var d = Math.min(1400, 380 + R.calls[k].ms * 0.6); k++; timer = setTimeout(nx, d); }
+      else { var r = s.querySelector('.ig-log-res'); r.hidden = false; r.classList.add('in'); }
+    })();
   }
   function tasks(n) { var td = D().today || '', T = (D().tasks || []).filter(function (t) { return t.due && t.due >= td; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); return T.slice(0, n || 4); }
   function md(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? (+p[1]) + '.' + (+p[2]) : iso; }
@@ -231,8 +254,9 @@
 
   /* ---------- 클릭 ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-ig-act],[data-ig-try],[data-ig-toggle],[data-ig-close],[data-ig-allow]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-ig-act],[data-ig-try],[data-ig-toggle],[data-ig-close],[data-ig-allow],[data-ig-log]'); if (!t) return;
     var d = t.dataset;
+    if (d.igLog) { e.preventDefault(); if (LOG(d.igLog)) replay(d.igLog); return; }
     if (d.igAct) { e.preventDefault(); e.stopPropagation(); run(d.igAct); return; }
     if (d.igTry) { var k = Object.keys(ACT).filter(function (x) { return ACT[x].app === d.igTry; })[0]; if (k) run(k); return; }
     if (d.igToggle) { if (ON[d.igToggle]) { delete ON[d.igToggle]; save(); rerender(); } else connectFlow(d.igToggle, null); return; }
