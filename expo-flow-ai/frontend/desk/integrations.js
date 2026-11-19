@@ -3,7 +3,8 @@
    - 연동 센터 화면(#apps): 서비스 구역별로 앱을 보여 주고, 데모 연결·해제를 할 수 있다.
    - 각 업무 화면 머리 아래에 '연결된 앱' 띠를 붙인다(app.js는 거의 건드리지 않고, 화면이 그려질 때 끼워 넣음).
    - 앱 버튼을 누르면 단계 애니메이션 → 그 앱에 생길 결과 미리보기를 보여 준다. 실제로 보내거나 저장하지 않는다.
-   연결 상태는 이 브라우저(localStorage)에만 남는 데모 값이다. */
+   연결 상태는 이 브라우저(localStorage)에만 남는 데모 값이다.
+   2026-11-19 추가: 서버에 키가 있으면 구글 캘린더·Gmail·드라이브·노션 4개는 실제 연결(시연용 테스트 모드, 아래 LIVE). */
 (function () {
   'use strict';
   var KEY = 'expo-desk-integ-v1';
@@ -39,6 +40,22 @@
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') return v; } catch (e) {} return Object.assign({}, DEFAULT_ON); }
   var ON = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(ON)); } catch (e) {} }
+
+  /* ---------- 2026-11-19 실제 연결(시연용 테스트 모드) ----------
+     서버(/api/integ/*)에 구글·노션 키가 있으면, 구글 캘린더·Gmail·드라이브·노션은 데모 대신 실제로 연결·실행한다.
+     토큰은 서버에만 있고 화면은 쿠키로만 구분된다. 서버가 없거나 키가 없으면 지금까지처럼 데모로 동작한다. */
+  var LIVE = null, GAPPS = { gcal: 1, gmail: 1, gdrive: 1 };
+  var LIVE_ACTS = { 'gcal:sync': 1, 'gmail:send': 1, 'gdrive:docs': 1, 'notion:tasks': 1 };
+  function liveAvail(app) { return !!(LIVE && (GAPPS[app] ? LIVE.google.configured : app === 'notion' && LIVE.notion.configured)); }
+  function isLive(app) { return !!(LIVE && (GAPPS[app] ? LIVE.google.connected && LIVE.google.apps.indexOf(app) >= 0 : app === 'notion' && LIVE.notion.connected)); }
+  function liveLoad(then) {
+    if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+    fetch('/api/integ/status', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (st) {
+      if (!st || !st.google) return;
+      LIVE = st; Object.keys(GAPPS).concat(['notion']).forEach(function (a) { if (isLive(a)) ON[a] = 1; });
+      refreshStrips(); rerender(); if (then) then();
+    }).catch(function () {});
+  }
 
   /* ---------- 화면별로 붙는 동작 ---------- */
   var ACT = {
@@ -128,9 +145,9 @@
         + list.map(function (k) {
           var a = APPS[k], on = !!ON[k];
           return '<article class="ig-card' + (on ? ' on' : '') + '"><div class="ig-card-h">' + tile(k, 40) + '<div class="ig-card-t"><b>' + esc(a.n) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</div>'
-            + '<button class="ig-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(a.n) + ' 연결" data-ig-toggle="' + k + '"><i></i></button></div>'
+            + '<button class="ig-sw' + ((liveAvail(k) ? isLive(k) : on) ? ' on' : '') + '" role="switch" aria-checked="' + (liveAvail(k) ? isLive(k) : on) + '" aria-label="' + esc(a.n) + ' 연결" data-ig-toggle="' + k + '"><i></i></button></div>'
             + '<p>' + esc(a.what) + '</p><div class="ig-at"><span>붙는 곳</span>' + a.at.map(function (x) { return '<em>' + esc(x) + '</em>'; }).join('') + '</div>'
-            + '<div class="ig-card-f">' + (logOf(k) ? '<button class="ig-st live" data-ig-log="' + logOf(k) + '"><span class="ig-live-dot"></span>MCP 기록</button>' : '') + (on ? '<span class="ig-st ok">● 연결됨 (데모)</span>' : '<span class="ig-st">연결 안 됨</span>') + '<button class="btn sm" data-ig-try="' + k + '">미리 보기</button></div></article>';
+            + '<div class="ig-card-f">' + (logOf(k) ? '<button class="ig-st live" data-ig-log="' + logOf(k) + '"><span class="ig-live-dot"></span>MCP 기록</button>' : '') + (isLive(k) ? '<span class="ig-st ok real">● 실제 연결됨</span>' : liveAvail(k) ? '<span class="ig-st real-can">실제 연결 가능</span>' : on ? '<span class="ig-st ok">● 연결됨 (데모)</span>' : '<span class="ig-st">연결 안 됨</span>') + '<button class="btn sm" data-ig-try="' + k + '">미리 보기</button></div></article>';
         }).join('') + '</div></section>';
     });
     h += '<p class="ig-foot">정식 연결(2단계)은 각 서비스의 계정 로그인(OAuth)·API 키가 필요해요. 키는 서버 환경 변수에만 두고, 화면에는 저장하지 않아요. 범위는 팀장·백엔드 담당과 정한 뒤 진행해요.</p>';
@@ -151,7 +168,7 @@
   function close() { clearTimeout(timer); if (sheet) sheet.hidden = true; }
   function frame(appId, title, body) {
     var a = APPS[appId];
-    return '<div class="ig-sh-h">' + tile(appId, 36) + '<div><small>' + esc(a.n) + (ON[appId] ? ' · 연결됨 (데모)' : '') + '</small><b id="ig-sheet-t">' + esc(title) + '</b></div><button class="ig-x" data-ig-close aria-label="닫기">×</button></div>' + body;
+    return '<div class="ig-sh-h">' + tile(appId, 36) + '<div><small>' + esc(a.n) + (isLive(appId) ? ' · 실제 연결됨' : liveAvail(appId) ? ' · 실제 연결 전' : ON[appId] ? ' · 연결됨 (데모)' : '') + '</small><b id="ig-sheet-t">' + esc(title) + '</b></div><button class="ig-x" data-ig-close aria-label="닫기">×</button></div>' + body;
   }
   function connectFlow(appId, then) {
     var a = APPS[appId], s = ensure();
@@ -163,6 +180,7 @@
   }
   function run(actKey) {
     var A = ACT[actKey]; if (!A) return;
+    if (LIVE_ACTS[actKey] && liveAvail(A.app)) { if (isLive(A.app)) liveRun(actKey); else realConnect(A.app); return; }
     if (!ON[A.app]) { connectFlow(A.app, function () { run(actKey); }); return; }
     var s = ensure(), P = PREV[actKey] || PREV._;
     var steps = ['연결 확인', P.mid || '내용 만들기', P.end || '보내기'];
@@ -192,6 +210,46 @@
       if (k < lis.length) { lis[k].className = 'on'; var d = Math.min(1400, 380 + R.calls[k].ms * 0.6); k++; timer = setTimeout(nx, d); }
       else { var r = s.querySelector('.ig-log-res'); r.hidden = false; r.classList.add('in'); }
     })();
+  }
+  function realConnect(appId) {
+    var a = APPS[appId], s = ensure(), g = !!GAPPS[appId];
+    s.firstChild.innerHTML = frame(appId, a.n + ' 실제로 연결하기', '<div class="ig-consent"><div class="ig-pair"><span class="ig-tile ig-me">ED</span><span class="ig-dots"><i></i><i></i><i></i></span>' + tile(appId, 44) + '</div>'
+      + (g ? '<p>구글 로그인 창으로 이동해요. 로그인하면 <b>EXPO DESK</b>가 아래 일만 할 수 있어요.</p><ul><li>✓ 캘린더에 일정 넣기</li><li>✓ Gmail 임시보관함에 초안 만들기 (보내지 않아요)</li><li>✓ 이 앱이 만든 드라이브 파일·폴더만 다루기</li></ul>'
+        + '<p class="ig-demo">시연용 테스트 모드예요. 미리 등록한 테스트 사용자 계정만 로그인돼요. "Google에서 확인하지 않은 앱" 화면이 나오면 \'계속\'을 누르세요.</p><div class="ig-sh-f"><button class="btn" data-ig-close>취소</button><button class="btn primary" data-ig-real="google">구글 로그인으로 연결</button></div>'
+        : '<p>노션은 서버에 등록된 팀 통합 키로 연결돼요. 서버 키를 확인해 주세요.</p><div class="ig-sh-f"><button class="btn primary" data-ig-close>확인</button></div>') + '</div>');
+    s.hidden = false;
+  }
+  function payload(actKey) {
+    var T = tasks(10);
+    if (actKey === 'gcal:sync') return { events: T.map(function (t) { return { title: t.title, date: t.due, note: 'EXPO DESK 세부 일정표 · 담당 ' + (t.owner || '-') }; }) };
+    if (actKey === 'gmail:send') return { subject: '소싱인마켓 2026 부스 초청 안내', body: '안녕하세요.\n\n11월 25일부터 27일까지 코엑스 Hall C에서 열리는 소싱인마켓 2026에 참가합니다. 저희 부스에서 제품 시연을 준비했습니다.\n방문 가능한 날짜와 시간을 알려 주시면 상담 시간을 맞춰 두겠습니다.\n\n감사합니다.\n\n(EXPO DESK 바이어 초청 메일에서 만든 초안)' };
+    if (actKey === 'gdrive:docs') return { name: '제출 서류 보관함 ' + (D().today || '') };
+    if (actKey === 'notion:tasks') return { title: '우리 회사 할 일 체크리스트 ' + (D().today || ''), todos: T.map(function (t) { return { text: md(t.due) + ' · ' + t.title + (t.owner ? ' · ' + t.owner : '') }; }), notes: (D().officialRanges || []).map(function (r) { return '공식 일정 · ' + r.title + ' ' + md(r.date) + (r.end ? '–' + md(r.end) : ''); }) };
+    return {};
+  }
+  function liveRun(actKey) {
+    var A = ACT[actKey], s = ensure(), srv = GAPPS[A.app] ? 'Google API' : 'Notion API';
+    s.firstChild.innerHTML = frame(A.app, '실제 실행 · ' + A.t,
+      '<div class="ig-log-meta"><span class="ig-live"><span class="ig-live-dot"></span>실제 실행</span><span>테스트 모드</span><span>EXPO DESK 서버</span></div>'
+      + '<div class="ig-flow-line"><span class="ig-node">EXPO DESK</span><i></i><span class="ig-node acc">서버</span><i></i><span class="ig-node">' + srv + '</span><i></i>' + tile(A.app, 22) + '</div>'
+      + '<ol class="ig-log"><li class="on"><div class="ig-log-h"><i></i><code>요청 보내는 중…</code></div></li></ol><div class="ig-log-res" hidden></div>'
+      + '<div class="ig-sh-f"><span class="ig-demo">실제로 계정에 만들어져요 · [EXPO DESK] 표시</span><button class="btn primary" data-ig-close>닫기</button></div>');
+    s.hidden = false; clearTimeout(timer);
+    var body = payload(actKey); body.act = actKey;
+    fetch('/api/integ/run', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, code: r.status, j: j }; }); })
+      .then(function (x) {
+        var ol = s.querySelector('.ig-log'), res = s.querySelector('.ig-log-res'); if (!ol || !res) return;
+        var steps = (x.j && x.j.steps) || [];
+        ol.innerHTML = steps.map(function (c) { return '<li class="' + (c.ok ? 'done' : '') + '"><div class="ig-log-h"><i></i><code>' + esc(c.tool) + '</code><span class="ms tnum">' + c.ms + 'ms</span></div><div class="ig-log-in">' + jsonLine(c.in || {}) + '</div><div class="ig-log-out">→ ' + esc(c.out || ('HTTP ' + c.status)) + '</div></li>'; }).join('');
+        if (x.ok) res.innerHTML = '<b>✓ ' + esc(x.j.result) + '</b><div class="row">' + (x.j.links || []).filter(function (l) { return l.u; }).map(function (l) { return '<a class="btn sm" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + ' ↗</a>'; }).join('') + '</div>';
+        else {
+          res.className = 'ig-log-res bad';
+          res.innerHTML = '<b>' + esc((x.j && x.j.error) || '실행하지 못했어요') + '</b>' + (x.j && x.j.detail && x.j.detail.message ? '<small>' + esc(x.j.detail.message) + '</small>' : '') + (x.code === 409 && GAPPS[A.app] ? '<div class="row"><button class="btn sm primary" data-ig-real="google">다시 연결</button></div>' : '');
+          if (x.code === 409) liveLoad();
+        }
+        res.hidden = false; res.classList.add('in');
+      }).catch(function () { var res = s.querySelector('.ig-log-res'); if (res) { res.className = 'ig-log-res bad'; res.innerHTML = '<b>서버에 연결하지 못했어요</b>'; res.hidden = false; } });
   }
   function tasks(n) { var td = D().today || '', T = (D().tasks || []).filter(function (t) { return t.due && t.due >= td; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); return T.slice(0, n || 4); }
   function md(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? (+p[1]) + '.' + (+p[2]) : iso; }
@@ -254,11 +312,13 @@
 
   /* ---------- 클릭 ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-ig-act],[data-ig-try],[data-ig-toggle],[data-ig-close],[data-ig-allow],[data-ig-log]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-ig-act],[data-ig-try],[data-ig-toggle],[data-ig-close],[data-ig-allow],[data-ig-log],[data-ig-real]'); if (!t) return;
     var d = t.dataset;
     if (d.igLog) { e.preventDefault(); if (LOG(d.igLog)) replay(d.igLog); return; }
     if (d.igAct) { e.preventDefault(); e.stopPropagation(); run(d.igAct); return; }
     if (d.igTry) { var k = Object.keys(ACT).filter(function (x) { return ACT[x].app === d.igTry; })[0]; if (k) run(k); return; }
+    if (d.igToggle && liveAvail(d.igToggle)) { if (GAPPS[d.igToggle]) { if (isLive(d.igToggle)) { fetch('/api/integ/google/disconnect', { method: 'POST', credentials: 'same-origin' }).then(function () { Object.keys(GAPPS).forEach(function (a) { delete ON[a]; }); save(); liveLoad(); }); } else realConnect(d.igToggle); } return; }
+    if (d.igReal) { location.href = '/api/integ/google/start?apps=gcal,gmail,gdrive'; return; }
     if (d.igToggle) { if (ON[d.igToggle]) { delete ON[d.igToggle]; save(); rerender(); } else connectFlow(d.igToggle, null); return; }
     if (d.igAllow) { ON[d.igAllow] = 1; save(); var then = sheet && sheet._then; if (sheet) sheet._then = null; refreshStrips(); rerender(); if (then) then(); else close(); return; }
     if ('igClose' in d) { close(); }
@@ -267,4 +327,11 @@
   function rerender() { var m = document.getElementById('main'); if (m && m.dataset.route === 'apps' && window.Integ.onChange) window.Integ.onChange(); }
 
   window.Integ = { view: view, apps: APPS, run: run, onChange: null };
+  (function () {
+    var m = /[?&]integ=(\w+)/.exec(location.search); if (!m) { liveLoad(); return; }
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    var msg = { google: ['구글에 연결됐어요', '이제 캘린더·Gmail·드라이브 버튼이 실제로 동작해요.'], denied: ['연결을 취소했어요', '구글 로그인 창에서 허용하지 않았어요.'], expired: ['연결 요청이 만료됐어요', '같은 브라우저에서 다시 눌러 주세요.'], error: ['연결하지 못했어요', '테스트 사용자로 등록된 계정인지 확인해 주세요.'] }[m[1]] || ['연동', ''];
+    liveLoad(function () { var s = ensure(); s.firstChild.innerHTML = frame('gcal', msg[0], '<p>' + esc(msg[1]) + '</p><div class="ig-sh-f"><button class="btn primary" data-ig-close>확인</button></div>'); s.hidden = false; });
+  })();
+
 })();
