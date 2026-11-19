@@ -21,7 +21,36 @@
   }
   var S = fresh();
   try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { syncChats(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* 2026-11-19: 역할별 대화 분리 — 참가사·주최사·운영사는 서로의 챗봇 대화 기록을 보지 못한다.
+     대화(S.chats·S.active)는 S.chatsBy[역할]에 역할마다 따로 두고, 역할이 바뀌면(로그인·로그아웃) 지금 대화를 제 역할 칸에 넣고 새 역할 칸을 꺼낸다.
+     예전 기록(역할 구분 없이 한 목록에 섞여 있던 것)은 처음 한 번 owner(질문한 사람 이름)로 나누고, 이름이 없으면 그때 역할 것으로 둔다. */
+  function chatOwnerRole(c) {
+    if (c && { exhibitor: 1, organizer: 1, operator: 1 }[c.role]) return c.role;   /* 2026-11-19부터 새 대화에는 role이 붙는다 */
+    var n = c && c.owner, R = D.roles || {};
+    if (!n) return null;
+    if (D.user && n === D.user.name) return 'exhibitor';
+    for (var k in R) if (k !== 'exhibitor' && R[k] && R[k].name === n) return k;
+    return null;
+  }
+  function syncChats() {
+    var cur = S.role || null, by = S.chatsBy;
+    if (!by || typeof by !== 'object') {
+      by = S.chatsBy = {};
+      var fall = cur || 'exhibitor';
+      (S.chats || []).forEach(function (c) {
+        var r = chatOwnerRole(c) || fall, b = by[r] || (by[r] = { chats: [], active: null });
+        b.chats.push(c); if (c.id === S.active) b.active = c.id;
+      });
+      S.chatRole = undefined;
+    }
+    if (S.chatRole !== cur) {
+      if (S.chatRole) by[S.chatRole] = { chats: S.chats || [], active: S.active || null };
+      var nb = cur ? by[cur] : null;
+      S.chats = nb ? nb.chats : []; S.active = nb ? nb.active : null; S.chatRole = cur;
+    } else if (cur) by[cur] = { chats: S.chats || [], active: S.active || null };
+  }
 
   /* ---------- 아이콘 ---------- */
   var IC = {
@@ -341,6 +370,7 @@
 
   var lastRoute = null;
   function render() {
+    syncChats();   /* 2026-11-19: 역할이 바뀌었으면 그 역할의 대화만 꺼낸다 */
     applyTheme(); closePop();
     var login = !S.role;
     $('#login').hidden = !login; $('.app').hidden = login;
@@ -1144,7 +1174,7 @@
     if (nav) { if (nav === 'toast') { toast('데모에서는 양식 파일 연결 대신 안내만 보여줘요.'); return; } var p = nav.split(':'); if (p[0] === 'mail') p[0] = S.role === 'operator' ? 'op-mail' : S.role === 'exhibitor' ? 'ex-mail' : 'org-mail'; if (p[0] === 'halls') hallSel = p[1]; if (p[0] === 'library') libFilter = p[1]; miniOpen = false; go(p[0]); return; }
     if (EMB.on) { if (route() === 'assistant') { embPost({ type: 'expo-desk-ask', q: q }); return; } miniOpen = true; renderFab(route()); miniPost({ type: 'expo-desk-ask', q: q }); return; }   /* [SERVER] 질문은 서버 챗봇으로. 2026-11-16 Q7: 다른 화면에서는 그 화면의 작은 창에서 답한다 */
     var chat = activeChat();
-    if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [] }; S.chats.unshift(chat); S.active = chat.id; }
+    if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], role: S.role }; S.chats.unshift(chat); S.active = chat.id; }
     chat.msgs.push({ r: 'u', t: q }); chat.pending = true; save();
     paintThreads();
     setTimeout(function () { chat.pending = false; chat.msgs.push({ r: 'a', res: answer(q) }); save(); paintThreads(); }, 650);
