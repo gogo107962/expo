@@ -39,7 +39,7 @@
   /* 10 스포트라이트: 마우스 위치를 카드에 넘김 */
   document.addEventListener('pointermove', function (e) {
     var b = e.target.closest && e.target.closest('.role-cards button'); if (!b) return;
-    var r = b.getBoundingClientRect(); b.style.setProperty('--mx-x', (e.clientX - r.left) + 'px'); b.style.setProperty('--mx-y', (e.clientY - r.top) + 'px');
+    var r = b.getBoundingClientRect(); var Z = window.__fitZ || 1; b.style.setProperty('--mx-x', (e.clientX - r.left) / Z + 'px'); b.style.setProperty('--mx-y', (e.clientY - r.top) / Z + 'px');
   }, { passive: true });
 
   /* 04 숫자 롤 */
