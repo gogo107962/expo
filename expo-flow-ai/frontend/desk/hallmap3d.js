@@ -189,7 +189,7 @@
     if (!b) { tip.hidden = true; st.canvas.style.cursor = ''; return; }
     tip.hidden = false; st.canvas.style.cursor = 'pointer';
     tip.innerHTML = '<b>' + b.id + '</b><span>' + (b.st === 'vacant' ? '공실 · 3×3m' : (b.st === 'mine' ? '내 부스 · ' : '') + (b.co || '')) + '</span>';
-    tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+    var Z = window.__fitZ || 1; tip.style.left = (e.clientX / Z + 14) + 'px'; tip.style.top = (e.clientY / Z + 14) + 'px';
   }
 
   function loop(st) {

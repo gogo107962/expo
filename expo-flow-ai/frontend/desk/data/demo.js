@@ -72,6 +72,12 @@ window.DEMO = {
     { id: 't-fire', cat: '부스 시공', title: '방염필증 업로드', desc: '목재·카펫·패브릭', owner: '박정훈', due: '2026-11-03', done: true, src: { label: '이용안내서 p.57' } },
     { id: 't-dir', cat: '참가 등록·정산', title: '참가업체 디렉토리 정보 등록', desc: '회사 소개·전시 품목·로고', owner: '김서윤', due: '2026-11-04', done: true, src: { label: '주최사 매뉴얼 p.8' } }
   ],
+  /* 2026-11-19 공식 일정 기간(설치·전시·철거) — 세부 일정표 달력에 이어진 띠로 표시. exhibitions.approved 의 install/show/teardown 과 같은 값 */
+  officialRanges: [
+    { date: '2026-11-23', end: '2026-11-24', title: '설치 기간', who: 'site' },
+    { date: '2026-11-25', end: '2026-11-27', title: '전시 기간', who: 'site' },
+    { date: '2026-11-27', title: '철거 (전시 종료 후)', who: 'site' }
+  ],
   calendarEvents: [
     { date: '2026-11-16', title: '주최사 기술지원 신청 취합 마감', who: 'host' },
     { date: '2026-11-19', title: '참가업체 설명회 (온라인)', who: 'host' },
@@ -166,7 +172,16 @@ window.DEMO = {
     leadsList: [
       { name: '오세준', co: '대성정밀(데모)', interest: 'HB-7 도입 견적', grade: 'Hot', time: '10:42' },
       { name: '한지민', co: '미래오토텍(데모)', interest: '용접 자동화 셀', grade: 'Warm', time: '10:15' },
-      { name: '서강호', co: '그린팩토리(데모)', interest: '카탈로그 요청', grade: 'Cold', time: '09:51' }
+      { name: '서강호', co: '그린팩토리(데모)', interest: '카탈로그 요청', grade: 'Cold', time: '09:51' },
+      { name: '문태윤', co: '한성기계(데모)', interest: '팔레타이징 셀 현장 실사', grade: 'Hot', time: '09:44' },
+      { name: '이가은', co: '동진테크(데모)', interest: '리스 조건 문의', grade: 'Hot', time: '09:38' }
+    ],
+    /* 2026-11-19 부스 App 오른쪽 '본사에서 보는 같은 데이터' 패널용 (가상) */
+    staff: [
+      { name: '김서윤', role: '부스 매니저', st: '부스', leads: 14 },
+      { name: '박도현', role: '영업', st: '미팅', leads: 11 },
+      { name: '최유리', role: '시연', st: '부스', leads: 8 },
+      { name: '정하늘', role: '영업', st: '휴식', leads: 5 }
     ],
     requests: [
       { title: '부스 전원 차단 (C-229 분전반)', state: '접수', time: '09:12', who: '홀매니저실' },
