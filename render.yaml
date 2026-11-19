@@ -34,3 +34,14 @@ services:
       # LLM 답변(선택): 값은 저장소에 적지 않는다 — Render 대시보드 > Environment 에서 직접 넣는다. 비워 두면 추출형 답변만 쓴다.
       - key: ANTHROPIC_API_KEY
         sync: false
+      # 외부 연동(선택 · 시연용 테스트 모드, 2026-11-19): 구글 캘린더·Gmail·드라이브·노션을 실제로 연결한다. 값은 대시보드 Environment 에서 직접 넣는다(docs/DEPLOY.md '외부 연동 켜기').
+      - key: INTEG_BASE_URL
+        value: https://expo-flow-ai.onrender.com
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: NOTION_TOKEN
+        sync: false
+      - key: NOTION_PARENT_PAGE_ID
+        sync: false

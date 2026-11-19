@@ -171,3 +171,11 @@
 .ig-log-meta .ig-live-dot{padding:0;background:#16a34a;border-radius:50%}
 .ig-card-f .ig-st{white-space:nowrap}
 .ig-card-f{flex-wrap:wrap;row-gap:6px}
+.ig-st.real{background:var(--ok-weak);border-radius:999px;padding:3px 9px}
+.ig-st.real-can{color:var(--accent-ink);font-weight:600}
+.ig-log-res.bad{background:var(--bad-weak)}
+.ig-log-res.bad b{color:var(--bad)}
+.ig-st.real{background:var(--ok-weak);border-radius:999px;padding:3px 9px}
+.ig-st.real-can{color:var(--accent-ink);font-weight:600}
+.ig-log-res.bad{background:var(--bad-weak)}
+.ig-log-res.bad b{color:var(--bad)}
