@@ -1044,3 +1044,13 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .aif-draft b{background:var(--surface);border:1px solid var(--line-2);border-radius:6px;padding:2px 8px;overflow-wrap:anywhere}
 .aif-draft .muted{font-size:11.5px}
 @media (prefers-reduced-motion:reduce){.aip,.aif{animation:none}.aip-sk,.aip-dots i{animation:none}}
+
+/* ── 2026-11-19 메일 초안 AI ── */
+.mai{border-radius:var(--r-sm);padding:12px 14px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,var(--accent),#B05CF6 60%,#5BC0F6) border-box;border:1.5px solid transparent}
+.mai .aip-h{flex-wrap:wrap}
+.mai-ask{display:flex;gap:8px}
+.mai-ask input{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:8px 12px;font:inherit;font-size:13px;background:var(--surface);color:var(--text)}
+.mai-ask input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.mai-done{font-size:12.5px;line-height:1.55;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--accent-weak) 70%,transparent);border-left:3px solid var(--accent);border-radius:var(--r-sm);padding:8px 10px;animation:fade-up .3s ease both}
+.mai-done ul{margin:0;padding-left:18px}
+.mai-err{font-size:12.5px;color:var(--bad);line-height:1.5}

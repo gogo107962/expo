@@ -37,7 +37,7 @@ class TooMany(ApiError):
 # ---- 요청 횟수 제한(공개 배포에서만): 챗봇 질문·제출 전 점검을 한 곳에서 잇달아 보내 LLM 크레딧·CPU를 쓰게 하는 것을 줄인다.
 #      IP별 한도 + 전체 한도 두 겹이다. IP는 X-Forwarded-For 맨 앞 값이라 보내는 쪽이 꾸밀 수 있다 — 그래서 꾸며도 못 넘는 전체 한도를 함께 둔다.
 #      서버 안에서 직접 묻는 평가(/api/eval/answers)는 HTTP를 거치지 않아 세지 않는다. 로컬(127.0.0.1)에서는 꺼져 있다(RATE_LIMIT=on 이면 켬).
-RATE_PATHS = {"/api/ask": "ask", "/api/precheck": "precheck", "/api/precheck/ai": "precheck_ai"}
+RATE_PATHS = {"/api/ask": "ask", "/api/precheck": "precheck", "/api/precheck/ai": "precheck_ai", "/api/mail/draft": "mail_ai"}
 _rate_lock = threading.Lock()
 _rate_hits = {}
 
@@ -107,6 +107,7 @@ ROUTES = [
     ("GET", r"/api/schedule", lambda s, g, q, b: s.schedule(q.get("event_id") or "sourcing2026")),
     ("GET", r"/api/precheck/types", lambda s, g, q, b: s.precheck_types(q.get("event_id") or "sourcing2026")),
     ("GET", r"/api/precheck/stats", lambda s, g, q, b: s.precheck_stats(q.get("event_id") or "sourcing2026")),
+    ("POST", r"/api/mail/draft", lambda s, g, q, b: s.mail_draft(b.get("event_id") or "sourcing2026", b.get("kind"), b.get("instruction"), b.get("subject"), b.get("body"), b.get("sender"), b.get("cats"))),
     ("POST", r"/api/precheck/ai", lambda s, g, q, b: s.precheck_ai(b.get("log_id"))),
     ("POST", r"/api/precheck/share", lambda s, g, q, b: s.precheck_share(b.get("log_id"), b.get("company"), b.get("booth"))),
     ("POST", r"/api/precheck", lambda s, g, q, b: s.precheck(b.get("event_id") or "sourcing2026", b.get("type"), b.get("filename") or "", b.get("content_b64"), b.get("text"))),

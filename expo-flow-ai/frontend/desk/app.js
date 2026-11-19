@@ -789,7 +789,8 @@
     var ai = d.ai, nFix = Object.keys(ai.fixes || {}).length, nDraft = Object.keys(ai.fixes || {}).filter(function (k) { return ai.fixes[k].draft; }).length;
     var h = '<div class="aip">' + head;
     if (ai.summary) h += '<p class="aip-sum">' + esc(ai.summary) + '</p>';
-    h += '<div class="aip-stats"><span><b class="tnum">' + nFix + '</b>개 항목에 고치는 방법</span><span><b class="tnum">' + nDraft + '</b>개 칸에 넣을 예시 값</span><span><b class="tnum">' + (ai.extra || []).length + '</b>개 규칙 밖 발견</span></div>';
+    var st = [[nFix, '개 항목에 고치는 방법'], [nDraft, '개 칸에 넣을 예시 값'], [(ai.extra || []).length, '개 규칙 밖 발견']].filter(function (x) { return x[0]; });
+    if (st.length) h += '<div class="aip-stats">' + st.map(function (x) { return '<span><b class="tnum">' + x[0] + '</b>' + x[1] + '</span>'; }).join('') + '</div>';
     if (ai.extra && ai.extra.length) h += '<div class="aip-sec"><div class="pc-h">' + ic('scan', ' width="14" height="14" style="vertical-align:-2px;color:var(--accent)"') + ' 규칙에는 없지만 AI가 다시 보라고 한 칸 <span class="muted">참고 · 판정에 넣지 않아요</span></div>'
       + ai.extra.map(function (x) { return '<div class="aip-extra"><span class="aip-f">' + esc(x.field) + '</span><q>' + esc(x.value) + '</q><div>' + esc(x.note) + '</div></div>'; }).join('') + '</div>';
     if (ai.inquiry) h += '<div class="aip-sec"><div class="pc-h">' + ic('chat', ' width="14" height="14" style="vertical-align:-2px;color:var(--accent)"') + ' 주최사에 보낼 문의 초안</div><div class="aip-inq">' + esc(ai.inquiry) + '</div><button class="btn sm" data-pccopy="inq:' + t.id + '">' + ic('doc', ' width="14" height="14"') + '초안 복사</button></div>';
@@ -2046,7 +2047,7 @@
   function edStep2() {
     var E = mailEd, to = edTo().map(contactOf), c = to[E.pv % to.length] || to[0];
     var tpls = Object.keys(MT).filter(function (k) { return MT[k].kind === E.kind; });
-    var h = '<div class="ed2"><div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
+    var h = '<div class="ed2"><div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">' + maiBox(to)
       + '<div class="field"><label for="ed-tpl">템플릿</label><select id="ed-tpl" data-mtpl="1">' + tpls.map(function (k) { return '<option value="' + k + '"' + (k === E.tpl ? ' selected' : '') + '>' + esc(MT[k].n) + '</option>'; }).join('') + '</select></div>'
       + '<div class="field"><label for="ed-subj">제목 <span class="req">*</span></label><input id="ed-subj" value="' + esc(E.subject) + '">'
       + (adKind(E.kind) ? '<label class="row hint" style="gap:6px"><input type="checkbox" data-mad="1"' + (E.ad ? ' checked' : '') + '>제목 앞에 (광고) 붙이고 끝에 수신 거부 안내 넣기 <span class="pill warn" style="font-size:10.5px">권장</span></label>' : '') + '</div>'
@@ -2055,6 +2056,33 @@
       + '<div class="row"><span class="t-desc">첨부</span><span class="chip">' + ic('clip', ' width="12" height="12"') + (E.kind === 'prospect' ? '참가 안내서(데모).pdf' : E.kind === 'buyer' ? '제품 소개서(데모).pdf' : '설치 일정표(데모).xlsx') + '</span><span class="chip">' + ic('map', ' width="12" height="12"') + (E.kind === 'buyer' ? '내 부스 위치 안내(데모).png' : 'Hall C 부스 배치도(데모).png') + '</span></div>'
       + '</div></div><div class="card pv"><div class="card-h"><h2>미리보기</h2><div class="row" style="gap:4px"><button class="icon-btn" style="width:28px;height:28px" data-mpv="-1" aria-label="이전 받는 곳">‹</button><span class="tnum muted" style="font-size:12px" id="pv-n">' + ((E.pv % to.length) + 1) + ' / ' + to.length + '</span><button class="icon-btn" style="width:28px;height:28px" data-mpv="1" aria-label="다음 받는 곳">›</button></div></div><div class="card-b" id="pv">' + pvHtml(c) + '</div></div></div>';
     return h;
+  }
+  /* 2026-11-19: 메일 초안 AI — 지금 초안(템플릿·직접 쓴 글)을 요청에 맞게 LLM이 다시 쓴다(/api/mail/draft).
+     받는 곳의 이름·이메일은 보내지 않고 분야만 보낸다. 서버가 근거 없는 숫자·링크·자리 표시·과장이 든 초안은 버린다. 스위치 AI_MAIL(docs/ROLLBACK.md) */
+  var MAI_PRESET = ['더 짧고 읽기 쉽게', '상담 예약 회신을 부르게', '더 정중하게', '영어로'];
+  function maiOn() { return !!(SRV.ai && SRV.ai.mail); }
+  function maiBox(to) {
+    if (!maiOn()) return '';
+    var A = mailEd.ai || {}, cats = {}; (to || []).forEach(function (c) { if (c) cats[c.cat] = 1; });
+    var h = '<div class="mai"><div class="aip-h">' + aiBadge('AI 초안') + '<b>AI에게 초안 맡기기</b><span class="muted" style="font-size:12px">받는 곳 ' + (to || []).length + '곳 · 분야 ' + Object.keys(cats).length + '개 · 행사 공식 정보를 보고 써요</span></div>'
+      + '<div class="row" style="gap:6px;flex-wrap:wrap">' + MAI_PRESET.map(function (p) { return '<button class="chip" data-maip="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div>'
+      + '<div class="mai-ask"><input id="mai-q" maxlength="300" placeholder="요청을 적어 주세요 (예: 협동로봇 시연을 앞세우고 11월 25일 상담을 제안해 주세요)" value="' + esc(A.q || '') + '"><button class="btn primary sm" data-mx="ai"' + (A.busy ? ' disabled' : '') + '>' + ic('spark', ' width="14" height="14"') + (A.busy ? '쓰는 중…' : 'AI 초안 쓰기') + '</button></div>';
+    if (A.busy) h += '<div class="aip-wait"><span class="aip-dots"><i></i><i></i><i></i></span>지금 초안을 요청에 맞게 다시 쓰는 중이에요…</div><div class="aip-sk"></div>';
+    else if (A.err) h += '<div class="mai-err">' + esc(A.err) + '</div>';
+    else if (A.notes) h += '<div class="mai-done"><b>AI가 아래 제목·본문을 다시 썼어요.</b>' + (A.notes.length ? '<ul>' + A.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') + '<div class="row" style="gap:8px"><button class="btn sm" data-mx="aiundo">' + ic('reset', ' width="14" height="14"') + '이전 초안으로 되돌리기</button><span class="t-desc">보내기 전에 내용을 꼭 확인하세요.</span></div></div>';
+    return h + '<p class="aip-foot">AI는 지금 초안·요청·행사 공식 정보에 있는 사실만 써요. 근거 없는 숫자·링크·자리 표시·과장이 든 초안은 서버가 버려요. 받는 곳의 이름·이메일은 AI에 보내지 않아요.</p></div>';
+  }
+  function maiRun() {
+    var E = mailEd, q = ($('#mai-q') || {}).value || '', rr = D.roles[S.role] || {}, to = edTo().map(contactOf), cats = {};
+    to.forEach(function (c) { if (c) cats[c.cat] = 1; });
+    E.ai = { busy: true, q: q.trim() }; soft();
+    var mine = E.id;
+    srvJson('/api/mail/draft', { event_id: SRV.ev, kind: E.kind, instruction: q.trim(), subject: E.subject, body: E.body, sender: (rr.name || '') + ' · ' + (rr.org || ''), cats: Object.keys(cats) }).then(function (d) {
+      if (!mailEd || mailEd.id !== mine) return;
+      if (d && d.subject && d.body) { mailEd.ai = { q: q.trim(), notes: d.notes || [], prev: { subject: mailEd.subject, body: mailEd.body } }; mailEd.subject = d.subject; mailEd.body = d.body; edSaved(); toast('AI가 초안을 다시 썼어요. 보내기 전에 확인하세요'); }
+      else mailEd.ai = { q: q.trim(), err: (d && d.reason) || 'AI 초안을 받지 못했어요.' };
+      soft();
+    }).catch(function () { if (mailEd && mailEd.id === mine) { mailEd.ai = { q: q.trim(), err: '서버에 닿지 못했어요.' }; soft(); } });
   }
   function pvHtml(c) {
     var E = mailEd;
@@ -2118,6 +2146,8 @@
     if (x === 'prev') { mailEd.step--; render(); return; }
     if (x === 'next') { if (!edValid()) return; mailEd.step++; mailEd.pv = 0; edSaved(); render(); return; }
     if (x === 'clear') { mailEd.to = {}; soft(); return; }
+    if (x === 'ai') { if (!(mailEd.ai && mailEd.ai.busy)) maiRun(); return; }
+    if (x === 'aiundo') { var pv0 = mailEd.ai && mailEd.ai.prev; if (pv0) { mailEd.subject = pv0.subject; mailEd.body = pv0.body; mailEd.ai = { q: mailEd.ai.q }; edSaved(); soft(); toast('AI 이전 초안으로 되돌렸어요'); } return; }
     if (x === 'send') { var n = edTo().length; confirmModal(n + '곳에 메일을 보낼까요?', '받는 곳마다 {회사명}·{담당자}가 채워진 메일이 한 통씩 나가요. 보낸 메일은 되돌릴 수 없어요.<br><span class="muted" style="font-size:12.5px">데모라 실제로는 나가지 않아요.</span>', 'data-mx="sendgo"', n + '곳에 보내기'); return; }
     if (x === 'sendgo') { closeDrawer(); var k = sendMail(); render(); toast(k + '곳에 보냈어요. 데모라 실제 발송은 없어요.'); }
   }
@@ -2146,6 +2176,7 @@
     if (ds.diffq != null && ev.target.closest('[data-diffq]')) { diffQ = ds.diffq; soft(); return; }
     if (ds.ibtab) { inboxTab = ds.ibtab; inqSel = null; render(); return; }
     if (ds.mtab) { mailTab = ds.mtab; render(); return; }
+    if (ds.maip) { var mq = $('#mai-q'); if (mq) { mq.value = ds.maip; mq.focus(); } return; }
     if (ds.mx) { mailAct(ds.mx); return; }
     if (ds.mkind) { if (mailEd && mailEd.kind !== ds.mkind) { mailEd.kind = ds.mkind; mailEd.to = {}; mailEd.tpl = ds.mkind === 'prospect' ? 'recruit' : 'quote'; mailEd.ad = ds.mkind === 'prospect'; mailEd.title = ''; applyTpl(); FL.mr = {}; soft(); } return; }
     if (ds.mtag) { var ta = $('#ed-body'), a0 = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, a0) + ds.mtag + ta.value.slice(ta.selectionEnd || a0); mailEd.body = ta.value; ta.focus(); ta.setSelectionRange(a0 + ds.mtag.length, a0 + ds.mtag.length); paintPv(); edSaved(); return; }

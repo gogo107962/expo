@@ -20,21 +20,22 @@ LLM 전체(챗봇 포함)를 끄려면 `ANTHROPIC_API_KEY` 값을 비운다 → 
 
 ## 2단계 — 코드 되돌리기 (git revert, 재배포 3~5분)
 
-기능을 올리기 직전 커밋에 태그를 달아 둔다. 태그 목록: `git tag -l "rollback/*"`
+기능을 올리기 직전 커밋을 `rollback/…` **브랜치**로 남겨 둔다(작업 환경에서 태그를 올릴 수 없어 브랜치로 표시. 이 브랜치에는 커밋하지 않는다).
+목록: `git branch -r --list "origin/rollback/*"`
 
-| 태그 | 가리키는 커밋 | 뜻 |
+| 브랜치 | 가리키는 커밋 | 뜻 |
 |---|---|---|
 | `rollback/2026-11-19-before-precheck-ai` | `36b7d90` | 제출 전 점검 AI 검토를 올리기 직전(역할별 챗봇 분리까지 들어간 상태) |
-| `rollback/2026-11-19-before-mail-ai` | 메일 초안 AI 직전 커밋 | 메일 초안 AI를 올리기 직전 |
+| `rollback/2026-11-19-before-mail-ai` | `2d6076c` | 메일 초안 AI를 올리기 직전(제출 전 점검 AI까지 들어간 상태) |
 
 되돌리기(기록을 지우지 않고, 되돌리는 커밋을 새로 만든다):
 
 ```bash
-git fetch origin --tags
+git fetch origin
 git checkout main && git pull
-# 태그 이후 커밋을 모두 되돌린다(태그 이후 다른 사람이 올린 커밋도 되돌려지니 git log 로 먼저 확인)
-git log --oneline rollback/2026-11-19-before-precheck-ai..main
-git revert --no-edit rollback/2026-11-19-before-precheck-ai..main
+# 그 뒤에 올라간 커밋을 먼저 본다(다른 사람이 올린 커밋도 함께 되돌려지니 확인)
+git log --oneline origin/rollback/2026-11-19-before-mail-ai..main
+git revert --no-edit origin/rollback/2026-11-19-before-mail-ai..main
 git push origin main          # → Render가 되돌린 코드로 다시 배포
 ```
 
@@ -50,5 +51,5 @@ Render 대시보드 → 서비스 → **Events** 에서 이전 배포를 골라 
 | 날짜 | 올린 것 | 되돌리는 법 |
 |---|---|---|
 | 11/19 | 역할별 챗봇 대화 분리(`36b7d90`) | `git revert 36b7d90` |
-| 11/19 | 제출 전 점검 AI 검토 | `AI_PRECHECK=off` 또는 태그 `rollback/2026-11-19-before-precheck-ai` |
-| 11/19 | 메일 초안 AI | `AI_MAIL=off` 또는 태그 `rollback/2026-11-19-before-mail-ai` |
+| 11/19 | 제출 전 점검 AI 검토(`2d6076c`) | `AI_PRECHECK=off` 또는 `git revert 2d6076c` |
+| 11/19 | 메일 초안 AI | `AI_MAIL=off` 또는 브랜치 `rollback/2026-11-19-before-mail-ai` 이후 커밋 revert |

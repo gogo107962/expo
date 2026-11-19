@@ -1466,6 +1466,26 @@ class Service:
                 old, _ = self._pc_mem.popitem(last=False)
                 self._pc_ai.pop(old, None)
 
+    def mail_draft(self, event_id, kind, instruction, subject, body, sender, cats):
+        """메일 초안 AI(2026-11-19): 지금 초안을 요청에 맞게 LLM이 다시 쓴다. 행사 공식 정보(이름·기간·장소)만 서버가 붙인다. 받는 사람 이름·이메일은 받지 않는다."""
+        from . import mail_ai as ma
+        if kind not in ma.KIND_KO:
+            raise BadRequest("kind는 buyer·prospect·partner 중 하나여야 합니다.", {"kind": str(kind)[:20]})
+        def txt(v, n, name):
+            if not isinstance(v, str):
+                raise BadRequest(f"{name}은(는) 글이어야 합니다.", {})
+            return v.strip()[:n]
+        subject, body = txt(subject or "", 200, "subject"), txt(body or "", 3000, "body")
+        if not subject or len(body) < 10:
+            raise BadRequest("제목과 본문(지금 초안)이 있어야 해요.", {})
+        cats = [str(c).strip()[:20] for c in (cats or []) if isinstance(c, str) and str(c).strip()][:10] if isinstance(cats, list) else []
+        ev = None
+        try:
+            ev = self.event_info(event_id or "sourcing2026")
+        except Exception:  # noqa: BLE001 — 행사 정보가 없어도 초안은 쓴다(공식 정보 없이)
+            ev = None
+        return ma.draft(ev, kind, txt(instruction or "", 300, "instruction"), subject, body, txt(sender or "", 80, "sender") or "보내는 사람", cats)
+
     def precheck_ai(self, log_id):
         from . import precheck_ai as pa
         if isinstance(log_id, bool) or not isinstance(log_id, (int, str)) or not re.fullmatch(r"\d{1,12}", str(log_id)):
