@@ -1012,3 +1012,35 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .nav-swap:hover{color:var(--accent);border-color:var(--accent)}
 .nav-ends .nav-end{padding-right:48px}
 @media (prefers-reduced-motion:reduce){.hm-route-draw,.hm-veil,.hm-w-ring{animation:none}.hm-w-ring{opacity:0}}
+
+/* ── 2026-11-19 제출 전 점검 AI 검토 ── */
+.ai-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.01em;padding:2px 8px 2px 6px;border-radius:999px;color:#fff;background:linear-gradient(120deg,var(--accent),#B05CF6);vertical-align:1px;flex:none;white-space:nowrap}
+.aip{position:relative;border-radius:var(--r-sm);padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,var(--accent),#B05CF6 60%,#5BC0F6) border-box;border:1.5px solid transparent;box-shadow:0 4px 18px -8px color-mix(in srgb,var(--accent) 45%,transparent);animation:fade-up .35s ease both}
+.aip::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,var(--accent-weak),transparent 55%);opacity:.55;pointer-events:none}
+.aip>*{position:relative}
+.aip.off{background:var(--surface);border:1px dashed var(--line-2);box-shadow:none}
+.aip.off::before{display:none}
+.aip-h{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.aip-sum{margin:0;font-size:14px;line-height:1.6;font-weight:500}
+.aip-stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-2)}
+.aip-stats b{color:var(--accent-ink);font-size:13px}
+.aip-sec{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.aip-extra{font-size:12.5px;line-height:1.5;width:100%}
+.aip-extra .aip-f{font-weight:700;margin-right:6px}
+.aip-extra q{color:var(--text-2);quotes:"“" "”";overflow-wrap:anywhere}
+.aip-extra div{color:var(--text-2)}
+.aip-inq{font-size:12.5px;line-height:1.6;white-space:pre-wrap;background:var(--surface-2,var(--accent-weak));border-radius:var(--r-sm);padding:10px 12px;width:100%;box-sizing:border-box}
+.aip-foot{margin:0;font-size:11.5px;color:var(--text-3);line-height:1.5}
+.aip-wait{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2)}
+.aip-sk{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--accent-weak),color-mix(in srgb,var(--accent) 22%,transparent),var(--accent-weak));background-size:200% 100%;animation:aip-shine 1.4s linear infinite}
+.aip-sk.short{width:60%}
+@keyframes aip-shine{to{background-position:-200% 0}}
+.aip-dots{display:inline-flex;gap:3px}
+.aip-dots i{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:blink 1s infinite}
+.aip-dots i:nth-child(2){animation-delay:.15s}.aip-dots i:nth-child(3){animation-delay:.3s}
+.aif{margin-top:6px;padding:8px 10px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--accent-weak) 70%,transparent);border-left:3px solid var(--accent);font-size:12.5px;line-height:1.55;display:flex;flex-direction:column;gap:5px;align-items:flex-start;animation:fade-up .3s ease both}
+.aif.wait{flex-direction:row;align-items:center;gap:8px}
+.aif-draft{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;width:100%}
+.aif-draft b{background:var(--surface);border:1px solid var(--line-2);border-radius:6px;padding:2px 8px;overflow-wrap:anywhere}
+.aif-draft .muted{font-size:11.5px}
+@media (prefers-reduced-motion:reduce){.aip,.aif{animation:none}.aip-sk,.aip-dots i{animation:none}}

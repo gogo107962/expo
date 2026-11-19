@@ -357,6 +357,16 @@ def precheck_share(body: PrecheckShareIn):
     return svc.precheck_share(body.log_id, body.company, body.booth)
 
 
+class PrecheckAiIn(BaseModel):
+    log_id: int = Field(..., description="/api/precheck 결과의 log_id")
+
+
+@app.post("/api/precheck/ai", tags=["제출 전 점검"])
+def precheck_ai(body: PrecheckAiIn):
+    """규칙 점검 결과를 LLM이 읽고 종합 의견·수정 방법·예시 값·다시 볼 칸·문의 초안을 쓴다. 판정은 바꾸지 않는다."""
+    return svc.precheck_ai(body.log_id)
+
+
 @app.post("/api/precheck", tags=["제출 전 점검"])
 def precheck(body: PrecheckIn):
     """올린 서류(데모 양식)를 읽어 기준별로 확인한다. 공식 접수·승인이 아니다."""

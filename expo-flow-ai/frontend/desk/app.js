@@ -732,7 +732,7 @@
        · 제출 서류 체크리스트 = 서버의 조건별 판정(/api/judge): 서류·필수 여부·제출처·마감·근거 문장 — 모두 공식 문서에서 온 값
        · 제출 전 점검 = /api/precheck: 올린 파일을 읽어 기준별로 확인. 서류 목록은 EMS 매뉴얼 2쪽의 제출서류 8종 + 매뉴얼 본문의 서류 4종. 칸 구성은 EMS 화면의 칸(4종) · 공식 hwp 양식의 칸(2종) · 데모 양식(6종). 기준마다 '공식 문서 근거'인지 '임의 기준(데모)'인지 표시
      제출·승인은 EMS에서 한다. 이 화면은 EMS 제출 상태를 알지 못한다. */
-  var SUB = { judge: null, types: null, sel: 'badge', res: {}, busy: false, labels: { hazardous: '위험물(가스·난방·석유 등) 반입', heavy: '중량물(㎡당 1.5t 이상) 반입', bonded: '해외 반입 전시품(보세)', double_deck: '복층 구조물', self_build: '독립부스 자체시공(지정업체 미사용)', overtime: '준비·철거 중 20시 이후 작업' } };
+  var SUB = { judge: null, types: null, sel: 'badge', res: {}, ai: {}, busy: false, labels: { hazardous: '위험물(가스·난방·석유 등) 반입', heavy: '중량물(㎡당 1.5t 이상) 반입', bonded: '해외 반입 전시품(보세)', double_deck: '복층 구조물', self_build: '독립부스 자체시공(지정업체 미사용)', overtime: '준비·철거 중 20시 이후 작업' } };
   var SUB_KEYS = ['hazardous', 'heavy', 'bonded', 'double_deck', 'self_build', 'overtime'];
   var SUB_SAMPLES = [
     { f: 's01_sign_ok.docx', t: 'sign', n: '상호간판명 신청서 (통과)', dl: '01_상호간판명_신청서_통과.docx' },
@@ -763,9 +763,44 @@
     subJudge();
   }
   function subRun(typeId, filename, b64) {
-    SUB.busy = true; SUB.res[typeId] = null; soft();
-    srvJson('/api/precheck', { event_id: SRV.ev, type: typeId, filename: filename, content_b64: b64 }).then(function (r) { SUB.busy = false; SUB.res[typeId] = r || { error: '서버가 답하지 않았어요.', filename: filename }; if (subOn()) soft(); })
+    SUB.busy = true; SUB.res[typeId] = null; SUB.ai[typeId] = null; soft();
+    srvJson('/api/precheck', { event_id: SRV.ev, type: typeId, filename: filename, content_b64: b64 }).then(function (r) { SUB.busy = false; SUB.res[typeId] = r || { error: '서버가 답하지 않았어요.', filename: filename }; if (r && r.log_id && !r.error && SRV.ai && SRV.ai.precheck) subAi(typeId, r.log_id); if (subOn()) soft(); })
       .catch(function () { SUB.busy = false; SUB.res[typeId] = { error: '서버에 닿지 못했어요.', filename: filename }; if (subOn()) soft(); });
+  }
+  /* 2026-11-19: 제출 전 점검 AI 검토 — 규칙 판정은 그대로, LLM이 종합 의견·수정 제안·예시 값·다시 볼 칸·문의 초안을 쓴다(/api/precheck/ai).
+     서버가 AI 글을 서류 값·공식 문서 문장과 대조해, 그 밖의 숫자·연락처가 든 조각은 버리고 보낸다. */
+  function subAi(typeId, logId) {
+    SUB.ai[typeId] = { busy: true, log: logId }; if (subOn()) soft();
+    srvJson('/api/precheck/ai', { log_id: logId }).then(function (d) {
+      if (!SUB.ai[typeId] || SUB.ai[typeId].log !== logId) return;      // 그 사이 다른 파일을 점검했으면 버린다
+      SUB.ai[typeId] = d ? { log: logId, d: d } : { log: logId, err: 'AI 검토를 받지 못했어요.' }; if (subOn()) soft();
+    }).catch(function () { if (SUB.ai[typeId] && SUB.ai[typeId].log === logId) { SUB.ai[typeId] = { log: logId, err: '서버에 닿지 못했어요.' }; if (subOn()) soft(); } });
+  }
+  function aiBadge(t) { return '<span class="ai-pill">' + ic('spark', ' width="12" height="12"') + (t || 'AI') + '</span>'; }
+  function aiPanel(t, r) {
+    var a = SUB.ai[t.id];
+    if (!a) return '';
+    var head = '<div class="aip-h">' + aiBadge('AI 검토') + '<b>AI가 서류를 읽고 정리했어요</b></div>';
+    if (a.busy) return '<div class="aip busy">' + head + '<div class="aip-wait"><span class="aip-dots"><i></i><i></i><i></i></span>서류의 칸 ' + Object.keys(r.fields || {}).length + '개와 공식 문서 문장 ' + r.results.filter(function (x) { return x.source && x.status !== 'ok' && x.status !== 'skip'; }).length + '개를 함께 읽는 중이에요…</div><div class="aip-sk"></div><div class="aip-sk short"></div></div>';
+    if (a.err) return '<div class="aip off">' + head + '<p class="t-desc" style="margin:0">' + esc(a.err) + ' 규칙 점검 결과는 아래에 그대로 있어요.</p><button class="btn sm" data-pcai="' + t.id + '">' + ic('reset', ' width="14" height="14"') + '다시 시도</button></div>';
+    var d = a.d;
+    if (!d.on) return '';      // 꺼져 있으면(스위치·키 없음) AI 이전 화면 그대로
+    if (!d.ai) return '<div class="aip off">' + head + '<p class="t-desc" style="margin:0">' + esc(d.reason || 'AI 검토를 보여 줄 수 없어요.') + '</p>' + (d.on ? '<button class="btn sm" data-pcai="' + t.id + '">' + ic('reset', ' width="14" height="14"') + '다시 시도</button>' : '') + '</div>';
+    var ai = d.ai, nFix = Object.keys(ai.fixes || {}).length, nDraft = Object.keys(ai.fixes || {}).filter(function (k) { return ai.fixes[k].draft; }).length;
+    var h = '<div class="aip">' + head;
+    if (ai.summary) h += '<p class="aip-sum">' + esc(ai.summary) + '</p>';
+    h += '<div class="aip-stats"><span><b class="tnum">' + nFix + '</b>개 항목에 고치는 방법</span><span><b class="tnum">' + nDraft + '</b>개 칸에 넣을 예시 값</span><span><b class="tnum">' + (ai.extra || []).length + '</b>개 규칙 밖 발견</span></div>';
+    if (ai.extra && ai.extra.length) h += '<div class="aip-sec"><div class="pc-h">' + ic('scan', ' width="14" height="14" style="vertical-align:-2px;color:var(--accent)"') + ' 규칙에는 없지만 AI가 다시 보라고 한 칸 <span class="muted">참고 · 판정에 넣지 않아요</span></div>'
+      + ai.extra.map(function (x) { return '<div class="aip-extra"><span class="aip-f">' + esc(x.field) + '</span><q>' + esc(x.value) + '</q><div>' + esc(x.note) + '</div></div>'; }).join('') + '</div>';
+    if (ai.inquiry) h += '<div class="aip-sec"><div class="pc-h">' + ic('chat', ' width="14" height="14" style="vertical-align:-2px;color:var(--accent)"') + ' 주최사에 보낼 문의 초안</div><div class="aip-inq">' + esc(ai.inquiry) + '</div><button class="btn sm" data-pccopy="inq:' + t.id + '">' + ic('doc', ' width="14" height="14"') + '초안 복사</button></div>';
+    h += '<p class="aip-foot">판정(✕·!)은 규칙이 정하고, AI는 설명과 제안만 해요. 서류 값·공식 문서 문장에 없는 숫자·연락처·주소가 든 AI 글은 서버가 걸러 내요' + (d.dropped && d.dropped.length ? ' (이번에 걸러 낸 조각 ' + d.dropped.length + '개)' : '') + '. AI 제안은 공식 승인이 아니에요.' + (d.model ? ' · ' + esc(d.model) : '') + '</p>';
+    return h + '</div>';
+  }
+  function aiFix(t, x) {
+    var a = SUB.ai[t.id], f = a && a.d && a.d.ai && a.d.ai.fixes && a.d.ai.fixes[x.id];
+    if (!f) return a && a.busy && (x.status === 'fail' || x.status === 'warn') ? '<div class="aif wait">' + aiBadge() + '<span class="aip-dots"><i></i><i></i><i></i></span></div>' : '';
+    return '<div class="aif">' + aiBadge('AI 수정 제안') + (f.how ? '<div>' + esc(f.how) + '</div>' : '')
+      + (f.draft ? '<div class="aif-draft"><span class="muted">' + esc(f.field || '칸') + '에 넣을 예시</span><b>' + esc(f.draft) + '</b><button class="btn sm" data-pccopy="draft:' + t.id + ':' + x.id + '">복사</button></div>' : '') + '</div>';
   }
   function subB64(blob, cb) { var fr = new FileReader(); fr.onload = function () { cb(String(fr.result).split(',')[1] || ''); }; fr.readAsDataURL(blob); }
   function subDue(d) {
@@ -796,7 +831,7 @@
       + '<div><div class="pc-h">이 양식의 칸</div><div class="t-desc">' + t.fields.map(esc).join(' · ') + '</div></div>'
       + '<div><div class="pc-h">점검 기준 ' + t.checks.length + '개 <span class="muted">공식 문서 근거 ' + t.basis_count.doc + ' · 임의 기준 ' + t.basis_count.demo + '</span></div><ul class="pc-crit">' + t.checks.map(function (c) { return '<li><span>' + esc(c.label) + '</span>' + basisTag(c) + '</li>'; }).join('') + '</ul></div>'
       + '</div></div>';
-    h += '<div class="card"><div class="card-h"><h2>점검 결과</h2>' + (r && !r.error ? '<span class="pill ' + (r.summary.fail ? 'bad' : r.summary.warn ? 'warn' : 'ok') + '">' + esc(r.verdict) + '</span>' : '') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">';
+    h += '<div class="card"><div class="card-h"><h2>점검 결과' + (SRV.ai && SRV.ai.precheck ? ' <span class="muted" style="font-size:12px;font-weight:500">규칙 판정 + ' + aiBadge('AI 검토') + '</span>' : '') + '</h2>' + (r && !r.error ? '<span class="pill ' + (r.summary.fail ? 'bad' : r.summary.warn ? 'warn' : 'ok') + '">' + esc(r.verdict) + '</span>' : '') + '</div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">';
     if (SUB.busy) h += '<p class="muted" style="margin:0">파일을 읽고 기준과 대조하는 중이에요…</p>';
     else if (!r) h += emptyState('doc', '아직 점검한 파일이 없어요', '왼쪽에서 파일을 올리거나 예시 파일을 눌러 보세요.', []);
     else if (r.error) h += '<div class="reject"><b>점검하지 못했어요</b> ' + esc(r.error) + '</div><div class="t-desc mono">' + esc(r.filename || '') + '</div>';
@@ -804,10 +839,11 @@
       var done = r.results.filter(function (x) { return x.status !== 'skip'; }), okN = r.summary.ok, pct = done.length ? Math.round(okN / done.length * 100) : 0;
       h += '<div style="display:flex;gap:14px;align-items:center"><div class="score-ring" style="--p:' + pct + '"><span>' + okN + '/' + done.length + '</span></div><div style="min-width:0"><b class="mono" style="overflow-wrap:anywhere">' + esc(r.filename) + '</b><div class="t-desc">고칠 항목 ' + r.summary.fail + ' · 확인 필요 ' + r.summary.warn + ' · 통과 ' + okN + (r.summary.skip ? ' · 해당 없음 ' + r.summary.skip : '') + '</div></div></div>';
       if (r.fields_missing && r.fields_missing.length) h += '<div class="t-desc">읽지 못했거나 비어 있는 칸: ' + r.fields_missing.map(esc).join(' · ') + '</div>';
+      h += aiPanel(t, r);
       h += '<div>' + done.sort(function (a, b) { var o = { fail: 0, warn: 1, info: 2, ok: 3 }; return o[a.status] - o[b.status]; }).map(function (x) {
         var cls = x.status === 'ok' ? 'ok' : x.status === 'fail' ? 'no' : 'warn', mark = x.status === 'ok' ? '✓' : x.status === 'fail' ? '✕' : x.status === 'info' ? 'i' : '!';
         return '<div class="check-item"><span class="ck ' + cls + '">' + mark + '</span><div style="flex:1;min-width:0"><div class="pc-line"><span style="font-size:13.5px">' + esc(x.message || x.label) + '</span>' + basisTag(x) + '</div>'
-          + (x.field && x.status !== 'ok' ? '<div class="t-desc">서류에 적힌 값 · ' + esc(x.field) + ': <b>' + (x.seen ? esc(x.seen) : '(비어 있음)') + '</b></div>' : '') + (x.status !== 'ok' ? basisSrc(x) : '') + '</div></div>'; }).join('') + '</div>';
+          + (x.field && x.status !== 'ok' ? '<div class="t-desc">서류에 적힌 값 · ' + esc(x.field) + ': <b>' + (x.seen ? esc(x.seen) : '(비어 있음)') + '</b></div>' : '') + (x.status !== 'ok' ? aiFix(t, x) + basisSrc(x) : '') + '</div></div>'; }).join('') + '</div>';
       h += '<div class="pc-share">' + (r.shared ? '<span class="pill ok">주최사에 공유했어요</span>' : r.log_id ? '<button class="btn sm" data-pcshare="' + t.id + '">' + ic('send', ' width="14" height="14"') + '주최사에 점검 결과 공유</button>' : '') + '<span class="t-desc">파일은 보내지 않고 결과(걸린 기준)만 공유돼요. 공식 제출은 EMS에서 해요.</span></div>';
       h += '<p class="pc-note">' + esc(r.notice) + '</p>';
     }
@@ -2143,6 +2179,10 @@
     if (ds.pcshare) { var pr = SUB.res[ds.pcshare]; if (pr && pr.log_id) srvJson('/api/precheck/share', { log_id: pr.log_id, company: (D.company || {}).name || '참가사', booth: ex().booth }).then(function (x) { if (x && x.ok) { pr.shared = true; toast('주최사 화면의 ‘서류 1차 검토 › 제출 전 점검 현황’에 보여요.'); soft(); } }).catch(function () {}); return; }
     if (ds.rvmode) { revMode = ds.rvmode; if (revMode === 'pc') pcStatsLoad(); soft(); return; }
     if (ds.act === 'pcstats') { pcStatsLoad(); return; }
+    if (ds.pcai) { var rr0 = SUB.res[ds.pcai]; if (rr0 && rr0.log_id) subAi(ds.pcai, rr0.log_id); return; }
+    if (ds.pccopy) { var cp = ds.pccopy.split(':'), A = SUB.ai[cp[1]], AI = A && A.d && A.d.ai, ctext = !AI ? '' : cp[0] === 'inq' ? AI.inquiry : ((AI.fixes || {})[cp[2]] || {}).draft;
+      if (ctext) (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(ctext) : Promise.reject()).then(function () { toast(cp[0] === 'inq' ? '문의 초안을 복사했어요. 보내기 전에 내용을 확인하세요' : '예시 값을 복사했어요: ' + ctext); }, function () { toast('복사가 막혀 있어요. 브라우저 권한을 확인해 주세요'); });
+      return; }
     if (ds.pcsample) { var sm = SUB_SAMPLES.filter(function (x) { return x.f === ds.pcsample; })[0]; fetch('samples/' + sm.f).then(function (r) { return r.blob(); }).then(function (b) { subB64(b, function (b64) { subRun(sm.t, sm.dl, b64); }); }).catch(function () { SUB.res[sm.t] = { error: '예시 파일을 불러오지 못했어요.', filename: sm.dl }; soft(); }); return; }
     if (ds.subev) { var si = ((SUB.judge || {}).items || []).filter(function (x) { return x.id === ds.subev; })[0]; if (si) openModal('<div class="modal-h"><h2>' + esc(si.name) + ' · 공식 문서 근거</h2><button type="button" class="icon-btn" data-act="mclose" aria-label="닫기">' + ic('x', ' width="16" height="16"') + '</button></div><div class="modal-b">' + (si.evidence || []).map(function (e) { return '<div class="pc-ev"><b>' + esc(e.title) + '</b><q>' + esc(e.quote) + '</q></div>'; }).join('') + ((si.deadline || {}).note ? '<p class="pc-note">마감 메모 · ' + esc(si.deadline.note) + '</p>' : '') + '</div>', 'wide'); return; }
     if (ds.jd) { var J = judgeSt(); J.ans[ds.jd] = ds.v === '1'; save(); soft(); return; }
@@ -2297,6 +2337,7 @@
     fetch('/api/health').then(function (r) { return r.ok ? r.json() : null; }).then(function (h) {
       if (!h || !h.ok) return;
       EMB.on = true; miniOpen = false;
+      SRV.ai = h.ai_features || {};      /* 2026-11-19: AI 기능 스위치(롤백용) — 꺼진 기능은 화면에서 AI 표시를 하지 않는다 */
       srvLoad();
       var b = document.querySelector('.banner span');
       if (b) b.innerHTML = '<b>EXPO DESK 서비스 데모</b> · <b>AI 어시스턴트·Library는 서버 연결됨</b>(팀 DB · 소싱인마켓 2026) · 그 밖의 화면은 가상 데이터';
