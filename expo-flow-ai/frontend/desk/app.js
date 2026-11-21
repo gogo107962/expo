@@ -1406,6 +1406,7 @@
     'op-approvals': '신청 건·회사·첨부 파일은 데모 데이터예요. 「코엑스 규정 근거 찾기」만 서버 챗봇이 공식 문서에서 찾아요.'
   };
   function demoNote(r) { return EMB.on && DEMO_NOTE[r] ? '<div class="demo-note"><span class="pill demo">데모 데이터</span><span>' + esc(DEMO_NOTE[r]) + '</span></div>' : ''; }
+  function doUpload(id, name) { var b = document.createElement('button'); b.dataset.uploadgo = id; b.dataset.fname = name; b.style.display = 'none'; ($('#content') || document.body).appendChild(b); b.click(); b.remove(); }
   function soft() { var y = window.scrollY; render(true); window.scrollTo(0, y); }
   function exDocs(e) {
     if (!e.live) return e.docs;
@@ -2349,9 +2350,17 @@
     if (ds.doc) { openDoc(ds.doc); return; }
     if (ds.bt) { if (ds.bt === 'scan') { toast('데모: 카메라 대신 명함 사진 업로드로 연결될 예정이에요.'); return; } boothTab = ds.bt; render(); return; }
     if (ds.upload) {
-      var sid = ds.upload, sb = D.submissions.filter(function (x) { return x.id === sid; })[0], has = reqAll().filter(function (x) { return x.id === sid; }).length;
-      if (!has && sb) S.extraReq.push({ id: sid, from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: sb.title.split(/[ (]/)[0], title: sb.title, file: sb.file || (sb.title + '.pdf'), at: md(D.today), due: sb.due, stage: 'org', src: sb.src });
-      S.req[sid] = { stage: 'org' }; S.sub[sid] = 'submitted'; save(); soft(); toast('제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.'); return;
+      /* 2026-11-21: '업로드'·'재제출'이 파일을 고르지 않고 상태만 바꾸던 것을 → 실제로 파일을 골라야 제출되게(파일 이름이 주최사·운영사 화면에 보임). 파일 내용은 서버에 보관하지 않는다 */
+      var upId = ds.upload, fin = document.createElement('input');
+      fin.type = 'file'; fin.accept = '.pdf,.docx,.hwp,.hwpx,.jpg,.jpeg,.png,.txt,.xlsx'; fin.style.display = 'none';
+      fin.addEventListener('change', function () { var f = fin.files && fin.files[0]; fin.remove(); if (f) doUpload(upId, f.name); });
+      document.body.appendChild(fin); fin.click(); return;
+    }
+    if (ds.uploadgo) {
+      var sid = ds.uploadgo, upName = ds.fname, sb = D.submissions.filter(function (x) { return x.id === sid; })[0], has = reqAll().filter(function (x) { return x.id === sid; }).length;
+      if (has) S.extraReq.forEach(function (x) { if (x.id === sid) { x.file = upName; x.at = md(D.today); } });
+      if (!has && sb) S.extraReq.push({ id: sid, from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: sb.title.split(/[ (]/)[0], title: sb.title, file: upName || sb.file || (sb.title + '.pdf'), at: md(D.today), due: sb.due, stage: 'org', src: sb.src });
+      S.req[sid] = { stage: 'org' }; S.sub[sid] = 'submitted'; save(); soft(); toast((upName ? upName + ' 파일을 ' : '') + '제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.'); return;
     }
     if (ds.copy) { var txt = ds.copy; try { navigator.clipboard.writeText(txt).then(function () { toast('복사했어요: ' + txt); }, function () { toast('번호를 길게 눌러 복사하세요: ' + txt); }); } catch (e) { toast('번호를 길게 눌러 복사하세요: ' + txt); } return; }
     var a = ds.act;

@@ -1472,7 +1472,14 @@ class Service:
                 text = pc.extract_text(filename, pc.decode(content_b64))
             res = pc.run(spec, type_id, filename, text, self.partners().get("items"))
         except Exception as e:      # 읽지 못한 파일은 판정하지 않고 그렇다고 알린다
-            return {"error": str(e) or "파일을 읽지 못했어요.", "filename": filename}
+            out = {"error": str(e) or "파일을 읽지 못했어요.", "filename": filename}
+            # 2026-11-21: 다른 종류 서류를 올린 경우(칸을 못 읽음) — 칸이 가장 많이 맞는 서류 종류를 알려 준다
+            if text and any(t["id"] == type_id for t in spec["types"]):
+                best = max(((len(pc.parse_fields(text, t["fields"])), t) for t in spec["types"] if t["id"] != type_id), key=lambda x: x[0], default=(0, None))
+                if best[0] >= 2:
+                    out["suggest_type"] = {"id": best[1]["id"], "name": best[1]["name"]}
+                    out["error"] = f"이 파일은 고른 서류 종류의 양식이 아니라 「{best[1]['name']}」 양식으로 보여요. 서류 종류를 「{best[1]['name']}」(으)로 바꿔 다시 올려 주세요."
+            return out
         res["log_id"] = self.store.log_precheck(event_id, res)      # 결과(걸린 기준)만 남긴다. 파일 내용은 저장하지 않는다
         self._pc_keep(res["log_id"], res)
         return res
