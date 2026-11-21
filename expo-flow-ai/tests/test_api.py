@@ -944,6 +944,23 @@ def test_misc():
         assert b"expo-lite-route" in r.read()
 
 
+def test_workflow_shared_20261121():
+    """데모 업무 상태 공유(/api/workflow): 비어 있으면 판 0, 올리면 판 번호가 오르고 허용한 항목만 남는다. 형식·공간 이름이 틀리면 400."""
+    code, r = call("GET", "/api/workflow?space=wf-test")
+    assert code == 200 and r["version"] == 0 and r["data"] is None
+    code, r = call("PUT", "/api/workflow", {"space": "wf-test", "role": "organizer", "data": {"req": {"r1": {"stage": "op"}}, "log": [], "secret": "x"}})
+    assert code == 200 and r["version"] == 1
+    code, r = call("PUT", "/api/workflow", {"space": "wf-test", "role": "hacker", "data": {"req": {"r1": {"stage": "approved", "by": "op"}}}})
+    assert code == 200 and r["version"] == 2
+    code, r = call("GET", "/api/workflow?space=wf-test")
+    assert r["data"] == {"req": {"r1": {"stage": "approved", "by": "op"}}} and r["updated_by"] is None
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"req": "문자열"}})[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": []})[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test"})[0] == 400
+    assert call("GET", "/api/workflow?space=../etc")[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"log": ["가" * 1000] * 300}})[0] == 400      # 256KB 넘으면 거절
+
+
 if __name__ == "__main__":
     try:
         for name, fn in list(globals().items()):

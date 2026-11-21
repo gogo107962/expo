@@ -138,6 +138,8 @@ ROUTES = [
     ("PUT", r"/api/profile", lambda s, g, q, b: (_need(b, "session", "event_id"), s.set_profile(b["session"], b["event_id"], b.get("conditions") or {}))[1]),
     ("GET", r"/api/todo", lambda s, g, q, b: s.todos(q.get("session", ""), q.get("event_id"))),
     ("PUT", r"/api/todo", lambda s, g, q, b: (_need(b, "session", "event_id", "item_id", "done"), s.set_todo(b["session"], b["event_id"], b["item_id"], b["done"], b.get("note")))[1]),
+    ("GET", r"/api/workflow", lambda s, g, q, b: s.workflow(q.get("space"))),
+    ("PUT", r"/api/workflow", lambda s, g, q, b: (_need(b, "data"), s.set_workflow(b.get("space"), b["data"], b.get("role")))[1]),
     ("GET", r"/api/my_tasks", lambda s, g, q, b: s.my_tasks(q.get("session", ""), q.get("event_id"))),
     ("POST", r"/api/my_tasks", lambda s, g, q, b: (_need(b, "session", "event_id", "date", "title"), s.add_my_task(b["session"], b["event_id"], b["date"], b["title"]))[1]),
     ("DELETE", r"/api/my_tasks/(\d+)", lambda s, g, q, b: s.delete_my_task(q.get("session", ""), q.get("event_id"), int(g[0]))),

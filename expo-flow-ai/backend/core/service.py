@@ -1260,6 +1260,33 @@ class Service:
         self.store.set_profile(session, event_id, clean)
         return {"ok": True, "conditions": clean}
 
+    # 2026-11-21: 데모 업무 상태(제출·검토·승인·문의·이슈·배정·이력)를 서버에 공유 — 3역할이 다른 기기에서도 같은 흐름을 본다.
+    _WF_KEYS = ("req", "extraReq", "sub", "inq", "iss", "log", "assign", "sent", "done", "cst")
+    _WF_MAX = 256 * 1024
+
+    def workflow(self, space):
+        return self.store.workflow(self._wf_space(space))
+
+    def set_workflow(self, space, data, role=None):
+        space = self._wf_space(space)
+        if not isinstance(data, dict):
+            raise BadRequest("data 는 객체여야 합니다.")
+        clean = {k: data[k] for k in self._WF_KEYS if k in data}
+        for k, v in clean.items():
+            if not isinstance(v, (dict, list)):
+                raise BadRequest("형식이 맞지 않는 항목입니다.", {"key": k})
+        if len(json.dumps(clean, ensure_ascii=False).encode("utf-8")) > self._WF_MAX:
+            raise BadRequest("업무 상태가 너무 큽니다.", {"max_bytes": self._WF_MAX})
+        role = role if role in ("exhibitor", "organizer", "operator") else None
+        return self.store.set_workflow(space, clean, role)
+
+    @staticmethod
+    def _wf_space(space):
+        space = (space or "desk-demo").strip()
+        if not re.fullmatch(r"[a-z0-9-]{1,40}", space):
+            raise BadRequest("space 는 영문 소문자·숫자·하이픈 40자까지입니다.")
+        return space
+
     def todos(self, session, event_id):
         self._event(event_id)
         session = self._text(session, "session", 64)
