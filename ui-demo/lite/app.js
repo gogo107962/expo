@@ -849,6 +849,66 @@
   (function () { var have = {}, fix = { 'coex-dwg-hall-c-manual-2018': 'img/dwg/hall-c-manual-2018.webp', 'coex-dwg-the-platz-floor-2010': 'img/dwg/the-platz-2010.webp' };
     DOCS.forEach(function (x) { have[x.id] = 1; if (x.ds === 'dwg' && !x.img && fix[x.id]) x.img = fix[x.id]; });
     LIB_DWG_EXTRA.forEach(function (x) { var id = 'x-dwg-' + x.img.split('/').pop().replace('.webp', ''); if (!have[id]) DOCS.push({ id: id, ds: 'dwg', title: x.title, facility: x.facility, img: x.img, type: '도면 그림', year: '', url: '', date: '2026-11-18', status: 'drawing_only', extra: true }); }); })();
+  /* 2026-11-22: 코엑스 웹 문서(홀 상세·주차·편의시설 등) 조각을 화면에서만 항목·표·목록으로 나눠 보여 준다.
+     글자·숫자는 그대로 두고 줄만 나눈다. 챗봇이 읽는 글(KB_CHUNKS.text)은 바꾸지 않는다. */
+  function kbSplit(t, sep) { var out = [], depth = 0, cur = '';            /* 괄호 안의 구분자는 자르지 않는다 */
+    for (var i = 0; i < t.length; i++) { var ch = t[i];
+      if (ch === '(' || ch === '[') depth++; else if ((ch === ')' || ch === ']') && depth) depth--;
+      if (!depth && t.substr(i, sep.length) === sep) { out.push(cur); cur = ''; i += sep.length - 1; continue; }
+      cur += ch; }
+    out.push(cur); return out.map(function (x) { return x.trim(); }).filter(Boolean); }
+  function kbLink(t) {                                                    /* esc 된 글에서 주소를 누를 수 있게 */
+    return t.replace(/([^\s(]+\.(?:pdf|dwg|jpg|png))\s*\((https?:\/\/[^\s)]+)\)/g, function (m, n, u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + n + ' ↗</a>'; })
+      .replace(/(^|[\s:])(https?:\/\/[^\s<]+?)([.,;]?)(?=\s|$)/g, function (m, pre, u, tail) { var l = u.replace(/^https?:\/\//, '').split('?')[0].replace(/\/$/, ''), seg = l.split('/').pop();
+        try { seg = decodeURIComponent(seg); } catch (e) {}
+        return pre + '<a href="' + u + '" target="_blank" rel="noopener">' + esc(l.indexOf('/') < 0 ? l : seg) + ' ↗</a>' + tail; }); }
+  function kbVal(v) { var e = function (x) { return kbLink(esc(x)); };
+    if ((v.match(/ → /g) || []).length >= 2 && /^(\d\)|0?1 )/.test(v)) return '<ol class="kb-ol">' + v.split(/ → (?=0?\d[) ])/).map(function (x) { return '<li>' + e(x.replace(/^0?\d\)?\s*/, '')) + '</li>'; }).join('') + '</ol>';
+    var sl = kbSplit(v, ' / '); if (sl.length >= 3 && sl.every(function (x) { return x.length < 30; })) return '<span class="kb-chips">' + sl.map(function (x) { return '<span>' + e(x) + '</span>'; }).join('') + '</span>';
+    var cs = kbSplit(v, ', ');
+    if (cs.length >= 3) { var sub = []; var colon = /\s:\s|:\s/; cs.forEach(function (x) { if (sub.length && !colon.test(x) && colon.test(sub[sub.length - 1])) sub[sub.length - 1] += ', ' + x; else sub.push(x); });   /* 'X : a, b, c'는 한 줄로 */
+      var grouped = sub.length < cs.length, longs = cs.every(function (x) { return x.length > 12; });
+      if ((grouped && sub.length >= 3) || (!grouped && (cs.length >= 4 || longs))) return '<ul class="kb-ul">' + sub.map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>'; }
+    return e(v); }
+  function kbTable(body) { var tail = '', mt = body.match(/\.\s+([가-힣][^.]*(바랍니다|참조|참고)[^.]*\.?)$/);   /* 표 끝에 붙은 안내 문장은 표 아래로 */
+    if (mt) { tail = '<p class="muted" style="font-size:12.5px;margin-top:6px">' + esc(mt[1]) + '</p>'; body = body.slice(0, mt.index); }
+    var cells1 = kbSplit(body.replace(/\.\s*$/, ''), ', '), hd = /^(구분|\*?[^ ,]*\([^)]*\))\s+(.+)$/;
+    if (cells1.length >= 4 && !/ \/ 구분 /.test(body) && cells1.every(function (x) { return hd.test(x); }) && cells1.filter(function (x) { return /^구분 /.test(x); }).length === 1)   /* 줄이 하나뿐인 표 → 항목 */
+      return '<div class="kb-kv">' + cells1.map(function (x) { var q = x.match(hd); return '<div class="kb-k">' + esc(q[1]) + '</div><div class="kb-v">' + esc(q[2]) + '</div>'; }).join('') + '</div>' + tail;
+    var rows = kbSplit(body.replace(/\.\s*$/, ''), ' / ').map(function (r) { return kbSplit(r, ', '); });
+    if (rows.length < 2) return ''; var n = rows[0].length; if (n < 3 || !rows.every(function (r) { return r.length === n; })) return '';
+    var head = [], vals = rows.map(function () { return []; });
+    for (var j = 0; j < n; j++) { var col = rows.map(function (r) { return r[j]; }), pre = col[0];
+      col.forEach(function (x) { while (x.indexOf(pre) !== 0) pre = pre.slice(0, -1); });
+      var k = pre === col[0] && col.every(function (x) { return x === pre; }) ? pre.lastIndexOf(' ') : pre.lastIndexOf(' ');
+      if (k <= 0) return ''; var h = col[0].slice(0, k); head.push(h); col.forEach(function (x, i) { vals[i].push(x.slice(k + 1) || '–'); }); }
+    return '<div class="kb-tw"><table class="kb-tbl"><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>' + vals.map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' + tail; }
+  function kbHallList(body) {                                              /* '1F Hall A: 규모 …, 수용능력 …, 주요용도 … / 1F Hall B: …' → 표 */
+    if (!/^\d+F [^:]{1,30}: 규모 /.test(body)) return '';
+    var tail = '', mt = body.match(/\.\s+([^.]*참조\.?)$/); if (mt) { tail = mt[1]; body = body.slice(0, mt.index); }
+    var keys = ['규모', '수용능력', '주요용도'], rows = body.replace(/\.\s*$/, '').split(/ \/ (?=\d+F )/).map(function (r) {
+      var m = r.match(/^([^:]+):\s*(.+)$/); if (!m) return null; var v = {}, cur = null;
+      kbSplit(m[2], ', ').forEach(function (x) { var k = keys.filter(function (kk) { return x.indexOf(kk + ' ') === 0; })[0];
+        if (k) { cur = k; v[k] = x.slice(k.length + 1); } else if (cur) v[cur] += ', ' + x; });
+      return [m[1]].concat(keys.map(function (k) { return v[k] || '–'; })); });
+    if (rows.some(function (r) { return !r; })) return '';
+    return '<div class="kb-tw"><table class="kb-tbl kb-wrap"><tr><th>홀</th>' + keys.map(function (k) { return '<th>' + k + '</th>'; }).join('') + '</tr>'
+      + rows.map(function (r) { return '<tr>' + r.map(function (x, i) { return i ? '<td>' + esc(x) + '</td>' : '<td><b>' + esc(x) + '</b></td>'; }).join('') + '</tr>'; }).join('') + '</table></div>'
+      + (tail ? '<p class="muted" style="font-size:12.5px;margin-top:6px">' + esc(tail) + '</p>' : ''); }
+  function kbFmt(c) { var t = String(c.text || ''), note = '';
+    var mi = t.search(/\s*\[(검증 메모|확인 필요)\]/); if (mi >= 0) { note = t.slice(mi).trim(); t = t.slice(0, mi).trim(); }
+    var m = t.match(/^(코엑스[^.]{0,70}?(?: > [^.]*)?(?:표|\))?)\.\s+/); var body = t;
+    if (m && (m[1].indexOf(' > ') >= 0 || /표$/.test(m[1]) || /^코엑스 [^.]*(개요|도면 및 레이아웃)/.test(m[1]))) body = t.slice(m[0].length);
+    var html = kbHallList(body) || kbTable(body);
+    if (!html) { var segs = kbSplit(body, '; ');
+      segs = segs.reduce(function (a, x) { return a.concat(kbSplit(x, '. ')); }, []);   /* '; '로 나눈 뒤 문장('. ')으로도 나눈다 */
+      var kv = /^([^:：(]{1,26}(?:\([^)]{0,20}\))?)\s*[:：]\s*(.+)$/;
+      var nKv = segs.filter(function (x) { return kv.test(x) && !/^https?$/.test(x.split(':')[0]); }).length;
+      if (nKv >= 2 || (segs.length === 1 && kv.test(segs[0]) && (segs[0].match(/ → /g) || []).length >= 2)) html = '<div class="kb-kv">' + segs.map(function (x) { var q = x.replace(/\.$/, '').match(kv);
+          return q && !/^https?$/.test(q[1]) ? '<div class="kb-k">' + esc(q[1]) + '</div><div class="kb-v">' + kbVal(q[2]) + '</div>' : '<div class="kb-full">' + kbLink(esc(x.replace(/\.$/, ''))) + '</div>'; }).join('') + '</div>';   /* 줄글 문장은 쉼표에서 자르지 않는다 */
+      else if (segs.length >= 3 && /도면|레이아웃|첨부/.test(c.sec || '')) html = '<ul class="kb-ul">' + segs.map(function (x) { return '<li>' + kbLink(esc(x.replace(/\.$/, ''))) + '</li>'; }).join('') + '</ul>';
+      else html = '<p>' + kbLink(esc(body)) + '</p>'; }
+    return html + (note ? '<div class="kb-note">' + hl(note) + '</div>' : ''); }
   /* 홀 상세(웹) 문서를 열면 그 홀과 그 층의 도면 그림을 함께 보여 준다 */
   var HALL_DWG = { 'coex-hall-a': ['Hall A', '1층'], 'coex-hall-b': ['Hall B', '1층'], 'coex-hall-c': ['Hall C', '3층'], 'coex-hall-d': ['Hall D', '3층'], 'coex-hall-the-platz': ['The PLATZ'] };
   function hallDwgHtml(id) { var f = HALL_DWG[id]; if (!f) return '';
@@ -1708,7 +1768,7 @@
   function openDoc(id) {
     var d = docOf(id), cs = CH.filter(function (c) { return c.doc === id; });
     $('#drawer').innerHTML = '<div class="drawer-h"><div><div class="row">' + (d.ds === 'dwg' ? '<span class="pill info">도면</span>' : d.ds === 'raw' ? '<span class="pill warn">RAW 삽입</span>' : '<span class="pill acc">COEX 웹</span>') + (d.extra ? '<span class="pill">원본 그림</span>' : valPill(d.ds === 'dwg' ? 'vision_extracted_needs_review' : d.status)) + '</div><h2 style="font-size:17px;margin-top:8px">' + esc(d.title) + '</h2><div class="muted" style="font-size:12.5px">' + esc(d.type) + (d.extra ? ' · 코엑스 홈페이지 도면 자료 · 그림만 있음' : ' · 수집 ' + d.date + ' · 청크 ' + cs.length) + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'
-      + '<div class="drawer-b">' + (srvOrigUrl('aisap-' + id) ? '<div>' + srvOrigLink('aisap-' + id, null, '원본 도면 파일 열기 ↗') + '</div>' : '') + (d.img ? '<button type="button" class="img-thumb" data-imgv="' + esc(d.img) + '" data-alt="' + esc(d.title) + '"><img src="' + d.img + '" alt="' + esc(d.title) + '"></button><div class="muted" style="font-size:12px;margin-top:4px">처음엔 전체가 보여요. 오른쪽 위 − / + 로 확대·축소할 수 있어요.</div>' : '') + hallDwgHtml(id) + cs.map(function (c) { return '<div class="chunk"><div class="row"><b style="font-size:13px">' + esc(c.sec) + '</b><span class="mono muted" style="font-size:10.5px">' + esc(c.id.split('#')[1]) + '</span></div><p>' + hl(c.text) + '</p></div>'; }).join('')
+      + '<div class="drawer-b">' + (srvOrigUrl('aisap-' + id) ? '<div>' + srvOrigLink('aisap-' + id, null, '원본 도면 파일 열기 ↗') + '</div>' : '') + (d.img ? '<button type="button" class="img-thumb" data-imgv="' + esc(d.img) + '" data-alt="' + esc(d.title) + '"><img src="' + d.img + '" alt="' + esc(d.title) + '"></button><div class="muted" style="font-size:12px;margin-top:4px">처음엔 전체가 보여요. 오른쪽 위 − / + 로 확대·축소할 수 있어요.</div>' : '') + hallDwgHtml(id) + cs.map(function (c) { return '<div class="chunk"><div class="row"><b style="font-size:13px">' + esc(c.sec) + '</b><span class="mono muted" style="font-size:10.5px">' + esc(c.id.split('#')[1]) + '</span></div>' + (d.ds === 'web' ? kbFmt(c) : '<p>' + hl(c.text) + '</p>') + '</div>'; }).join('')
       + (d.url ? '<p class="muted" style="font-size:12px;margin:0;word-break:break-all">출처 · ' + (d.url.indexOf('http') === 0 ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url) + '</a>' : esc(d.url)) + '</p>' : '') + '</div>';
     $('#drawer').hidden = false; $('#scrim').hidden = false;
   }

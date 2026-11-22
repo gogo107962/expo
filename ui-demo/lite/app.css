@@ -1060,3 +1060,22 @@ html.embed-mini .sugg{display:none}
 
 /* 2026-11-22: 설명 글이 긴 도면 문서에서 창이 넘치면 그림 칸(overflow:hidden)이 flex로 눌려 2px가 되던 문제 — 그림·쪽 그림 칸은 줄어들지 않게 */
 .drawer-b > .drawing, .drawer-b .drawing[data-zm], .drawer-b > .img-thumb{flex-shrink:0}
+
+/* 2026-11-22: 코엑스 웹 문서 조각을 항목·표·목록으로 */
+.kb-kv{display:grid;grid-template-columns:minmax(88px,max-content) 1fr;gap:6px 14px;margin-top:8px;font-size:13.5px;line-height:1.6}
+.kb-k{color:var(--muted);font-weight:600;max-width:10em}
+.kb-v{min-width:0;overflow-wrap:anywhere}
+.kb-full{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.kb-ul,.kb-ol{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:2px}
+.chunk > .kb-ul{margin-top:8px;font-size:13.5px}
+.kb-chips{display:flex;flex-wrap:wrap;gap:4px}
+.kb-chips span{padding:1px 8px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;background:var(--surface-2)}
+.kb-tw{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px}
+.kb-tbl{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.kb-tbl th,.kb-tbl td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.kb-tbl th{background:var(--surface-2);color:var(--muted);font-weight:600}
+.kb-tbl tr:last-child td{border-bottom:0}
+.kb-note{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:12.5px;color:var(--muted)}
+.chunk a{overflow-wrap:anywhere}
+.kb-tbl.kb-wrap td{white-space:normal;min-width:7em}
+.kb-tbl.kb-wrap td:first-child{white-space:nowrap}
