@@ -636,6 +636,60 @@ class Build:
                 d["validation_status"] = (d.get("validation_status") or "") + tag2
 
     # ------------------------------------------------------------ 4. data/raw (쪽 단위 json)
+    # ------------------------------------------------------------ 검색용 조각 손보기 (2026-11-22)
+    SHORT_MIN = 80
+    _SEP = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+")
+
+    def _table_head(self, text):
+        """조각 글에서 마지막 표 머리줄('| 가 | 나 | |---|---|')을 찾아 돌려준다. 없으면 None."""
+        last = None
+        for m in self._SEP.finditer(text):
+            n = m.group(0).count("-") and len(re.findall(r"-{3,}", m.group(0)))
+            pre = text[:m.start()].rstrip()
+            if not pre.endswith("|"):
+                continue
+            cells = pre.split("|")[:-1][-n:]
+            if len(cells) != n or n < 2 or any(not x.strip() or len(x) > 40 for x in cells):
+                continue
+            last = "|" + "|".join(cells) + "| |" + "---|" * n
+        return last
+
+    def tune_search_chunks(self):
+        """검색·답변용 글(content)만 손본다. 조각 번호·쪽·Library 화면 글(display)은 그대로 둔다.
+        1) 표가 길어 잘린 조각은 둘째 조각부터 머리줄이 없다 → 같은 절(heading_path)의 바로 앞 머리줄을 앞에 붙인다.
+        2) 문서 제목 한 줄('# 제목')뿐인 조각은 검색에서만 뺀다 — 제목은 모든 조각과 함께 색인된다.
+           (다른 짧은 조각을 다음 조각에 합치는 것도 해 봤지만, 합친 조각이 길어져 검색 순위가 밀리면서
+            '화물출입구 규격' 정답이 보류로 바뀌어 하지 않는다 — 2026-11-22 전후 비교)
+        숫자는 붙인 머리줄·옮긴 글 말고는 바뀌지 않는다(빌드 점검이 확인)."""
+        by_doc = defaultdict(list)
+        for c in self.rows["chunks"]:
+            by_doc[c["doc_id"]].append(c)
+        self.tune_log = {"table_head": [], "short_merge": []}
+        for doc_id, L in by_doc.items():
+            L.sort(key=lambda c: c["seq"])
+            head = None; head_path = object()
+            for c in L:
+                t = c["content"]
+                h = self._table_head(t)
+                body = re.sub(r"^\[[^\]\n]*\]\s*", "", t.lstrip())
+                if h is None and c["searchable"] and body.startswith("|") and head and c.get("heading_path") == head_path:
+                    if c.get("display") is None:
+                        c["display"] = t                      # Library 화면 글은 예전 그대로
+                    pre = t[:len(t) - len(body)]
+                    c["content"] = (pre.rstrip() + " " if pre.strip() else "") + head + " " + body
+                    c["char_count"] = len(c["content"])
+                    self.tune_log["table_head"].append(c["chunk_id"])
+                if h:
+                    head, head_path = h, c.get("heading_path")
+            for i, c in enumerate(L):
+                if not c["searchable"] or len(c["content"]) >= self.SHORT_MIN:
+                    continue
+                one = c["content"].strip()
+                if one.startswith("# ") and "\n" not in one:    # 문서 제목 한 줄: 제목은 모든 조각과 함께 색인되므로 검색에서만 뺀다
+                    c["searchable"] = 0
+                    self.tune_log["short_merge"].append((c["chunk_id"], None))
+                    continue
+
     def load_raw(self):
         d = os.path.join(DATA, "raw")
         for name in sorted(os.listdir(d)):
@@ -1366,6 +1420,9 @@ class Build:
         for t in order:
             info[f"rows.{t}"] = str(len(self.rows[t]))
         info["rows.chunks_searchable"] = str(sum(1 for x in self.rows["chunks"] if x["searchable"]))
+        tl = getattr(self, "tune_log", None)
+        if tl:
+            info["search_tune"] = f"표 머리줄 붙임 {len(tl['table_head'])} · 제목 줄 검색 제외 {len(tl['short_merge'])}"
         con.executemany("INSERT INTO build_info VALUES (?,?,?)", [(self.built_at, k, v) for k, v in info.items()])
         con.commit()
         con.close()
@@ -1406,6 +1463,7 @@ class Build:
         self.load_events(); self.load_coex_md(); self.load_manifest(); self.load_raw(); self.load_aisap(); self.load_team_v13(); self.load_homepage()
         self.load_rules(); self.load_team_attributes(); self.load_structured(); self.load_rental_table(); self.load_coex_conflicts(); self.load_forms(); self.load_eval()
         self.apply_layout_fixes()
+        self.tune_search_chunks()
         self.verify_quotes(); self.run_checks()
         rep = self.report()
         if not self.check_only:
