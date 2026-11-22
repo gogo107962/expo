@@ -1057,3 +1057,6 @@ html.embed-mini .sugg{display:none}
 .hall-dwg-i img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--surface-2);border-radius:6px}
 .hall-dwg-i span{font-size:12px;line-height:1.35}
 .hall-dwg-i:hover{border-color:var(--text)}
+
+/* 2026-11-22: 설명 글이 긴 도면 문서에서 창이 넘치면 그림 칸(overflow:hidden)이 flex로 눌려 2px가 되던 문제 — 그림·쪽 그림 칸은 줄어들지 않게 */
+.drawer-b > .drawing, .drawer-b .drawing[data-zm], .drawer-b > .img-thumb{flex-shrink:0}
