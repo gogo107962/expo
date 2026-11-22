@@ -357,6 +357,32 @@ def precheck_share(body: PrecheckShareIn):
     return svc.precheck_share(body.log_id, body.company, body.booth)
 
 
+class MailDraftIn(BaseModel):
+    event_id: str = "sourcing2026"
+    kind: str = Field(..., description="buyer · prospect · partner")
+    instruction: str = Field("", description="요청(예: 더 짧게, 상담 예약을 부르게, 영어로)")
+    subject: str
+    body: str
+    sender: str = ""
+    cats: list[str] = Field(default_factory=list, description="받는 곳들의 분야(이름·이메일은 보내지 않는다)")
+
+
+@app.post("/api/mail/draft", tags=["메일"])
+def mail_draft(body: MailDraftIn):
+    """메일 초안을 LLM이 요청에 맞게 다시 쓴다. 근거에 없는 숫자·링크·자리 표시가 나오면 초안을 버린다."""
+    return svc.mail_draft(body.event_id, body.kind, body.instruction, body.subject, body.body, body.sender, body.cats)
+
+
+class PrecheckAiIn(BaseModel):
+    log_id: int = Field(..., description="/api/precheck 결과의 log_id")
+
+
+@app.post("/api/precheck/ai", tags=["제출 전 점검"])
+def precheck_ai(body: PrecheckAiIn):
+    """규칙 점검 결과를 LLM이 읽고 종합 의견·수정 방법·예시 값·다시 볼 칸·문의 초안을 쓴다. 판정은 바꾸지 않는다."""
+    return svc.precheck_ai(body.log_id)
+
+
 @app.post("/api/precheck", tags=["제출 전 점검"])
 def precheck(body: PrecheckIn):
     """올린 서류(데모 양식)를 읽어 기준별로 확인한다. 공식 접수·승인이 아니다."""

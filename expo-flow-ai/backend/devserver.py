@@ -37,7 +37,7 @@ class TooMany(ApiError):
 # ---- 요청 횟수 제한(공개 배포에서만): 챗봇 질문·제출 전 점검을 한 곳에서 잇달아 보내 LLM 크레딧·CPU를 쓰게 하는 것을 줄인다.
 #      IP별 한도 + 전체 한도 두 겹이다. IP는 X-Forwarded-For 맨 앞 값이라 보내는 쪽이 꾸밀 수 있다 — 그래서 꾸며도 못 넘는 전체 한도를 함께 둔다.
 #      서버 안에서 직접 묻는 평가(/api/eval/answers)는 HTTP를 거치지 않아 세지 않는다. 로컬(127.0.0.1)에서는 꺼져 있다(RATE_LIMIT=on 이면 켬).
-RATE_PATHS = {"/api/ask": "ask", "/api/precheck": "precheck"}
+RATE_PATHS = {"/api/integ/run": "integ", "/api/ask": "ask", "/api/precheck": "precheck", "/api/precheck/ai": "precheck_ai", "/api/mail/draft": "mail_ai"}
 _rate_lock = threading.Lock()
 _rate_hits = {}
 
@@ -107,6 +107,8 @@ ROUTES = [
     ("GET", r"/api/schedule", lambda s, g, q, b: s.schedule(q.get("event_id") or "sourcing2026")),
     ("GET", r"/api/precheck/types", lambda s, g, q, b: s.precheck_types(q.get("event_id") or "sourcing2026")),
     ("GET", r"/api/precheck/stats", lambda s, g, q, b: s.precheck_stats(q.get("event_id") or "sourcing2026")),
+    ("POST", r"/api/mail/draft", lambda s, g, q, b: s.mail_draft(b.get("event_id") or "sourcing2026", b.get("kind"), b.get("instruction"), b.get("subject"), b.get("body"), b.get("sender"), b.get("cats"))),
+    ("POST", r"/api/precheck/ai", lambda s, g, q, b: s.precheck_ai(b.get("log_id"))),
     ("POST", r"/api/precheck/share", lambda s, g, q, b: s.precheck_share(b.get("log_id"), b.get("company"), b.get("booth"))),
     ("POST", r"/api/precheck", lambda s, g, q, b: s.precheck(b.get("event_id") or "sourcing2026", b.get("type"), b.get("filename") or "", b.get("content_b64"), b.get("text"))),
     ("GET", r"/api/documents/uploads", lambda s, g, q, b: s.uploads()),
@@ -240,6 +242,8 @@ class Handler(BaseHTTPRequestHandler):
                 rate_check((xff or self.client_address[0])[:64], RATE_PATHS[p])
             if method == "POST" and p == "/api/documents/upload":
                 return self._upload()
+            if p.startswith("/api/integ/"):      # 2026-11-19 외부 연동(시연용 테스트 모드): 쿠키·이동(302)이 필요해 따로 처리
+                return self._integ(method, p, q)
             fm = re.fullmatch(r"/api/documents/([^/]+)/file", p)
             if method == "GET" and fm:
                 return self._file(get_service().original(fm.group(1)))
@@ -295,6 +299,59 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         self._dispatch("DELETE")
+
+    def _integ(self, method, p, q):
+        from http.cookies import SimpleCookie
+        from .core import integ
+        ck = SimpleCookie()
+        try:
+            ck.load(self.headers.get("Cookie") or "")
+        except Exception:
+            pass
+        sid, s, fresh = integ.session(ck[integ.COOKIE].value if integ.COOKIE in ck else None)
+        secure = (self.headers.get("X-Forwarded-Proto") or "").lower() == "https" or is_hosted()      # 배포(https)에서는 Secure 쿠키
+        cookie = integ.cookie_header(sid, secure) if fresh else None
+
+        def go(location):
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Cache-Control", "no-store")
+            if cookie:
+                self.send_header("Set-Cookie", cookie)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def js(obj, code=200):
+            body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            if cookie:
+                self.send_header("Set-Cookie", cookie)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        try:
+            if method == "GET" and p == "/api/integ/status":
+                return js(integ.status(s))
+            if method == "GET" and p == "/api/integ/google/start":
+                return go(integ.google_start(sid, q.get("apps")))
+            if method == "GET" and p == "/api/integ/google/callback":
+                return go("/desk/" + integ.google_callback(sid, s, q.get("code"), q.get("state"), q.get("error")))
+            if method == "POST" and p == "/api/integ/google/disconnect":
+                return js(integ.google_disconnect(s))
+            if method == "POST" and p == "/api/integ/run":
+                try:
+                    body = json.loads(self._body() or b"{}")
+                except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+                    raise BadRequest("본문이 JSON이 아닙니다.")
+                if not isinstance(body, dict):
+                    raise BadRequest("본문은 JSON 객체여야 합니다.")
+                return js(integ.run(s, body.get("act"), body))
+            raise NotFound("없는 API 경로입니다.", {"path": p})
+        except ApiError as e:
+            return js(e.body(), e.status)
 
     def _upload(self):
         ctype = self.headers.get("Content-Type", "")

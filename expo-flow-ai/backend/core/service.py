@@ -103,6 +103,7 @@ class Service:
         return {"ok": True, "version": "0.9", "knowledge_db": {"built_at": bi.get("built_at"), "documents": int(bi.get("rows.documents") or 0), "chunks": int(bi.get("rows.chunks") or 0)},
                 "chunks_indexed": len(self.index.chunks), "events": sorted(self._events),
                 "llm": llm.label(), "llm_status": llm.status(),
+                "ai_features": {"precheck": llm.enabled() and llm.feature_on("precheck"), "mail": llm.enabled() and llm.feature_on("mail")},      # 2026-11-19 롤백 스위치 상태(AI_PRECHECK·AI_MAIL)
                 "search": self._search_mode(), "embeddings": embed.status()}
 
     def _search_mode(self):
@@ -1446,7 +1447,62 @@ class Service:
         except Exception as e:      # 읽지 못한 파일은 판정하지 않고 그렇다고 알린다
             return {"error": str(e) or "파일을 읽지 못했어요.", "filename": filename}
         res["log_id"] = self.store.log_precheck(event_id, res)      # 결과(걸린 기준)만 남긴다. 파일 내용은 저장하지 않는다
+        self._pc_keep(res["log_id"], res)
         return res
+
+    # ── 제출 전 점검 AI 분석(2026-11-19): 규칙 판정은 그대로 두고, LLM이 종합 의견·수정 방법·예시 값·다시 볼 칸·문의 초안을 쓴다(precheck_ai).
+    #    점검 결과(읽어 낸 칸 값 포함)는 AI 분석에 쓰려고 서버 메모리에만 잠깐 둔다(최근 200건, DB·파일에 저장하지 않음, 재시작하면 사라짐).
+    #    화면은 log_id만 보낸다 — 화면이 보낸 결과를 그대로 믿고 LLM에 넘기지 않게.
+    _PC_KEEP = 200
+
+    def _pc_keep(self, log_id, res):
+        import collections
+        import threading
+        if not hasattr(self, "_pc_mem"):
+            self._pc_mem, self._pc_ai, self._pc_lock = collections.OrderedDict(), {}, threading.Lock()
+        with self._pc_lock:
+            self._pc_mem[log_id] = res
+            while len(self._pc_mem) > self._PC_KEEP:
+                old, _ = self._pc_mem.popitem(last=False)
+                self._pc_ai.pop(old, None)
+
+    def mail_draft(self, event_id, kind, instruction, subject, body, sender, cats):
+        """메일 초안 AI(2026-11-19): 지금 초안을 요청에 맞게 LLM이 다시 쓴다. 행사 공식 정보(이름·기간·장소)만 서버가 붙인다. 받는 사람 이름·이메일은 받지 않는다."""
+        from . import mail_ai as ma
+        if kind not in ma.KIND_KO:
+            raise BadRequest("kind는 buyer·prospect·partner 중 하나여야 합니다.", {"kind": str(kind)[:20]})
+        def txt(v, n, name):
+            if not isinstance(v, str):
+                raise BadRequest(f"{name}은(는) 글이어야 합니다.", {})
+            return v.strip()[:n]
+        subject, body = txt(subject or "", 200, "subject"), txt(body or "", 3000, "body")
+        if not subject or len(body) < 10:
+            raise BadRequest("제목과 본문(지금 초안)이 있어야 해요.", {})
+        cats = [str(c).strip()[:20] for c in (cats or []) if isinstance(c, str) and str(c).strip()][:10] if isinstance(cats, list) else []
+        ev = None
+        try:
+            ev = self.event_info(event_id or "sourcing2026")
+        except Exception:  # noqa: BLE001 — 행사 정보가 없어도 초안은 쓴다(공식 정보 없이)
+            ev = None
+        return ma.draft(ev, kind, txt(instruction or "", 300, "instruction"), subject, body, txt(sender or "", 80, "sender") or "보내는 사람", cats)
+
+    def precheck_ai(self, log_id):
+        from . import precheck_ai as pa
+        if isinstance(log_id, bool) or not isinstance(log_id, (int, str)) or not re.fullmatch(r"\d{1,12}", str(log_id)):
+            raise BadRequest("log_id는 숫자여야 합니다.", {"log_id": str(log_id)[:40]})
+        log_id = int(log_id)
+        lock = getattr(self, "_pc_lock", None)
+        res = self._pc_mem.get(log_id) if lock else None
+        if not res:
+            raise NotFound("이 점검 결과를 찾지 못했어요. 파일을 다시 점검해 주세요(서버가 다시 시작되면 지난 결과는 사라져요).", {"log_id": log_id})
+        if log_id in self._pc_ai:
+            return self._pc_ai[log_id]
+        out = pa.review(res)
+        out["log_id"] = log_id
+        if out.get("ai"):
+            with self._pc_lock:
+                self._pc_ai[log_id] = out
+        return out
 
     def precheck_share(self, log_id, company=None, booth=None):
         """참가사가 '주최사에 공유'를 누른 점검 결과만 주최사 화면에 회사 이름과 함께 보인다."""

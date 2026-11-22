@@ -92,6 +92,40 @@ Render 대시보드 → 서비스 → **Environment**에서 확인·변경한다
 
 **켠 뒤 점검** — `python scripts/llm_eval.py` : 평가 74문항을 LLM 경로로 돌려 검사 통과·탈락 수와 비용을 찍고, 사람이 읽어 볼 `data/eval/llm_review_*.csv` 를 만든다. 답이 맞는지는 사람이 근거와 대조해 판정한다.
 
+## 외부 연동 켜기 (선택 · 시연용 테스트 모드: 구글·노션)
+
+연동 센터의 **구글 캘린더·Gmail·드라이브·노션** 4개는 아래 키를 넣으면 데모가 아니라 실제로 동작한다(2026-11-19). 키가 없으면 지금처럼 데모로 보인다.
+상업 서비스가 아니라 시연용이라 구글 앱은 **'테스트' 상태 그대로** 둔다 — 동의 화면에 등록한 테스트 사용자(최대 100명)만 로그인된다. 심사는 필요 없다.
+
+**구글 (약 15분, console.cloud.google.com)**
+1. 위 프로젝트 선택 → **새 프로젝트** (이름 예: EXPO DESK 시연).
+2. **API 및 서비스 → 라이브러리**에서 `Google Calendar API`, `Gmail API`, `Google Drive API`를 각각 **사용**.
+3. **Google 인증 플랫폼(OAuth 동의 화면) → 시작하기**: 앱 이름 `EXPO DESK`, 지원 이메일, 대상 **외부**, 연락처 이메일 → 만들기.
+4. **대상(Audience) → 테스트 사용자 → Add users**: 시연에 쓸 구글 계정 이메일. 게시 상태는 **테스트** 그대로.
+5. **클라이언트 → 클라이언트 만들기**: 유형 **웹 애플리케이션**, 승인된 리디렉션 URI에 `https://expo-flow-ai.onrender.com/api/integ/google/callback` → 만들기. 클라이언트 ID와 **보안 비밀**을 복사(비밀은 창을 닫으면 다시 못 볼 수 있다).
+
+**노션 (약 5분)**
+1. notion.so/profile/integrations → **새 통합**: 이름 `EXPO DESK`, 워크스페이스 선택, 유형 **내부** → 저장 → **내부 통합 시크릿**(`ntn_…`) 복사.
+2. 노션에 페이지 하나(예: `EXPO DESK 시연`)를 만들고 오른쪽 위 **••• → 연결(Connections) → EXPO DESK** 추가.
+3. 그 페이지 링크의 마지막 32자리(영문·숫자)가 페이지 ID.
+
+**Render → 서비스 → Environment** 에 넣고 Save(자동 재배포):
+
+| 이름 | 값 |
+|---|---|
+| `GOOGLE_CLIENT_ID` | 구글 5단계의 클라이언트 ID |
+| `GOOGLE_CLIENT_SECRET` | 구글 5단계의 보안 비밀 |
+| `INTEG_BASE_URL` | `https://expo-flow-ai.onrender.com` |
+| `NOTION_TOKEN` | 노션 1단계의 시크릿 |
+| `NOTION_PARENT_PAGE_ID` | 노션 3단계의 페이지 ID |
+
+확인: `https://expo-flow-ai.onrender.com/api/integ/status` 에서 `configured: true` 가 보이면 된다. 연동 센터에서 구글 카드의 스위치 → **구글 로그인으로 연결** → 테스트 사용자 계정으로 로그인 → "Google에서 확인하지 않은 앱" 화면이 나오면 **계속**.
+
+- 권한은 최소: 캘린더 일정 넣기 · Gmail **초안만**(보내지 않음) · 드라이브는 이 앱이 만든 파일만. 만드는 것에는 `[EXPO DESK]` 가 붙는다.
+- 로그인 정보(토큰)는 서버 메모리에만 있다. 서버가 다시 시작되거나 잠들었다 깨면 **다시 연결**해야 한다.
+- 키는 저장소·채팅에 붙여 넣지 않는다. Render 환경 변수에만 둔다.
+- 검사: `python tests/test_integ.py` (구글·노션 응답을 가짜로 바꿔 로그인·실행·토큰 비노출을 확인).
+
 ## 임베딩 검색 (키워드 + 의미)
 
 `render.yaml`에 `EMBEDDINGS=on`이 들어 있어 배포본은 하이브리드 검색으로 돈다. 빌드 때 임베딩 모델(118MB)을 Hugging Face 공식 주소에서 받는다(무료, 결제 없음). 자세한 내용과 측정값은 [`EMBEDDING.md`](EMBEDDING.md).

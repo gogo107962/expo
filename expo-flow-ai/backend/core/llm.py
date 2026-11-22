@@ -95,6 +95,13 @@ def label():
     return f"on ({model()})"
 
 
+def feature_on(name):
+    """AI 기능별 스위치(롤백용) — 환경변수 AI_<이름>=off 이면 그 기능만 끈다(기본 켜짐). 코드를 되돌리지 않고 Render 대시보드에서 바로 끌 수 있다.
+    이름: PRECHECK(제출 전 점검 AI 검토) · MAIL(메일 초안 AI). 끄면 화면은 AI 이전과 같은 모습으로 돌아간다. docs/ROLLBACK.md"""
+    v = (os.environ.get("AI_" + name.upper()) or "on").strip().lower()
+    return v not in ("off", "0", "false", "no")
+
+
 def model():
     return os.environ.get("LLM_MODEL", DEFAULT_MODEL)
 
@@ -151,12 +158,14 @@ def build_user(question, event_name, sources, confirmed=None, conflicts=None, co
     return "\n\n".join(parts)
 
 
-def call(user, max_tokens=700):
-    """Anthropic Messages API 호출 → 답 문자열. 키 없음·하루 상한·오류면 None(호출부가 추출형으로 돌아간다)."""
+def call(user, max_tokens=700, system=None):
+    """Anthropic Messages API 호출 → 답 문자열. 키 없음·하루 상한·오류면 None(호출부가 추출형으로 돌아간다).
+    system: 시스템 지시(기본은 질의응답용 SYSTEM). 제출 전 점검 AI 분석(precheck_ai)은 자기 지시를 넘긴다."""
     key = _key()
     if not key:
         return None
-    ck = hashlib.sha256((model() + "\n" + user).encode()).hexdigest()
+    system = system or SYSTEM
+    ck = hashlib.sha256((model() + "\n" + (system if system is not SYSTEM else "") + "\n" + user).encode()).hexdigest()
     with _lock:
         if _usage["day"] != _today():
             _usage.update(day=_today(), calls=0, input_tokens=0, output_tokens=0, rejected=0, errors=0)
@@ -172,7 +181,7 @@ def call(user, max_tokens=700):
     # 생각(thinking)은 가장 낮게: 이 일은 주어진 근거를 정리하는 것이라 깊은 추론이 필요 없다. 기본값(adaptive·effort high)으로 두면 생각 토큰이 출력 요금·max_tokens에 들어가
     #   답 하나에 출력 650토큰쯤 쓰고 길이 상한에 걸려 버려지는 답도 나왔다(2026-11-12 배포본 82회 측정). Sonnet 5.5 이관 안내서의 가장 낮은 설정(between_tools + effort)을 쓴다.
     #   이 설정을 받지 않는 모델이면(400) 그 뒤로는 빼고 보낸다.
-    body = {"model": model(), "max_tokens": max(max_tokens, 4096), "system": SYSTEM, "messages": [{"role": "user", "content": user}]}
+    body = {"model": model(), "max_tokens": max(max_tokens, 4096), "system": system, "messages": [{"role": "user", "content": user}]}
     if not _usage.get("no_thinking_opts"):
         body["thinking"] = {"type": "between_tools"}
         body["output_config"] = {"effort": os.environ.get("LLM_EFFORT", "low")}

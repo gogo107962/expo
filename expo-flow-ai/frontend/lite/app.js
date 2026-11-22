@@ -15,7 +15,11 @@
   var EQ = {}; location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function (_, k, v) { try { EQ[k] = decodeURIComponent(v); } catch (e) {} });
   var EMBED_ON = { assistant: 1, library: 1 };
   var EMBED_MINI = EMBED && EQ.mini === '1';   /* [EMBED] 2026-11-16 인터뷰 Q7: 각 화면의 작은 AI 창(/desk/ 우하단)도 이 챗봇을 쓴다. 대화는 큰 화면과 같은 저장소라 '크게 보기'로 그대로 이어진다 */
-  var KEY = EMBED ? 'expo-desk-ax-lite-v1-embed' : 'expo-desk-ax-lite-v1';
+  /* 2026-11-19: 끼워 넣기 모드는 역할마다 저장 키를 따로 쓴다 — 다른 역할의 iframe이 같은 키를 덮어써 대화가 섞이지 않게.
+     (바깥 화면 /desk/ 는 역할이 바뀌면 iframe을 새로 연다. 큰 화면·작은 창은 같은 역할이면 같은 키라 대화가 그대로 이어진다) */
+  var EROLE = { exhibitor: 1, organizer: 1, operator: 1 }[EQ.role] ? EQ.role : 'exhibitor';
+  var KEY_OLD_EMBED = 'expo-desk-ax-lite-v1-embed';   /* 역할 구분 없이 쓰던 예전 키 — 지우지 않고 처음 한 번 제 역할 대화만 옮겨 온다 */
+  var KEY = EMBED ? KEY_OLD_EMBED + ':' + EROLE : 'expo-desk-ax-lite-v1';
 
   /* ---------- 저장 (브라우저 개인 저장, 실패해도 동작) ---------- */
   function fresh() {
@@ -141,16 +145,49 @@
   };
 
   var S = fresh();
-  try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
+  try { var raw = localStorage.getItem(KEY); if (!raw && EMBED) raw = localStorage.getItem(KEY_OLD_EMBED); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
   S.srvCond = S.srvCond || {}; /* [SERVER] */
   if (EMBED) { /* [EMBED] 역할·테마는 바깥 화면을 따른다(로그인 화면 없음) */
-    S.role = { exhibitor: 1, organizer: 1, operator: 1 }[EQ.role] ? EQ.role : (S.role || 'exhibitor');
+    S.role = EROLE;   /* 저장 키와 같은 역할 */
     if (EQ.theme) S.theme = EQ.theme === 'dark' ? 'dark' : 'light';
     document.documentElement.classList.add('embed');
     if (EMBED_MINI) document.documentElement.classList.add('embed-mini');
   }
+  if (EMBED) {   /* 2026-11-19: 이 키에는 제 역할 대화만 남긴다(예전 키에서 옮겨 온 다른 역할 대화는 버린다 — 예전 키는 그대로라 그 역할 화면이 따로 옮겨 간다) */
+    syncChats();
+    for (var rk in S.chatsBy) if (rk !== EROLE) delete S.chatsBy[rk];
+  }
   S.mode = 'approved';
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { syncChats(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* 2026-11-19: 역할별 대화 분리 — 참가사·주최사·운영사는 서로의 챗봇 대화 기록을 보지 못한다.
+     대화(S.chats·S.active)는 S.chatsBy[역할]에 역할마다 따로 두고, 역할이 바뀌면(로그인·로그아웃) 지금 대화를 제 역할 칸에 넣고 새 역할 칸을 꺼낸다.
+     예전 기록(역할 구분 없이 한 목록에 섞여 있던 것)은 처음 한 번 owner(질문한 사람 이름)로 나누고, 이름이 없으면 그때 역할 것으로 둔다. */
+  function chatOwnerRole(c) {
+    if (c && { exhibitor: 1, organizer: 1, operator: 1 }[c.role]) return c.role;   /* 2026-11-19부터 새 대화에는 role이 붙는다 */
+    var n = c && c.owner, R = D.roles || {};
+    if (!n) return null;
+    if (D.user && n === D.user.name) return 'exhibitor';
+    for (var k in R) if (k !== 'exhibitor' && R[k] && R[k].name === n) return k;
+    return null;
+  }
+  function syncChats() {
+    var cur = S.role || null, by = S.chatsBy;
+    if (!by || typeof by !== 'object') {
+      by = S.chatsBy = {};
+      var fall = cur || 'exhibitor';
+      (S.chats || []).forEach(function (c) {
+        var r = chatOwnerRole(c) || fall, b = by[r] || (by[r] = { chats: [], active: null });
+        b.chats.push(c); if (c.id === S.active) b.active = c.id;
+      });
+      S.chatRole = undefined;
+    }
+    if (S.chatRole !== cur) {
+      if (S.chatRole) by[S.chatRole] = { chats: S.chats || [], active: S.active || null };
+      var nb = cur ? by[cur] : null;
+      S.chats = nb ? nb.chats : []; S.active = nb ? nb.active : null; S.chatRole = cur;
+    } else if (cur) by[cur] = { chats: S.chats || [], active: S.active || null };
+  }
 
   /* ---------- 아이콘 ---------- */
   var IC = {
@@ -407,6 +444,7 @@
 
   var lastRoute = null;
   function render() {
+    syncChats();   /* 2026-11-19: 역할이 바뀌었으면 그 역할의 대화만 꺼낸다 */
     applyTheme(); closePop();
     var login = !S.role;
     $('#login').hidden = !login; $('.app').hidden = login;
@@ -1379,14 +1417,14 @@
     var ni = !EMBED && !NAV_FOLLOW[q] && navIntent(q);   /* [EMBED] 끼워 넣기 모드에는 옮겨 갈 다른 화면이 없다 */
     if (ni) {
       var ch0 = activeChat();
-      if (!ch0 || (opts && opts.fresh)) { ch0 = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName() }; S.chats.unshift(ch0); S.active = ch0.id; }
+      if (!ch0 || (opts && opts.fresh)) { ch0 = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName(), role: S.role }; S.chats.unshift(ch0); S.active = ch0.id; }
       ch0.msgs.push({ r: 'u', t: q }); ch0.msgs.push({ r: 'a', res: { html: '<p><b>' + esc(ni.t) + '</b> 화면으로 이동했어요. 이 대화는 오른쪽 아래 AI 어시스턴트에서 이어서 볼 수 있어요.</p>' } }); save();
       miniOpen = false; go(ni.k); return;
     }
     var nav = NAV_FOLLOW[q];
     if (nav) { if (nav === 'toast') { toast('데모에서는 양식 파일 연결 대신 안내만 보여줘요.'); return; } var p = nav.split(':'); if (p[0] === 'home') p[0] = homeKey(); if (p[0] === 'mail') p[0] = S.role === 'operator' ? 'op-mail' : 'org-mail'; if (p[0] === 'halls') hallSel = p[1]; if (p[0] === 'library') libFilter = p[1]; miniOpen = false; go(p[0]); return; }
     var chat = activeChat();
-    if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName() }; S.chats.unshift(chat); S.active = chat.id; }
+    if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName(), role: S.role }; S.chats.unshift(chat); S.active = chat.id; }
     chat.msgs.push({ r: 'u', t: q }); chat.pending = true; save();
     paintThreads();
     if (window.EXPO_API && EXPO_API.on) { /* [SERVER] 실제 서버에 묻는다. 실패하면 사유만 알린다(데모 답변으로 바꾸지 않는다) */
