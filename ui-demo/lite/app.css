@@ -1050,3 +1050,10 @@ html.embed-mini .sugg{display:none}
 .lgrp-h{grid-column:1/-1;font-size:13px;font-weight:700;margin-top:6px}
 .lgrp-h:first-child{margin-top:0}
 
+
+/* 2026-11-22: 홀 상세 문서 안의 도면 그림 */
+.hall-dwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.hall-dwg-i{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;text-align:left;cursor:zoom-in;min-width:0}
+.hall-dwg-i img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--surface-2);border-radius:6px}
+.hall-dwg-i span{font-size:12px;line-height:1.35}
+.hall-dwg-i:hover{border-color:var(--text)}
