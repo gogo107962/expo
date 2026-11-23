@@ -242,6 +242,9 @@ class Handler(BaseHTTPRequestHandler):
             if method == "POST" and p in RATE_PATHS and rate_enabled():
                 xff = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
                 rate_check((xff or self.client_address[0])[:64], RATE_PATHS[p])
+            if method == "PUT" and p == "/api/workflow" and rate_enabled():      # 2026-11-23 공유 업무 상태 쓰기: 화면이 동작마다 올리므로 한도를 넉넉히(IP 분당 60 · 전체 180)
+                xff = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+                rate_check((xff or self.client_address[0])[:64], "workflow", per_ip=60, total=180)
             if method == "POST" and p == "/api/documents/upload":
                 return self._upload()
             if p.startswith("/api/integ/"):      # 2026-11-19 외부 연동(시연용 테스트 모드): 쿠키·이동(302)이 필요해 따로 처리

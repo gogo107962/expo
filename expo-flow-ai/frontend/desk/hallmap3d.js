@@ -5,6 +5,7 @@
    홀 외곽·구역·화물출입구 규격은 2024 CAD 정제 데이터, 부스 배치·편의시설 위치는 데모 개략값(hallmap.js와 같음). */
 (function () {
   'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }      /* 2026-11-23: 배정된 회사 이름은 다른 사람이 서버에 올린 값이다 */
   var HM = window.HallMap; if (!HM) return;
   HM.draw3DCanvas = HM.draw3D;
   var T = window.THREE;
@@ -190,7 +191,7 @@
     }
     if (!b) { tip.hidden = true; st.canvas.style.cursor = ''; return; }
     tip.hidden = false; st.canvas.style.cursor = 'pointer';
-    tip.innerHTML = '<b>' + b.id + '</b><span>' + (b.st === 'vacant' ? '공실 · 3×3m' : (b.st === 'mine' ? '내 부스 · ' : '') + (b.co || '')) + '</span>';
+    tip.innerHTML = '<b>' + esc(b.id) + '</b><span>' + (b.st === 'vacant' ? '공실 · 3×3m' : (b.st === 'mine' ? '내 부스 · ' : '') + esc(b.co || '')) + '</span>';
     var Z = window.__fitZ || 1; tip.style.left = (e.clientX / Z + 14) + 'px'; tip.style.top = (e.clientY / Z + 14) + 'px';
   }
 

@@ -1263,6 +1263,8 @@ class Service:
     # 2026-11-21: 데모 업무 상태(제출·검토·승인·문의·이슈·배정·이력)를 서버에 공유 — 3역할이 다른 기기에서도 같은 흐름을 본다.
     _WF_KEYS = ("req", "extraReq", "sub", "inq", "iss", "log", "assign", "sent", "done", "cst")
     _WF_MAX = 256 * 1024
+    _WF_LISTS = ("extraReq", "log", "sent")
+    _WF_SPACES = 20      # 2026-11-23: 공간 이름을 마음대로 만들어 저장소를 채우지 못하게 — 새 공간은 20개까지
 
     def workflow(self, space):
         return self.store.workflow(self._wf_space(space))
@@ -1273,12 +1275,13 @@ class Service:
             raise BadRequest("data 는 객체여야 합니다.")
         clean = {k: data[k] for k in self._WF_KEYS if k in data}
         for k, v in clean.items():
-            if not isinstance(v, (dict, list)):
-                raise BadRequest("형식이 맞지 않는 항목입니다.", {"key": k})
+            # 2026-11-23: 화면이 기대하는 모양만 받는다(목록 3개 · 나머지는 객체). 모양이 틀린 값이 공유되면 모든 사람 화면이 깨진다.
+            if not isinstance(v, list if k in self._WF_LISTS else dict):
+                raise BadRequest("형식이 맞지 않는 항목입니다.", {"key": k, "want": "list" if k in self._WF_LISTS else "object"})
         if len(json.dumps(clean, ensure_ascii=False).encode("utf-8")) > self._WF_MAX:
             raise BadRequest("업무 상태가 너무 큽니다.", {"max_bytes": self._WF_MAX})
         role = role if role in ("exhibitor", "organizer", "operator") else None
-        return self.store.set_workflow(space, clean, role)
+        return self.store.set_workflow(space, clean, role, max_spaces=self._WF_SPACES)
 
     @staticmethod
     def _wf_space(space):

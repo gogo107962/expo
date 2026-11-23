@@ -242,13 +242,16 @@ class Store:
             return {"space": space, "version": 0, "data": None, "updated_at": None, "updated_by": None}
         return {"space": space, "version": r["version"], "data": json.loads(r["data"]), "updated_at": r["updated_at"], "updated_by": r["updated_by"]}
 
-    def set_workflow(self, space, data, by=None):
+    def set_workflow(self, space, data, by=None, max_spaces=None):
         import json
         self.db.execute(self._WF_DDL)
         now = datetime.now().isoformat(timespec="seconds")
         with self.db._lock:      # 판 번호 읽기·쓰기를 한 번에(두 사람이 동시에 올려도 번호가 겹치지 않게)
             con = self.db._con
             r = con.execute("SELECT version FROM workflow WHERE space=?", (space,)).fetchone()
+            if not r and max_spaces and con.execute("SELECT COUNT(*) FROM workflow").fetchone()[0] >= max_spaces:
+                from .errors import BadRequest
+                raise BadRequest("새 공간을 더 만들 수 없습니다.", {"max_spaces": max_spaces})
             ver = (r[0] if r else 0) + 1
             con.execute("INSERT OR REPLACE INTO workflow(space, data, version, updated_at, updated_by) VALUES(?,?,?,?,?)",
                         (space, json.dumps(data, ensure_ascii=False), ver, now, by))
