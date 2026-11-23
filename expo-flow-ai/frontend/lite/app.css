@@ -1079,3 +1079,7 @@ html.embed-mini .sugg{display:none}
 .chunk a{overflow-wrap:anywhere}
 .kb-tbl.kb-wrap td{white-space:normal;min-width:7em}
 .kb-tbl.kb-wrap td:first-child{white-space:nowrap}
+
+/* 2026-11-23: 표 첫 칸(구분·지역)은 꺾지 않는다 */
+.dv-t td:first-child{white-space:nowrap}
+.kb-chips{margin-top:2px}
