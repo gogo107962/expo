@@ -86,13 +86,13 @@
       if (r.corrected && r.corrected.length) html += '<p class="muted" style="font-size:12.5px">' + r.corrected.map(function (c) { return '‘' + API.esc(c.from) + '’을(를) ‘' + API.esc(c.to) + '’(으)로'; }).join(', ') + ' 고쳐서 찾았어요.</p>';
       function lines2html(ls) {
         var out = '', li = [];
-        function flush() { if (li.length) { out += '<ul>' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; li = []; } }
+        function flush() { if (li.length) { out += '<ul>' + li.map(function (x) { return (/https?:\/\//.test(x) ? '<li class="ln-url">' : '<li>') + x + '</li>'; }).join('') + '</ul>'; li = []; } }   /* ln-url: 주소가 든 줄(도면 질문이면 app.js가 '파일·링크'로 접음) */
         ls.forEach(function (ln) {
           var t = API.link(API.esc(ln.replace(/ \| /g, ' · ')));   /* 2026-11-23: 긴 주소는 파일 이름만 보이는 링크로 */
           if (/^[•\-] /.test(ln)) li.push(t.replace(/^[•\-] /, ''));
           else if (/^※/.test(ln)) { flush(); out += '<p class="muted" style="font-size:12.5px">' + t + '</p>'; }
           else if (/^[①②③] /.test(ln)) { flush(); out += '<p class="ans-part-q">' + t + '</p>'; }   /* 한 번에 여러 가지를 물은 말: 물음 조각마다 소제목 */
-          else { flush(); out += '<p>' + t + '</p>'; }
+          else { flush(); out += (/https?:\/\//.test(ln) ? '<p class="ln-url">' : '<p>') + t + '</p>'; }
         });
         flush(); return out;
       }
