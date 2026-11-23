@@ -730,6 +730,14 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 /* 참가사 대시보드 (Lite v2 홈) */
 .home-main{align-items:start}
 .home-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* 2026-11-23: 달력 카드의 아래 끝을 오른쪽 카드 열의 아래 끝과 맞춘다 — 넓은 화면에서 달력 카드를 행 높이만큼 늘리고,
+   늘어난 만큼 달력의 주(週) 줄을 위아래로 고르게 늘린다(요일 머리줄은 그대로). 오른쪽이 더 짧으면 달력은 원래 높이 그대로. */
+@media (min-width:1101px){
+  .home-main{align-items:stretch}
+  .home-main>.card:first-child{display:flex;flex-direction:column}
+  .home-main>.card:first-child>.card-b{flex:1;display:flex;flex-direction:column}
+  .home-main>.card:first-child .cal{flex:1;grid-template-rows:min-content;align-content:stretch}      /* 남는 높이를 주 줄(auto)에만 고르게 — 1fr로 하면 가장 긴 주에 맞춰 달력이 오히려 행을 키운다 */
+}
 .kpi-pair{gap:12px}
 .kpi-btn{font:inherit;text-align:left;cursor:pointer;border:1px solid var(--line)}
 .kpi-btn:hover{border-color:var(--accent)}
