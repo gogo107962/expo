@@ -33,7 +33,8 @@
     },
     condLabel: function (a) { var v = a.value === true ? '예' : a.value === false ? '아니오' : a.value; return a.label + ' ' + v + (a.key === 'power_kw' ? 'kW' : ''); },
     /* 챗봇 답의 기준일은 데모 날짜(11.05)가 아니라 실제 오늘(이 컴퓨터 날짜)이다 — "지금 신청할 수 있어요?" 같은 물음에 지난 날짜를 지난 것으로 답하게 */
-    realToday: function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); },
+    /* 2026-11-23: desk 안에 끼워 열 때(?embed=1&day=YYYY-MM-DD)는 desk의 시연 기준일을 그대로 쓴다. 혼자 열면 예전처럼 실제 오늘 */
+    realToday: function () { try { var q = new URLSearchParams(location.search); if (q.get('embed') && /^\d{4}-\d{2}-\d{2}$/.test(q.get('day') || '')) return q.get('day'); } catch (e) {} var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); },
     judge: function (conditions, today) { return API.post('/api/judge', { event_id: API.event, conditions: conditions || {}, today: today || null }); },
     checklist: function (profile, today) { return API.post('/api/checklist', { event_id: API.event, profile: profile || {}, today: today || null }); },
     put: function (p, body) { return (window.EXPO_FETCH || fetch)(API.base + p, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(API._res); },

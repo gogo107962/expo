@@ -287,7 +287,7 @@
       + '<div class="field"><label for="login-id">아이디</label><input id="login-id" value="' + esc(r.id) + '" autocomplete="off"></div>'
       + '<div class="field"><label for="login-pw">비밀번호</label><input id="login-pw" type="password" value="demo-only" autocomplete="off"></div>'
       + (loginRole === 'exhibitor' ? '<div class="field"><label>데모 계정 상태</label><div class="seg"><button type="button" data-lmode="pre" class="' + (S.mode === 'pre' ? 'on' : '') + '">참가 신청 전 · 소싱인마켓 2027(가상)</button><button type="button" data-lmode="approved" class="' + (S.mode !== 'pre' ? 'on' : '') + '">신청 승인 완료 · 소싱인마켓 2026</button></div></div>' : '')
-      + '<button class="btn primary lg" type="submit">' + r.label + '로 로그인</button><p class="muted" style="font-size:12px;margin:0;text-align:center">' + esc(r.org) + ' · ' + esc(r.name) + ' 님 · 화면 기준일 ' + D.today.replace(/-/g, '.') + ' (실제 오늘)</p>'
+      + '<button class="btn primary lg" type="submit">' + r.label + '로 로그인</button><p class="muted" style="font-size:12px;margin:0;text-align:center">' + esc(r.org) + ' · ' + esc(r.name) + ' 님 · 시연 기준일 ' + D.today.replace(/-/g, '.') + ' <span title="개발자 모드의 day 명령으로 바꿔요">(개발자 모드에서 변경)</span></p>'
       + '<a class="dev-entry" href="' + (/\/desk\//.test(location.pathname) || !/^https?:$/.test(location.protocol) ? '/admin/console.html' : 'admin/console.html') + '"><span class="de-ps">&gt;_</span><span><b>개발자 모드</b><small>서버 상태·질문 기록·평가를 터미널 화면에서 · 관리자 비밀번호 필요</small></span><span class="de-go">→</span></a></form></div>';   /* 2026-11-19: 개발자 모드 입구(웹 터미널형, 맥·윈도우 공통) */
   }
 
@@ -340,7 +340,7 @@
     if (EMB.mini && EMB.miniRole === S.role && m.contains(EMB.mini)) return;
     m.innerHTML = ''; EMB.miniReady = false; EMB.miniQ = []; EMB.miniRole = S.role;
     var f = document.createElement('iframe'); f.title = 'AI 어시스턴트 (작은 창)';
-    f.src = '../lite/?embed=1&mini=1&role=' + encodeURIComponent(S.role) + '&theme=' + (S.theme === 'dark' ? 'dark' : 'light') + '#assistant';
+    f.src = '../lite/?embed=1&mini=1&day=' + D.today + '&role=' + encodeURIComponent(S.role) + '&theme=' + (S.theme === 'dark' ? 'dark' : 'light') + '#assistant';
     m.appendChild(f); EMB.mini = f;
   }
   var EMB_ROUTES = { assistant: 1, library: 1 };
@@ -354,7 +354,7 @@
       SRV.confCoex = (L || []).filter(function (c) { return c.event_scope === 'coex' && two(c); });   /* 코엑스 공통 문서끼리 내용이 다른 곳 — 운영사 화면에서 쓴다 */
       render();
     }).catch(function () {});
-    srvJson('/api/judge', { event_id: SRV.ev, conditions: { booth: '독립' } }).then(function (j) { SRV.judge = j; render(); }).catch(function () {});
+    srvJson('/api/judge', { event_id: SRV.ev, conditions: { booth: '독립' }, today: D.today }).then(function (j) { SRV.judge = j; render(); }).catch(function () {});
     srvJson('/api/schedule?event_id=' + SRV.ev).then(function (d) { SRV.sched = (d && d.items) || []; render(); }).catch(function () {});
   }
   function confVals(c) { var seen = {}, out = []; (c.sources || []).forEach(function (x) { if (!seen[x.value]) { seen[x.value] = 1; out.push(x.value); } }); return out; }
@@ -363,7 +363,7 @@
     S.inqAi = S.inqAi || {};
     if (S.inqAi[q.id] || SRV.inqBusy[q.id]) return S.inqAi[q.id] || null;
     SRV.inqBusy[q.id] = true;
-    srvJson('/api/ask', { question: q.q, event_id: SRV.ev, session: 'desk-inbox', role: 'organizer', today: (function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })() }).then(function (r) {
+    srvJson('/api/ask', { question: q.q, event_id: SRV.ev, session: 'desk-inbox', role: 'organizer', today: D.today }).then(function (r) {
       if (!r) throw new Error('no answer');
       S.inqAi[q.id] = { st: /딱 맞는 문장은 찾지 못했어요|확정 답은 아니에요/.test(String(r.answer || '')) ? '관련 내용' : r.status, a: String(r.answer || ''), cites: (r.citations || []).slice(0, 4).map(function (c) { return { t: c.title || c.doc_title || c.doc_id, loc: c.loc || c.page || '' }; }), conf: (r.conflicts || []).map(function (c) { return c.topic; }) };
       save(); SRV.inqBusy[q.id] = false; if (route() === 'org-inbox') soft();
@@ -389,7 +389,7 @@
       h.innerHTML = ''; EMB.ready = false; EMB.role = S.role; EMB.cur = cur;
       var f = document.createElement('iframe');
       f.title = 'AI 어시스턴트 · Library (서버 연결)';
-      f.src = '../lite/?embed=1&role=' + encodeURIComponent(S.role) + '&theme=' + theme + '#' + cur;
+      f.src = '../lite/?embed=1&day=' + D.today + '&role=' + encodeURIComponent(S.role) + '&theme=' + theme + '#' + cur;
       h.appendChild(f); EMB.frame = f;
     } else {
       if (EMB.cur !== cur) { EMB.cur = cur; embPost({ type: 'expo-desk-route', route: cur }); }
@@ -699,7 +699,7 @@
   /* ---------- 화면: 세부 일정표 ---------- */
   /* [SERVER] 2026-11-17: 소싱인마켓 공식 일정 — 서버의 /api/schedule(매뉴얼 '전시회 주요일정'의 날짜·시간과 인용문). 문서마다 다른 값은 고르지 않고 함께 보여 준다 */
   function schedMine() { var b = (S.subCond || {}).booth || '독립'; return (SRV.sched || []).filter(function (x) { return !x.booths || x.booths.indexOf(b) >= 0; }); }
-  function realDay() { var n = new Date(Date.now() + 9 * 3600000); return n.toISOString().slice(0, 10); }   /* 공식 일정의 '지난 일정'은 실제 오늘(한국 시간)로 판단한다 — 챗봇과 같은 기준. 2026-11-17부터 화면 기준일(D.today)도 실제 오늘이다 */
+  function realDay() { return D.today; }   /* 2026-11-23: 실제 오늘 대신 시연 기준일(data/demo.js) — 화면과 챗봇이 같은 날을 본다 */   /* 공식 일정의 '지난 일정'은 실제 오늘(한국 시간)로 판단한다 — 챗봇과 같은 기준. 2026-11-17부터 화면 기준일(D.today)도 실제 오늘이다 */
   function schedOfficialHtml() {
     if (!SRV.sched) return '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 일정을 불러오는 중이에요…</p></div></div>';
     var b = (S.subCond || {}).booth || '독립', L = schedMine(), other = SRV.sched.length - L.length, now = realDay();
@@ -711,7 +711,7 @@
           + '<td data-l="일정"><div class="t-title">' + esc(x.title) + '</div></td><td data-l="구분"><span class="pill">' + esc(x.group) + '</span></td>'
           + '<td data-l="비고" style="font-size:12.5px">' + (x.conflict ? '<span class="pill warn">문서마다 달라요</span> <span class="tnum">' + x.conflict.values.map(function (v) { return esc(String(v).replace(/\(.*?\)/g, '').trim()); }).join(' / ') + '</span>' + (x.note ? '<div class="t-desc">' + esc(x.note) + '</div>' : '') : esc(x.note || '')) + '</td>'
           + '<td data-l="근거">' + (x.source ? '<button class="btn sm" data-schev="' + x.id + '">원문</button>' : '<span class="muted" style="font-size:12px">행사 기간</span>') + '</td></tr>'; }).join('')
-      + '</tbody></table></div><div class="card-b muted" style="font-size:12.5px;border-top:1px solid var(--line)">날짜와 시간은 공식 문서에 적힌 그대로예요. \'지난 일정\' 표시는 실제 오늘(' + md(now) + ') 기준이에요. 문서마다 값이 다른 항목은 하나를 고르지 않았으니 사무국에 확인하세요.' + (other ? ' 다른 부스 유형의 일정 ' + other + '건은 숨겼어요(부스 유형은 제출·신청 관리에서 바꿔요).' : '') + '</div></div>';
+      + '</tbody></table></div><div class="card-b muted" style="font-size:12.5px;border-top:1px solid var(--line)">날짜와 시간은 공식 문서에 적힌 그대로예요. \'지난 일정\' 표시는 시연 기준일(' + md(now) + ') 기준이에요. 문서마다 값이 다른 항목은 하나를 고르지 않았으니 사무국에 확인하세요.' + (other ? ' 다른 부스 유형의 일정 ' + other + '건은 숨겼어요(부스 유형은 제출·신청 관리에서 바꿔요).' : '') + '</div></div>';
   }
   /* 2026-11-23 팀 피드백: 세부 일정표를 한 칸 안에서 전환한다.
      · 머리의 전환 버튼 [달력 | 공식 일정 표 | 우리 회사 할 일] — 따로 있던 '공식 일정 표로 보기' 칸을 없앰. .ics·노션 복사는 어느 보기에서나 보인다.
@@ -912,7 +912,7 @@
   ];
   function subCond() { if (!S.subCond) S.subCond = { booth: '독립' }; return S.subCond; }
   function subOn() { return route() === 'submissions' || route() === 'check'; }
-  function subJudge() { srvJson('/api/judge', { event_id: SRV.ev, conditions: subCond() }).then(function (j) { SUB.judge = j; if (subOn()) soft(); }).catch(function () {}); }
+  function subJudge() { srvJson('/api/judge', { event_id: SRV.ev, conditions: subCond(), today: D.today }).then(function (j) { SUB.judge = j; if (subOn()) soft(); }).catch(function () {}); }
   function subLoad() {
     if (SUB.loading) return; SUB.loading = true;
     srvJson('/api/precheck/types?event_id=' + SRV.ev).then(function (t) { SUB.types = (t && t.types) || []; if (subOn()) soft(); }).catch(function () { SUB.types = []; });
@@ -2540,7 +2540,7 @@
     if (f.hasAttribute('data-ntform')) {
       var fd = new FormData(f), tt = String(fd.get('title') || '').trim().slice(0, 80);
       if (!tt) { toast('제목을 적어 주세요'); return; }
-      var now = new Date(Date.now() + 9 * 3600000).toISOString();
+      var now = D.today + new Date(Date.now() + 9 * 3600000).toISOString().slice(10);   /* 날짜는 시연 기준일, 시각만 지금 */
       S.notes = (S.notes || []).concat([{ id: 'nn' + Date.now().toString(36), from: '주최사', title: tt, body: String(fd.get('body') || '').trim().slice(0, 600), imp: !!fd.get('imp'), due: String(fd.get('due') || '') || null, at: now.slice(0, 16), date: now.slice(5, 7) + '.' + now.slice(8, 10), isNew: true }]).slice(-30);
       save(); render(); toast('공지를 보냈어요 · 참가사 공지사항에 떠요'); return;
     }
