@@ -1144,8 +1144,45 @@ tr.sub-grp td{background:var(--surface-2);font-size:12px;font-weight:700;color:v
 .bhq-row:last-child{border-bottom:0}
 .bhq-row .av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-weak);color:var(--accent-ink);font-weight:700;font-size:12px}
 @media (max-width:1280px){.bhq-2{grid-template-columns:1fr}}
+/* 2026-11-23 팀 피드백: 화면마다 폰 크기가 달라지던 것 → 실제 폰 크기(390×844)로 고정. 화면 크기 맞춤 배율을 되돌리고(--fitzi), 화면이 낮으면 페이지가 스크롤된다 */
+.phone-wrap.booth-split .phone{zoom:var(--fitzi,1);width:390px;height:844px;max-height:none;min-height:0;flex:none}
+@media (max-width:440px){.phone-wrap.booth-split .phone{width:100%;height:auto;zoom:1}}
 @media (max-width:1200px){
   .phone-wrap.booth-split{grid-template-columns:1fr;justify-items:center}
   .booth-hq{width:100%;max-width:640px}
 }
 @media (max-width:480px){.bhq-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- 2026-11-23 공지사항 ---------- */
+.nt-list{display:flex;flex-direction:column;gap:10px}
+.card .nt-list{padding-top:0}
+.nt-item{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.nt-item.unread{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-weak)}
+.nt-item.imp{border-left:3px solid var(--bad)}
+.nt-item-h{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.nt-title{font-size:14px;flex:1;min-width:180px}
+.nt-date{font-size:12px}
+.nt-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.nt-body{margin:0;font-size:13px;color:var(--text-2);line-height:1.6}
+.nt-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nt-act .grow{flex:1}
+.nt-form{display:flex;flex-direction:column;gap:12px}
+.nt-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.nt-form input:not([type=checkbox]),.nt-form textarea{border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;font:inherit;font-weight:400;background:var(--bg);color:var(--text)}
+.nt-form .nt-chk{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+
+/* ---------- 2026-11-23 세부 일정표: 한 칸 안에서 전환 ---------- */
+.sched-h{flex-wrap:wrap;gap:10px}
+.seg.sched-v{grid-template-columns:repeat(3,auto);padding:4px}
+.seg.sched-v button{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;font-size:13px}
+.seg.sched-v button em{font-style:normal;font-size:11.5px;color:var(--text-3)}
+.sched-card .cal div[data-calday]{cursor:pointer}
+.sched-card .cal div[data-calday]:hover,.home-main .cal div[data-calday]:hover{background:var(--surface-2)}
+.home-main .cal div[data-calday]{cursor:pointer}
+.sched-tbl{border-top:1px solid var(--line)}
+.sched-tbl .card-h{display:none}
+.sub-steps.cat-steps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.day-chip{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-weak)}
+@media (max-width:767px){.seg.sched-v{grid-template-columns:repeat(3,minmax(0,1fr))}.seg.sched-v button{padding:7px 6px;font-size:12px;justify-content:center}}
+.sub-steps.cat-steps li::after{display:none}
+.card > .nt-list{padding:0 16px 16px}
