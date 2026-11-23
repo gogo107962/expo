@@ -1198,3 +1198,10 @@ tr.sub-grp td{background:var(--surface-2);font-size:12px;font-weight:700;color:v
   .apply-main:not(.pre-open) .pre-list{flex:1 1 0;min-height:0;overflow:hidden}
   .apply-main.pre-clip:not(.pre-open) .pre-more{margin-top:auto}
 }
+/* 2026-11-23 팀 요청: 주최사 대시보드 달력 카드 [달력 | 공식 일정 표] 전환. 표 보기에서도 카드 아래 선을 옆 카드와 맞추고, 넘치는 표는 카드 안에서 스크롤 */
+.seg.sched-v.org-v{grid-template-columns:repeat(2,auto)}
+@media (max-width:767px){.seg.sched-v.org-v{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1101px){
+  .home-main.org-tbl>.card:first-child{contain:size;min-height:320px}
+  .home-main.org-tbl .org-sched{flex:1;min-height:0;overflow:auto}
+}

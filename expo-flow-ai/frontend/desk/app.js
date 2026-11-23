@@ -1566,16 +1566,17 @@
 
   /* ----- 주최사 ----- */
   /* [SERVER] 2026-11-17 저녁: 주최사 대시보드에 소싱인마켓 공식 일정(모든 부스 유형) — 참가사 세부 일정표와 같은 자료(/api/schedule). 지난 일정은 접어 둔다 */
+  /* 2026-11-23 팀 요청: 주최사 대시보드 달력 카드에서 [달력 | 공식 일정 표]를 참가사 세부 일정표처럼 전환. 아래에 따로 있던 공식 일정 카드는 이 전환으로 옮김. */
+  var orgCalView = 'cal';
   function orgSchedCard() {
-    if (!SRV.sched) return '<section class="card"><div class="card-b"><p class="muted" style="margin:0">공식 일정을 불러오는 중이에요…</p></div></section>';
+    if (!SRV.sched) return '<div class="card-b"><p class="muted" style="margin:0">공식 일정을 불러오는 중이에요…</p></div>';
     var now = realDay(), up = SRV.sched.filter(function (x) { return (x.end || x.date) >= now; }), past = SRV.sched.length - up.length;
     var row = function (x) {
       return '<tr><td data-l="날짜" class="tnum" style="white-space:nowrap"><b>' + md(x.date) + (x.end && x.end !== x.date ? ' ~ ' + md(x.end) : '') + '</b></td><td data-l="시간" class="tnum" style="font-size:12.5px">' + esc(x.time || '—') + '</td><td data-l="일정"><div class="t-title">' + esc(x.title) + '</div></td>'
         + '<td data-l="대상">' + (x.booths ? esc(x.booths.join('·')) : '전체') + '</td><td data-l="비고" style="font-size:12.5px">' + (x.conflict ? '<span class="pill warn">문서마다 달라요</span> <span class="tnum">' + x.conflict.values.map(function (v) { return esc(String(v).replace(/\(.*?\)/g, '').trim()); }).join(' / ') + '</span>' : esc(x.note || '')) + '</td>'
         + '<td data-l="근거">' + (x.source ? '<button class="btn sm" data-schev="' + x.id + '">원문</button>' : '<span class="muted" style="font-size:12px">행사 기간</span>') + '</td></tr>'; };
-    return '<section class="card"><div class="card-h"><h2>소싱인마켓 2026 공식 일정 · 남은 일정 ' + up.length + '건</h2><span class="muted" style="font-size:12.5px">참가기업 매뉴얼 「전시회 주요일정」 · 지난 일정 ' + past + '건은 참가사 세부 일정표에서 볼 수 있어요</span></div>'
-      + (up.length ? '<div class="table-wrap"><table class="stack"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>대상 부스</th><th>비고</th><th>근거</th></tr></thead><tbody>' + up.map(row).join('') + '</tbody></table></div>' : '<div class="card-b"><p class="muted" style="margin:0">남은 공식 일정이 없어요.</p></div>')
-      + '</section>';
+    return '<div class="card-b muted" style="font-size:12.5px;padding-bottom:8px">소싱인마켓 2026 공식 일정 · 남은 일정 <b>' + up.length + '건</b> · 참가기업 매뉴얼 「전시회 주요일정」 · 지난 일정 ' + past + '건은 참가사 세부 일정표에서 볼 수 있어요</div>'
+      + (up.length ? '<div class="table-wrap"><table class="stack"><thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>대상 부스</th><th>비고</th><th>근거</th></tr></thead><tbody>' + up.map(row).join('') + '</tbody></table></div>' : '<div class="card-b"><p class="muted" style="margin:0">남은 공식 일정이 없어요.</p></div>');
   }
   function viewOrgHome() {
     var e = D.exhibitions.approved, L = D.exhibitorsList, late = L.filter(function (x) { return x.late; });
@@ -1592,8 +1593,14 @@
       + kpi('#org-inbox', '새 문의', newInq, '건', EMB.on ? '열면 AI가 공식 문서로 초안을 써요' : 'AI 답변 초안 준비됨', null, true)
       + '<button type="button" class="card kpi kpi-btn" data-act="relaylist"><span class="k-l">운영사에 낸 신청</span><span class="k-v">' + mine.filter(function (r) { return reqState(r).stage === 'op'; }).length + ' <small>/ ' + mine.length + '건 승인 대기</small></span><span class="k-s">누르면 신청서 내용을 볼 수 있어요</span></button></div>';   /* Q13: 운영사 제출 현황 탭 → 카드 + 팝업 */
     /* 2026-11-23 팀 피드백: 참가사 대시보드와 같은 배치 — 연결된 앱 띠(맨 위) → D-day·준비 단계 → 왼쪽 달력 | 오른쪽 요약 숫자 + AI 브리핑 → 아래 단계별 현황·공식 일정 */
-    h += '<section class="grid g-main home-main"><div class="card"><div class="card-h">' + calHead(' 일정') + '<div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#org-exhibitors">참가사 현황 →</a></div></div><div class="card-b">' + calendar(calYM()[0], calYM()[1], { org: true })
-      + '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>참가사 제출 마감(낸 곳 / 전체)</span><span><i style="background:var(--warn-weak)"></i>공식 기간</span><span><i style="background:var(--info-weak)"></i>주최사·공식 일정</span></div></div></div>'
+    var ocv = [['cal', 'cal', '달력'], ['table', 'doc', '공식 일정 표']];
+    h += '<section class="grid g-main home-main' + (orgCalView === 'table' ? ' org-tbl' : '') + '"><div class="card sched-card"><div class="card-h sched-h"><div class="seg sched-v org-v" role="tablist" aria-label="보기 전환">' + ocv.map(function (v) {
+        return '<button role="tab" data-osv="' + v[0] + '" class="' + (orgCalView === v[0] ? 'on' : '') + '" aria-selected="' + (orgCalView === v[0]) + '">' + ic(v[1], ' width="15" height="15"') + v[2] + '</button>'; }).join('') + '</div>'
+      + '<div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#org-exhibitors">참가사 현황 →</a></div></div>'
+      + (orgCalView === 'cal'
+        ? '<div class="card-b"><div style="margin-bottom:10px">' + calHead(' 일정') + '</div>' + calendar(calYM()[0], calYM()[1], { org: true })
+          + '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>참가사 제출 마감(낸 곳 / 전체)</span><span><i style="background:var(--warn-weak)"></i>공식 기간</span><span><i style="background:var(--info-weak)"></i>주최사·공식 일정</span></div></div>'
+        : '<div class="org-sched">' + (EMB.on ? orgSchedCard() : schedOfficialLocal()) + '</div>') + '</div>'
       + '<div class="home-side">' + kp + briefing([
         { need: true, t: '천장 배너 신청 1건이 기준 하중을 넘어요', d: EMB.on ? '케이드라이브 로고 배너 2개 · 각 180kg(데모 데이터). Hall C 1Point 하중은 도면·협력업체 매뉴얼 150kg, 시설운영규정 100kg으로 문서마다 달라요. 어느 값으로 봐도 넘어요.' : '케이드라이브 로고 배너 2개 · 각 180kg. Hall C 1Point 적정 인양하중은 150kg이에요.', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' }, go: 'org-review', btn: '검토하러 가기' },
         { t: '도면을 아직 내지 않은 참가사가 6곳이에요 (마감 11.06)', d: '그린팩토리·도담테크는 서류 진행률이 30% 아래예요. 독려 알림을 보내 보세요.', i: 'bell', go: 'org-exhibitors', btn: '참가사 현황' },
@@ -1602,7 +1609,6 @@
     h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>전시 준비 단계별 현황</h2><span class="muted" style="font-size:12px;display:inline-flex;align-items:center;gap:6px"><span class="pill demo">데모 데이터</span>참가사 ' + L.length + '곳 · 마감일도 가상</span></div><div class="card-b stage-bars">'
       + D.orgStages.map(function (s) { var p = s.done / s.total; return '<div class="sb"><span style="min-width:0">' + esc(s.n) + '<br><span class="muted tnum" style="font-size:11.5px">마감 ' + s.due + '</span></span><div class="bar-track"><div class="bar-fill" style="width:' + Math.round(p * 100) + '%;' + (p < .5 ? 'background:var(--warn)' : '') + '"></div></div><span class="tnum" style="text-align:right">' + s.done + '/' + s.total + '</span></div>'; }).join('') + '</div></div>'
       + '<div class="card"><div class="card-h"><h2>최근 보낸 공지</h2><a class="link-row" href="#org-notices">공지 쓰기 →</a></div><div class="card-b nt-list">' + allNotices().filter(function (n) { return n.from === '주최사'; }).slice(0, 3).map(function (n) { return ntItem(n, true); }).join('') + '<a class="btn sm" href="#org-notices">' + ic('plus', ' width="14" height="14"') + '새 공지 쓰기</a></div></div></section>';
-    if (EMB.on) h += orgSchedCard();
     return h;
   }
   var exSel = {}, exQ = '', revQ = '', revTab = 'org', inboxTab = 'all', issQ = '';
@@ -2388,6 +2394,7 @@
     if (ds.sday !== undefined) { schedDay = ds.sday || null; if (ds.sf) schedFilter = ds.sf; render(); return; }
     if (ds.sf) { schedFilter = ds.sf; render(); return; }
     if (ds.sv) { schedView = ds.sv; render(); return; }
+    if (ds.osv) { var sg0 = $('.org-v'), y0 = sg0 ? sg0.getBoundingClientRect().top : 0; orgCalView = ds.osv; soft(); var sg = $('.org-v'); if (sg0 && sg) window.scrollBy(0, sg.getBoundingClientRect().top - y0); return; }   /* 전환 버튼이 누르기 전 자리에 그대로 */
     if (ds.scat) { schedCat = ds.scat; render(); return; }
     if (ds.calday) { if (S.role !== 'exhibitor') return; schedDay = ds.calday; schedView = 'tasks'; schedCat = 'all'; schedFilter = 'all'; go('schedule'); window.scrollTo(0, 0); return; }
     if (ds.ntf) { ntFrom = ds.ntf; render(); return; }
