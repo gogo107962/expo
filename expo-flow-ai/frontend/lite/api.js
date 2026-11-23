@@ -88,7 +88,7 @@
         var out = '', li = [];
         function flush() { if (li.length) { out += '<ul>' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; li = []; } }
         ls.forEach(function (ln) {
-          var t = API.esc(ln.replace(/ \| /g, ' · '));
+          var t = API.link(API.esc(ln.replace(/ \| /g, ' · ')));   /* 2026-11-23: 긴 주소는 파일 이름만 보이는 링크로 */
           if (/^[•\-] /.test(ln)) li.push(t.replace(/^[•\-] /, ''));
           else if (/^※/.test(ln)) { flush(); out += '<p class="muted" style="font-size:12.5px">' + t + '</p>'; }
           else if (/^[①②③] /.test(ln)) { flush(); out += '<p class="ans-part-q">' + t + '</p>'; }   /* 한 번에 여러 가지를 물은 말: 물음 조각마다 소제목 */
@@ -141,6 +141,21 @@
                  judgement: i.judgement, level: i.level, where: i.where, status: i.status, srv: true,
                  src: i.evidence && i.evidence[0] ? { srv: { doc_id: i.evidence[0].doc_id, title: i.evidence[0].title, page: i.evidence[0].loc, quote: i.evidence[0].quote } } : null };
       });
+    },
+    /* 이미 이스케이프한 글 속 http(s) 주소 → <a>. 보이는 글은 파일 이름(예: Hall_A-cad-2024년.pdf), 파일이 아니면 사이트 이름 */
+    link: function (t) {
+      return String(t).replace(/https?:\/\/[A-Za-z0-9\-._~:\/?#@!$&*+,;=%]+/g, function (u) {
+        var tail = (u.match(/(?:[.,;:]|&#39|&quot)+;?$/) || [''])[0]; u = u.slice(0, u.length - tail.length);
+        return API._a(u) + tail;
+      });
+    },
+    _a: function (u) {
+      {
+        var raw = u.replace(/&amp;/g, '&'), seg = raw.split(/[?#]/)[0].split('/').filter(Boolean), last = seg[seg.length - 1] || '', name;
+        try { name = decodeURIComponent(last); } catch (e) { name = last; }
+        if (!/\.[a-z0-9]{2,5}$/i.test(name)) name = (seg[1] || raw).replace(/^www\./, '');
+        return '<a href="' + API.esc(raw) + '" target="_blank" rel="noopener">' + API.esc(name) + ' ↗</a>';
+      }
     },
     esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   };
