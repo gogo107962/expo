@@ -4,6 +4,7 @@
 
 검사하는 것: 키가 없을 때의 안내 · 구글 로그인 시작(주소·권한·state) · 다른 브라우저의 state 거절 · 토큰 교환 후 연결 상태 ·
 캘린더/Gmail/드라이브/노션 실행 요청 모양 · 응답에 토큰이 새지 않음 · 쿠키 없이 실행하면 409 · 연결 끊기.
+2026-11-23 연결 유지: 서버 재시작(메모리 비움) 뒤에도 연결 유지 · 쿠키에 토큰 원문 없음 · 고친 쿠키 거절 · 끊으면 쿠키 지움.
 """
 import http.cookiejar
 import json
@@ -54,8 +55,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def client():
-    jar = http.cookiejar.CookieJar()
+def client(jar=None):
+    jar = jar if jar is not None else http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), NoRedirect)
 
     def call(method, path, body=None):
@@ -172,6 +173,56 @@ def test_upstream_error_is_reported():
     sc, _, r = c("POST", "/api/integ/run", {"act": "gcal:sync", "events": [{"title": "x", "date": "2026-11-20"}]})
     assert sc == 502 and r["detail"]["status"] == 403 and "Calendar API" in r["detail"]["message"]
     integ.HTTP["fn"] = fake
+
+
+def keep_value(jar):
+    return next((ck.value for ck in jar if ck.name == integ.KEEP_COOKIE), None)
+
+
+def test_connection_survives_restart():
+    setup_env(True)
+    integ.HTTP["fn"] = fake
+    jar = http.cookiejar.CookieJar()
+    c = client(jar)
+    state = connect(c)
+    c("GET", "/api/integ/google/callback?code=good-code&state=" + state)
+    kv = keep_value(jar)
+    assert kv and "REFRESH" not in kv and "SECRET" not in kv          # 쿠키에는 암호문만
+    assert integ.unseal(kv)["rt"] == "1//REFRESH"
+
+    integ._sessions.clear()                                            # 서버가 잠들었다 깨어남(메모리 비움)
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["google"]["connected"] is True and st["google"]["kept"] is True and st["mode"] == "keep"
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs"})
+    assert sc == 200 and CALLS[0][3]["grant_type"] == "refresh_token" and CALLS[1][2]["Authorization"] == "Bearer ya29.SECRET2"
+
+    # 다른 서버 키로 만든 쿠키·고친 쿠키는 거절
+    assert integ.unseal(kv[:-3] + ("AAA" if kv[-3:] != "AAA" else "BBB")) is None
+    os.environ["INTEG_SECRET"] = "other-key"
+    assert integ.unseal(kv) is None
+    os.environ.pop("INTEG_SECRET")
+    integ._sessions.clear()
+    req = urllib.request.Request(BASE + "/api/integ/status", headers={"Cookie": integ.KEEP_COOKIE + "=" + kv[:-4] + "abcd"})
+    st = json.loads(urllib.request.urlopen(req, timeout=10).read())
+    assert st["google"]["connected"] is False
+
+    # 구글에서 권한을 거두면(refresh 실패) 연결·쿠키 모두 정리
+    integ._sessions.clear()
+    integ.HTTP["fn"] = lambda m, u, h, b, f: (400, {"error": "invalid_grant"}) if u == integ.TOKEN_URL else fake(m, u, h, b, f)
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs"})
+    assert sc == 409 and keep_value(jar) is None
+    integ.HTTP["fn"] = fake
+
+    # 끊기를 누르면 쿠키도 지운다
+    state = connect(c)
+    c("GET", "/api/integ/google/callback?code=good-code&state=" + state)
+    assert keep_value(jar)
+    c("POST", "/api/integ/google/disconnect", {})
+    assert keep_value(jar) is None
+    integ._sessions.clear()
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["google"]["connected"] is False
 
 
 if __name__ == "__main__":

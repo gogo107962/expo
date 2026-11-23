@@ -4,7 +4,8 @@
    - 각 업무 화면 머리 아래에 '연결된 앱' 띠를 붙인다(app.js는 거의 건드리지 않고, 화면이 그려질 때 끼워 넣음).
    - 앱 버튼을 누르면 단계 애니메이션 → 그 앱에 생길 결과 미리보기를 보여 준다. 실제로 보내거나 저장하지 않는다.
    연결 상태는 이 브라우저(localStorage)에만 남는 데모 값이다.
-   2026-11-19 추가: 서버에 키가 있으면 구글 캘린더·Gmail·드라이브·노션 4개는 실제 연결(시연용 테스트 모드, 아래 LIVE). */
+   2026-11-19 추가: 서버에 키가 있으면 구글 캘린더·Gmail·드라이브·노션 4개는 실제 연결(아래 LIVE).
+   2026-11-23: 연결 유지 — 서버가 잠들었다 깨어나도 끊기지 않는다(LIVE.mode === 'keep'). */
 (function () {
   'use strict';
   var KEY = 'expo-desk-integ-v1';
@@ -118,13 +119,15 @@
       + L.map(function (k) { var a = ACT[k], on = ON[a.app]; return '<button class="ig-chip' + (on ? ' on' : '') + '" data-ig-act="' + k + '">' + tile(a.app, 20) + '<span>' + esc(a.t) + '</span>' + (on ? '' : '<em>연결</em>') + '</button>'; }).join('')
       + '<a class="ig-more" href="#apps">연동 센터 ›</a></div>';
   }
+  var DASH = { home: 1, 'org-home': 1, 'op-home': 1 };
   function inject() {
     var main = document.getElementById('main'); if (!main) return;
     var r = main.dataset.route; if (!r || !STRIP[r]) return;
     var c = document.getElementById('content') || main; if (c.querySelector('.ig-strip')) return;
+    /* 2026-11-23 팀 피드백: 대시보드(참가사·주최사·운영사)는 연동이 잘 보이게 '연결된 앱' 띠를 맨 위(D-day 카드 위)에 둔다 */
+    if (DASH[r]) { var top = c.querySelector('.ig-top-slot') || c.firstElementChild; if (top) top.insertAdjacentHTML('beforebegin', strip(r)); return; }
     var ph = c.querySelector('.page-h');
     if (ph) ph.insertAdjacentHTML('afterend', strip(r));
-    else if (r === 'home' && c.firstElementChild) c.firstElementChild.insertAdjacentHTML('afterend', strip(r));   /* 대시보드는 제목 줄이 없어 D-day 카드 아래 */
   }
   var q = false;
   new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; inject(); }); })
@@ -215,7 +218,7 @@
     var a = APPS[appId], s = ensure(), g = !!GAPPS[appId];
     s.firstChild.innerHTML = frame(appId, a.n + ' 실제로 연결하기', '<div class="ig-consent"><div class="ig-pair"><span class="ig-tile ig-me">ED</span><span class="ig-dots"><i></i><i></i><i></i></span>' + tile(appId, 44) + '</div>'
       + (g ? '<p>구글 로그인 창으로 이동해요. 로그인하면 <b>EXPO DESK</b>가 아래 일만 할 수 있어요.</p><ul><li>✓ 캘린더에 일정 넣기</li><li>✓ Gmail 임시보관함에 초안 만들기 (보내지 않아요)</li><li>✓ 이 앱이 만든 드라이브 파일·폴더만 다루기</li></ul>'
-        + '<p class="ig-demo">시연용 테스트 모드예요. 미리 등록한 테스트 사용자 계정만 로그인돼요. "Google에서 확인하지 않은 앱" 화면이 나오면 \'계속\'을 누르세요.</p><div class="ig-sh-f"><button class="btn" data-ig-close>취소</button><button class="btn primary" data-ig-real="google">구글 로그인으로 연결</button></div>'
+        + '<p class="ig-demo">' + (LIVE && LIVE.mode === 'keep' ? '한 번 연결하면 이 브라우저에서 계속 유지돼요(서버가 다시 켜져도 그대로, 쓸 때마다 180일 연장). 끊으려면 카드의 스위치를 끄세요. ' : '') + '"Google에서 확인하지 않은 앱" 화면이 나오면 \'고급 → 계속\'을 누르세요.</p><div class="ig-sh-f"><button class="btn" data-ig-close>취소</button><button class="btn primary" data-ig-real="google">구글 로그인으로 연결</button></div>'
         : '<p>노션은 서버에 등록된 팀 통합 키로 연결돼요. 서버 키를 확인해 주세요.</p><div class="ig-sh-f"><button class="btn primary" data-ig-close>확인</button></div>') + '</div>');
     s.hidden = false;
   }
@@ -230,7 +233,7 @@
   function liveRun(actKey) {
     var A = ACT[actKey], s = ensure(), srv = GAPPS[A.app] ? 'Google API' : 'Notion API';
     s.firstChild.innerHTML = frame(A.app, '실제 실행 · ' + A.t,
-      '<div class="ig-log-meta"><span class="ig-live"><span class="ig-live-dot"></span>실제 실행</span><span>테스트 모드</span><span>EXPO DESK 서버</span></div>'
+      '<div class="ig-log-meta"><span class="ig-live"><span class="ig-live-dot"></span>실제 실행</span><span>' + (LIVE && LIVE.mode === 'keep' ? '연결 유지' : '테스트 모드') + '</span><span>EXPO DESK 서버</span></div>'
       + '<div class="ig-flow-line"><span class="ig-node">EXPO DESK</span><i></i><span class="ig-node acc">서버</span><i></i><span class="ig-node">' + srv + '</span><i></i>' + tile(A.app, 22) + '</div>'
       + '<ol class="ig-log"><li class="on"><div class="ig-log-h"><i></i><code>요청 보내는 중…</code></div></li></ol><div class="ig-log-res" hidden></div>'
       + '<div class="ig-sh-f"><span class="ig-demo">실제로 계정에 만들어져요 · [EXPO DESK] 표시</span><button class="btn primary" data-ig-close>닫기</button></div>');
