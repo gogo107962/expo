@@ -330,7 +330,7 @@
     if (d.igLog) { e.preventDefault(); if (LOG(d.igLog)) replay(d.igLog); return; }
     if (d.igAct) { e.preventDefault(); e.stopPropagation(); run(d.igAct); return; }
     if (d.igTry) { var k = Object.keys(ACT).filter(function (x) { return ACT[x].app === d.igTry; })[0]; if (k) run(k); return; }
-    if (d.igToggle && liveAvail(d.igToggle)) { if (GAPPS[d.igToggle]) { if (isLive(d.igToggle)) { was(0); fetch('/api/integ/google/disconnect', { method: 'POST', credentials: 'same-origin' }).then(function () { Object.keys(GAPPS).forEach(function (a) { delete ON[a]; }); save(); liveLoad(); }); } else realConnect(d.igToggle); } return; }
+    if (d.igToggle && liveAvail(d.igToggle)) { if (GAPPS[d.igToggle]) { if (isLive(d.igToggle)) { was(0); fetch('/api/integ/google/disconnect', { method: 'POST', credentials: 'same-origin' }).then(function () { Object.keys(GAPPS).forEach(function (a) { delete ON[a]; }); save(); liveLoad(); }); } else realConnect(d.igToggle); } else if (!isLive(d.igToggle)) realConnect(d.igToggle); return; }
     if (d.igReal) { location.href = '/api/integ/google/start?apps=gcal,gmail,gdrive'; return; }
     if (d.igToggle) { if (ON[d.igToggle]) { delete ON[d.igToggle]; save(); rerender(); } else connectFlow(d.igToggle, null); return; }
     if (d.igAllow) { ON[d.igAllow] = 1; save(); var then = sheet && sheet._then; if (sheet) sheet._then = null; refreshStrips(); rerender(); if (then) then(); else close(); return; }
