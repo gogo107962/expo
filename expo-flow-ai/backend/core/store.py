@@ -229,3 +229,28 @@ class Store:
                 "pages": [{"page": r["id"], "text": f"[사무국 답변] {r['question'].rstrip('?？ ')} — {r['answer']}"} for r in rows],
             })
         return docs
+
+    # ---- 2026-11-21 데모 업무 상태 공유: 참가사 제출 → 주최사 검토 → 운영사 승인 상태를 서버에 둔다 ----
+    #      (전에는 브라우저 저장소에만 있어 다른 기기·다른 사람에게 보이지 않았다.) 한 '공간'(space)마다 JSON 한 덩어리와 판 번호.
+    _WF_DDL = "CREATE TABLE IF NOT EXISTS workflow(space TEXT PRIMARY KEY, data TEXT, version INTEGER, updated_at TEXT, updated_by TEXT)"
+
+    def workflow(self, space):
+        import json
+        self.db.execute(self._WF_DDL)
+        r = self.db.execute("SELECT data, version, updated_at, updated_by FROM workflow WHERE space=?", (space,)).fetchone()
+        if not r:
+            return {"space": space, "version": 0, "data": None, "updated_at": None, "updated_by": None}
+        return {"space": space, "version": r["version"], "data": json.loads(r["data"]), "updated_at": r["updated_at"], "updated_by": r["updated_by"]}
+
+    def set_workflow(self, space, data, by=None):
+        import json
+        self.db.execute(self._WF_DDL)
+        now = datetime.now().isoformat(timespec="seconds")
+        with self.db._lock:      # 판 번호 읽기·쓰기를 한 번에(두 사람이 동시에 올려도 번호가 겹치지 않게)
+            con = self.db._con
+            r = con.execute("SELECT version FROM workflow WHERE space=?", (space,)).fetchone()
+            ver = (r[0] if r else 0) + 1
+            con.execute("INSERT OR REPLACE INTO workflow(space, data, version, updated_at, updated_by) VALUES(?,?,?,?,?)",
+                        (space, json.dumps(data, ensure_ascii=False), ver, now, by))
+            con.commit()
+        return {"space": space, "version": ver, "updated_at": now}

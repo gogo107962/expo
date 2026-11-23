@@ -944,6 +944,36 @@ def test_misc():
         assert b"expo-lite-route" in r.read()
 
 
+def test_workflow_shared_20261121():
+    """데모 업무 상태 공유(/api/workflow): 비어 있으면 판 0, 올리면 판 번호가 오르고 허용한 항목만 남는다. 형식·공간 이름이 틀리면 400."""
+    code, r = call("GET", "/api/workflow?space=wf-test")
+    assert code == 200 and r["version"] == 0 and r["data"] is None
+    code, r = call("PUT", "/api/workflow", {"space": "wf-test", "role": "organizer", "data": {"req": {"r1": {"stage": "op"}}, "log": [], "secret": "x"}})
+    assert code == 200 and r["version"] == 1
+    code, r = call("PUT", "/api/workflow", {"space": "wf-test", "role": "hacker", "data": {"req": {"r1": {"stage": "approved", "by": "op"}}}})
+    assert code == 200 and r["version"] == 2
+    code, r = call("GET", "/api/workflow?space=wf-test")
+    assert r["data"] == {"req": {"r1": {"stage": "approved", "by": "op"}}} and r["updated_by"] is None
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"req": "문자열"}})[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": []})[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test"})[0] == 400
+    assert call("GET", "/api/workflow?space=../etc")[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"log": ["가" * 1000] * 300}})[0] == 400      # 256KB 넘으면 거절
+
+
+def test_precheck_wrong_type_suggests_20261121():
+    """다른 종류 서류를 올리면(칸을 못 읽음) 판정하지 않고, 칸이 가장 많이 맞는 서류 종류를 알려 준다."""
+    import base64
+    here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "desk", "samples")
+    for fn, wrong, right in [("s04_indep_fix.docx", "badge", "indep"), ("s09_badge_fix.docx", "indep", "badge")]:
+        b64 = base64.b64encode(open(os.path.join(here, fn), "rb").read()).decode()
+        code, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": wrong, "filename": fn, "content_b64": b64})
+        assert code == 200 and "error" in r and "verdict" not in r
+        assert r["suggest_type"]["id"] == right and r["suggest_type"]["name"] in r["error"]
+        code, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": right, "filename": fn, "content_b64": b64})
+        assert code == 200 and r.get("verdict") and "suggest_type" not in r
+
+
 if __name__ == "__main__":
     try:
         for name, fn in list(globals().items()):
