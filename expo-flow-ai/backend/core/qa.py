@@ -181,6 +181,12 @@ def _missing_terms(index, question, event_id=None, relaxed=False):
         # 복합어는 구성 어절 bigram이 어절로 존재하면 통과시키지 않는다(엄격) — 단, 3자 이상 접두 어절이 있으면 통과('참가업체'→'참가')
         if len(w) >= 4 and any(index.word_df(w[:i], event_id) for i in range(3, len(w))):
             continue
+        # 문서에는 붙여 쓴 꼴로만 나오는 말('용접' ↔ 문서의 '용접작업등'·'용접기'): 그 말로 시작하는 어절이 둘 이상 있고, 남은 부분이 문서 낱말로 시작하면 없는 단어가 아니다(2026-11-23)
+        if len(w) >= 2:
+            vocab = index.vocabulary(event_id) if event_id else {}
+            longer = [k for k in vocab if len(k) > len(w) and k.startswith(w) and any(index.word_df(k[len(w):len(w) + j], event_id) for j in (2, 3) if len(k) >= len(w) + j)]
+            if longer:
+                continue
         # 두 낱말을 붙여 쓴 복합어('야간작업' = 야간 + 작업): 두 조각이 모두 문서에 있으면 없는 단어가 아니다
         if len(w) >= 4 and any(index.word_df(w[:i], event_id) and index.word_df(w[i:], event_id) for i in range(2, len(w) - 1)):
             continue
