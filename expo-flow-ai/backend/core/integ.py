@@ -10,6 +10,13 @@
 - 로그인 정보(토큰)는 서버 메모리에만, 브라우저 쿠키(무작위 세션 ID)로 구분한다. 서버가 다시 시작되면 다시 연결해야 한다(무료 서버 특성).
 - 권한은 최소로: calendar.events(일정 넣기) · gmail.compose(초안만, 보내지 않음) · drive.file(이 앱이 만든 파일만).
 - 만드는 것에는 모두 [EXPO DESK] 표시를 붙이고, 한 번에 만들 수 있는 개수를 제한한다.
+
+2026-11-23 시연 리스크 보강:
+- 노션은 서버의 팀 키 하나를 같이 쓰므로, 이 브라우저에서 구글 로그인(테스트 사용자)을 마친 사람만 실행한다.
+  (NOTION_OPEN=on 이면 구글 로그인 없이도 허용 — 시연 직전 잠깐만 쓰는 스위치)
+- 서버 전체 하루 실행 상한: 작업 종류마다 INTEG_DAILY_MAX(기본 30)번. 넘으면 429.
+- 같은 브라우저에서 같은 일정(제목+날짜)을 다시 넣으면 건너뛴다(리허설 때 캘린더에 겹겹이 쌓이지 않게).
+- 외부 호출 한 번의 대기 시간은 12초까지.
 """
 import base64
 import json
@@ -37,10 +44,12 @@ NOTION_VER = "2022-06-28"
 TAG = "[EXPO DESK]"
 MAX_EVENTS, MAX_TODOS, MAX_TEXT = 10, 30, 2000
 SESSION_TTL, STATE_TTL = 12 * 3600, 600
+HTTP_TIMEOUT = 12
 
 _lock = threading.Lock()
 _sessions = {}      # sid -> {"google": {...토큰...}, "t": 마지막 사용 시각}
 _states = {}        # state -> (sid, 만든 시각)
+_daily = {"day": "", "n": {}}     # 오늘 날짜, 작업 종류 -> 실행 횟수 (서버 전체)
 
 
 class NotConnected(ApiError):
@@ -53,6 +62,11 @@ class Upstream(ApiError):
         super().__init__(502, message, detail)
 
 
+class TooMany(ApiError):
+    def __init__(self, message, detail=None):
+        super().__init__(429, message, detail)
+
+
 def _env(k):
     return (os.environ.get(k) or "").strip().strip("\"'").strip()
 
@@ -63,6 +77,34 @@ def google_ready():
 
 def notion_ready():
     return bool(_env("NOTION_TOKEN") and _env("NOTION_PARENT_PAGE_ID"))
+
+
+def notion_open():
+    return _env("NOTION_OPEN").lower() in ("1", "on", "true", "yes")
+
+
+def daily_max():
+    try:
+        return max(1, int(_env("INTEG_DAILY_MAX") or 30))
+    except ValueError:
+        return 30
+
+
+def notion_allowed(s):
+    """노션 키가 있고, (스위치가 켜졌거나) 이 브라우저가 구글 로그인을 마쳤을 때만."""
+    return notion_ready() and (notion_open() or bool((s.get("google") or {}).get("access_token")))
+
+
+def _count(act):
+    """서버 전체에서 오늘 이 작업을 몇 번 했는지 세고, 상한을 넘으면 막는다."""
+    today = time.strftime("%Y-%m-%d")
+    with _lock:
+        if _daily["day"] != today:
+            _daily["day"], _daily["n"] = today, {}
+        n = _daily["n"].get(act, 0)
+        if n >= daily_max():
+            raise TooMany("오늘 이 연동 작업은 더 실행할 수 없어요(하루 상한). 'MCP 실행 기록'으로 보여 주세요.", {"act": act, "limit": daily_max()})
+        _daily["n"][act] = n + 1
 
 
 def redirect_uri():
@@ -83,7 +125,7 @@ def _http(method, url, headers=None, body=None, form=False):
             h["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=h, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r:
             raw = r.read()
             return r.status, (json.loads(raw) if raw else {})
     except urllib.error.HTTPError as e:
@@ -132,7 +174,7 @@ def status(s):
     g = s.get("google") or {}
     return {
         "google": {"configured": google_ready(), "connected": bool(g.get("access_token")), "apps": sorted(g.get("apps", []))},
-        "notion": {"configured": notion_ready(), "connected": notion_ready()},
+        "notion": {"configured": notion_ready(), "connected": notion_allowed(s), "needs_google": notion_ready() and not notion_allowed(s)},
         "mode": "test",
     }
 
@@ -244,14 +286,28 @@ class _Log:
 def run(s, act, body):
     act = _t(act, 40)
     log = _Log()
+    if act in ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks"):
+        if act == "notion:tasks":
+            if not notion_ready():
+                raise NotConnected("노션 연동 키가 서버에 없습니다. NOTION_TOKEN·NOTION_PARENT_PAGE_ID 를 환경 변수에 넣어 주세요.")
+            if not notion_allowed(s):
+                raise NotConnected("노션은 이 브라우저에서 구글 로그인을 마친 뒤에 쓸 수 있어요.", {"needs": "google"})
+        else:
+            _gtoken(s, act.split(":")[0])
+        _count(act)
     if act == "gcal:sync":
         tok = _gtoken(s, "gcal")
         evs = (body.get("events") or [])[:MAX_EVENTS]
         if not evs:
             raise BadRequest("넣을 일정이 없습니다.")
-        out = []
+        sent = s.setdefault("sent", set())
+        out, skipped = [], 0
         for e in evs:
             d = _day(e.get("date"))
+            key = d + "|" + _t(e.get("title"), 120)
+            if key in sent:
+                skipped += 1
+                continue
             title = "%s %s" % (TAG, _t(e.get("title"), 120))
             res = log("calendar.events.insert", {"summary": title, "date": d}, lambda: _call(
                 "POST", "https://www.googleapis.com/calendar/v3/calendars/primary/events?sendUpdates=none",
@@ -260,8 +316,12 @@ def run(s, act, body):
                  "start": {"date": d}, "end": {"date": _next(d)}, "transparency": "transparent",
                  "reminders": {"useDefault": False}}))
             log.steps[-1]["out"] = "status: %s · id %s…" % (res.get("status", "confirmed"), _t(res.get("id"), 8))
+            sent.add(key)
             out.append({"t": d + " " + _t(e.get("title"), 40), "u": res.get("htmlLink")})
-        return {"ok": True, "act": act, "steps": log.steps, "result": "구글 캘린더에 일정 %d개를 넣었어요" % len(out), "links": out[:3]}
+        msg = "구글 캘린더에 일정 %d개를 넣었어요" % len(out) if out else "이미 넣은 일정이라 새로 넣지 않았어요"
+        if out and skipped:
+            msg += " (이미 넣은 %d개는 건너뜀)" % skipped
+        return {"ok": True, "act": act, "steps": log.steps, "result": msg, "links": out[:3], "skipped": skipped}
     if act == "gmail:send":
         tok = _gtoken(s, "gmail")
         subj = "%s %s" % (TAG, _t(body.get("subject"), 150))
@@ -283,8 +343,6 @@ def run(s, act, body):
         return {"ok": True, "act": act, "steps": log.steps, "result": "드라이브에 폴더를 만들었어요",
                 "links": [{"t": "드라이브 폴더 열기", "u": res.get("webViewLink") or "https://drive.google.com/drive/my-drive"}]}
     if act == "notion:tasks":
-        if not notion_ready():
-            raise NotConnected("노션 연동 키가 서버에 없습니다. NOTION_TOKEN·NOTION_PARENT_PAGE_ID 를 환경 변수에 넣어 주세요.")
         todos = (body.get("todos") or [])[:MAX_TODOS]
         title = "%s %s" % (TAG, _t(body.get("title") or "우리 회사 할 일 체크리스트", 100))
         blocks = [{"object": "block", "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "text": {"content": "EXPO DESK 세부 일정표에서 보낸 체크리스트예요."}}]}}]
