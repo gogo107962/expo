@@ -228,13 +228,25 @@ class Build:
         n = 0
         text_acc = []
         for p in pieces:
-            for raw in split_long(p["content"], mark=True):
+            parts = split_long(p["content"], mark=True)
+            cp, full, cur = p.get("cpages"), None, 0
+            if cp and len(parts) > 1:
+                full = re.sub(r"\s", "", p["content"])
+                if len(full) != len(cp):
+                    full = None
+            for raw in parts:
+                pf, pt = p.get("page_from"), p.get("page_to")
+                if full:   # 2026-11-23: 나뉜 조각은 그 조각 글이 실제로 있던 쪽으로(절 전체 쪽 범위 대신). 글은 그대로
+                    c = re.sub(r"\s", "", raw.replace(BRK, ""))
+                    i = full.find(c, cur) if c else -1
+                    if i >= 0:
+                        pf, pt, cur = cp[i], cp[i + len(c) - 1], i + len(c)
                 part = redact_person_contacts(raw.replace(BRK, " "))          # 검색·답변용: 예전과 같은 글
                 shown = redact_person_contacts(raw.replace(BRK, "\n")) if BRK in raw else None   # 화면용: 줄바꿈을 되살린 글
                 n += 1
                 ct = p.get("content_type") or content_type_default
                 self.add("chunks", chunk_id=f"{doc_id}#{n:03d}", doc_id=doc_id, seq=n, heading_path=p.get("heading_path"),
-                         page_from=p.get("page_from"), page_to=p.get("page_to"), loc=p.get("loc"), content=part, display=shown,
+                         page_from=pf, page_to=pt, loc=p.get("loc"), content=part, display=shown,
                          content_type=ct, human_transcribed=1 if p.get("human") else 0,
                          review_status=p.get("review_status") or review_status,
                          searchable=0 if ct == "OCR" else (p.get("searchable", searchable)), char_count=len(part))
@@ -307,6 +319,7 @@ class Build:
         """##/### 절 단위. <!-- p.N --> 또는 제목 안 (p.N)으로 쪽 추적. 표는 통째로."""
         human = HUMAN_PAGES.get(doc_id, set())
         pieces, h2, h3, cur, page, p_from = [], "", "", [], None, None
+        cur_pg = []   # 2026-11-23: cur 의 줄마다 그 줄이 있던 쪽 — 긴 절이 여러 조각으로 나뉠 때 조각마다 실제 쪽을 매기려고
         last_content_page = None
         lines = body.split("\n")
 
@@ -325,6 +338,11 @@ class Build:
                      "review_status": "OCR 전사 · 검토 전(검색 제외)" if is_ocr else ("간지·표지·목차(검색 제외)" if is_nav else ("사람 검수 필요(그림 전사)" if pages & human else doc_status))}
             if is_nav:
                 piece["searchable"] = 0
+            if pf:   # 글자(빈칸 뺀)마다 쪽 번호: 머리 [hp] 와 쪽 표식 앞 줄은 시작 쪽
+                cp = [pf] * len(re.sub(r"\s", "", f"[{hp}]")) if hp else []
+                for l, pg in zip(cur, cur_pg):
+                    cp += [pg or pf] * len(re.sub(r"\s", "", l))
+                piece["cpages"] = cp
             pieces.append(piece)
 
         for ln in lines:
@@ -337,7 +355,7 @@ class Build:
             hm = re.match(r"^(#{2,3}) (.+)$", ln)
             if hm:
                 flush()
-                cur, p_from = [], page
+                cur, cur_pg, p_from = [], [], page
                 last_content_page = None
                 title = hm.group(2).strip()
                 tm = re.search(r"\(p\.(\d+)(?:\s*[~–-]\s*(\d+))?\)\s*$", title)
@@ -350,6 +368,7 @@ class Build:
                     h3 = title
                 continue
             cur.append(ln)
+            cur_pg.append(page)
             if ln.strip():
                 last_content_page = page
         flush()
