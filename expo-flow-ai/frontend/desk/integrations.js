@@ -119,13 +119,15 @@
       + L.map(function (k) { var a = ACT[k], on = ON[a.app]; return '<button class="ig-chip' + (on ? ' on' : '') + '" data-ig-act="' + k + '">' + tile(a.app, 20) + '<span>' + esc(a.t) + '</span>' + (on ? '' : '<em>연결</em>') + '</button>'; }).join('')
       + '<a class="ig-more" href="#apps">연동 센터 ›</a></div>';
   }
+  var DASH = { home: 1, 'org-home': 1, 'op-home': 1 };
   function inject() {
     var main = document.getElementById('main'); if (!main) return;
     var r = main.dataset.route; if (!r || !STRIP[r]) return;
     var c = document.getElementById('content') || main; if (c.querySelector('.ig-strip')) return;
+    /* 2026-11-23 팀 피드백: 대시보드(참가사·주최사·운영사)는 연동이 잘 보이게 '연결된 앱' 띠를 맨 위(D-day 카드 위)에 둔다 */
+    if (DASH[r]) { var top = c.querySelector('.ig-top-slot') || c.firstElementChild; if (top) top.insertAdjacentHTML('beforebegin', strip(r)); return; }
     var ph = c.querySelector('.page-h');
     if (ph) ph.insertAdjacentHTML('afterend', strip(r));
-    else if (r === 'home' && c.firstElementChild) c.firstElementChild.insertAdjacentHTML('afterend', strip(r));   /* 대시보드는 제목 줄이 없어 D-day 카드 아래 */
   }
   var q = false;
   new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; inject(); }); })

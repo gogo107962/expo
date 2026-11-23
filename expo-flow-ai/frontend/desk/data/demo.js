@@ -137,9 +137,11 @@ window.DEMO = {
   },
 
   notices: [
-    { from: '주최사', title: '설치 1일차 반입 시간대 배정 (C-2xx 08:00–11:00)', date: '11.04', isNew: true },
-    { from: '주최사', title: '출입증 사전 등록 오픈 · 부스당 8매', date: '11.03', isNew: true },
-    { from: '코엑스', title: '준비·철거일 화물차 3시간 무료주차', date: '10.30', src: { chunk: 'coex-parking-information#03-truck-free-parking' } }
+    /* 2026-11-23: 공지사항 화면용으로 내용(body)·중요(imp)·할 일 기한(due)을 더함. 운영사 공지 1건 추가(데모) */
+    { from: '주최사', title: '설치 1일차 반입 시간대 배정 (C-2xx 08:00–11:00)', date: '11.04', isNew: true, imp: true, due: '2026-11-23', body: 'C-2xx 부스는 설치 1일차 08:00–11:00에 반입해 주세요. 시간대를 지키지 않으면 화물출입구 대기가 길어질 수 있어요.' },
+    { from: '주최사', title: '출입증 사전 등록 오픈 · 부스당 8매', date: '11.03', isNew: true, due: '2026-11-25', body: 'EMS 마이페이지에서 출입증을 사전 등록하세요. 부스당 최대 8매이고, 실물은 11.24(화) 14:00부터 C홀 등록입구에서 받아요.' },
+    { from: '운영사', title: '설치 기간 화물출입구 혼잡 안내 (데모)', date: '11.02', body: '설치 1일차 오전에 Hall C 북측 화물출입구가 가장 붐벼요. 대형 장비는 오후 반입을 권장해요.' },
+    { from: '코엑스', title: '준비·철거일 화물차 3시간 무료주차', date: '10.30', body: '준비·철거일에는 1톤 이상 화물차가 1일 1회 3시간 무료로 주차할 수 있어요.', src: { chunk: 'coex-parking-information#03-truck-free-parking' } }
   ],
 
   contacts: [

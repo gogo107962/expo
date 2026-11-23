@@ -17,16 +17,17 @@
     var done = {}; D.tasks.forEach(function (t) { if (t.done) done[t.id] = true; });
     var sub = {}; D.submissions.forEach(function (s) { sub[s.id] = s.status; });
     var cond = {}; D.conditions.forEach(function (c) { cond[c.id] = c.def; });
-    return { role: null, theme: 'light', mode: 'approved', done: done, sub: sub, cond: cond, pre: { 'pre-biz': true, 'pre-profile': true, 'pre-privacy': true }, chats: [], active: null, nudge: true, req: {}, extraReq: [], inq: {}, iss: {}, log: [], assign: {}, sent: [], notiRead: {}, nudgeOff: {}, mails: [], mailDel: {}, cst: {} };
+    return { role: null, theme: 'light', mode: 'approved', done: done, sub: sub, cond: cond, pre: { 'pre-biz': true, 'pre-profile': true, 'pre-privacy': true }, chats: [], active: null, nudge: true, req: {}, extraReq: [], inq: {}, iss: {}, log: [], assign: {}, sent: [], notiRead: {}, nudgeOff: {}, mails: [], mailDel: {}, cst: {}, notes: [], ntTasks: {} };
   }
   var S = fresh();
   try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
+  ntMerge();   /* 2026-11-23: 공지에서 '할 일로 보내기'한 항목을 할 일 목록에 다시 넣는다 */
   function save() { syncChats(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} wfPush(); }
 
   /* 2026-11-21 [WORKFLOW] 업무 상태 서버 공유: 참가사 제출 → 주최사 검토 → 운영사 승인, 문의·이슈·배정·처리 이력을
      서버(/api/workflow)에 둔다. 전에는 이 브라우저에만 저장돼 다른 기기·다른 사람에게 보이지 않았다.
      서버가 없으면(파일로 열기·GitHub Pages) 예전처럼 이 브라우저에만 저장한다. 두 사람이 몇 초 안에 동시에 바꾸면 나중 것이 남는다. */
-  var WF_KEYS = ['req', 'extraReq', 'sub', 'inq', 'iss', 'log', 'assign', 'sent', 'done', 'cst'];
+  var WF_KEYS = ['req', 'extraReq', 'sub', 'inq', 'iss', 'log', 'assign', 'sent', 'done', 'cst', 'notes'];   /* 2026-11-23: notes = 주최사가 쓴 공지 */
   var WF = { on: false, ver: 0, last: '', timer: null, busy: false };
   function wfPick() { var o = {}; WF_KEYS.forEach(function (k) { if (S[k] !== undefined) o[k] = S[k]; }); return o; }
   function wfPush() {
@@ -53,7 +54,7 @@
       if (r.version <= WF.ver) return;
       if (!first && wfBusyUi()) return;                                       // 입력 중이거나 창이 열려 있으면 다음 차례에
       /* 2026-11-23: 다른 사람이 올린 값이라 모양을 확인하고 받는다(목록 3개 · 나머지 객체). 모양이 틀린 값은 버린다 */
-      WF_KEYS.forEach(function (k) { var v = r.data[k], arr = /^(extraReq|log|sent)$/.test(k); if (v !== undefined && v !== null && typeof v === 'object' && Array.isArray(v) === arr) S[k] = v; });
+      WF_KEYS.forEach(function (k) { var v = r.data[k], arr = /^(extraReq|log|sent|notes)$/.test(k); if (v !== undefined && v !== null && typeof v === 'object' && Array.isArray(v) === arr) S[k] = v; });
       WF.ver = r.version; WF.last = JSON.stringify(wfPick());
       /* 2026-11-23: 저장된 값 가운데 공유 항목만 바꾼다 — 같은 브라우저의 다른 탭이 저장한 역할·대화를 이 탭의 메모리 값으로 덮어쓰지 않게 */
       try { var st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; WF_KEYS.forEach(function (k) { if (S[k] !== undefined) st[k] = S[k]; }); localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
@@ -108,6 +109,7 @@
     phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
     clip: '<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 7.1"/>',
     send: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
     bell: '<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
@@ -181,6 +183,7 @@
   /* ---------- 라우팅 ---------- */
   var ROUTES = {
     home: { t: '대시보드', icon: 'home', group: '준비' },
+    notices: { t: '공지사항', icon: 'bell', group: '준비', badge: function () { return allNotices().filter(function (n) { return !S.notiRead[n.id]; }).length; } },   /* 2026-11-23 팀 피드백: 공지를 왼쪽 메뉴에서 따로 확인 */
     apply: { t: '참가 신청 준비', icon: 'doc', group: '준비' },
     schedule: { t: '세부 일정표', icon: 'cal', group: '준비' },
     submissions: { t: '제출·신청 관리', icon: 'doc', group: '준비' },
@@ -202,6 +205,7 @@
     'org-diff': { t: '문서 차이 점검', icon: 'alert', group: '전시 운영', tag: 'AI', badge: function () { return SRV.conf ? SRV.conf.length : 0; } },
     'org-relay': { t: '운영사 제출 현황', icon: 'doc', group: '전시 운영', hidden: true },   /* 2026-11-16 결정(Q13): 탭 삭제 → 주최사 대시보드 카드 + 팝업 */
     'org-exdetail': { t: '참가사 상세', icon: 'users', group: '전시 운영', hidden: true },   /* Q9: 오른쪽 상세 창의 '전체 화면' */
+    'org-notices': { t: '공지 쓰기', icon: 'bell', group: '전시 운영' },   /* 2026-11-23: 참가사 '공지사항'에 뜨는 공지를 여기서 쓴다 */
     'org-mail': { t: '콜드메일 발송', icon: 'mail', group: '섭외·협력', tag: 'NEW' },
     assistant: { t: 'AI 어시스턴트', icon: 'spark', group: '지식', tag: 'BETA' },
     library: { t: 'Library', icon: 'book', group: '지식' },
@@ -581,7 +585,7 @@
   }
   /* 2026-11-16: 주최사 공지를 위쪽 화면 이름 옆에 한 줄 배너로 — 여러 개면 4초마다 하나씩 넘어감(올리면 멈춤, 누르면 알림 창). 참가 승인된 참가사만 */
   var ntTimer = null, ntIdx = 0;
-  function orgNotices() { return (D.notices || []).filter(function (n) { return n.from === '주최사'; }); }
+  function orgNotices() { return allNotices().filter(function (n) { return n.from === '주최사'; }); }
   function noticeBar() {
     var b = $('#nt-bar'), crumb = $('#crumb'), L = orgNotices();
     if (!b && crumb) { b = document.createElement('button'); b.type = 'button'; b.id = 'nt-bar'; b.className = 'nt-bar'; b.setAttribute('data-act', 'ntbar'); crumb.parentNode.insertBefore(b, crumb.nextSibling);
@@ -630,6 +634,53 @@
     return h;
   }
 
+  /* ---------- 화면: 공지사항 (2026-11-23 팀 피드백) ----------
+     참가사: 왼쪽 메뉴 '공지사항'에서 보낸 곳별로 나눠 보고, 읽음·안 읽음, 중요 표시, 최신순, '할 일로 보내기'(세부 일정표 체크리스트에 추가).
+     주최사: '공지 쓰기'에서 쓴 공지는 업무 상태 공유(notes)로 참가사 화면에 뜬다. 맨 위 한 줄 배너는 그대로 둔다. */
+  var ntFrom = 'all', ntUnread = false;
+  function ntDate(n) { return n.at || ('2026-' + String(n.date || '').replace('.', '-')); }
+  function allNotices() {
+    var L = (S.notes || []).map(function (n) { return Object.assign({ from: '주최사', mine: true }, n); })
+      .concat((D.notices || []).map(function (n, i) { return Object.assign({ id: 'nt' + i }, n); }));
+    return L.sort(function (a, b) { return ntDate(a) < ntDate(b) ? 1 : ntDate(a) > ntDate(b) ? -1 : 0; });
+  }
+  function ntTaskId(n) { return 'ntt-' + n.id; }
+  function ntMerge() { Object.keys(S.ntTasks || {}).forEach(function (k) { if (!D.tasks.some(function (t) { return t.id === k; })) D.tasks.push(S.ntTasks[k]); }); }
+  function ntItem(n, org) {
+    var rd = !!S.notiRead[n.id], inTask = D.tasks.some(function (t) { return t.id === ntTaskId(n); });
+    return '<article class="nt-item' + (rd || org ? '' : ' unread') + (n.imp ? ' imp' : '') + '"><div class="nt-item-h">' + (rd || org ? '' : '<i class="nt-dot" title="안 읽음"></i>')
+      + '<span class="pill ' + (n.from === '주최사' ? 'acc' : n.from === '코엑스' ? '' : 'warn') + '">' + esc(n.from) + '</span>' + (n.imp ? '<span class="pill bad">중요</span>' : '')
+      + '<b class="nt-title">' + esc(n.title) + '</b><span class="muted tnum nt-date">' + esc(n.date || '') + '</span></div>'
+      + (n.body ? '<p class="nt-body">' + esc(n.body) + '</p>' : '')
+      + '<div class="nt-act">' + (n.due ? '<span class="muted tnum" style="font-size:12.5px">기한 ' + md(n.due) + '</span>' : '') + (n.src ? cite(n.src) : '') + '<span class="grow"></span>'
+      + (org ? (n.mine ? '<button class="btn sm" data-ntdel="' + esc(n.id) + '">삭제</button>' : '<span class="muted" style="font-size:12px">이전에 보낸 공지</span>')
+        : '<button class="btn sm" data-ntread="' + esc(n.id) + '">' + (rd ? '안 읽음으로' : '읽음 표시') + '</button>'
+        + (inTask ? '<a class="btn sm" href="#schedule">' + ic('check', ' width="14" height="14"') + '할 일에 있어요</a>' : '<button class="btn sm primary" data-nttask="' + esc(n.id) + '">' + ic('plus', ' width="14" height="14"') + '할 일로 보내기</button>'))
+      + '</div></article>';
+  }
+  function viewNotices() {
+    var all = allNotices(), from = ['주최사', '코엑스', '운영사'];
+    var L = all.filter(function (n) { return (ntFrom === 'all' || n.from === ntFrom) && (!ntUnread || !S.notiRead[n.id]); });
+    var un = all.filter(function (n) { return !S.notiRead[n.id]; }).length;
+    return '<div class="page-h"><div><h1>공지사항</h1><p>주최사·코엑스·운영사가 보낸 공지를 최신순으로 모았어요. 할 일이 생기는 공지는 \'할 일로 보내기\'를 누르면 세부 일정표 체크리스트에 들어가요.</p></div>'
+      + (un ? '<button class="btn" data-ntall="1">' + ic('check', ' width="14" height="14"') + '모두 읽음</button>' : '') + '</div>'
+      + '<div class="card"><div class="card-b"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div class="filters">'
+      + [['all', '전체', all.length]].concat(from.map(function (f) { return [f, f, all.filter(function (n) { return n.from === f; }).length]; })).map(function (x) { return '<button data-ntf="' + x[0] + '" class="' + (ntFrom === x[0] ? 'on' : '') + '">' + x[1] + '<em class="tnum">' + x[2] + '</em></button>'; }).join('')
+      + '</div><div class="filters"><button data-ntun="1" class="' + (ntUnread ? 'on' : '') + '" aria-pressed="' + ntUnread + '">안 읽음만<em class="tnum">' + un + '</em></button></div></div></div>'
+      + '<div class="nt-list">' + (L.length ? L.map(function (n) { return ntItem(n); }).join('') : emptyState('bell', '해당하는 공지가 없어요', '', ['<button class="btn sm" data-ntf="all">전체 보기</button>'])) + '</div></div>';
+  }
+  function viewOrgNotices() {
+    var mine = (S.notes || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }), old = (D.notices || []).map(function (n, i) { return Object.assign({ id: 'nt' + i }, n); }).filter(function (n) { return n.from === '주최사'; });
+    return '<div class="page-h"><div><h1>공지 쓰기</h1><p>여기서 보낸 공지는 참가사 화면의 \'공지사항\' 메뉴와 맨 위 공지 배너, 알림(종)에 바로 떠요.</p></div></div>'
+      + '<section class="grid g-main"><form class="card" data-ntform><div class="card-h"><h2>새 공지</h2><span class="muted" style="font-size:12.5px">받는 곳 · 소싱인마켓 2026 참가사 전체</span></div><div class="card-b nt-form">'
+      + '<label>제목<input name="title" maxlength="80" required placeholder="예) 설치 2일차 반입 시간 변경"></label>'
+      + '<label>내용<textarea name="body" rows="5" maxlength="600" placeholder="참가사가 알아야 할 내용과 해야 할 일을 적어 주세요"></textarea></label>'
+      + '<div class="row" style="gap:16px;flex-wrap:wrap"><label class="row nt-chk"><input type="checkbox" name="imp"> 중요 공지</label><label class="row nt-chk">할 일 기한(선택)<input type="date" name="due"></label></div>'
+      + '<div class="row" style="justify-content:flex-end"><button class="btn primary" type="submit">' + ic('send', ' width="14" height="14"') + '공지 보내기</button></div></div></form>'
+      + '<div class="card"><div class="card-h"><h2>보낸 공지</h2><span class="muted tnum" style="font-size:12.5px">' + (mine.length + old.length) + '건</span></div><div class="card-b nt-list">'
+      + mine.concat(old).map(function (n) { return ntItem(Object.assign({ from: '주최사' }, n), true); }).join('') + '</div></div></section>';
+  }
+
   /* ---------- 화면: 세부 일정표 ---------- */
   /* [SERVER] 2026-11-17: 소싱인마켓 공식 일정 — 서버의 /api/schedule(매뉴얼 '전시회 주요일정'의 날짜·시간과 인용문). 문서마다 다른 값은 고르지 않고 함께 보여 준다 */
   function schedMine() { var b = (S.subCond || {}).booth || '독립'; return (SRV.sched || []).filter(function (x) { return !x.booths || x.booths.indexOf(b) >= 0; }); }
@@ -647,34 +698,56 @@
           + '<td data-l="근거">' + (x.source ? '<button class="btn sm" data-schev="' + x.id + '">원문</button>' : '<span class="muted" style="font-size:12px">행사 기간</span>') + '</td></tr>'; }).join('')
       + '</tbody></table></div><div class="card-b muted" style="font-size:12.5px;border-top:1px solid var(--line)">날짜와 시간은 공식 문서에 적힌 그대로예요. \'지난 일정\' 표시는 실제 오늘(' + md(now) + ') 기준이에요. 문서마다 값이 다른 항목은 하나를 고르지 않았으니 사무국에 확인하세요.' + (other ? ' 다른 부스 유형의 일정 ' + other + '건은 숨겼어요(부스 유형은 제출·신청 관리에서 바꿔요).' : '') + '</div></div>';
   }
-  /* 2026-11-19 팀 요청(인터뷰): 달력을 맨 위로 올려 공식 일정과 합쳐 보고, 그 아래 '우리 회사 할 일'(주최사·코엑스 일정 제외, 담당자 전체).
-     내 도구로 보내기(.ics·노션 복사)는 달력 머리로 옮겨 띠가 두 줄로 쌓이지 않게 한다. */
-  function schedCal() {
-    return '<div class="card sched-cal"><div class="card-h">' + calHead('') + '<div class="row cal-tools">'
-      + '<div class="seg cal-f" role="group" aria-label="달력에 보일 일정"><button data-calf="co" class="' + (CAL_SHOW.co ? 'on' : '') + '" aria-pressed="' + CAL_SHOW.co + '"><i class="sw co"></i>우리 회사 할 일</button><button data-calf="off" class="' + (CAL_SHOW.off ? 'on' : '') + '" aria-pressed="' + CAL_SHOW.off + '"><i class="sw off"></i>공식 일정</button></div>'
-      + '<span class="pill acc">오늘 ' + md(D.today) + '</span>'
-      + '<button class="btn sm" data-act="ics" title="구글·아웃룩·애플 캘린더에서 가져오기">' + ic('cal', ' width="14" height="14"') + '.ics</button><button class="btn sm" data-act="mdcopy">' + ic('doc', ' width="14" height="14"') + '노션 복사</button></div></div>'
-      + '<div class="card-b">' + calendar(calYM()[0], calYM()[1]) + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사 할 일</span><span><i style="background:var(--bad-weak)"></i>마감 임박·지남</span><span><i style="background:var(--warn-weak)"></i>공식 기간(설치·전시·철거)</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span><span><i class="ovl-key"></i>겹치는 날</span></div></div></div>';
+  /* 2026-11-23 팀 피드백: 세부 일정표를 한 칸 안에서 전환한다.
+     · 머리의 전환 버튼 [달력 | 공식 일정 표 | 우리 회사 할 일] — 따로 있던 '공식 일정 표로 보기' 칸을 없앰. .ics·노션 복사는 어느 보기에서나 보인다.
+     · 우리 회사 할 일 = 제출·신청 관리의 1·2·3 단계 버튼 모양으로 업무 종류(카테고리)를 전환. 순서가 아니라 종류라서 화살표 없이 번호만.
+     · 달력에서 날짜를 누르면 그날 마감인 할 일만 보여 준다(대시보드 달력에서 눌러도 여기로 온다). */
+  var schedView = 'cal', schedCat = 'all', schedDay = null;
+  function schedOfficialLocal() {
+    var L = (D.officialRanges || []).map(function (x) { return { date: x.date, end: x.end, title: x.title, who: x.who }; })
+      .concat((D.calendarEvents || []).filter(function (c) { return !(D.officialRanges || []).some(function (r) { return r.date === c.date && r.who === c.who; }); }));
+    L.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var WHO = { host: '주최사', site: '코엑스', coex: '코엑스' };
+    return '<div class="table-wrap"><table class="stack"><thead><tr><th>날짜</th><th>일정</th><th>보낸 곳</th></tr></thead><tbody>' + L.map(function (x) {
+      return '<tr><td data-l="날짜" class="tnum" style="white-space:nowrap"><b>' + md(x.date) + (x.end && x.end !== x.date ? ' ~ ' + md(x.end) : '') + '</b></td><td data-l="일정"><div class="t-title">' + esc(x.title) + '</div></td><td data-l="보낸 곳"><span class="pill">' + esc(WHO[x.who] || x.who || '공식') + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function schedCats(list) {
+    var order = [], by = {};
+    list.forEach(function (t) { var c = t.cat || '기타'; if (!by[c]) { by[c] = []; order.push(c); } by[c].push(t); });
+    return order.map(function (c) { return { c: c, all: by[c], open: by[c].filter(function (t) { return !S.done[t.id]; }) }; });
   }
   function viewSchedule() {
-    if (!EMB.on) return viewScheduleTasks();
-    return viewScheduleTasks('<details class="card sched-off"><summary class="card-h"><h2>공식 일정 표로 보기</h2><span class="muted" style="font-size:12.5px">매뉴얼 「전시회 주요일정」 원문·근거</span></summary>' + schedOfficialHtml().replace(/^<div class="card">/, '<div>') + '</details>');
-  }
-  function viewScheduleTasks(extra) {
     var list = D.tasks.slice().sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-    var open = list.filter(function (t) { return !S.done[t.id]; });
-    if (schedFilter === 'mine') open = open.filter(function (t) { return t.owner === D.user.name; });
-    if (schedFilter === 'week') open = open.filter(function (t) { return days(t.due) <= 7; });
-    var done = list.filter(function (t) { return S.done[t.id]; });
-    var openAll = list.filter(function (t) { return !S.done[t.id]; });
-    var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>위 달력은 우리 회사 할 일과 공식 일정을 합쳐 보여 줘요. 체크하면 대시보드와 달력에 바로 반영돼요.</p></div></div>'
-      + schedCal() + (extra || '')
-      + '<h2 class="sec-h">우리 회사 할 일 <span class="muted" style="font-size:12.5px;font-weight:500">주최사·코엑스 일정 제외 · 담당자 전체</span></h2>'
-      + utabs([['all', '우리 회사 할 일', openAll.length], ['mine', '내 담당', openAll.filter(function (t) { return t.owner === D.user.name; }).length], ['week', '7일 내 마감', openAll.filter(function (t) { return days(t.due) <= 7; }).length]], schedFilter, 'sf');
-    h += '<div class="card sched-list"><div class="card-h"><h2>체크리스트</h2><span class="muted tnum">' + done.length + ' / ' + list.length + ' 완료</span></div><div class="card-b">'
-      + todoGroups(open, list) + (open.length ? '' : emptyState('check', '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sf="all">전체 보기</button>']))
-      + '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') + '</div></div>';
-    return h;
+    var openAll = list.filter(function (t) { return !S.done[t.id]; }), cats = schedCats(list);
+    if (schedCat !== 'all' && !cats.some(function (x) { return x.c === schedCat; })) schedCat = 'all';
+    var views = [['cal', 'cal', '달력'], ['table', 'doc', '공식 일정 표'], ['tasks', 'check', '우리 회사 할 일', openAll.length]];
+    var h = '<div class="page-h"><div><h1>세부 일정표</h1><p>달력·공식 일정 표·우리 회사 할 일을 위 버튼으로 바꿔 봐요. 달력에서 날짜를 누르면 그날 할 일만 보여요.</p></div></div>';
+    h += '<div class="card sched-card"><div class="card-h sched-h"><div class="seg sched-v" role="tablist" aria-label="보기 전환">' + views.map(function (v) {
+      return '<button role="tab" data-sv="' + v[0] + '" class="' + (schedView === v[0] ? 'on' : '') + '" aria-selected="' + (schedView === v[0]) + '">' + ic(v[1], ' width="15" height="15"') + v[2] + (v[3] != null ? '<em class="tnum">' + v[3] + '</em>' : '') + '</button>'; }).join('') + '</div>'
+      + '<div class="row cal-tools">' + (schedView === 'cal' ? '<div class="seg cal-f" role="group" aria-label="달력에 보일 일정"><button data-calf="co" class="' + (CAL_SHOW.co ? 'on' : '') + '" aria-pressed="' + CAL_SHOW.co + '"><i class="sw co"></i>우리 회사 할 일</button><button data-calf="off" class="' + (CAL_SHOW.off ? 'on' : '') + '" aria-pressed="' + CAL_SHOW.off + '"><i class="sw off"></i>공식 일정</button></div>' : '')
+      + '<span class="pill acc">오늘 ' + md(D.today) + '</span>'
+      + '<button class="btn sm" data-act="ics" title="구글·아웃룩·애플 캘린더에서 가져오기">' + ic('cal', ' width="14" height="14"') + '.ics</button><button class="btn sm" data-act="mdcopy">' + ic('doc', ' width="14" height="14"') + '노션 복사</button></div></div>';
+    if (schedView === 'cal') {
+      h += '<div class="card-b"><div class="row" style="justify-content:space-between;margin-bottom:10px">' + calHead('') + '<span class="muted" style="font-size:12.5px">날짜를 누르면 그날 할 일을 볼 수 있어요</span></div>' + calendar(calYM()[0], calYM()[1])
+        + '<div class="legend" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사 할 일</span><span><i style="background:var(--bad-weak)"></i>마감 임박·지남</span><span><i style="background:var(--warn-weak)"></i>공식 기간(설치·전시·철거)</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span><span><i class="ovl-key"></i>겹치는 날</span></div></div>';
+    } else if (schedView === 'table') {
+      h += EMB.on ? schedOfficialHtml().replace(/^<div class="card">/, '<div class="sched-tbl">') : schedOfficialLocal();
+    } else {
+      var src = list.filter(function (t) { return schedCat === 'all' || (t.cat || '기타') === schedCat; });
+      if (schedDay) src = src.filter(function (t) { return t.due === schedDay; });
+      var open = src.filter(function (t) { return !S.done[t.id]; }), done = src.filter(function (t) { return S.done[t.id]; });
+      if (schedFilter === 'mine') open = open.filter(function (t) { return t.owner === D.user.name; });
+      if (schedFilter === 'week') open = open.filter(function (t) { return days(t.due) <= 7; });
+      h += '<div class="card-b"><ol class="sub-steps cat-steps" aria-label="할 일 종류">'
+        + [{ c: 'all', all: list, open: openAll, n: '전체' }].concat(cats.map(function (x, i) { return Object.assign({ n: String(i + 1) }, x); })).map(function (x) {
+          var on = schedCat === x.c, dn = x.all.length - x.open.length;
+          return '<li class="' + (on ? 'on' : '') + (x.all.length && !x.open.length ? ' ok' : '') + '"><button type="button" data-scat="' + esc(x.c) + '"' + (on ? ' aria-current="true"' : '') + '><span class="n">' + (x.c === 'all' ? '≡' : x.all.length && !x.open.length ? '✓' : x.n) + '</span><span class="tx"><b>' + (x.c === 'all' ? '전체' : esc(x.c)) + '</b><small class="tnum">' + dn + ' / ' + x.all.length + ' 완료' + (x.open.length ? ' · ' + md(x.open[0].due) + '~' : '') + '</small></span></button></li>'; }).join('') + '</ol>'
+        + '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div class="filters">' + [['all', '담당자 전체'], ['mine', '내 담당'], ['week', '7일 내 마감']].map(function (x) { return '<button data-sf="' + x[0] + '" class="' + (schedFilter === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'
+        + (schedDay ? '<button class="btn sm day-chip" data-sday="">' + ic('cal', ' width="14" height="14"') + md(schedDay) + ' 마감만 보는 중 · 해제 ✕</button>' : '<span class="muted" style="font-size:12.5px">주최사·코엑스 일정 제외 · 체크하면 대시보드와 달력에 바로 반영돼요</span>') + '</div>'
+        + (open.length ? todoGroups(open, list) : emptyState('check', schedDay ? md(schedDay) + '에 마감인 할 일이 없어요' : '조건에 맞는 할 일이 없어요', '모두 끝냈거나 다른 담당자의 일이에요.', ['<button class="btn sm" data-sday="" data-sf="all">전체 보기</button>']))
+        + (done.length ? '<div class="nav-h" style="padding-left:0">완료 ' + done.length + '</div>' + done.map(todoRow).join('') : '') + '</div>';
+    }
+    return h + '</div>';
   }
   /* 2026-11-19 외부 연동 1단계(로그인 없이, 버튼은 세부 일정표 달력 머리): 남은 할 일을 내 캘린더 파일(.ics)로, 노션에 붙여넣을 체크리스트로.
      .ics는 구글 캘린더·아웃룩·애플 캘린더 모두 가져오기 가능. 계정 연결(OAuth)은 2단계. */
@@ -716,7 +789,8 @@
   var CAL_YM = null, CAL_SHOW = { co: true, off: true };
   function calYM() { if (!CAL_YM) { var o = ((D.exhibitions || {}).approved || {}).open || D.today; CAL_YM = [+o.slice(0, 4), +o.slice(5, 7) - 1]; } return CAL_YM; }
   function calHead(suffix) { var ym = calYM(); return '<div class="cal-nav"><button type="button" class="icon-btn sm" data-calnav="-1" aria-label="이전 달">‹</button><h2 class="tnum">' + ym[0] + '년 ' + (ym[1] + 1) + '월' + suffix + '</h2><button type="button" class="icon-btn sm" data-calnav="1" aria-label="다음 달">›</button></div>'; }
-  function calendar(y, m) {
+  function calendar(y, m, opt) {
+    opt = opt || {};
     var first = new Date(y, m, 1), start = first.getDay(), dim = new Date(y, m + 1, 0).getDate();
     /* 2026-11-19 팀 요청: 우리 회사 할 일과 공식 일정(기간)을 한 달력에 합친다. 기간 일정은 이어진 띠로, 두 가지가 겹치는 날은 '겹침' 표시.
        공식 일정 = 서버가 있으면 /api/schedule(매뉴얼 '전시회 주요일정'), 없으면 데모 공식 일정 + 주최사·코엑스 일정 */
@@ -738,13 +812,15 @@
         D.calendarEvents.forEach(function (c) { if ((D.officialRanges || []).some(function (r) { return r.date === c.date && r.who === c.who; })) return; put(c.date, { t: c.title, c: c.who, off: 1 }); off[c.date] = 1; });
       }
     }
-    if (CAL_SHOW.co) D.tasks.forEach(function (t) { if (!t.due) return; var dn = !!S.done[t.id]; put(t.due, { t: t.title, c: dn ? 'done' : days(t.due) <= 1 ? 'bad co' : 'co' }); if (!dn) co[t.due] = 1; });
+    /* 2026-11-23 주최사 대시보드 달력: 참가사 회사 할 일 대신 참가사 전체의 제출 마감(준비 단계별 마감·제출 수) */
+    if (opt.org) (D.orgStages || []).forEach(function (st) { var k = calYM()[0] + '-' + st.due.replace('.', '-'), left = st.total - st.done; put(k, { t: st.n.replace(/\s*\(.*\)/, '') + ' 마감 ' + st.done + '/' + st.total, c: left && days(k) <= 1 ? 'bad co' : left ? 'co' : '' }); if (left) co[k] = 1; });
+    else if (CAL_SHOW.co) D.tasks.forEach(function (t) { if (!t.due) return; var dn = !!S.done[t.id]; put(t.due, { t: t.title, c: dn ? 'done' : days(t.due) <= 1 ? 'bad co' : 'co' }); if (!dn) co[t.due] = 1; });
     var h = '<div class="cal">' + '일월화수목금토'.split('').map(function (d) { return '<div class="dow">' + d + '</div>'; }).join('');
     for (var i = 0; i < start; i++) h += '<div class="out"></div>';
     for (var d = 1; d <= dim; d++) {
       var key = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
       var E = (ev[key] || []).slice().sort(function (a, b) { return (b.rng ? 1 : 0) - (a.rng ? 1 : 0); }), ov = co[key] && off[key];
-      h += '<div class="' + (key === D.today ? 'today' : '') + (ov ? ' ovl' : '') + '"><span class="d">' + d + (ov ? '<i class="ovl-dot" title="우리 회사 할 일과 공식 일정이 겹치는 날">겹침</i>' : '') + '</span>' + E.map(function (e) { return '<span class="ev ' + (e.c === 'done' ? '' : e.c) + (e.rng ? ' rng' + e.rng : '') + '" title="' + esc(e.t) + '"' + (e.c === 'done' ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + (e.rng && !e.show ? '&nbsp;' : esc(e.t)) + '</span>'; }).join('') + '</div>';
+      h += '<div class="' + (key === D.today ? 'today' : '') + (ov ? ' ovl' : '') + '" data-calday="' + key + '" title="' + (m + 1) + '월 ' + d + '일 할 일 보기"><span class="d">' + d + (ov ? '<i class="ovl-dot" title="우리 회사 할 일과 공식 일정이 겹치는 날">겹침</i>' : '') + '</span>' + E.map(function (e) { return '<span class="ev ' + (e.c === 'done' ? '' : e.c) + (e.rng ? ' rng' + e.rng : '') + '" title="' + esc(e.t) + '"' + (e.c === 'done' ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + (e.rng && !e.show ? '&nbsp;' : esc(e.t)) + '</span>'; }).join('') + '</div>';
     }
     var rest = (7 - (start + dim) % 7) % 7; for (i = 0; i < rest; i++) h += '<div class="out"></div>';
     return h + '</div>';
@@ -777,7 +853,7 @@
   }
   /* 2026-11-19 팀 요청(인터뷰): 제출·신청 관리를 1 판정 → 2 서류 → 3 점검 단계로. 판정이 끝나면 한 줄 요약으로 접고 '수정'으로 다시 연다. */
   function subSteps(judged, cur, sum) {
-    var st = [['1', '조건 판정', judged ? (sum || '완료') : '우리 부스 조건에 답하기'], ['2', '제출 서류', judged ? '필요한 서류 확인' : '공통 서류부터 준비'], ['3', '제출 전 점검', '내기 전에 빠진 것 찾기']];
+    var st = [['1', '조건 판정', judged ? (sum || '완료') : '우리 부스 조건에 답하기'], ['2', '제출 서류', judged ? '필요한 서류 확인' : '판정을 마치면 열려요'], ['3', '제출 전 점검', '내기 전에 빠진 것 찾기']];
     return '<ol class="sub-steps" aria-label="진행 단계">' + st.map(function (x) {
       var n = +x[0], on = n === cur, ok = n === 1 ? judged : false;
       return '<li class="' + (on ? 'on' : '') + (ok ? ' ok' : '') + '"><button type="button" data-substep="' + n + '"' + (on ? ' aria-current="step"' : '') + '><span class="n">' + (ok ? '✓' : n) + '</span><span class="tx"><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></span></button></li>';
@@ -927,8 +1003,10 @@
     else h += '<div class="card"><div class="card-h"><h2>우리 부스 조건</h2><span class="tag">조건에 따라 필수 서류가 달라져요</span></div><div class="card-b">'
       + '<div class="q-row"><span style="font-size:13.5px">부스 유형</span><span class="filters">' + ['조립', '알파', '프리미엄', '독립', '픽셀'].map(function (b) { return '<button data-sbooth="' + b + '" class="' + (C.booth === b ? 'on' : '') + '">' + b + '</button>'; }).join('') + '</span></div>'
       + SUB_KEYS.map(function (k) { var v = C[k]; return '<div class="q-row"><span style="font-size:13.5px">' + esc(SUB.labels[k]) + '</span><span class="yn" role="group"><button data-sc="' + k + '" data-v="1" class="' + (v === true ? 'on' : '') + '" aria-pressed="' + (v === true) + '">예</button><button data-sc="' + k + '" data-v="0" class="' + (v === false ? 'on' : '') + '" aria-pressed="' + (v === false) + '">아니오</button></span></div>'; }).join('')
-      + '<div class="row" style="justify-content:flex-end;margin-top:12px"><span class="muted tnum" style="font-size:12.5px;margin-right:auto">' + SUB_KEYS.filter(function (k) { return C[k] === true || C[k] === false; }).length + ' / ' + SUB_KEYS.length + ' 답함 · 공통 서류는 아래에 먼저 떠 있어요</span><button class="btn primary" data-act="subfold"' + (allAns ? '' : ' disabled title="모든 질문에 답해 주세요"') + '>' + ic('check') + '판정 완료</button></div>'
+      + '<div class="row" style="justify-content:flex-end;margin-top:12px"><span class="muted tnum" style="font-size:12.5px;margin-right:auto">' + SUB_KEYS.filter(function (k) { return C[k] === true || C[k] === false; }).length + ' / ' + SUB_KEYS.length + ' 답함 · 판정을 마치면 2단계에서 제출 서류(공통 필수 포함)가 떠요</span><button class="btn primary" data-act="subfold"' + (allAns ? '' : ' disabled title="모든 질문에 답해 주세요"') + '>' + ic('check') + '판정 완료</button></div>'
       + '</div></div>';
+    /* 2026-11-23 팀 피드백: 조건 판정과 서류를 한 화면에 함께 띄우지 않는다 — 1단계는 조건 질문만, 판정을 마치면 2단계에서 요약·서류 목록(공통 필수는 항상 맨 위) */
+    if (!judged) return h + '<div class="card"><div class="card-b sub-more">' + ic('spark', ' width="15" height="15"') + '<span>조건에 모두 답하고 <b>판정 완료</b>를 누르면 2단계 <b>제출 서류</b>가 열려요. 공통 필수 서류' + (j && j.summary ? ' <b class="tnum">' + j.summary.required + '건</b>' : '') + '은 조건과 상관없이 항상 들어가요.</span></div></div>';
     if (!j) return h + '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 문서 기준으로 필요한 서류를 정리하는 중이에요…</p></div></div>';
     var s = j.summary, order = function (x) { var g = x.judgement; return /^필수$/.test(g) ? 0 : /해당\)/.test(g) ? 1 : /확인 필요/.test(g) ? 2 : /추가 질문/.test(g) ? 3 : /해당 없음/.test(g) ? 5 : 4; };
     var rows = j.items.filter(function (x) { return order(x) < 5; }).sort(function (a, b) { return order(a) - order(b); }), na = j.items.filter(function (x) { return order(x) === 5; });
@@ -957,12 +1035,10 @@
     h += subSteps(J.done, subTab === 'pre' ? 3 : J.done && !J.open ? 2 : 1, J.done ? '조건 서류 ' + D.conditions.filter(function (c) { return condOn(c.id); }).length + '건 추가' : '');
     if (subTab === 'pre') return h + precheckCard();
     h += judgeCard();
-    if (!J.done) {
-      /* 판정 전에도 공통 필수 서류는 바로 보여 준다(조건과 상관없이 모두 내야 하는 것) */
-      var common = rows.filter(function (r) { return r.req === 'required'; }), condN = rows.filter(function (r) { return r.req === 'cond'; }).length;
-      return h + '<div class="card"><div class="card-h"><h2>공통 필수 서류 <span class="pill acc">' + common.length + '건</span></h2><span class="muted" style="font-size:12.5px">조건과 상관없이 모든 참가사가 내요 · 판정 전에도 준비를 시작할 수 있어요</span></div>'
-        + '<div class="table-wrap"><table class="stack"><thead><tr><th>서류 / 신청</th><th>구분</th><th>제출처</th><th>근거</th><th>마감</th><th>상태</th><th></th></tr></thead><tbody>' + common.map(subRow).join('') + '</tbody></table></div>'
-        + '<div class="card-b sub-more">' + ic('spark', ' width="15" height="15"') + '<span>위 조건 판정을 마치면 <b>조건에 따라 필요한 서류</b>(후보 ' + condN + '건)가 이 목록에 더해져요.</span></div></div>';
+    if (!J.done || J.open) {
+      /* 2026-11-23 팀 피드백: 1단계(조건 판정)에서는 서류를 함께 띄우지 않는다. 판정을 마치면 2단계에서 공통 필수 + 조건 서류가 함께 뜬다 */
+      var common = rows.filter(function (r) { return r.req === 'required'; }).length;
+      return h + '<div class="card"><div class="card-b sub-more">' + ic('spark', ' width="15" height="15"') + '<span>판정을 마치면 2단계 <b>제출 서류</b>가 열려요. 공통 필수 서류 <b class="tnum">' + common + '건</b>은 조건과 상관없이 항상 들어가요.</span></div></div>';
     }
     var cnt = { all: reqRows.length, rejected: reqRows.filter(function (r) { return r.st === 'rejected'; }).length, done: reqDoneN };
     var f = { all: 1, rejected: 1, done: 1 }[subFilter] ? subFilter : 'all';
@@ -1494,19 +1570,24 @@
     h += '<section class="card"><div class="event"><div><div class="muted" style="font-size:12px">전시 개막까지</div><div class="dbig">' + (dd > 0 ? 'D-' + dd : dd === 0 ? 'D-DAY' : '개막 +' + (-dd)) + '</div><div class="muted tnum" style="font-size:12px">' + e.open.replace(/-/g, '.') + ' (' + '일월화수목금토'.charAt(new Date(e.open + 'T00:00:00').getDay()) + ')</div></div>'
       + '<div style="min-width:0"><div class="row"><h2 style="font-size:18px">' + esc(e.name) + '</h2><span class="pill demo">데모</span></div>'
       + '<div class="ev-meta"><span>장소<b>코엑스 ' + esc(e.hall) + '</b></span><span>참가사<b class="tnum">' + L.length + '곳</b></span><span>설치<b class="tnum">' + e.install + '</b></span><span>전시<b class="tnum">' + e.show + '</b></span><span>철거<b class="tnum">' + e.teardown + '</b></span></div></div>'
-      + '<a class="btn" href="#org-map">' + ic('map') + '부스 배정 맵</a></div></section>';
-    h += '<section class="grid g-4">' + kpi('#org-exhibitors', '참가사', L.length, '곳', '독려 필요 ' + late.length + '곳', null)
+      + '<a class="btn" href="#org-map">' + ic('map') + '부스 배정 맵</a></div>'
+      + (e.phases ? '<div class="phases">' + e.phases.map(function (p) { return '<div class="phase ' + p.state + '"><i></i><b>' + p.name + '</b><span class="tnum">' + p.date + '</span></div>'; }).join('') + '</div>' : '') + '</section>';
+    var kp = '<div class="grid g-2 kpi-pair">' + kpi('#org-exhibitors', '참가사', L.length, '곳', '독려 필요 ' + late.length + '곳', null)
       + kpi('#org-review', '서류 1차 검토', reqCount('org'), '건 대기', EMB.on ? '데모 데이터 · 의심 표시 1건' : 'AI 의심 표시 1건', null, true)
       + kpi('#org-inbox', '새 문의', newInq, '건', EMB.on ? '열면 AI가 공식 문서로 초안을 써요' : 'AI 답변 초안 준비됨', null, true)
-      + '<button type="button" class="card kpi kpi-btn" data-act="relaylist"><span class="k-l">운영사에 낸 신청</span><span class="k-v">' + mine.filter(function (r) { return reqState(r).stage === 'op'; }).length + ' <small>/ ' + mine.length + '건 승인 대기</small></span><span class="k-s">누르면 신청서 내용을 볼 수 있어요</span></button></section>';   /* Q13: 운영사 제출 현황 탭 → 카드 + 팝업 */
-    if (EMB.on) h += orgSchedCard();
-    h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>전시 준비 단계별 현황</h2><span class="muted" style="font-size:12px;display:inline-flex;align-items:center;gap:6px"><span class="pill demo">데모 데이터</span>참가사 ' + L.length + '곳 · 마감일도 가상</span></div><div class="card-b stage-bars">'
-      + D.orgStages.map(function (s) { var p = s.done / s.total; return '<div class="sb"><span style="min-width:0">' + esc(s.n) + '<br><span class="muted tnum" style="font-size:11.5px">마감 ' + s.due + '</span></span><div class="bar-track"><div class="bar-fill" style="width:' + Math.round(p * 100) + '%;' + (p < .5 ? 'background:var(--warn)' : '') + '"></div></div><span class="tnum" style="text-align:right">' + s.done + '/' + s.total + '</span></div>'; }).join('') + '</div></div>'
-      + briefing([
+      + '<button type="button" class="card kpi kpi-btn" data-act="relaylist"><span class="k-l">운영사에 낸 신청</span><span class="k-v">' + mine.filter(function (r) { return reqState(r).stage === 'op'; }).length + ' <small>/ ' + mine.length + '건 승인 대기</small></span><span class="k-s">누르면 신청서 내용을 볼 수 있어요</span></button></div>';   /* Q13: 운영사 제출 현황 탭 → 카드 + 팝업 */
+    /* 2026-11-23 팀 피드백: 참가사 대시보드와 같은 배치 — 연결된 앱 띠(맨 위) → D-day·준비 단계 → 왼쪽 달력 | 오른쪽 요약 숫자 + AI 브리핑 → 아래 단계별 현황·공식 일정 */
+    h += '<section class="grid g-main home-main"><div class="card"><div class="card-h">' + calHead(' 일정') + '<div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#org-exhibitors">참가사 현황 →</a></div></div><div class="card-b">' + calendar(calYM()[0], calYM()[1], { org: true })
+      + '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>참가사 제출 마감(낸 곳 / 전체)</span><span><i style="background:var(--warn-weak)"></i>공식 기간</span><span><i style="background:var(--info-weak)"></i>주최사·공식 일정</span></div></div></div>'
+      + '<div class="home-side">' + kp + briefing([
         { need: true, t: '천장 배너 신청 1건이 기준 하중을 넘어요', d: EMB.on ? '케이드라이브 로고 배너 2개 · 각 180kg(데모 데이터). Hall C 1Point 하중은 도면·협력업체 매뉴얼 150kg, 시설운영규정 100kg으로 문서마다 달라요. 어느 값으로 봐도 넘어요.' : '케이드라이브 로고 배너 2개 · 각 180kg. Hall C 1Point 적정 인양하중은 150kg이에요.', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' }, go: 'org-review', btn: '검토하러 가기' },
         { t: '도면을 아직 내지 않은 참가사가 6곳이에요 (마감 11.06)', d: '그린팩토리·도담테크는 서류 진행률이 30% 아래예요. 독려 알림을 보내 보세요.', i: 'bell', go: 'org-exhibitors', btn: '참가사 현황' },
         (EMB.on ? { t: '새 문의 ' + newInq + '건 — AI가 공식 문서로 답변 초안을 써 둬요', d: '출입증 수령, 잔금 납부 기한, 기본부스 타카 사용 등', i: 'chat', go: 'org-inbox', btn: '문의 관리' } : { t: '새 문의 ' + newInq + '건 중 3건은 근거 문서로 바로 답할 수 있어요', d: '화물출입구 크기, 천장 배너 하중, 커피머신 급배수', i: 'chat', go: 'org-inbox', btn: '문의 관리' })
-      ]) + '</section>';
+      ]) + '</div></section>';
+    h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>전시 준비 단계별 현황</h2><span class="muted" style="font-size:12px;display:inline-flex;align-items:center;gap:6px"><span class="pill demo">데모 데이터</span>참가사 ' + L.length + '곳 · 마감일도 가상</span></div><div class="card-b stage-bars">'
+      + D.orgStages.map(function (s) { var p = s.done / s.total; return '<div class="sb"><span style="min-width:0">' + esc(s.n) + '<br><span class="muted tnum" style="font-size:11.5px">마감 ' + s.due + '</span></span><div class="bar-track"><div class="bar-fill" style="width:' + Math.round(p * 100) + '%;' + (p < .5 ? 'background:var(--warn)' : '') + '"></div></div><span class="tnum" style="text-align:right">' + s.done + '/' + s.total + '</span></div>'; }).join('') + '</div></div>'
+      + '<div class="card"><div class="card-h"><h2>최근 보낸 공지</h2><a class="link-row" href="#org-notices">공지 쓰기 →</a></div><div class="card-b nt-list">' + allNotices().filter(function (n) { return n.from === '주최사'; }).slice(0, 3).map(function (n) { return ntItem(n, true); }).join('') + '<a class="btn sm" href="#org-notices">' + ic('plus', ' width="14" height="14"') + '새 공지 쓰기</a></div></div></section>';
+    if (EMB.on) h += orgSchedCard();
     return h;
   }
   var exSel = {}, exQ = '', revQ = '', revTab = 'org', inboxTab = 'all', issQ = '';
@@ -1949,7 +2030,7 @@
       var go = S.role === 'exhibitor' ? 'submissions' : S.role === 'organizer' ? (/문의/.test(l.text) ? 'org-inbox' : 'org-review') : (/문의|이슈/.test(l.text) ? 'op-issues' : 'op-approvals');
       return { id: 'l' + l.at + l.text, from: l.who, at: l.at, t: l.text, go: go };
     });
-    if (S.role === 'exhibitor') L = L.concat((D.notices || []).map(function (n, i) { return { id: 'nt' + i, from: n.from, at: n.date || '', t: n.title, go: 'home' }; }));   /* Lite v2: 공지·변경사항은 알림(종)으로 */
+    if (S.role === 'exhibitor') L = L.concat(allNotices().map(function (n) { return { id: n.id, from: n.from, at: n.date || '', t: n.title, go: 'notices' }; }));   /* Lite v2: 공지·변경사항은 알림(종)으로 */
     return L.concat(NOTI_SEED[S.role] || []);
   }
   function unreadN() { return notis().filter(function (n) { return !S.notiRead[n.id]; }).length; }
@@ -2250,7 +2331,7 @@
 
   /* ---------- 이벤트 ---------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('button,a,[data-src],sup.n,[data-booth],[data-poi],[data-mopen],[data-opev],[data-exrow]'); if (!t) return;
+    var t = ev.target.closest('button,a,[data-src],sup.n,[data-booth],[data-poi],[data-mopen],[data-opev],[data-exrow],[data-calday]'); if (!t) return;
     var ds = t.dataset;
     if (t.closest('#pop .menu')) setTimeout(closePop, 0);
     if (ds.help) { ev.preventDefault(); openPop(t, helpPop(ds.help), 'help-pop'); return; }
@@ -2289,7 +2370,17 @@
     if (ds.send) { var ta = $('#' + ds.send), v = ta.value; ta.value = ''; if (!v.trim()) return; if (ds.send === 'home-q') { S.active = null; go('assistant'); setTimeout(function () { ask(v, { fresh: true }); }, 30); } else ask(v); return; }
     if (ds.steps) { var el = $('#st-' + ds.steps, t.parentNode.parentNode) || t.nextElementSibling; var open = t.getAttribute('aria-expanded') === 'true'; t.setAttribute('aria-expanded', String(!open)); t.nextElementSibling.hidden = open; return; }
     if (ds.conv) { S.active = ds.conv; save(); paintThreads(); return; }
+    if (ds.sday !== undefined) { schedDay = ds.sday || null; if (ds.sf) schedFilter = ds.sf; render(); return; }
     if (ds.sf) { schedFilter = ds.sf; render(); return; }
+    if (ds.sv) { schedView = ds.sv; render(); return; }
+    if (ds.scat) { schedCat = ds.scat; render(); return; }
+    if (ds.calday) { if (S.role !== 'exhibitor') return; schedDay = ds.calday; schedView = 'tasks'; schedCat = 'all'; schedFilter = 'all'; go('schedule'); window.scrollTo(0, 0); return; }
+    if (ds.ntf) { ntFrom = ds.ntf; render(); return; }
+    if (ds.ntun) { ntUnread = !ntUnread; render(); return; }
+    if (ds.ntall) { allNotices().forEach(function (n) { S.notiRead[n.id] = true; }); save(); paintBell(); render(); return; }
+    if (ds.ntread) { S.notiRead[ds.ntread] = !S.notiRead[ds.ntread]; save(); paintBell(); render(); return; }
+    if (ds.nttask) { var nn = allNotices().filter(function (x) { return x.id === ds.nttask; })[0]; if (nn) { var tk = { id: ntTaskId(nn), title: nn.title, due: nn.due || D.today, owner: D.user.name, cat: '공지에서 온 일', desc: nn.from + ' 공지 ' + (nn.date || '') }; S.ntTasks = S.ntTasks || {}; S.ntTasks[tk.id] = tk; ntMerge(); S.notiRead[nn.id] = true; save(); paintBell(); render(); toast('세부 일정표 체크리스트에 넣었어요'); } return; }
+    if (ds.ntdel) { S.notes = (S.notes || []).filter(function (x) { return x.id !== ds.ntdel; }); save(); render(); return; }
     if (ds.subf) { subFilter = ds.subf; render(); return; }
     if (ds.lf) { libFilter = ds.lf; render(); return; }
     if (ds.chk) { checkSel = ds.chk; render(); return; }
@@ -2431,6 +2522,13 @@
   });
   document.addEventListener('submit', function (ev) {
     var f = ev.target; ev.preventDefault();
+    if (f.hasAttribute('data-ntform')) {
+      var fd = new FormData(f), tt = String(fd.get('title') || '').trim().slice(0, 80);
+      if (!tt) { toast('제목을 적어 주세요'); return; }
+      var now = new Date(Date.now() + 9 * 3600000).toISOString();
+      S.notes = (S.notes || []).concat([{ id: 'nn' + Date.now().toString(36), from: '주최사', title: tt, body: String(fd.get('body') || '').trim().slice(0, 600), imp: !!fd.get('imp'), due: String(fd.get('due') || '') || null, at: now.slice(0, 16), date: now.slice(5, 7) + '.' + now.slice(8, 10), isNew: true }]).slice(-30);
+      save(); render(); toast('공지를 보냈어요 · 참가사 공지사항에 떠요'); return;
+    }
     if (f.hasAttribute('data-aiask')) { var aq = $('#ai-ask-q').value.trim(); if (aq) { $('#ai-ask-q').value = ''; ask(aq); } return; }
     if (f.id === 'login-form') { S.role = loginRole; save(); var home = loginRole === 'organizer' ? 'org-home' : loginRole === 'operator' ? 'op-home' : (isPre() ? 'apply' : 'home'); if (location.hash === '#' + home) render(); else location.hash = home; render(); return; }
     if (f.id === 'booth-find') {
@@ -2456,7 +2554,7 @@
   });
 
   var VIEWS = { home: function () { return VIEWS_home(); }, apply: viewApply, schedule: viewSchedule, submissions: viewSubmissions, check: viewCheck, assistant: viewAssistant, library: viewLibrary, halls: viewHalls, company: viewCompany, booth: viewBooth,
-    'org-home': viewOrgHome, 'org-exdetail': viewOrgExDetail, 'org-exhibitors': viewOrgExhibitors, 'org-review': viewOrgReview, 'org-inbox': viewOrgInbox, 'org-diff': viewOrgDiff, 'org-map': viewOrgMap, 'org-relay': viewOrgRelay,
+    'org-home': viewOrgHome, 'org-exdetail': viewOrgExDetail, 'org-exhibitors': viewOrgExhibitors, 'org-review': viewOrgReview, 'org-inbox': viewOrgInbox, 'org-diff': viewOrgDiff, 'org-map': viewOrgMap, 'org-relay': viewOrgRelay, notices: viewNotices, 'org-notices': viewOrgNotices,
     'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'op-diff': viewOpDiff, 'org-mail': viewMail, 'op-mail': viewMail, 'ex-mail': viewMail,
     apps: function () { return window.Integ ? window.Integ.view(S.role) : '<div class="page-h"><h1>연동 센터</h1></div>'; } };
   if (window.Integ) window.Integ.onChange = soft;
