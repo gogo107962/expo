@@ -179,3 +179,4 @@
 .ig-st.real-can{color:var(--accent-ink);font-weight:600}
 .ig-log-res.bad{background:var(--bad-weak)}
 .ig-log-res.bad b{color:var(--bad)}
+.ig-lost{border-color:color-mix(in srgb,var(--warn,#d97706) 45%,var(--line));background:var(--warn-weak,#fff7ed)}

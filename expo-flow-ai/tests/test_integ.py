@@ -137,11 +137,13 @@ def test_google_flow_and_runs():
     sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs", "name": "제출 서류"})
     assert sc == 200 and r["links"][0]["u"].endswith("folder123")
 
+    os.environ["NOTION_OPEN"] = "on"          # 노션은 시연 스위치가 켜졌을 때만
     CALLS.clear()
     sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "출입증 사전 등록"}, {"text": "주차권", "done": True}], "notes": ["전시 11.25–27"]})
     assert sc == 200 and CALLS[0][2]["Authorization"] == "Bearer ntn_x"
     kids = CALLS[0][3]["children"]
     assert [k["type"] for k in kids] == ["paragraph", "to_do", "to_do", "bulleted_list_item"] and kids[2]["to_do"]["checked"] is True
+    os.environ.pop("NOTION_OPEN", None)
 
     sc, _, r = c("POST", "/api/integ/run", {"act": "kakao:due"})
     assert sc == 400
@@ -223,6 +225,57 @@ def test_connection_survives_restart():
     integ._sessions.clear()
     sc, _, st = c("GET", "/api/integ/status")
     assert st["google"]["connected"] is False
+
+
+def _fresh():
+    integ._daily.update({"day": "", "n": {}})
+    os.environ.pop("NOTION_OPEN", None)
+    os.environ.pop("INTEG_DAILY_MAX", None)
+
+
+def test_notion_only_with_switch():
+    """노션은 팀 키 하나를 같이 쓰므로, 시연 스위치(NOTION_OPEN)가 켜졌을 때만 실행한다(2026-11-23)."""
+    setup_env(True)
+    _fresh()
+    integ.HTTP["fn"] = fake
+    c = client()
+    state = connect(c)
+    c("GET", "/api/integ/google/callback?code=good-code&state=" + state)
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["notion"]["configured"] is True and st["notion"]["connected"] is False and st["notion"]["needs_switch"] is True
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})    # 구글 로그인만으로는 안 됨
+    assert sc == 409 and r["detail"]["needs"] == "switch" and not CALLS
+    os.environ["NOTION_OPEN"] = "on"
+    stranger = client()
+    sc, _, r = stranger("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
+    assert sc == 200
+    _fresh()
+
+
+def test_daily_cap_and_duplicate_events():
+    setup_env(True)
+    _fresh()
+    integ.HTTP["fn"] = fake
+    c = client()
+    state = connect(c)
+    c("GET", "/api/integ/google/callback?code=good-code&state=" + state)
+    ev = {"act": "gcal:sync", "events": [{"title": "출입증 사전 등록", "date": "2026-11-25"}, {"title": "주차권", "date": "2026-11-26"}]}
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", ev)
+    assert sc == 200 and len(CALLS) == 2 and r["skipped"] == 0
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", ev)        # 리허설로 다시 눌러도 겹겹이 쌓이지 않는다
+    assert sc == 200 and not CALLS and r["skipped"] == 2 and "이미" in r["result"]
+    assert integ._daily["n"].get("gcal:sync") == 1      # 전부 건너뛴 요청은 세지 않는다
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gcal:sync", "events": []})
+    assert sc == 400 and integ._daily["n"].get("gcal:sync") == 1      # 실패한 요청도 세지 않는다
+    os.environ["INTEG_DAILY_MAX"] = "1"
+    sc, _, r = c("POST", "/api/integ/run", ev)
+    assert sc == 429 and r["detail"]["limit"] == 1
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs"})    # 작업 종류마다 따로 센다
+    assert sc == 200
+    _fresh()
 
 
 if __name__ == "__main__":
