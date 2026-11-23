@@ -2,6 +2,7 @@
    홀 외곽 치수·구역·화물출입구 규격은 2024 CAD 정제 데이터 기준. 부스 배치·번호·예약 현황·편의시설 위치는 데모용 개략값. */
 (function () {
   'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }      /* 2026-11-23: 배정된 회사 이름은 다른 사람이 서버에 올린 값이다 */
   var HALLS = {
     c: { key: 'c', name: 'Hall C', floor: '3F', w: 144, h: 72, letter: 'C', mine: ['C-228', 'C-229', 'C-230', 'C-231'],
       zones: [{ n: 'C4', x: 0, w: 36 }, { n: 'C3', x: 36, w: 36 }, { n: 'C2', x: 72, w: 36 }, { n: 'C1', x: 108, w: 36 }],
@@ -169,7 +170,7 @@
     function hsh(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
     M.booths.forEach(function (b) {
       var cls = 'hm-b ' + b.st + (o.sel === b.id ? ' sel' : '') + (o.hi && o.hi.indexOf(b.id) >= 0 ? ' hi' : '') + (o.filter === 'vacant' && b.st !== 'vacant' ? ' dim' : '') + (near && near[b.id] ? ' near' : '');
-      s += '<rect data-booth="' + b.id + '" x="' + (b.x + .15) + '" y="' + (b.y + .15) + '" width="' + (b.w - .3) + '" height="' + (b.h - .3) + '" rx="0.35" class="' + cls + '"' + (b.st === 'mine' ? ' filter="url(#hm-glow)"' : b.st === 'booked' ? ' filter="url(#hm-sh)"' : '') + '><title>' + b.id + ' · ' + (b.st === 'vacant' ? '공실' : b.co) + '</title></rect>';
+      s += '<rect data-booth="' + b.id + '" x="' + (b.x + .15) + '" y="' + (b.y + .15) + '" width="' + (b.w - .3) + '" height="' + (b.h - .3) + '" rx="0.35" class="' + cls + '"' + (b.st === 'mine' ? ' filter="url(#hm-glow)"' : b.st === 'booked' ? ' filter="url(#hm-sh)"' : '') + '><title>' + esc(b.id) + ' · ' + esc(b.st === 'vacant' ? '공실' : b.co) + '</title></rect>';
       if (b.st === 'booked' && !(o.filter === 'vacant')) s += '<rect x="' + (b.x + .4) + '" y="' + (b.side === 'u' ? b.y + .32 : b.y + b.h - .62) + '" width="' + (b.w - .8) + '" height=".3" rx=".15" fill="' + HUES[hsh(b.co || b.id) % HUES.length] + '" class="hm-sign' + (near && near[b.id] ? ' near' : '') + '"/>';
     });
     /* 벽: 문 위치는 비워 둠 */

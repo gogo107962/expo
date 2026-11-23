@@ -21,7 +21,50 @@
   }
   var S = fresh();
   try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
-  function save() { syncChats(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { syncChats(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} wfPush(); }
+
+  /* 2026-11-21 [WORKFLOW] 업무 상태 서버 공유: 참가사 제출 → 주최사 검토 → 운영사 승인, 문의·이슈·배정·처리 이력을
+     서버(/api/workflow)에 둔다. 전에는 이 브라우저에만 저장돼 다른 기기·다른 사람에게 보이지 않았다.
+     서버가 없으면(파일로 열기·GitHub Pages) 예전처럼 이 브라우저에만 저장한다. 두 사람이 몇 초 안에 동시에 바꾸면 나중 것이 남는다. */
+  var WF_KEYS = ['req', 'extraReq', 'sub', 'inq', 'iss', 'log', 'assign', 'sent', 'done', 'cst'];
+  var WF = { on: false, ver: 0, last: '', timer: null, busy: false };
+  function wfPick() { var o = {}; WF_KEYS.forEach(function (k) { if (S[k] !== undefined) o[k] = S[k]; }); return o; }
+  function wfPush() {
+    if (!WF.on) return;
+    var js = JSON.stringify(wfPick());
+    if (js === WF.last) return;
+    clearTimeout(WF.timer);
+    WF.timer = setTimeout(function () {
+      var body = JSON.stringify(wfPick());
+      if (body === WF.last) return;
+      WF.busy = true;
+      fetch('/api/workflow', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ space: 'desk-demo', role: S.role, data: JSON.parse(body) }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (r) { WF.busy = false; if (r && r.version) { WF.ver = r.version; WF.last = body; } })
+        .catch(function () { WF.busy = false; });
+    }, 400);
+  }
+  function wfBusyUi() { var a = document.activeElement; return (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !$('#scrim').hidden; }
+  function wfPull(first) {
+    if (!WF.on || WF.busy || WF.timer && JSON.stringify(wfPick()) !== WF.last) return;
+    fetch('/api/workflow?space=desk-demo', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
+      if (!r) return;
+      if (!r.version || !r.data) { WF.last = ''; wfPush(); return; }          // 서버가 비어 있으면(첫 사용·재배포 직후) 지금 상태를 올린다
+      if (r.version <= WF.ver) return;
+      if (!first && wfBusyUi()) return;                                       // 입력 중이거나 창이 열려 있으면 다음 차례에
+      /* 2026-11-23: 다른 사람이 올린 값이라 모양을 확인하고 받는다(목록 3개 · 나머지 객체). 모양이 틀린 값은 버린다 */
+      WF_KEYS.forEach(function (k) { var v = r.data[k], arr = /^(extraReq|log|sent)$/.test(k); if (v !== undefined && v !== null && typeof v === 'object' && Array.isArray(v) === arr) S[k] = v; });
+      WF.ver = r.version; WF.last = JSON.stringify(wfPick());
+      /* 2026-11-23: 저장된 값 가운데 공유 항목만 바꾼다 — 같은 브라우저의 다른 탭이 저장한 역할·대화를 이 탭의 메모리 값으로 덮어쓰지 않게 */
+      try { var st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; WF_KEYS.forEach(function (k) { if (S[k] !== undefined) st[k] = S[k]; }); localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+      if (S.role) soft();
+    }).catch(function () {});
+  }
+  function wfStart() {
+    WF.on = true; wfPull(true);
+    setInterval(function () { if (!document.hidden) wfPull(); }, 5000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wfPull(); });
+  }
 
   /* 2026-11-19: 역할별 대화 분리 — 참가사·주최사·운영사는 서로의 챗봇 대화 기록을 보지 못한다.
      대화(S.chats·S.active)는 S.chatsBy[역할]에 역할마다 따로 두고, 역할이 바뀌면(로그인·로그아웃) 지금 대화를 제 역할 칸에 넣고 새 역할 칸을 꺼낸다.
@@ -1365,6 +1408,7 @@
     'op-approvals': '신청 건·회사·첨부 파일은 데모 데이터예요. 「코엑스 규정 근거 찾기」만 서버 챗봇이 공식 문서에서 찾아요.'
   };
   function demoNote(r) { return EMB.on && DEMO_NOTE[r] ? '<div class="demo-note"><span class="pill demo">데모 데이터</span><span>' + esc(DEMO_NOTE[r]) + '</span></div>' : ''; }
+  function doUpload(id, name) { var b = document.createElement('button'); b.dataset.uploadgo = id; b.dataset.fname = name; b.style.display = 'none'; ($('#content') || document.body).appendChild(b); b.click(); b.remove(); }
   function soft() { var y = window.scrollY; render(true); window.scrollTo(0, y); }
   function exDocs(e) {
     if (!e.live) return e.docs;
@@ -1718,7 +1762,7 @@
       { need: true, t: '위험물(LPG) 반입 허가 1건이 승인 대기예요', d: '알파모션 · C-118 시연용. 코엑스 승인 물품 여부와 안전관리 계획 확인이 필요해요.', src: { label: '이용안내서 p.57' }, go: 'op-approvals', btn: '승인함 열기' },
       { need: true, t: 'Hall B 급배수 누수 · 담당 미배정', d: '푸드테크 쇼(데모) B-214 · 10:40 접수', i: 'alert', go: 'op-issues', btn: '이슈 배정' },
       { t: '주최사 검토 단계에 하중 초과 의심 신청이 있어요', d: '케이드라이브 천장 배너 180kg > 1Point 150kg. 운영사가 직권으로 반려할 수 있어요.', src: { chunk: 'coex-dwg-hall-c-ceiling-2024#01-rigging' } }
-    ])) + '<div class="card"><div class="card-h"><h2>최근 처리 이력 <span class="pill demo">데모</span></h2><a class="link-row" href="#op-log">전체 →</a></div><div class="card-b tl">' + logRows().slice(0, 6).map(function (l) { return '<div><i>✓</i><span><b class="tnum">' + l.at + '</b> · ' + esc(l.who) + ' · ' + esc(l.text) + '</span></div>'; }).join('') + '</div></div></section>';
+    ])) + '<div class="card"><div class="card-h"><h2>최근 처리 이력 <span class="pill demo">데모</span></h2><a class="link-row" href="#op-log">전체 →</a></div><div class="card-b tl">' + logRows().slice(0, 6).map(function (l) { return '<div><i>✓</i><span><b class="tnum">' + esc(l.at) + '</b> · ' + esc(l.who) + ' · ' + esc(l.text) + '</span></div>'; }).join('') + '</div></div></section>';
     return h;
   }
   function viewOpApprovals() {
@@ -1825,7 +1869,7 @@
   function viewOpLog() {
     var A = logRows(), L = A.filter(function (l) { return fpass('log', 'who', l.who); }), wc = {}; A.forEach(function (l) { wc[l.who] = (wc[l.who] || 0) + 1; });
     return '<div class="page-h"><div><h1>처리 이력</h1><p>세 역할이 승인·반려·배정한 기록이에요. 이 브라우저 안에서만 남아요.</p></div></div><div class="toolbar">' + fchip('log', 'who', '처리자', ['운영사', '주최사', '참가사'].map(function (k) { return [k, k, { 운영사: 'warn', 주최사: 'info', 참가사: 'acc' }[k], wc[k] || 0]; })) + '</div>' + fsum(L.length, A.length, '건', 'log') + '<div class="card"><div class="table-wrap tall"><table class="stack"><thead><tr><th>시각</th><th>처리자</th><th>내용</th></tr></thead><tbody>'
-      + L.map(function (l) { return '<tr><td data-l="시각" class="tnum">' + l.at + '</td><td data-l="처리자"><span class="role-pill ' + (l.who === '운영사' ? 'op' : l.who === '주최사' ? 'org' : 'ex') + '">' + esc(l.who) + '</span></td><td data-l="내용">' + esc(l.text) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+      + L.map(function (l) { return '<tr><td data-l="시각" class="tnum">' + esc(l.at) + '</td><td data-l="처리자"><span class="role-pill ' + (l.who === '운영사' ? 'op' : l.who === '주최사' ? 'org' : 'ex') + '">' + esc(l.who) + '</span></td><td data-l="내용">' + esc(l.text) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
   }
 
   /* ================= v3 · 피처링에서 가져온 공통 부품 ================= */
@@ -2308,9 +2352,17 @@
     if (ds.doc) { openDoc(ds.doc); return; }
     if (ds.bt) { if (ds.bt === 'scan') { toast('데모: 카메라 대신 명함 사진 업로드로 연결될 예정이에요.'); return; } boothTab = ds.bt; render(); return; }
     if (ds.upload) {
-      var sid = ds.upload, sb = D.submissions.filter(function (x) { return x.id === sid; })[0], has = reqAll().filter(function (x) { return x.id === sid; }).length;
-      if (!has && sb) S.extraReq.push({ id: sid, from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: sb.title.split(/[ (]/)[0], title: sb.title, file: sb.file || (sb.title + '.pdf'), at: md(D.today), due: sb.due, stage: 'org', src: sb.src });
-      S.req[sid] = { stage: 'org' }; S.sub[sid] = 'submitted'; save(); soft(); toast('제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.'); return;
+      /* 2026-11-21: '업로드'·'재제출'이 파일을 고르지 않고 상태만 바꾸던 것을 → 실제로 파일을 골라야 제출되게(파일 이름이 주최사·운영사 화면에 보임). 파일 내용은 서버에 보관하지 않는다 */
+      var upId = ds.upload, fin = document.createElement('input');
+      fin.type = 'file'; fin.accept = '.pdf,.docx,.hwp,.hwpx,.jpg,.jpeg,.png,.txt,.xlsx'; fin.style.display = 'none';
+      fin.addEventListener('change', function () { var f = fin.files && fin.files[0]; fin.remove(); if (f) doUpload(upId, f.name); });
+      document.body.appendChild(fin); fin.click(); return;
+    }
+    if (ds.uploadgo) {
+      var sid = ds.uploadgo, upName = ds.fname, sb = D.submissions.filter(function (x) { return x.id === sid; })[0], has = reqAll().filter(function (x) { return x.id === sid; }).length;
+      if (has) S.extraReq.forEach(function (x) { if (x.id === sid) { x.file = upName; x.at = md(D.today); } });
+      if (!has && sb) S.extraReq.push({ id: sid, from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: sb.title.split(/[ (]/)[0], title: sb.title, file: upName || sb.file || (sb.title + '.pdf'), at: md(D.today), due: sb.due, stage: 'org', src: sb.src });
+      S.req[sid] = { stage: 'org' }; S.sub[sid] = 'submitted'; save(); soft(); toast((upName ? upName + ' 파일을 ' : '') + '제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.'); return;
     }
     if (ds.copy) { var txt = ds.copy; try { navigator.clipboard.writeText(txt).then(function () { toast('복사했어요: ' + txt); }, function () { toast('번호를 길게 눌러 복사하세요: ' + txt); }); } catch (e) { toast('번호를 길게 눌러 복사하세요: ' + txt); } return; }
     var a = ds.act;
@@ -2424,8 +2476,9 @@
       EMB.on = true; miniOpen = false;
       SRV.ai = h.ai_features || {};      /* 2026-11-19: AI 기능 스위치(롤백용) — 꺼진 기능은 화면에서 AI 표시를 하지 않는다 */
       srvLoad();
+      wfStart();
       var b = document.querySelector('.banner span');
-      if (b) b.innerHTML = '<b>EXPO DESK 서비스 데모</b> · <b>AI 어시스턴트·Library는 서버 연결됨</b>(팀 DB · 소싱인마켓 2026) · 그 밖의 화면은 가상 데이터';
+      if (b) b.innerHTML = '<b>EXPO DESK 서비스 데모</b> · <b>AI 어시스턴트·Library는 서버 연결됨</b>(팀 DB · 소싱인마켓 2026) · 제출·검토·승인 흐름은 서버에 저장돼 다른 기기에서도 이어짐 · 회사·계정은 가상';
       render();
     }).catch(function () {});
   }

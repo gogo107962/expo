@@ -138,6 +138,8 @@ ROUTES = [
     ("PUT", r"/api/profile", lambda s, g, q, b: (_need(b, "session", "event_id"), s.set_profile(b["session"], b["event_id"], b.get("conditions") or {}))[1]),
     ("GET", r"/api/todo", lambda s, g, q, b: s.todos(q.get("session", ""), q.get("event_id"))),
     ("PUT", r"/api/todo", lambda s, g, q, b: (_need(b, "session", "event_id", "item_id", "done"), s.set_todo(b["session"], b["event_id"], b["item_id"], b["done"], b.get("note")))[1]),
+    ("GET", r"/api/workflow", lambda s, g, q, b: s.workflow(q.get("space"))),
+    ("PUT", r"/api/workflow", lambda s, g, q, b: (_need(b, "data"), s.set_workflow(b.get("space"), b["data"], b.get("role")))[1]),
     ("GET", r"/api/my_tasks", lambda s, g, q, b: s.my_tasks(q.get("session", ""), q.get("event_id"))),
     ("POST", r"/api/my_tasks", lambda s, g, q, b: (_need(b, "session", "event_id", "date", "title"), s.add_my_task(b["session"], b["event_id"], b["date"], b["title"]))[1]),
     ("DELETE", r"/api/my_tasks/(\d+)", lambda s, g, q, b: s.delete_my_task(q.get("session", ""), q.get("event_id"), int(g[0]))),
@@ -240,6 +242,9 @@ class Handler(BaseHTTPRequestHandler):
             if method == "POST" and p in RATE_PATHS and rate_enabled():
                 xff = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
                 rate_check((xff or self.client_address[0])[:64], RATE_PATHS[p])
+            if method == "PUT" and p == "/api/workflow" and rate_enabled():      # 2026-11-23 공유 업무 상태 쓰기: 화면이 동작마다 올리므로 한도를 넉넉히(IP 분당 60 · 전체 180)
+                xff = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+                rate_check((xff or self.client_address[0])[:64], "workflow", per_ip=60, total=180)
             if method == "POST" and p == "/api/documents/upload":
                 return self._upload()
             if p.startswith("/api/integ/"):      # 2026-11-19 외부 연동(시연용 테스트 모드): 쿠키·이동(302)이 필요해 따로 처리

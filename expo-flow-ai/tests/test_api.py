@@ -944,6 +944,43 @@ def test_misc():
         assert b"expo-lite-route" in r.read()
 
 
+def test_workflow_shared_20261121():
+    """데모 업무 상태 공유(/api/workflow): 비어 있으면 판 0, 올리면 판 번호가 오르고 허용한 항목만 남는다. 형식·공간 이름이 틀리면 400."""
+    code, r = call("GET", "/api/workflow?space=wf-test")
+    assert code == 200 and r["version"] == 0 and r["data"] is None
+    code, r = call("PUT", "/api/workflow", {"space": "wf-test", "role": "organizer", "data": {"req": {"r1": {"stage": "op"}}, "log": [], "secret": "x"}})
+    assert code == 200 and r["version"] == 1
+    code, r = call("PUT", "/api/workflow", {"space": "wf-test", "role": "hacker", "data": {"req": {"r1": {"stage": "approved", "by": "op"}}}})
+    assert code == 200 and r["version"] == 2
+    code, r = call("GET", "/api/workflow?space=wf-test")
+    assert r["data"] == {"req": {"r1": {"stage": "approved", "by": "op"}}} and r["updated_by"] is None
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"req": "문자열"}})[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": []})[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test"})[0] == 400
+    assert call("GET", "/api/workflow?space=../etc")[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"log": ["가" * 1000] * 300}})[0] == 400      # 256KB 넘으면 거절
+    # 11/23: 항목마다 화면이 기대하는 모양만 받는다(목록: extraReq·log·sent / 나머지 객체) — 틀린 모양이 공유되면 모든 사람 화면이 깨진다
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"extraReq": {}}})[0] == 400
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"req": []}})[0] == 400
+    # 공간은 20개까지만 새로 만든다(이름을 바꿔 가며 저장소를 채우지 못하게)
+    codes = [call("PUT", "/api/workflow", {"space": f"wf-cap-{i}", "data": {"log": []}})[0] for i in range(25)]
+    assert 400 in codes and codes.count(200) <= 20, codes
+    assert call("PUT", "/api/workflow", {"space": "wf-test", "data": {"log": []}})[0] == 200      # 이미 있는 공간은 계속 쓸 수 있다
+
+
+def test_precheck_wrong_type_suggests_20261121():
+    """다른 종류 서류를 올리면(칸을 못 읽음) 판정하지 않고, 칸이 가장 많이 맞는 서류 종류를 알려 준다."""
+    import base64
+    here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "desk", "samples")
+    for fn, wrong, right in [("s04_indep_fix.docx", "badge", "indep"), ("s09_badge_fix.docx", "indep", "badge")]:
+        b64 = base64.b64encode(open(os.path.join(here, fn), "rb").read()).decode()
+        code, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": wrong, "filename": fn, "content_b64": b64})
+        assert code == 200 and "error" in r and "verdict" not in r
+        assert r["suggest_type"]["id"] == right and r["suggest_type"]["name"] in r["error"]
+        code, r = call("POST", "/api/precheck", {"event_id": "sourcing2026", "type": right, "filename": fn, "content_b64": b64})
+        assert code == 200 and r.get("verdict") and "suggest_type" not in r
+
+
 if __name__ == "__main__":
     try:
         for name, fn in list(globals().items()):
@@ -966,6 +1003,7 @@ def test_library_display_text_20261116():
 
 def test_precheck_sourcing_documents():
     """제출 전 점검: 기준의 '공식 문서 근거' 인용문은 DB 조각에 그대로 있어야 하고, 시연용 예시 파일은 의도한 결과가 나와야 한다."""
+    _st0 = call("GET", "/api/precheck/stats?event_id=sourcing2026")[1]      # 11/23: 앞선 테스트가 남긴 점검 기록과 상관없이 이 테스트가 늘린 만큼만 센다
     import base64, glob, sqlite3
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     st, t = call("GET", "/api/precheck/types?event_id=sourcing2026")
@@ -1045,12 +1083,12 @@ def test_precheck_sourcing_documents():
             assert "items" in json.load(open(os.path.join(ROOT, "data", "rules", fn), encoding="utf-8")), fn
     # 점검 기록: 결과만 남고, 참가사가 공유한 것만 주최사 화면에 회사 이름과 함께 보인다
     st, s0 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
-    assert s0["total"] == 25 and s0["pass"] == 10 and s0["fix"] == 13 and s0["shared"] == [] and s0["top_fails"], s0
+    assert s0["total"] - _st0["total"] == 25 and s0["pass"] - _st0["pass"] == 10 and s0["fix"] - _st0["fix"] == 13 and s0["shared"] == [] and s0["top_fails"], s0
     f4 = os.path.join(ROOT, "frontend", "desk", "samples", "s04_indep_fix.docx")
     st, r = call("POST", "/api/precheck", {"type": "indep", "filename": "s04.docx", "content_b64": base64.b64encode(open(f4, "rb").read()).decode()})
     st, sh = call("POST", "/api/precheck/share", {"log_id": r["log_id"], "company": "테스트상사", "booth": "C-101"})
     st, s1 = call("GET", "/api/precheck/stats?event_id=sourcing2026")
-    assert sh["ok"] and s1["total"] == 26 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
+    assert sh["ok"] and s1["total"] == s0["total"] + 1 and len(s1["shared"]) == 1 and s1["shared"][0]["company"] == "테스트상사" and len(s1["shared"][0]["fails"]) == 4, s1["shared"]
     # 11/18 밤: EMS 화면의 칸으로 바꾸며 넣은 점검 종류 — 명단 줄마다 항목 수(row_parts) · 여러 칸의 합(sum_min) · 여러 칸이 정수인지(integers)
     def pc(ty, text):
         return {x["id"]: x["status"] for x in call("POST", "/api/precheck", {"type": ty, "filename": "t.txt", "text": text, "record": False})[1]["results"]}

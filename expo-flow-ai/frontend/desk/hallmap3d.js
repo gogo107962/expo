@@ -5,6 +5,7 @@
    홀 외곽·구역·화물출입구 규격은 2024 CAD 정제 데이터, 부스 배치·편의시설 위치는 데모 개략값(hallmap.js와 같음). */
 (function () {
   'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }      /* 2026-11-23: 배정된 회사 이름은 다른 사람이 서버에 올린 값이다 */
   var HM = window.HallMap; if (!HM) return;
   HM.draw3DCanvas = HM.draw3D;
   var T = window.THREE;
@@ -142,8 +143,10 @@
     }
     /* 길찾기: 바닥에 붙은 선 + 흐르는 빛 점 + 출발·도착 핀 */
     st.flow = []; st.walker = null; st.path = null;
-    if (o.route && o.route.pts.length > 1) {
-      var pts = o.route.pts.map(function (p) { return new T.Vector3(p[0], .25, p[1]); });
+    /* 2026-11-21: 길이 0인 구간(같은 점이 연달아 옴 — 출입구·시설을 출발점 바로 옆으로 고를 때)이 있으면 three.js getPointAt이 null을 돌려 화면 오류가 났다 → 겹친 점을 빼고 그린다 */
+    var rpts = o.route ? o.route.pts.filter(function (p, i, a) { return !i || Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) > 1e-6; }) : [];
+    if (rpts.length > 1) {
+      var pts = rpts.map(function (p) { return new T.Vector3(p[0], .25, p[1]); });
       var path = new T.CurvePath(); for (var i = 1; i < pts.length; i++) path.add(new T.LineCurve3(pts[i - 1], pts[i]));
       var tube = new T.Mesh(new T.TubeGeometry(path, Math.max(32, pts.length * 24), .32, 8, false), new T.MeshStandardMaterial({ color: C.accent, emissive: C.accent, emissiveIntensity: .6, roughness: .3 }));
       S.add(tube);
@@ -188,7 +191,7 @@
     }
     if (!b) { tip.hidden = true; st.canvas.style.cursor = ''; return; }
     tip.hidden = false; st.canvas.style.cursor = 'pointer';
-    tip.innerHTML = '<b>' + b.id + '</b><span>' + (b.st === 'vacant' ? '공실 · 3×3m' : (b.st === 'mine' ? '내 부스 · ' : '') + (b.co || '')) + '</span>';
+    tip.innerHTML = '<b>' + esc(b.id) + '</b><span>' + (b.st === 'vacant' ? '공실 · 3×3m' : (b.st === 'mine' ? '내 부스 · ' : '') + esc(b.co || '')) + '</span>';
     var Z = window.__fitZ || 1; tip.style.left = (e.clientX / Z + 14) + 'px'; tip.style.top = (e.clientY / Z + 14) + 'px';
   }
 
@@ -199,12 +202,14 @@
       if (!document.body.contains(st.canvas)) { st.raf = 0; try { st.renderer.dispose(); } catch (e) {} if (tip) tip.hidden = true; return; }
       var t = (now - t0) / 1000;
       if (st.walker && st.path && !RM) {
-        var W = st.walker, cyc = W.dur + 1.6, ph = t % cyc, u = Math.max(0, Math.min(1, (ph - .5) / W.dur)), q = st.path.getPointAt(u);
+        var W = st.walker, cyc = W.dur + 1.6, ph = t % cyc, u = Math.max(0, Math.min(1, (ph - .5) / W.dur)), q = st.path.getPointAt(u), q2 = st.path.getPointAt(Math.min(1, u + .01));
+        if (q && q2) {
         W.g.position.set(q.x, Math.abs(Math.sin(t * 9)) * (u > 0 && u < 1 ? .18 : 0), q.z);
-        var q2 = st.path.getPointAt(Math.min(1, u + .01)); if (u < 1) W.g.rotation.y = Math.atan2(q2.x - q.x, q2.z - q.z);
+        if (u < 1) W.g.rotation.y = Math.atan2(q2.x - q.x, q2.z - q.z);
         var rs = 1 + (t * 1.2 % 1) * .8; W.ring.scale.set(rs, rs, rs); W.ring.material.opacity = .5 * (1 - t * 1.2 % 1);
+        }
       }
-      if (st.path && !RM) st.flow.forEach(function (d) { var u = (t * .12 + d.off) % 1; d.m.position.copy(st.path.getPointAt(u)); d.m.position.y = .35; });
+      if (st.path && !RM) st.flow.forEach(function (d) { var u = (t * .12 + d.off) % 1; var pp = st.path.getPointAt(u); if (pp) { d.m.position.copy(pp); d.m.position.y = .35; } });   /* 2026-11-21: 점을 못 구하면(null) 건너뜀 — 화면 오류 방지 */
       if (st.pinY && !RM) st.pinY.position.y = 9.6 + Math.sin(t * 2.2) * .35;
       st.renderer.render(st.scene, st.cam);
       st.raf = requestAnimationFrame(f);
