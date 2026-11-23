@@ -15,7 +15,11 @@
   var EQ = {}; location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function (_, k, v) { try { EQ[k] = decodeURIComponent(v); } catch (e) {} });
   var EMBED_ON = { assistant: 1, library: 1 };
   var EMBED_MINI = EMBED && EQ.mini === '1';   /* [EMBED] 2026-11-16 인터뷰 Q7: 각 화면의 작은 AI 창(/desk/ 우하단)도 이 챗봇을 쓴다. 대화는 큰 화면과 같은 저장소라 '크게 보기'로 그대로 이어진다 */
-  var KEY = EMBED ? 'expo-desk-ax-lite-v1-embed' : 'expo-desk-ax-lite-v1';
+  /* 2026-11-19: 끼워 넣기 모드는 역할마다 저장 키를 따로 쓴다 — 다른 역할의 iframe이 같은 키를 덮어써 대화가 섞이지 않게.
+     (바깥 화면 /desk/ 는 역할이 바뀌면 iframe을 새로 연다. 큰 화면·작은 창은 같은 역할이면 같은 키라 대화가 그대로 이어진다) */
+  var EROLE = { exhibitor: 1, organizer: 1, operator: 1 }[EQ.role] ? EQ.role : 'exhibitor';
+  var KEY_OLD_EMBED = 'expo-desk-ax-lite-v1-embed';   /* 역할 구분 없이 쓰던 예전 키 — 지우지 않고 처음 한 번 제 역할 대화만 옮겨 온다 */
+  var KEY = EMBED ? KEY_OLD_EMBED + ':' + EROLE : 'expo-desk-ax-lite-v1';
 
   /* ---------- 저장 (브라우저 개인 저장, 실패해도 동작) ---------- */
   function fresh() {
@@ -141,16 +145,49 @@
   };
 
   var S = fresh();
-  try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
+  try { var raw = localStorage.getItem(KEY); if (!raw && EMBED) raw = localStorage.getItem(KEY_OLD_EMBED); if (raw) { var p = JSON.parse(raw); for (var k in p) S[k] = p[k]; } } catch (e) {}
   S.srvCond = S.srvCond || {}; /* [SERVER] */
   if (EMBED) { /* [EMBED] 역할·테마는 바깥 화면을 따른다(로그인 화면 없음) */
-    S.role = { exhibitor: 1, organizer: 1, operator: 1 }[EQ.role] ? EQ.role : (S.role || 'exhibitor');
+    S.role = EROLE;   /* 저장 키와 같은 역할 */
     if (EQ.theme) S.theme = EQ.theme === 'dark' ? 'dark' : 'light';
     document.documentElement.classList.add('embed');
     if (EMBED_MINI) document.documentElement.classList.add('embed-mini');
   }
+  if (EMBED) {   /* 2026-11-19: 이 키에는 제 역할 대화만 남긴다(예전 키에서 옮겨 온 다른 역할 대화는 버린다 — 예전 키는 그대로라 그 역할 화면이 따로 옮겨 간다) */
+    syncChats();
+    for (var rk in S.chatsBy) if (rk !== EROLE) delete S.chatsBy[rk];
+  }
   S.mode = 'approved';
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { syncChats(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* 2026-11-19: 역할별 대화 분리 — 참가사·주최사·운영사는 서로의 챗봇 대화 기록을 보지 못한다.
+     대화(S.chats·S.active)는 S.chatsBy[역할]에 역할마다 따로 두고, 역할이 바뀌면(로그인·로그아웃) 지금 대화를 제 역할 칸에 넣고 새 역할 칸을 꺼낸다.
+     예전 기록(역할 구분 없이 한 목록에 섞여 있던 것)은 처음 한 번 owner(질문한 사람 이름)로 나누고, 이름이 없으면 그때 역할 것으로 둔다. */
+  function chatOwnerRole(c) {
+    if (c && { exhibitor: 1, organizer: 1, operator: 1 }[c.role]) return c.role;   /* 2026-11-19부터 새 대화에는 role이 붙는다 */
+    var n = c && c.owner, R = D.roles || {};
+    if (!n) return null;
+    if (D.user && n === D.user.name) return 'exhibitor';
+    for (var k in R) if (k !== 'exhibitor' && R[k] && R[k].name === n) return k;
+    return null;
+  }
+  function syncChats() {
+    var cur = S.role || null, by = S.chatsBy;
+    if (!by || typeof by !== 'object') {
+      by = S.chatsBy = {};
+      var fall = cur || 'exhibitor';
+      (S.chats || []).forEach(function (c) {
+        var r = chatOwnerRole(c) || fall, b = by[r] || (by[r] = { chats: [], active: null });
+        b.chats.push(c); if (c.id === S.active) b.active = c.id;
+      });
+      S.chatRole = undefined;
+    }
+    if (S.chatRole !== cur) {
+      if (S.chatRole) by[S.chatRole] = { chats: S.chats || [], active: S.active || null };
+      var nb = cur ? by[cur] : null;
+      S.chats = nb ? nb.chats : []; S.active = nb ? nb.active : null; S.chatRole = cur;
+    } else if (cur) by[cur] = { chats: S.chats || [], active: S.active || null };
+  }
 
   /* ---------- 아이콘 ---------- */
   var IC = {
@@ -407,6 +444,7 @@
 
   var lastRoute = null;
   function render() {
+    syncChats();   /* 2026-11-19: 역할이 바뀌었으면 그 역할의 대화만 꺼낸다 */
     applyTheme(); closePop();
     var login = !S.role;
     $('#login').hidden = !login; $('.app').hidden = login;
@@ -1452,14 +1490,14 @@
     var ni = !EMBED && !NAV_FOLLOW[q] && navIntent(q);   /* [EMBED] 끼워 넣기 모드에는 옮겨 갈 다른 화면이 없다 */
     if (ni) {
       var ch0 = activeChat();
-      if (!ch0 || (opts && opts.fresh)) { ch0 = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName() }; S.chats.unshift(ch0); S.active = ch0.id; }
+      if (!ch0 || (opts && opts.fresh)) { ch0 = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName(), role: S.role }; S.chats.unshift(ch0); S.active = ch0.id; }
       ch0.msgs.push({ r: 'u', t: q }); ch0.msgs.push({ r: 'a', res: { html: '<p><b>' + esc(ni.t) + '</b> 화면으로 이동했어요. 이 대화는 오른쪽 아래 AI 어시스턴트에서 이어서 볼 수 있어요.</p>' } }); save();
       miniOpen = false; go(ni.k); return;
     }
     var nav = NAV_FOLLOW[q];
     if (nav) { if (nav === 'toast') { toast('데모에서는 양식 파일 연결 대신 안내만 보여줘요.'); return; } var p = nav.split(':'); if (p[0] === 'home') p[0] = homeKey(); if (p[0] === 'mail') p[0] = S.role === 'operator' ? 'op-mail' : 'org-mail'; if (p[0] === 'halls') hallSel = p[1]; if (p[0] === 'library') libFilter = p[1]; miniOpen = false; go(p[0]); return; }
     var chat = activeChat();
-    if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName() }; S.chats.unshift(chat); S.active = chat.id; }
+    if (!chat || (opts && opts.fresh)) { chat = { id: 'c' + Date.now(), title: q.slice(0, 22), at: '오늘', msgs: [], owner: meName(), role: S.role }; S.chats.unshift(chat); S.active = chat.id; }
     chat.msgs.push({ r: 'u', t: q }); chat.pending = true; save();
     paintThreads();
     if (window.EXPO_API && EXPO_API.on) { /* [SERVER] 실제 서버에 묻는다. 실패하면 사유만 알린다(데모 답변으로 바꾸지 않는다) */
@@ -1706,6 +1744,47 @@
       $('#drawer').innerHTML = head(usedBox + links(c) + full + pimg + meta, rp2);
     }).catch(function (e) { $('#drawer').innerHTML = head(usedBox + links(null) + '<p class="muted">원문을 불러오지 못했어요: ' + esc(e.message) + '</p>'); });
   }
+  /* 2026-11-23 Library 쪽 묶음: 시작 쪽(page_from)이 같은 절을 한 묶음으로. 모든 조각에 쪽 번호가 있고, 묶어서 줄어들 때만 쓴다.
+     검색·챗봇 조각(chunks)은 그대로 두고 Library 화면에서만 묶어 보여 준다. */
+  function libPageGroups(d, ch) {
+    if (!ch.length || !ch.every(function (c) { return c.page_from; })) return null;
+    var G = [];
+    ch.forEach(function (c) {
+      var g = G[G.length - 1];
+      if (!g || g.p !== c.page_from) { g = { p: c.page_from, pt: c.page_from, ids: [], heads: [], preview: c.preview }; G.push(g); }
+      g.ids.push({ id: c.chunk_id, h: String(c.display_title || c.heading_path || '').replace(/^\[.*?\]\s*/, '') });
+      g.pt = Math.max(g.pt, c.page_to || c.page_from);
+      var hd = String(c.display_title || c.heading_path || '').replace(/^\[.*?\]\s*/, '').split(/\s*>\s*/).pop();
+      if (hd && !/^절 ?\d+$/.test(hd) && g.heads.indexOf(hd) < 0) g.heads.push(hd);
+    });
+    if (G.length >= ch.length) return null;
+    LIB.pg = { doc: d, groups: G };
+    return G;
+  }
+  function libPgLabel(g) { return g.pt > g.p ? g.p + '–' + g.pt + '쪽' : g.p + '쪽'; }
+  function openLibPage(i) {
+    var P = LIB.pg; if (!P || !P.groups[i]) return;
+    var d = P.doc, g = P.groups[i], n = P.groups.length, title = String(d.title || '').replace(/^\d{1,2}_\s*/, '');
+    var o = srvOrigUrl(d.doc_id, g.p), last = '', pimg = '';
+    for (var pp = g.p; pp <= g.pt; pp++) pimg += libPageThumb(d.doc_id, pp, libTitle(d.title));
+    var nav = '<div class="row" style="gap:8px;flex-wrap:wrap">'
+      + (i > 0 ? '<button class="btn sm ghost" data-lpg="' + (i - 1) + '">← ' + esc(libPgLabel(P.groups[i - 1])) + '</button>' : '')
+      + (i < n - 1 ? '<button class="btn sm ghost" data-lpg="' + (i + 1) + '">' + esc(libPgLabel(P.groups[i + 1])) + ' →</button>' : '')
+      + (o ? '<a class="btn sm" href="' + esc(o) + '" target="_blank" rel="noopener">원문 PDF ' + g.p + '쪽 열기 ↗</a>' : '')
+      + '<button class="btn sm ghost" data-srvdoc="' + esc(d.doc_id) + '">이 문서 목차</button></div>';
+    var body = g.ids.map(function (x) {
+      var hd = x.h && !/^절 ?\d+$/.test(x.h) && x.h !== last ? '<div class="dv-h" style="margin-top:14px;font-size:13.5px">' + esc(x.h.split(/\s*>\s*/).pop()) + '</div>' : '';
+      last = x.h || last;
+      return hd + '<div class="dv" data-pgc="' + esc(x.id) + '"><p class="muted" style="font-size:12.5px">불러오는 중…</p></div>';
+    }).join('');
+    $('#drawer').innerHTML = '<div class="drawer-h"><div style="min-width:0"><div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill acc">' + esc(d.event_scope === 'coex' ? '코엑스 규정·안내' : ex().short + ' 공식 자료') + '</span><span class="pill">' + (i + 1) + ' / ' + n + '</span></div><h2 style="font-size:17px;margin-top:8px">' + esc(title) + '</h2><div class="muted" style="font-size:13px">' + esc(libPgLabel(g) + (g.heads.length ? ' · ' + g.heads.join(' · ') : '')) + '</div></div><button class="icon-btn" data-act="close" aria-label="닫기">' + ic('x') + '</button></div>'
+      + '<div class="drawer-b">' + nav + '<section>' + body + '</section>' + (pimg ? '<section><div class="dv-h">원문 쪽 그림</div>' + pimg + '</section>' : '') + nav + '</div>';
+    $('#drawer').hidden = false; $('#scrim').hidden = false;
+    var db = $('#drawer .drawer-b'); if (db) db.scrollTop = 0;
+    $('#drawer').querySelectorAll('[data-pgc]').forEach(function (el) {
+      EXPO_API.chunk(el.dataset.pgc).then(function (cr) { el.innerHTML = fmtChunk(String(cr.content || (cr.chunk || {}).content || '').replace(/^\[.*?\]\n?/, ''), []); }).catch(function () { el.innerHTML = '<p class="muted" style="font-size:12.5px">이 부분을 불러오지 못했어요.</p>'; });
+    });
+  }
   /* [SERVER] 원문 파일 링크(data/originals, 서버가 /api/documents/<id>/file 로 보냄). PDF는 #page=N 으로 쪽 이동 */
   function srvOrigUrl(docId, page) {
     if (!(window.EXPO_API && EXPO_API.on && docId)) return null;
@@ -1776,7 +1855,10 @@
           return '<details class="faq-i" data-faq="' + esc(c.chunk_id) + '"><summary><span class="faq-q">Q</span><span>' + esc(q) + '</span>' + ic('chev', ' width="14" height="14"') + '</summary><div class="faq-a" id="fa-' + esc(c.chunk_id.replace(/[^\w-]/g, '_')) + '">' + esc(ans).replace(/\n/g, '<br>') + '</div>' + (c.review_status && /사무국 확인/.test(c.review_status) ? '<div class="faq-warn">' + ic('alert', ' width="13" height="13"') + '문서마다 값이 달라요 · 사무국 확인 필요</div>' : '') + '</details>';
         }).join('') + '</div></section>';
       } else {
-        h += '<section><div class="dv-h">본문 목차 <span class="muted" style="font-weight:500">' + tocN + '절 · 누르면 그 절의 원문이 열려요</span></div><div style="display:flex;flex-direction:column;gap:6px">'
+        var pgG = libPageGroups(d, tocCh);   /* 2026-11-23: 쪽 번호가 있는 PDF는 목차를 쪽 단위로 묶어 한 쪽의 절을 함께 연다(화면만, 챗봇 조각은 그대로) */
+        if (pgG) h += '<section><div class="dv-h">본문 목차 <span class="muted" style="font-weight:500">' + pgG.length + '묶음 · 원문 쪽 기준 · 누르면 그 쪽의 내용이 함께 열려요</span></div><div style="display:flex;flex-direction:column;gap:6px">'
+          + pgG.map(function (g, gi) { return '<button class="src-card" style="text-align:left" data-lpg="' + gi + '"><div class="h"><span class="tnum">' + esc(libPgLabel(g)) + '</span>' + (g.heads.length ? ' <span class="muted" style="font-weight:500">· ' + esc(g.heads.join(' · ')) + '</span>' : '') + '</div><div class="q">' + esc(tocPreview(clean(g.preview).replace(/^#+\s*/gm, '').replace(/\*\*/g, ''))) + '</div></button>'; }).join('') + '</div></section>';
+        else h += '<section><div class="dv-h">본문 목차 <span class="muted" style="font-weight:500">' + tocN + '절 · 누르면 그 절의 원문이 열려요</span></div><div style="display:flex;flex-direction:column;gap:6px">'
           + tocCh.map(function (c) { return '<button class="src-card" style="text-align:left" data-src="' + esc(JSON.stringify({ srv: { chunk_id: c.chunk_id, doc_id: d.doc_id, title: d.title, page: c.page_from, heading: c.display_title || c.heading_path, quote: c.preview } })) + '"><div class="h">' + esc((c.display_title || c.heading_path || ('절 ' + c.seq)).replace(/^\[.*?\]\s*/, '')) + (c.page_from ? ' <span class="muted">p.' + c.page_from + (c.page_to && c.page_to !== c.page_from ? '–' + c.page_to : '') + '</span>' : '') + (c.page_from && d.original_inline ? ' <span class="pill acc" data-orig="' + esc(EXPO_API.base + d.original_url + '#page=' + c.page_from) + '" title="원문 PDF ' + c.page_from + '쪽 열기">원문 ↗</span>' : '') + (c.content_type !== '본문' ? ' <span class="pill n">' + esc(c.content_type) + '</span>' : '') + (!c.searchable ? ' <span class="pill n">검색 제외</span>' : '') + '</div><div class="q">' + esc(tocPreview(clean(c.preview))) + '</div></button>'; }).join('')
           + '</div></section>';
       }
@@ -2451,6 +2533,7 @@
     if (ds.scond != null && ev.target.tagName === 'BUTTON') { S.srvCond[ds.scond] = ds.v === '' ? null : ds.v === '1'; save(); render(); return; } /* [SERVER] */
     if (ds.lcat != null) { LIB.category = ds.lcat; loadLib(); render(); return; } /* [SERVER] */
     if (ds.orig) { ev.stopPropagation(); window.open(ds.orig, '_blank', 'noopener'); return; } /* [SERVER] 원문 PDF 쪽 열기 */
+    if (ds.lpg != null) { openLibPage(+ds.lpg); return; }   /* Library 쪽 묶음 */
     if (ds.srvdoc) { openSrvDoc(ds.srvdoc); return; } /* [SERVER] */
     if (ds.fb) { var fbm = activeChat(); EXPO_API.feedback(ds.log, ds.fb).then(function () { if (fbm && fbm.msgs[ds.mi]) { fbm.msgs[ds.mi].res.fb = ds.fb; save(); paintThreads(); } toast('평가를 기록했어요. 고마워요.'); }).catch(function () { toast('평가 기록에 실패했어요.'); }); return; } /* [SERVER] */
     if (ds.hall) { hallSel = ds.hall; MS.sel = MS.dest = null; MS.q = ''; soft(); return; }

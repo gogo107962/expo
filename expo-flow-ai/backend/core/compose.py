@@ -24,13 +24,19 @@ DATEISH = re.compile(r"\d{1,2}\s?[./월]\s?\d{1,2}|\d{1,2}\s?시|\d{1,2}:\d{2}|\
 MONEY = re.compile(r"\d[\d,]*\s?(?:원|만원|천원|%)|무료|유료|\d{2,3},\d{3}")
 SIZE = re.compile(r"\d[\d,.]*\s?(?:mm|cm|m\b|㎡|kg|t\b|톤|tons?|kw|평)", re.I)
 YESNO = re.compile(r"가능|불가|금지|허용|제한|안 ?됩니다|됩니다|않|없습니다|있습니다|하여야|해야|필수|선택|제공")
-PLACE = re.compile(r"홀|층|로비|데스크|센터|사무국|EMS|마이페이지|페이지|홈페이지|이메일|메일|발급대|창구|실\b|주차장|출입구|로딩|게이트")
+PLACE = re.compile(r"홀|층|로비|데스크|센터|사무국|EMS|마이페이지|페이지|홈페이지|이메일|메일|발급대|창구|실\b|주차장|출입구|로딩|게이트"
+                   r"|https?://|\.(?:hwp|hwpx|pdf|docx|xlsx)\b|다운로드")      # '양식 어디서 받아요?' — 내려받을 파일·주소도 '어디'의 답(2026-11-23)
 
 INTENTS = [   # (이름, 질문 패턴, 답에 있어야 할 패턴) — 위에서부터 먼저 맞는 것을 쓴다
     ("contact", re.compile(r"연락처|전화|번호|문의처|이메일|메일 ?주소|e-?mail|어디(?:에|로|다)?\s?(?:문의|연락|물어|신고)|담당\s?부서|누구(?:한테|에게)"), PHONE),
+    ("score", re.compile(r"벌점|몇\s?점(?!검)"), re.compile(r"\d+(?:~\d+)?\s?점(?!검)")),      # '벌점 몇 점이에요?' — '높이'가 들어 있어도 묻는 것은 점수(2026-11-23)
     ("size", re.compile(r"높이|규격|크기|면적|하중|너비|폭(?=[은이을도 ]|$)|몇\s?(?:미터|m|kg|톤|kw)|용량"), SIZE),
     # '얼마나 줘요/걸려요/커요'의 '얼마나'는 값(돈)이 아니라 양·정도를 묻는 말이다 — '얼마나 내요/들어요'만 금액으로 본다
+    # '무료주차 몇 시간까지 돼요?'는 금액이 아니라 시간 길이를 묻는다(2026-11-23: '무료'에 걸려 ExBox 요금이 답으로 나오던 것)
+    ("when", re.compile(r"몇\s?시간|몇\s?분(?!들)|며칠|몇\s?일(?!본)"), re.compile(r"\d+\s?(?:시간|분|일|주|개월)")),
     ("price", re.compile(r"얼마(?!나)|얼마나\s?(내|들|드|해요|하나|합니|받)|비용|가격|단가|금액|요금|수수료|할인|무료|유료"), MONEY),
+    # '몇 부스까지 들어가요'의 '까지'는 기한이 아니라 수량의 끝 — 수량(개수)을 먼저 본다(2026-11-23: 더플라츠 114부스 질문이 날짜 '4.5'를 찾던 것)
+    ("count", re.compile(r"몇\s?(?:부스|개|명|대|곳|실|구역|칸|팀|장|군데|개소)"), re.compile(r"\d[\d,]*\s?(?:부스|개|명|대|곳|실|구역|칸|팀|장|EA|ea|개소)")),
     ("when", re.compile(r"언제|까지|마감|기한|며칠|몇\s?시|기간|날짜|일정|시간"), DATEISH),
     ("yesno", re.compile(r"되나|돼\??$|돼요|될까|가능|해도|써도|가져가도|들여와도|할 수 있|수 있나|되는지|안 되|금지"), YESNO),
     ("must", re.compile(r"필수|꼭|내야|제출해야|의무|반드시|뭘 내|무엇을 내|어떤 서류"), re.compile(r"필수|의무|반드시|제출|선택")),
@@ -78,7 +84,7 @@ def qwords(question):
 # 답 문장 고르기에만 쓰는 말 바꿈(검색 사전과 별개 — 검색 점수·평가에 영향 없음)
 PARAPHRASE = {"끝": ["종료"], "끝난": ["종료"], "끝나면": ["종료"], "끝나고": ["종료"], "야간": ["오후8시", "20:00", "시간외"], "야간작업": ["시간외작업", "오후8시이후"],
               "사": ["구입", "구매", "판매"], "사려면": ["구입", "구매"], "살": ["구입", "구매"], "신고": ["신고", "연락"], "명단": ["db"],
-              "포함": ["포함", "제공"], "참가비": ["부스비", "단가", "참가비"], "부스비": ["단가", "부스비"], "들여오": ["반입"], "가져오": ["반입"], "버리": ["폐기"], "치우": ["철거"]}
+              "포함": ["포함", "제공"], "벌점": ["벌점", "위반점수"], "빔프로젝터": ["프로젝터"], "빔": ["프로젝터"], "높이": ["높이", "c.h"], "참가비": ["부스비", "단가", "참가비"], "부스비": ["단가", "부스비"], "들여오": ["반입"], "가져오": ["반입"], "버리": ["폐기"], "치우": ["철거"]}
 
 
 def _variants(w):
@@ -222,6 +228,7 @@ def _join_wrapped(lines):
 
 def _units_from_lines(raw):
     out, ctx, block, group = [], None, [], []
+    last_head, parent = False, None
     prev_row = None
 
     def add_list(lines, shown=None):
@@ -268,15 +275,20 @@ def _units_from_lines(raw):
 
     lines = _join_wrapped(raw.split("\n"))
 
-    def next_is_list(i):
-        for nx in lines[i + 1:]:
-            t = nx.strip()
+    def next_is_list(i, depth=0):
+        for j in range(i + 1, len(lines)):
+            t = lines[j].strip()
             if t:
-                return bool(_BULLET.match(t)) or t.startswith("|")
+                if bool(_BULLET.match(t)) or t.startswith("|"):
+                    return True
+                # '화물차 로딩덕 진입 동선 안내' 아래에 'Hall A,B (1층)' 같은 소제목이 오고 그 아래 목록이 있으면 위 줄도 소제목(2026-11-23)
+                return depth == 0 and bool(_heading_like(t)) and bool(re.search(r"hall|홀|\d\s?층", t, re.I)) and next_is_list(j, 1)   # 홀·층 소제목일 때만
         return False
 
     for i, line in enumerate(lines):
         st = line.strip()
+        if st.startswith("[검증 메모]"):
+            continue                         # 수집할 때 붙인 검증 메모 줄(통째로 한 줄) — 답 후보가 아니다(2026-11-23)
         if not st or st.startswith("```"):
             if not st:
                 flush_table()
@@ -301,9 +313,17 @@ def _units_from_lines(raw):
                 h = t
         if h:
             flush_group()
-            ctx = h
+            if ctx and last_head:                    # 소제목 바로 아래 소제목: 둘 다 맥락으로(예: '화물차 로딩덕 진입 동선 안내 › Hall A,B (1층)')
+                parent = ctx
+                ctx = parent + " › " + h
+            elif parent and len(h) <= 20 and re.search(r"hall|홀|\d\s?층", h, re.I):      # 같은 부모 아래 다음 홀·층 소제목('Hall C,D (3층)')
+                ctx = parent + " › " + h
+            else:
+                parent, ctx = None, h
+            last_head = True
             prev_row = None
             continue
+        last_head = False
         body = _BULLET.sub("", st).strip()
         is_item = bool(_BULLET.match(st))
         for s in split_sentences(body) or [body]:
@@ -380,6 +400,21 @@ def focus(s, keys, before=60, after=120):
     return ("… " if a > 0 else "") + s[a:b].strip() + (" …" if b < len(s) else "")
 
 
+_HALL_MENTION = re.compile(r"(?:hall|홀)[\s\-]*([A-D](?:\s*[·,/&~]\s*[A-D])*)(?![A-Za-z0-9])|(?<![A-Za-z])([A-D](?:\s*[·,/&~]\s*[A-D])*)\s*홀", re.I)
+_PLATZ = re.compile(r"플라츠|platz", re.I)
+
+
+def _hall_of(text):
+    """글이 가리키는 전시홀 {'A'…'D', 'P'(더플라츠)}. 'Hall C,D (3층)' → {'C','D'}"""
+    out = set()
+    text = re.sub(r"https?://\S+", " ", text or "")              # 주소 속 '#hall-a'는 홀을 말하는 것이 아니다
+    for m in _HALL_MENTION.finditer(text):
+        out.update(ch.upper() for ch in re.findall(r"[A-Da-d]", m.group(1) or m.group(2)))
+    if _PLATZ.search(text or ""):
+        out.add("P")
+    return out
+
+
 def pick(question, chunks, index=None, event_id=None, limit=3, anchor_terms=None):
     """→ (intent, [(unit, chunk, score)…]) 점수 높은 순. 첫 항목이 직접 답 후보.
     anchor_terms: 구어 질문에서 사전이 이어 준 문서 용어(예: '큰 장비가 들어가는 문' → 화물출입구). 주면 질문에서 가장 드문 낱말('문은'·'폭이' 같은 구어 낱말) 대신
@@ -399,11 +434,13 @@ def pick(question, chunks, index=None, event_id=None, limit=3, anchor_terms=None
             anchor, anchors = terms[0], set(terms)
     cands = []
     units_cache = {}
+    asked_halls = _hall_of(question)
     for rank, c in enumerate(chunks):
         head = normalize((c.get("heading_path") or "") + " " + (c.get("title") or "")).replace(" ", "").lower()
         units_cache[id(c)] = units(c)
         for u in units_cache[id(c)]:
             s = u["text"]
+            listy = u["kind"] in ("sent", "row") and len(s) > 110 and s.count(", ") >= 5
             if len(s) > 170 and u["kind"] == "sent" and anchor:      # 한 줄로 눌린 긴 덩어리는 핵심어 둘레만 잘라 쓴다(원문 그대로의 일부)
                 w = focus(s, anchors if anchor_terms else _variants(anchor))
                 if w:
@@ -452,10 +489,24 @@ def pick(question, chunks, index=None, event_id=None, limit=3, anchor_terms=None
                 continue
             if _NOTE.search(s):
                 continue                                     # 팀이 붙인 해설·추정("…대응 관계는 추론임")은 공식 문서 문장이 아니므로 답에 쓰지 않는다
-            if _JUNK.search(s):
-                score *= 0.15
+            jk = _JUNK.search(s)
+            if jk and not (u["kind"] == "row" and re.match(r"\.(?:hwp|hwpx|pdf|xlsx|docx|pptx|mp4|zip|png|jpg)", jk.group(0))):
+                score *= 0.15                               # (표 행이 파일 주소로 끝나는 것은 '양식 목록' 행이다 — 첨부파일 이름 줄로 보지 않는다)
             if u.get("clipped"):
                 score *= 0.75
+            if asked_halls:                                  # 질문이 홀을 말했으면(Hall C·더플라츠) 다른 홀 문서·다른 홀을 말하는 문장은 뒤로(2026-11-23)
+                sh = _hall_of(s + " " + (u.get("ctx") or ""))      # 바로 위 소제목('Hall C,D (3층)')이 가리키는 홀도 본다
+                ch = c.get("hall")
+                if ch and ch in asked_halls:
+                    score *= 1.2                            # 물은 홀 전용 문서(홀 상세·도면)의 줄
+                elif sh & asked_halls:
+                    if intent in ("how", "where"):
+                        score = score * 1.5 + 0.3          # '홀C로 화물차 진입은 어떻게?' — 여러 홀을 다루는 안내문에서 물은 홀의 줄
+                    # 값(규격·금액·기한)을 묻는 질문에서는 올리지 않는다 — 올리면 'Hall C 화물출입구'에서 한 문서의 값이 '문서마다 다름' 안내보다 앞에 나왔다
+                elif (sh and not (sh & asked_halls)) or (ch and ch not in asked_halls):
+                    score *= 0.6
+            if listy:
+                score *= 0.7                               # 칸이 쉼표로 줄줄이 이어진 표 줄 — 같은 값을 담은 '항목: 값' 줄이 있으면 그쪽을 앞세운다
             if c.get("other_hall"):
                 score *= 0.4                                # 질문이 물은 홀이 아닌 다른 홀의 절(qa.hall_focus가 표시) — 같은 이름의 행이 있어도 직접 답으로 올리지 않는다
             score += 0.04 * max(0, 3 - rank)                # 검색 순위가 높은 청크를 조금 우대

@@ -1,13 +1,17 @@
-"""외부 연동 2단계(시연용 테스트 모드) — 구글(캘린더·Gmail·드라이브) OAuth 로그인 + 노션 내부 통합.
+"""외부 연동 2단계 — 구글(캘린더·Gmail·드라이브) OAuth 로그인 + 노션 내부 통합.
 
 2026-11-19 시연자 요청: 화면에서 '구글로 연결' → 로그인 → 서버가 직접 일정·초안·폴더·노션 페이지를 만든다.
-- 상업 서비스가 아니라 프로젝트 시연용. 구글 OAuth 앱은 '테스트' 상태로 두고, 동의 화면에 등록한 테스트 사용자만 로그인된다.
+- 구글 OAuth 앱은 '프로덕션(게시)' 상태, 구글 심사 없이 사용(확인하지 않은 앱 화면, 계정 100개까지). '테스트' 상태면 7일 뒤 로그인이 만료된다.
 - 키는 모두 서버 환경 변수(Render)에만 둔다. 화면·응답·로그에 토큰을 내보내지 않는다.
     GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   구글 클라우드 콘솔 'OAuth 클라이언트 ID(웹 애플리케이션)'
     INTEG_BASE_URL                           돌아올 주소의 앞부분. 예) https://expo-flow-ai.onrender.com
     NOTION_TOKEN                             노션 '내부 통합' 시크릿 (ntn_…)
     NOTION_PARENT_PAGE_ID                    새 페이지를 만들 노션 상위 페이지(그 페이지를 통합에 '연결'해 둬야 함)
-- 로그인 정보(토큰)는 서버 메모리에만, 브라우저 쿠키(무작위 세션 ID)로 구분한다. 서버가 다시 시작되면 다시 연결해야 한다(무료 서버 특성).
+- 로그인 정보(토큰)는 서버 메모리에만, 브라우저 쿠키(무작위 세션 ID)로 구분한다.
+- 2026-11-23 연결 유지: 서버가 잠들거나 다시 켜져도 끊기지 않게, 구글 refresh 토큰을 서버 키로 암호화·서명해 브라우저 쿠키
+  (ed_integ_keep, HttpOnly·Secure, 180일, 쓸 때마다 연장)에 둔다. 브라우저 스크립트는 읽지 못하고, 서버 키 없이는 풀거나 고칠 수 없다.
+  서버 키는 INTEG_SECRET(없으면 GOOGLE_CLIENT_SECRET에서 따로 뽑아 씀). 각 브라우저(사람)는 자기 계정 연결만 갖는다. DB가 필요 없다.
+  암호화: 표준 라이브러리만 — HMAC-SHA256 키 흐름(CTR 방식) + HMAC-SHA256 서명(encrypt-then-MAC), 키는 용도별로 나눔.
 - 권한은 최소로: calendar.events(일정 넣기) · gmail.compose(초안만, 보내지 않음) · drive.file(이 앱이 만든 파일만).
 - 만드는 것에는 모두 [EXPO DESK] 표시를 붙이고, 한 번에 만들 수 있는 개수를 제한한다.
 
@@ -19,6 +23,8 @@
 - 외부 호출 한 번의 대기 시간은 12초까지.
 """
 import base64
+import hashlib
+import hmac
 import json
 import os
 import secrets
@@ -32,6 +38,8 @@ from email.mime.text import MIMEText
 from .errors import ApiError, BadRequest
 
 COOKIE = "ed_integ"
+KEEP_COOKIE = "ed_integ_keep"
+KEEP_TTL = 180 * 86400
 SCOPES = {
     "gcal": "https://www.googleapis.com/auth/calendar.events",
     "gmail": "https://www.googleapis.com/auth/gmail.compose",
@@ -91,20 +99,23 @@ def daily_max():
 
 
 def notion_allowed(s):
-    """노션 키가 있고, (스위치가 켜졌거나) 이 브라우저가 구글 로그인을 마쳤을 때만."""
-    return notion_ready() and (notion_open() or bool((s.get("google") or {}).get("access_token")))
+    """노션 키가 있고 시연 스위치(NOTION_OPEN)가 켜졌을 때만. 구글 앱을 '게시' 상태로 두면 아무 구글 계정이나
+    로그인되므로 구글 로그인 여부로는 팀 노션을 지킬 수 없다(2026-11-23 김하영 리뷰)."""
+    return notion_ready() and notion_open()
 
 
-def _count(act):
-    """서버 전체에서 오늘 이 작업을 몇 번 했는지 세고, 상한을 넘으면 막는다."""
+def _count(act, add=False):
+    """서버 전체에서 오늘 이 작업을 몇 번 성공했는지. add=False면 상한만 확인, add=True면 성공 1번을 더한다.
+    서버 메모리라 재시작하면 0부터 다시 센다(무료 서버는 디스크도 재배포 때 지워짐)."""
     today = time.strftime("%Y-%m-%d")
     with _lock:
         if _daily["day"] != today:
             _daily["day"], _daily["n"] = today, {}
         n = _daily["n"].get(act, 0)
-        if n >= daily_max():
+        if add:
+            _daily["n"][act] = n + 1
+        elif n >= daily_max():
             raise TooMany("오늘 이 연동 작업은 더 실행할 수 없어요(하루 상한). 'MCP 실행 기록'으로 보여 주세요.", {"act": act, "limit": daily_max()})
-        _daily["n"][act] = n + 1
 
 
 def redirect_uri():
@@ -144,6 +155,81 @@ def _call(method, url, headers=None, body=None, form=False):
     return HTTP["fn"](method, url, headers, body, form)
 
 
+# ---------- 연결 유지(암호화 쿠키) ----------
+def _master():
+    k = _env("INTEG_SECRET") or _env("GOOGLE_CLIENT_SECRET")
+    return hashlib.sha256(b"expo-desk/integ-keep/v1|" + k.encode()).digest() if k else None
+
+
+def _stream(key, nonce, n):
+    out, i = b"", 0
+    while len(out) < n:
+        out += hmac.new(key, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest()
+        i += 1
+    return out[:n]
+
+
+def seal(obj):
+    """dict → 암호화·서명한 문자열. 서버 키가 없으면 None."""
+    m = _master()
+    if not m:
+        return None
+    ek, mk = hmac.new(m, b"enc", hashlib.sha256).digest(), hmac.new(m, b"mac", hashlib.sha256).digest()
+    pt = json.dumps(obj, separators=(",", ":")).encode()
+    nonce = secrets.token_bytes(16)
+    ct = bytes(a ^ b for a, b in zip(pt, _stream(ek, nonce, len(pt))))
+    tag = hmac.new(mk, b"\x01" + nonce + ct, hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(b"\x01" + nonce + ct + tag).decode().rstrip("=")
+
+
+def unseal(tok):
+    """seal()의 반대. 서명이 안 맞거나·오래됐거나·형식이 틀리면 None."""
+    m = _master()
+    if not m or not tok or len(tok) > 3000:
+        return None
+    try:
+        raw = base64.urlsafe_b64decode(tok + "=" * (-len(tok) % 4))
+    except (ValueError, TypeError):
+        return None
+    if len(raw) < 1 + 16 + 32 or raw[0] != 1:
+        return None
+    nonce, ct, tag = raw[1:17], raw[17:-32], raw[-32:]
+    ek, mk = hmac.new(m, b"enc", hashlib.sha256).digest(), hmac.new(m, b"mac", hashlib.sha256).digest()
+    if not hmac.compare_digest(tag, hmac.new(mk, b"\x01" + nonce + ct, hashlib.sha256).digest()):
+        return None
+    try:
+        obj = json.loads(bytes(a ^ b for a, b in zip(ct, _stream(ek, nonce, len(ct)))))
+    except ValueError:
+        return None
+    if not isinstance(obj, dict) or time.time() - float(obj.get("t") or 0) > KEEP_TTL:
+        return None
+    return obj
+
+
+def _keep(s):
+    """지금 구글 연결을 쿠키로 남기라고 표시한다(응답 때 devserver가 Set-Cookie)."""
+    g = s.get("google") or {}
+    if g.get("refresh_token"):
+        v = seal({"rt": g["refresh_token"], "apps": g.get("apps", []), "t": int(time.time())})
+        if v:
+            s["_keep_out"] = v
+
+
+def _forget(s):
+    s.pop("google", None)
+    s["_keep_out"] = ""          # 빈 값 = 쿠키 지우기
+
+
+def keep_header(value, secure=True):
+    age = KEEP_TTL if value else 0
+    return "%s=%s; Path=/api/integ; HttpOnly; SameSite=Lax; Max-Age=%d%s" % (KEEP_COOKIE, value, age, "; Secure" if secure else "")
+
+
+def take_keep(s):
+    """응답에 실을 연결 유지 쿠키 값(없으면 None, 지우기면 '')."""
+    return s.pop("_keep_out", None)
+
+
 # ---------- 세션 ----------
 def _gc(now):
     for k in [k for k, v in _sessions.items() if now - v.get("t", 0) > SESSION_TTL]:
@@ -152,18 +238,26 @@ def _gc(now):
         _states.pop(k, None)
 
 
-def session(sid):
-    """쿠키의 세션 ID로 세션을 찾는다. 없거나 모르는 값이면 새로 만든다. (세션 ID, 세션, 새로 만들었는지)"""
+def session(sid, keep=None):
+    """쿠키의 세션 ID로 세션을 찾는다. 없거나 모르는 값이면 새로 만든다. (세션 ID, 세션, 새로 만들었는지)
+    keep: 연결 유지 쿠키. 메모리에 구글 연결이 없으면(서버 재시작 등) 여기서 되살린다."""
     now = time.time()
     with _lock:
         _gc(now)
         if sid and sid in _sessions:
             s = _sessions[sid]
             s["t"] = now
-            return sid, s, False
-        sid = secrets.token_urlsafe(24)
-        s = _sessions[sid] = {"t": now}
-        return sid, s, True
+            fresh = False
+        else:
+            sid = secrets.token_urlsafe(24)
+            s = _sessions[sid] = {"t": now}
+            fresh = True
+        if keep and not s.get("google"):
+            k = unseal(keep)
+            if k and k.get("rt"):
+                s["google"] = {"access_token": None, "refresh_token": k["rt"], "exp": 0,
+                               "apps": [a for a in (k.get("apps") or []) if a in SCOPES]}
+        return sid, s, fresh
 
 
 def cookie_header(sid, secure=True):
@@ -173,9 +267,10 @@ def cookie_header(sid, secure=True):
 def status(s):
     g = s.get("google") or {}
     return {
-        "google": {"configured": google_ready(), "connected": bool(g.get("access_token")), "apps": sorted(g.get("apps", []))},
-        "notion": {"configured": notion_ready(), "connected": notion_allowed(s), "needs_google": notion_ready() and not notion_allowed(s)},
-        "mode": "test",
+        "google": {"configured": google_ready(), "connected": bool(g.get("access_token") or g.get("refresh_token")),
+                   "apps": sorted(g.get("apps", [])), "kept": bool(g.get("refresh_token") and _master())},
+        "notion": {"configured": notion_ready(), "connected": notion_allowed(s), "needs_switch": notion_ready() and not notion_allowed(s)},
+        "mode": "keep" if _master() else "test",
     }
 
 
@@ -216,12 +311,14 @@ def google_callback(sid, s, code, state, error=None):
         "exp": time.time() + int(tok.get("expires_in") or 3600) - 60,
         "apps": [a for a, u in SCOPES.items() if u in granted] or st[2],
     }
+    _keep(s)
     return "?integ=google#apps"
 
 
 def google_disconnect(s):
-    g = s.pop("google", None)
-    if g and g.get("access_token"):
+    g = s.get("google")
+    _forget(s)
+    if g and (g.get("refresh_token") or g.get("access_token")):
         try:
             _call("POST", REVOKE_URL, body={"token": g.get("refresh_token") or g["access_token"]}, form=True)
         except ApiError:
@@ -231,22 +328,25 @@ def google_disconnect(s):
 
 def _gtoken(s, app):
     g = s.get("google") or {}
-    if not g.get("access_token"):
+    if not (g.get("access_token") or g.get("refresh_token")):
         raise NotConnected("구글에 연결되어 있지 않습니다. 연동 센터에서 '구글로 연결'을 눌러 주세요.")
     if app not in g.get("apps", []):
         raise NotConnected("이 작업에 필요한 권한을 허용하지 않았습니다. 다시 연결하면서 허용해 주세요.", {"app": app})
-    if time.time() > g.get("exp", 0):
+    if not g.get("access_token") or time.time() > g.get("exp", 0):
         if not g.get("refresh_token"):
-            s.pop("google", None)
+            _forget(s)
             raise NotConnected("구글 연결 시간이 지났습니다. 다시 연결해 주세요.")
         sc, tok = _call("POST", TOKEN_URL, body={
             "refresh_token": g["refresh_token"], "client_id": _env("GOOGLE_CLIENT_ID"),
             "client_secret": _env("GOOGLE_CLIENT_SECRET"), "grant_type": "refresh_token"}, form=True)
         if sc != 200 or not tok.get("access_token"):
-            s.pop("google", None)
-            raise NotConnected("구글 연결 시간이 지났습니다. 다시 연결해 주세요. (테스트 모드 로그인은 7일 뒤 만료돼요)", {"reason": "refresh_failed"})
+            _forget(s)          # 사용자가 구글에서 권한을 거뒀거나 토큰이 무효 → 쿠키도 지운다
+            raise NotConnected("구글 연결이 해제됐습니다. 다시 연결해 주세요.", {"reason": "refresh_failed"})
         g["access_token"] = tok["access_token"]
         g["exp"] = time.time() + int(tok.get("expires_in") or 3600) - 60
+        if tok.get("refresh_token"):
+            g["refresh_token"] = tok["refresh_token"]
+        _keep(s)                # 쓸 때마다 180일 연장
     return g["access_token"]
 
 
@@ -284,6 +384,13 @@ class _Log:
 
 
 def run(s, act, body):
+    out = _run(s, act, body)
+    if out.get("ok") and out.get("act") in ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks") and not (out.get("act") == "gcal:sync" and not out.get("links") and out.get("skipped")):
+        _count(out["act"], add=True)      # 성공한 실행만 센다(전부 건너뛴 캘린더 요청은 빼고)
+    return out
+
+
+def _run(s, act, body):
     act = _t(act, 40)
     log = _Log()
     if act in ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks"):
@@ -291,7 +398,7 @@ def run(s, act, body):
             if not notion_ready():
                 raise NotConnected("노션 연동 키가 서버에 없습니다. NOTION_TOKEN·NOTION_PARENT_PAGE_ID 를 환경 변수에 넣어 주세요.")
             if not notion_allowed(s):
-                raise NotConnected("노션은 이 브라우저에서 구글 로그인을 마친 뒤에 쓸 수 있어요.", {"needs": "google"})
+                raise NotConnected("노션은 시연할 때만 켜 두는 스위치(NOTION_OPEN)가 켜져 있을 때 실행돼요. 'MCP 실행 기록'으로 보여 주세요.", {"needs": "switch"})
         else:
             _gtoken(s, act.split(":")[0])
         _count(act)

@@ -638,6 +638,7 @@ class Build:
     # ------------------------------------------------------------ 4. data/raw (쪽 단위 json)
     # ------------------------------------------------------------ 검색용 조각 손보기 (2026-11-22)
     SHORT_MIN = 80
+    UNFLATTEN = False     # 눌린 표 줄 나누기를 모든 조각에 하면 'Hall A 구역별 면적' 답이 바뀌어, 머리줄을 붙인 표 조각(잘린 표의 뒷부분)에만 한다(2026-11-23)
     _SEP = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+")
 
     def _table_head(self, text):
@@ -653,6 +654,43 @@ class Build:
                 continue
             last = "|" + "|".join(cells) + "| |" + "---|" * n
         return last
+
+    def _unflatten_table(self, text):
+        """줄바꿈이 사라진 마크다운 표 한 줄을 행마다 나눈다. 머리줄(구분선 바로 앞)에서 칸 수 n을 알고,
+        그 뒤 칸들이 n칸 + 빈 칸 1개씩 정확히 되풀이될 때만 나눈다(빈 칸이 섞인 표는 건드리지 않는다). 글자는 그대로, 공백만 줄바꿈으로."""
+        out = []
+        for line in text.split("\n"):
+            m = self._SEP.search(line)
+            st = line.strip()
+            if not (m and st.startswith("|") and st.count("|") > 12):
+                out.append(line)
+                continue
+            n = len(re.findall(r"-{3,}", m.group(0)))
+            pre, rest = line[:m.end()], line[m.end():].strip()
+            if not rest.startswith("|"):
+                out.append(line)
+                continue
+            cells = rest.strip()[1:].split("|")                    # '| a | b | | c | d |' → [' a ', ' b ', ' ', ' c ', ' d ', '']
+            rows, ok, k = [], True, 0
+            while k < len(cells):
+                row = cells[k:k + n]
+                if len(row) < n:
+                    ok = ok and all(not x.strip() for x in row)    # 끝의 빈 조각
+                    break
+                rows.append(row)
+                k += n
+                if k < len(cells):
+                    if cells[k].strip():
+                        ok = False
+                        break
+                    k += 1
+            if not ok or len(rows) < 2:
+                out.append(line)
+                continue
+            out.append(pre)
+            out.extend("|" + "|".join(r) + "|" for r in rows)
+        t = "\n".join(out)
+        return t if re.sub(r"\s", "", t) == re.sub(r"\s", "", text) else text
 
     def tune_search_chunks(self):
         """검색·답변용 글(content)만 손본다. 조각 번호·쪽·Library 화면 글(display)은 그대로 둔다.
@@ -681,6 +719,15 @@ class Build:
                     self.tune_log["table_head"].append(c["chunk_id"])
                 if h:
                     head, head_path = h, c.get("heading_path")
+            for c in L:                                        # 한 줄로 눌린 표('| a | b | | c | d |')를 줄마다 나눈다(2026-11-23)
+                if c["searchable"] and (self.UNFLATTEN or c["chunk_id"] in self.tune_log["table_head"]):
+                    t2 = self._unflatten_table(c["content"])
+                    if t2 != c["content"]:
+                        if c.get("display") is None:
+                            c["display"] = c["content"]
+                        c["content"] = t2
+                        c["char_count"] = len(t2)
+                        self.tune_log.setdefault("unflatten", []).append(c["chunk_id"])
             for i, c in enumerate(L):
                 if not c["searchable"] or len(c["content"]) >= self.SHORT_MIN:
                     continue
@@ -711,6 +758,30 @@ class Build:
     # ------------------------------------------------------------ 4b. EXPO DESK 데모 지식(AISAP 데이터셋)
     AISAP_OVERLAP = {"coex-parking-information": "coex-web-parking-information", "coex-facilities-information": "coex-web-facilities-information"}
     AISAP_STATUS = {"source_verified": "원문 대조 완료(화면 글자)", "vision_extracted_needs_review": "도면 판독(검토 전)", "needs_review": "검토 전"}
+
+    @staticmethod
+    def aisap_lines(text, title=""):
+        """2026-11-23: AISAP 홀 상세·도면 판독 글은 '위치: 1층; 주요용도: …; 규모: …'처럼 한 문단에 다 이어져 있어,
+        답변이 한 항목만 뽑지 못하고 엉뚱한 문장을 고르는 일이 있었다(Hall B 세부규격·더플라츠 114부스 등).
+        Library 화면(lite kbFmt)과 같은 자리에서 줄만 나눈다 — 글자는 하나도 바꾸지 않고 공백을 줄바꿈으로만 바꾼다(빌드 점검이 확인).
+        세부규격 표의 줄(' / 구분 X')은 한 줄씩, 각 줄 앞에 문서 제목(예: 'Hall B')을 붙이지 않는다 — 맥락 줄 '[코엑스 Hall B · …]'이 이미 맨 앞에 있다."""
+        body, memo = text, ""
+        m = re.search(r"\s*\[(?:검증 메모|확인 필요)\]", text)
+        if m:                                                                    # 메모는 통째로 한 줄(문장으로 쪼개면 '[검증 메모]' 표시가 없는 줄이 답 후보가 된다)
+            body, memo = text[:m.start()], text[m.start():].strip()
+        t = body
+        head = re.match(r"(코엑스 [^.;:\n]{2,60}?(?: > [^.;:\n]{1,30})?(?: 표| 및 레이아웃)?)\.\s+", t)
+        if head and (" > " in head.group(1) or head.group(1).endswith((" 표", "및 레이아웃", "개요"))):
+            t = "### " + head.group(1) + "\n" + t[head.end():]                   # 절 제목 줄 → 아래 항목·표 줄의 맥락(소제목)
+        t = re.sub(r";\s+", ";\n", t)                                            # 항목(; )마다
+        t = re.sub(r"(?<=[^\d\s.][.])\s+(?=\S)", "\n", t)                        # 문장 끝(숫자 뒤 점 '1.5' '2026. 8.'은 제외)
+        t = re.sub(r"\s+/\s+(?=(?:구분|회의실명) )", " /\n", t)                     # 세부규격 표 줄
+        t = re.sub(r"\s+(?=[②③④⑤⑥⑦⑧⑨⑩] )", "\n", t)                         # 화물출입구 ②③④
+        t = re.sub(r"(?<=규격 — 도면 표기 그대로\(W=폭, H=높이\):)\s+(?=①)", "\n", t)
+        t = re.sub(r"\n{2,}", "\n", t).strip() + ("\n" + memo if memo else "")
+        k = lambda x: re.sub(r"[\s#]", "", x)
+        assert k(t) == k(text) or (head and k(t) == k(text).replace(head.group(1).replace(" ", "") + ".", head.group(1).replace(" ", ""), 1)), "aisap_lines: 글자가 바뀌면 안 된다"
+        return t
 
     def load_aisap(self):
         """팀원 데모(EXPO DESK)의 AISAP 정제 데이터셋 19문서 71청크. 코엑스 홀 A~D·더플라츠·CAD 도면은 팀 DB에 없던 자료라 가져온다.
@@ -749,7 +820,7 @@ class Build:
             for c in by_doc.get(d["id"], []):
                 pieces.append({"heading_path": c.get("sec"), "page_from": c.get("page"), "page_to": c.get("page"),
                                "loc": c.get("img") or c.get("file") or None,
-                               "content": f"[코엑스 {d['title']} · {c.get('sec') or ''}]\n{c['text'].strip()}",
+                               "content": f"[코엑스 {d['title']} · {c.get('sec') or ''}]\n{self.aisap_lines(c['text'].strip(), d['title'])}",
                                "content_type": "도면 판독" if is_dwg else "본문", "searchable": 0 if dup else 1,
                                "review_status": chk_status or self.AISAP_STATUS.get(c.get("status"), c.get("status"))})
             self.add_chunks(did, pieces, chk_status or self.AISAP_STATUS.get(d["status"], d["status"]))
@@ -1422,7 +1493,7 @@ class Build:
         info["rows.chunks_searchable"] = str(sum(1 for x in self.rows["chunks"] if x["searchable"]))
         tl = getattr(self, "tune_log", None)
         if tl:
-            info["search_tune"] = f"표 머리줄 붙임 {len(tl['table_head'])} · 제목 줄 검색 제외 {len(tl['short_merge'])}"
+            info["search_tune"] = f"표 머리줄 붙임 {len(tl['table_head'])} · 눌린 표 줄 나눔 {len(tl.get('unflatten', []))} · 제목 줄 검색 제외 {len(tl['short_merge'])}"
         con.executemany("INSERT INTO build_info VALUES (?,?,?)", [(self.built_at, k, v) for k, v in info.items()])
         con.commit()
         con.close()

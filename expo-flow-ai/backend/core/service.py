@@ -1261,9 +1261,9 @@ class Service:
         return {"ok": True, "conditions": clean}
 
     # 2026-11-21: 데모 업무 상태(제출·검토·승인·문의·이슈·배정·이력)를 서버에 공유 — 3역할이 다른 기기에서도 같은 흐름을 본다.
-    _WF_KEYS = ("req", "extraReq", "sub", "inq", "iss", "log", "assign", "sent", "done", "cst")
+    _WF_KEYS = ("req", "extraReq", "sub", "inq", "iss", "log", "assign", "sent", "done", "cst", "notes")   # 2026-11-23 notes = 주최사가 쓴 공지(목록)
     _WF_MAX = 256 * 1024
-    _WF_LISTS = ("extraReq", "log", "sent")
+    _WF_LISTS = ("extraReq", "log", "sent", "notes")
     _WF_SPACES = 20      # 2026-11-23: 공간 이름을 마음대로 만들어 저장소를 채우지 못하게 — 새 공간은 20개까지
 
     def workflow(self, space):

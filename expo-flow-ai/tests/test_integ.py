@@ -4,6 +4,7 @@
 
 검사하는 것: 키가 없을 때의 안내 · 구글 로그인 시작(주소·권한·state) · 다른 브라우저의 state 거절 · 토큰 교환 후 연결 상태 ·
 캘린더/Gmail/드라이브/노션 실행 요청 모양 · 응답에 토큰이 새지 않음 · 쿠키 없이 실행하면 409 · 연결 끊기.
+2026-11-23 연결 유지: 서버 재시작(메모리 비움) 뒤에도 연결 유지 · 쿠키에 토큰 원문 없음 · 고친 쿠키 거절 · 끊으면 쿠키 지움.
 """
 import http.cookiejar
 import json
@@ -54,8 +55,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def client():
-    jar = http.cookiejar.CookieJar()
+def client(jar=None):
+    jar = jar if jar is not None else http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), NoRedirect)
 
     def call(method, path, body=None):
@@ -136,11 +137,13 @@ def test_google_flow_and_runs():
     sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs", "name": "제출 서류"})
     assert sc == 200 and r["links"][0]["u"].endswith("folder123")
 
+    os.environ["NOTION_OPEN"] = "on"          # 노션은 시연 스위치가 켜졌을 때만
     CALLS.clear()
     sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "출입증 사전 등록"}, {"text": "주차권", "done": True}], "notes": ["전시 11.25–27"]})
     assert sc == 200 and CALLS[0][2]["Authorization"] == "Bearer ntn_x"
     kids = CALLS[0][3]["children"]
     assert [k["type"] for k in kids] == ["paragraph", "to_do", "to_do", "bulleted_list_item"] and kids[2]["to_do"]["checked"] is True
+    os.environ.pop("NOTION_OPEN", None)
 
     sc, _, r = c("POST", "/api/integ/run", {"act": "kakao:due"})
     assert sc == 400
@@ -174,34 +177,80 @@ def test_upstream_error_is_reported():
     integ.HTTP["fn"] = fake
 
 
+def keep_value(jar):
+    return next((ck.value for ck in jar if ck.name == integ.KEEP_COOKIE), None)
+
+
+def test_connection_survives_restart():
+    setup_env(True)
+    integ.HTTP["fn"] = fake
+    jar = http.cookiejar.CookieJar()
+    c = client(jar)
+    state = connect(c)
+    c("GET", "/api/integ/google/callback?code=good-code&state=" + state)
+    kv = keep_value(jar)
+    assert kv and "REFRESH" not in kv and "SECRET" not in kv          # 쿠키에는 암호문만
+    assert integ.unseal(kv)["rt"] == "1//REFRESH"
+
+    integ._sessions.clear()                                            # 서버가 잠들었다 깨어남(메모리 비움)
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["google"]["connected"] is True and st["google"]["kept"] is True and st["mode"] == "keep"
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs"})
+    assert sc == 200 and CALLS[0][3]["grant_type"] == "refresh_token" and CALLS[1][2]["Authorization"] == "Bearer ya29.SECRET2"
+
+    # 다른 서버 키로 만든 쿠키·고친 쿠키는 거절
+    assert integ.unseal(kv[:-3] + ("AAA" if kv[-3:] != "AAA" else "BBB")) is None
+    os.environ["INTEG_SECRET"] = "other-key"
+    assert integ.unseal(kv) is None
+    os.environ.pop("INTEG_SECRET")
+    integ._sessions.clear()
+    req = urllib.request.Request(BASE + "/api/integ/status", headers={"Cookie": integ.KEEP_COOKIE + "=" + kv[:-4] + "abcd"})
+    st = json.loads(urllib.request.urlopen(req, timeout=10).read())
+    assert st["google"]["connected"] is False
+
+    # 구글에서 권한을 거두면(refresh 실패) 연결·쿠키 모두 정리
+    integ._sessions.clear()
+    integ.HTTP["fn"] = lambda m, u, h, b, f: (400, {"error": "invalid_grant"}) if u == integ.TOKEN_URL else fake(m, u, h, b, f)
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs"})
+    assert sc == 409 and keep_value(jar) is None
+    integ.HTTP["fn"] = fake
+
+    # 끊기를 누르면 쿠키도 지운다
+    state = connect(c)
+    c("GET", "/api/integ/google/callback?code=good-code&state=" + state)
+    assert keep_value(jar)
+    c("POST", "/api/integ/google/disconnect", {})
+    assert keep_value(jar) is None
+    integ._sessions.clear()
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["google"]["connected"] is False
+
+
 def _fresh():
     integ._daily.update({"day": "", "n": {}})
     os.environ.pop("NOTION_OPEN", None)
     os.environ.pop("INTEG_DAILY_MAX", None)
 
 
-def test_notion_needs_google_login():
-    """노션은 팀 키 하나를 같이 쓰므로, 구글 로그인을 마친 브라우저만 실행한다(2026-11-23)."""
+def test_notion_only_with_switch():
+    """노션은 팀 키 하나를 같이 쓰므로, 시연 스위치(NOTION_OPEN)가 켜졌을 때만 실행한다(2026-11-23)."""
     setup_env(True)
     _fresh()
     integ.HTTP["fn"] = fake
-    stranger = client()
-    sc, _, st = stranger("GET", "/api/integ/status")
-    assert st["notion"]["configured"] is True and st["notion"]["connected"] is False and st["notion"]["needs_google"] is True
-    CALLS.clear()
-    sc, _, r = stranger("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
-    assert sc == 409 and r["detail"]["needs"] == "google" and not CALLS
-    os.environ["NOTION_OPEN"] = "on"          # 시연 직전 스위치
-    sc, _, r = stranger("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
-    assert sc == 200
-    _fresh()
     c = client()
     state = connect(c)
     c("GET", "/api/integ/google/callback?code=good-code&state=" + state)
     sc, _, st = c("GET", "/api/integ/status")
-    assert st["notion"]["connected"] is True
-    sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
+    assert st["notion"]["configured"] is True and st["notion"]["connected"] is False and st["notion"]["needs_switch"] is True
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})    # 구글 로그인만으로는 안 됨
+    assert sc == 409 and r["detail"]["needs"] == "switch" and not CALLS
+    os.environ["NOTION_OPEN"] = "on"
+    stranger = client()
+    sc, _, r = stranger("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
     assert sc == 200
+    _fresh()
 
 
 def test_daily_cap_and_duplicate_events():
@@ -218,11 +267,12 @@ def test_daily_cap_and_duplicate_events():
     CALLS.clear()
     sc, _, r = c("POST", "/api/integ/run", ev)        # 리허설로 다시 눌러도 겹겹이 쌓이지 않는다
     assert sc == 200 and not CALLS and r["skipped"] == 2 and "이미" in r["result"]
-    os.environ["INTEG_DAILY_MAX"] = "2"
-    _fresh_n = dict(integ._daily["n"])
-    assert _fresh_n.get("gcal:sync") == 2
+    assert integ._daily["n"].get("gcal:sync") == 1      # 전부 건너뛴 요청은 세지 않는다
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gcal:sync", "events": []})
+    assert sc == 400 and integ._daily["n"].get("gcal:sync") == 1      # 실패한 요청도 세지 않는다
+    os.environ["INTEG_DAILY_MAX"] = "1"
     sc, _, r = c("POST", "/api/integ/run", ev)
-    assert sc == 429 and r["detail"]["limit"] == 2
+    assert sc == 429 and r["detail"]["limit"] == 1
     sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs"})    # 작업 종류마다 따로 센다
     assert sc == 200
     _fresh()

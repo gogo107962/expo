@@ -313,16 +313,23 @@ class Handler(BaseHTTPRequestHandler):
             ck.load(self.headers.get("Cookie") or "")
         except Exception:
             pass
-        sid, s, fresh = integ.session(ck[integ.COOKIE].value if integ.COOKIE in ck else None)
+        sid, s, fresh = integ.session(ck[integ.COOKIE].value if integ.COOKIE in ck else None,
+                                      ck[integ.KEEP_COOKIE].value if integ.KEEP_COOKIE in ck else None)
         secure = (self.headers.get("X-Forwarded-Proto") or "").lower() == "https" or is_hosted()      # 배포(https)에서는 Secure 쿠키
         cookie = integ.cookie_header(sid, secure) if fresh else None
+
+        def cookies():
+            if cookie:
+                self.send_header("Set-Cookie", cookie)
+            kv = integ.take_keep(s)          # 2026-11-23 연결 유지 쿠키(새로 쓰기·연장·지우기)
+            if kv is not None:
+                self.send_header("Set-Cookie", integ.keep_header(kv, secure))
 
         def go(location):
             self.send_response(302)
             self.send_header("Location", location)
             self.send_header("Cache-Control", "no-store")
-            if cookie:
-                self.send_header("Set-Cookie", cookie)
+            cookies()
             self.send_header("Content-Length", "0")
             self.end_headers()
 
@@ -331,8 +338,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
-            if cookie:
-                self.send_header("Set-Cookie", cookie)
+            cookies()
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)

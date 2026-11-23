@@ -103,6 +103,8 @@ def _doc_hall(doc_id, halls_json):
     m = re.search(r"hall-([a-d])(?:-|$)", doc_id or "")
     if m:
         return m.group(1).upper()
+    if re.search(r"the-platz", doc_id or ""):
+        return "P"                       # 더플라츠(2층) 문서 — 질문이 Hall A~D를 물을 때 다른 홀 문서로 본다
     try:
         halls = json.loads(halls_json) if halls_json else []
     except ValueError:
@@ -162,7 +164,7 @@ class Index:
     def _hall_weights(self, query, event_id):
         """전시홀별 문서의 점수 가중치 {홀 글자: 배수}. 질문이 홀을 직접 말하면 그 홀을 올린다. 행사가 한두 홀에서만 열리면 다른 홀 문서를 내린다
         (같은 홀 문서는 올리지 않는다 — 올리면 행사 매뉴얼보다 도면 설명이 앞서서 답을 못 고르는 경우가 생겼다)."""
-        asked = _hall_letters(query)
+        asked = _hall_letters(query) | ({"P"} if re.search(r"플라츠|platz", query or "", re.I) else set())
         if asked:
             return {h: 1.3 for h in asked}
         mine = getattr(self, "event_halls", {}).get(event_id) or set()
