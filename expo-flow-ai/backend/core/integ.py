@@ -244,7 +244,7 @@ def _gtoken(s, app):
             "client_secret": _env("GOOGLE_CLIENT_SECRET"), "grant_type": "refresh_token"}, form=True)
         if sc != 200 or not tok.get("access_token"):
             s.pop("google", None)
-            raise NotConnected("구글 연결 시간이 지났습니다. 다시 연결해 주세요.")
+            raise NotConnected("구글 연결 시간이 지났습니다. 다시 연결해 주세요. (테스트 모드 로그인은 7일 뒤 만료돼요)", {"reason": "refresh_failed"})
         g["access_token"] = tok["access_token"]
         g["exp"] = time.time() + int(tok.get("expires_in") or 3600) - 60
     return g["access_token"]

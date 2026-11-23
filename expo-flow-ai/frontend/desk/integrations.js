@@ -40,6 +40,10 @@
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') return v; } catch (e) {} return Object.assign({}, DEFAULT_ON); }
   var ON = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(ON)); } catch (e) {} }
+  /* 2026-11-23 이 브라우저가 실제 구글 연결을 한 적이 있는지 기억 → 서버가 다시 켜져 연결이 풀리면 알려 준다 */
+  var WAS = 'expo-desk-integ-was-live';
+  function was(v) { try { if (v === undefined) return localStorage.getItem(WAS) === '1'; if (v) localStorage.setItem(WAS, '1'); else localStorage.removeItem(WAS); } catch (e) {} return false; }
+  function lost() { return !!(LIVE && LIVE.google.configured && !LIVE.google.connected && was()); }
 
   /* ---------- 2026-11-19 실제 연결(시연용 테스트 모드) ----------
      서버(/api/integ/*)에 구글·노션 키가 있으면, 구글 캘린더·Gmail·드라이브·노션은 데모 대신 실제로 연결·실행한다.
@@ -53,6 +57,7 @@
     fetch('/api/integ/status', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (st) {
       if (!st || !st.google) return;
       LIVE = st; Object.keys(GAPPS).concat(['notion']).forEach(function (a) { if (isLive(a)) ON[a] = 1; });
+      if (st.google.connected) was(1);
       refreshStrips(); rerender(); if (then) then();
     }).catch(function () {});
   }
@@ -134,8 +139,10 @@
   function logOf(app) { var L = window.MCP_LOG; if (!L) return null; return Object.keys(L.acts).filter(function (k) { return L.acts[k].app === app; })[0] || null; }
   function view(role) {
     var ids = Object.keys(APPS), n = ids.filter(function (k) { return ON[k]; }).length;
-    var h = '<div class="page-h"><div><h1>연동 센터</h1><p>EXPO DESK에 붙는 외부 도구예요. 지금은 데모라 실제 계정에 연결하지 않고, 붙었을 때의 모습만 보여 줘요.</p></div>'
-      + '<div class="ig-sum"><b>' + n + '</b><span>/ ' + ids.length + ' 연결됨 · 데모</span></div></div>';
+    var real = !!(LIVE && (LIVE.google.configured || LIVE.notion.configured));
+    var h = '<div class="page-h"><div><h1>연동 센터</h1><p>EXPO DESK에 붙는 외부 도구예요. ' + (real ? '구글·노션은 시연용 테스트 모드로 <b>실제 계정</b>에 연결되고, 나머지는 붙었을 때의 모습만 보여 주는 데모예요.' : '지금은 데모라 실제 계정에 연결하지 않고, 붙었을 때의 모습만 보여 줘요.') + '</p></div>'
+      + '<div class="ig-sum"><b>' + n + '</b><span>/ ' + ids.length + ' 연결됨' + (real ? '' : ' · 데모') + '</span></div></div>';
+    if (lost()) h += '<div class="ig-mcp card ig-lost"><div><b>구글 연결이 풀렸어요</b><span>서버가 잠들었다 깨거나 새로 배포되면 연결이 풀려요. 다시 로그인하면 바로 이어서 쓸 수 있어요.</span></div><div class="row"><button class="btn sm primary" data-ig-real="google">구글 다시 연결</button></div></div>';
     if (window.MCP_LOG) h += '<div class="ig-mcp card"><div><b><span class="ig-live-dot"></span>MCP 실제 실행 검증</b><span>구글 캘린더 · Gmail · 드라이브 · 노션은 Claude가 MCP 커넥터로 시연자 개인 계정에서 실제로 실행해 봤어요 (' + esc(window.MCP_LOG.at) + '). 각 카드의 \'MCP 실행 기록\'으로 호출 과정을 다시 볼 수 있어요.</span></div>'
       + '<div class="row">' + Object.keys(window.MCP_LOG.acts).map(function (k) { return '<button class="btn sm" data-ig-log="' + k + '">' + tile(window.MCP_LOG.acts[k].app, 18) + esc(APPS[window.MCP_LOG.acts[k].app].n) + '</button>'; }).join('') + '</div></div>';
     h += '<div class="ig-flow card"><div class="ig-flow-s"><i>1</i><div><b>앱 고르기</b><span>필요한 도구만 켜요</span></div></div><span class="ig-flow-a">›</span><div class="ig-flow-s"><i>2</i><div><b>권한 확인</b><span>EXPO DESK가 할 수 있는 일만 요청</span></div></div><span class="ig-flow-a">›</span><div class="ig-flow-s"><i>3</i><div><b>업무 화면에서 바로</b><span>각 화면 위 \'연결된 앱\' 띠</span></div></div></div>';
@@ -320,7 +327,7 @@
     if (d.igLog) { e.preventDefault(); if (LOG(d.igLog)) replay(d.igLog); return; }
     if (d.igAct) { e.preventDefault(); e.stopPropagation(); run(d.igAct); return; }
     if (d.igTry) { var k = Object.keys(ACT).filter(function (x) { return ACT[x].app === d.igTry; })[0]; if (k) run(k); return; }
-    if (d.igToggle && liveAvail(d.igToggle)) { if (GAPPS[d.igToggle]) { if (isLive(d.igToggle)) { fetch('/api/integ/google/disconnect', { method: 'POST', credentials: 'same-origin' }).then(function () { Object.keys(GAPPS).forEach(function (a) { delete ON[a]; }); save(); liveLoad(); }); } else realConnect(d.igToggle); } return; }
+    if (d.igToggle && liveAvail(d.igToggle)) { if (GAPPS[d.igToggle]) { if (isLive(d.igToggle)) { was(0); fetch('/api/integ/google/disconnect', { method: 'POST', credentials: 'same-origin' }).then(function () { Object.keys(GAPPS).forEach(function (a) { delete ON[a]; }); save(); liveLoad(); }); } else realConnect(d.igToggle); } return; }
     if (d.igReal) { location.href = '/api/integ/google/start?apps=gcal,gmail,gdrive'; return; }
     if (d.igToggle) { if (ON[d.igToggle]) { delete ON[d.igToggle]; save(); rerender(); } else connectFlow(d.igToggle, null); return; }
     if (d.igAllow) { ON[d.igAllow] = 1; save(); var then = sheet && sheet._then; if (sheet) sheet._then = null; refreshStrips(); rerender(); if (then) then(); else close(); return; }
