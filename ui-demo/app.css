@@ -390,6 +390,7 @@ mark{background:var(--warn-weak);color:var(--warn);border-radius:3px;padding:0 3
   .nudge{display:none}
   .banner{font-size:12px;gap:8px}
   .phone{border-width:6px;border-radius:26px;height:auto;max-height:none;min-height:0}
+  .phone{overflow:clip}.ph-tabs{position:sticky;bottom:0;z-index:2}body:has(.ph-tabs) .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}  /* 2026-11-23: 좁은 화면에서 하단 탭을 화면 아래에 고정 */
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 

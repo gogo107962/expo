@@ -1146,7 +1146,7 @@ tr.sub-grp td{background:var(--surface-2);font-size:12px;font-weight:700;color:v
 @media (max-width:1280px){.bhq-2{grid-template-columns:1fr}}
 /* 2026-11-23 팀 피드백: 화면마다 폰 크기가 달라지던 것 → 실제 폰 크기(390×844)로 고정. 화면 크기 맞춤 배율을 되돌리고(--fitzi), 화면이 낮으면 페이지가 스크롤된다 */
 .phone-wrap.booth-split .phone{zoom:var(--fitzi,1);width:390px;height:844px;max-height:none;min-height:0;flex:none}
-@media (max-width:440px){.phone-wrap.booth-split .phone{width:100%;height:auto;zoom:1}}
+@media (max-width:440px){.phone-wrap.booth-split .phone{width:100%;height:auto;zoom:1;overflow:clip}.phone-wrap.booth-split .ph-tabs{position:sticky;bottom:0;z-index:2}body:has(.ph-tabs) .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}  /* 2026-11-23: 좁은 화면에서 하단 탭을 화면 아래에 고정 */
 @media (max-width:1200px){
   .phone-wrap.booth-split{grid-template-columns:1fr;justify-items:center}
   .booth-hq{width:100%;max-width:640px}
