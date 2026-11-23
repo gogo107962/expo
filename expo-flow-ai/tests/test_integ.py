@@ -47,6 +47,12 @@ def fake(method, url, headers, body, form):
         return 200, {"id": "page", "url": "https://www.notion.so/page"}
     if url == integ.REVOKE_URL:
         return 200, {}
+    if url.startswith("https://hooks.slack.com/services/"):
+        return 200, {"text": "ok"}
+    if url.startswith(integ.BIZ_URL):
+        return 200, {"status_code": "OK", "data": [
+            {"b_no": "1234567890", "b_stt": "계속사업자", "b_stt_cd": "01", "tax_type": "부가가치세 일반과세자", "end_dt": ""},
+            {"b_no": "2222222222", "b_stt": "", "b_stt_cd": "", "tax_type": "국세청에 등록되지 않은 사업자등록번호입니다.", "end_dt": ""}]}
     return 404, {}
 
 
@@ -275,6 +281,89 @@ def test_daily_cap_and_duplicate_events():
     assert sc == 429 and r["detail"]["limit"] == 1
     sc, _, r = c("POST", "/api/integ/run", {"act": "gdrive:docs"})    # 작업 종류마다 따로 센다
     assert sc == 200
+    _fresh()
+
+
+HOOK = "https://hooks.slack.com/services/T000/B000/SECRETHOOK"
+
+
+def _keys(on=True):
+    for k, v in {"SLACK_WEBHOOK_URL": HOOK, "BIZ_API_KEY": "BIZ+SECRET/KEY=="}.items():
+        if on:
+            os.environ[k] = v
+        else:
+            os.environ.pop(k, None)
+    os.environ.pop("SLACK_OPEN", None)
+
+
+def test_slack_and_biz_not_configured():
+    _keys(False)
+    c = client()
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["slack"]["configured"] is False and st["biz"]["configured"] is False
+    for act in ("slack:share", "biz:check"):
+        sc, _, r = c("POST", "/api/integ/run", {"act": act, "lines": ["x"], "nos": ["1234567890"]})
+        assert sc == 409 and ("SLACK_WEBHOOK_URL" in r["error"] or "BIZ_API_KEY" in r["error"])
+
+
+def test_slack_post():
+    """Slack: 로그인 없이 서버 웹훅으로 글 1개. [EXPO DESK] 표시, 줄 수·길이 상한, 특수 표기 무력화, 웹훅 주소 비노출(2026-11-23)."""
+    _keys(True)
+    _fresh()
+    integ.HTTP["fn"] = fake
+    c = client()
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["slack"] == {"configured": True, "connected": True, "needs_switch": False}
+    assert HOOK not in json.dumps(st)
+    CALLS.clear()
+    lines = ["<!channel> 모두 확인 <https://evil.example|여기>"] + ["줄 %d " % i + "가" * 300 for i in range(15)]
+    sc, _, r = c("POST", "/api/integ/run", {"act": "slack:share", "title": "오늘 할 일", "lines": lines})
+    assert sc == 200 and r["ok"] and len(CALLS) == 1
+    m, url, h, body = CALLS[0]
+    assert url == HOOK and m == "POST" and body["unfurl_links"] is False
+    text = body["text"]
+    assert text.startswith("*[EXPO DESK] 오늘 할 일*") and text.count("\n• ") == integ.SLACK_LINES
+    assert "<!channel>" not in text and "&lt;!channel&gt;" in text and "<https://" not in text
+    assert max(len(x) for x in text.split("\n")) < 260
+    assert HOOK not in json.dumps(r) and "SECRETHOOK" not in json.dumps(r)
+    sc, _, r = c("POST", "/api/integ/run", {"act": "slack:review", "lines": []})
+    assert sc == 400
+    os.environ["SLACK_OPEN"] = "off"
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["slack"]["connected"] is False and st["slack"]["needs_switch"] is True
+    sc, _, r = c("POST", "/api/integ/run", {"act": "slack:share", "lines": ["x"]})
+    assert sc == 409 and r["detail"]["needs"] == "switch"
+    os.environ.pop("SLACK_OPEN")
+    for _ in range(integ.SLACK_DAILY - 1):     # 하루 10번까지
+        assert c("POST", "/api/integ/run", {"act": "slack:share", "lines": ["x"]})[0] == 200
+    sc, _, r = c("POST", "/api/integ/run", {"act": "slack:share", "lines": ["x"]})
+    assert sc == 429 and r["detail"]["limit"] == integ.SLACK_DAILY
+    _keys(False)
+    _fresh()
+
+
+def test_biz_check():
+    """사업자 상태 조회: 숫자 10자리만·중복 제거·20건 상한, 키는 주소에만(인코딩) 들어가고 응답에는 번호 뒤 5자리와 상태만(2026-11-23)."""
+    _keys(True)
+    _fresh()
+    integ.HTTP["fn"] = fake
+    c = client()
+    CALLS.clear()
+    nos = ["123-45-67890", "1234567890", "222-22-22222", "abc", "12345"] + ["%010d" % (3000000000 + i) for i in range(30)]
+    sc, _, r = c("POST", "/api/integ/run", {"act": "biz:check", "nos": nos})
+    assert sc == 200 and len(CALLS) == 1
+    m, url, h, body = CALLS[0]
+    assert url.startswith(integ.BIZ_URL + "?serviceKey=") and "BIZ%2BSECRET%2FKEY%3D%3D" in url
+    assert body["b_no"][:2] == ["1234567890", "2222222222"] and len(body["b_no"]) == integ.BIZ_MAX
+    rows = r["rows"]
+    assert rows[0] == {"no": "***-**-67890", "status": "계속사업자", "ok": True, "tax": "부가가치세 일반과세자", "end": ""}
+    assert rows[1]["ok"] is False and "등록되지 않은" in rows[1]["status"]
+    assert rows[2]["status"] == "조회 결과 없음"
+    dump = json.dumps(r, ensure_ascii=False)
+    assert "SECRET" not in dump and "1234567890" not in dump and "serviceKey" not in dump
+    sc, _, r = c("POST", "/api/integ/run", {"act": "biz:check", "nos": ["abc", "123"]})
+    assert sc == 400
+    _keys(False)
     _fresh()
 
 

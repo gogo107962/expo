@@ -21,6 +21,14 @@
 - 서버 전체 하루 실행 상한: 작업 종류마다 INTEG_DAILY_MAX(기본 30)번. 넘으면 429.
 - 같은 브라우저에서 같은 일정(제목+날짜)을 다시 넣으면 건너뛴다(리허설 때 캘린더에 겹겹이 쌓이지 않게).
 - 외부 호출 한 번의 대기 시간은 12초까지.
+
+2026-11-23 연동 3단계 — Slack·사업자등록 상태 조회(둘 다 키형, 로그인 없음):
+    SLACK_WEBHOOK_URL    Slack 앱 'EXPO DESK'의 Incoming Webhook 주소(https://hooks.slack.com/services/…). 정해 둔 채널 하나에만 글을 쓴다.
+    SLACK_OPEN           off 로 두면 Slack 실행을 막는다(기본 on). 팀 채널이 도배되면 끈다.
+    BIZ_API_KEY          공공데이터포털 '국세청_사업자등록정보 진위확인 및 상태조회' 일반 인증키(Decoding)
+- Slack은 작업마다 하루 10번까지. 글은 서버가 정해진 모양(제목 + 줄 10개)으로만 만든다. <,>,& 를 바꿔 @channel·링크 같은 특수 표기가 동작하지 않게 한다.
+- 사업자 조회는 읽기만 한다(저장 없음). 한 번에 20건, 숫자 10자리만. 응답·기록에는 번호 뒤 5자리만 남긴다.
+- 웹훅 주소와 인증키는 응답·실행 기록·오류 메시지 어디에도 내보내지 않는다.
 """
 import base64
 import hashlib
@@ -50,6 +58,9 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 NOTION_VER = "2022-06-28"
 TAG = "[EXPO DESK]"
+SLACK_LINES, BIZ_MAX, SLACK_DAILY = 10, 20, 10
+BIZ_URL = "https://api.odcloud.kr/api/nts-businessman/v1/status"
+LIVE_ACTS = ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks", "slack:share", "slack:review", "biz:check")
 MAX_EVENTS, MAX_TODOS, MAX_TEXT = 10, 30, 2000
 SESSION_TTL, STATE_TTL = 12 * 3600, 600
 HTTP_TIMEOUT = 12
@@ -91,6 +102,18 @@ def notion_open():
     return _env("NOTION_OPEN").lower() in ("1", "on", "true", "yes")
 
 
+def slack_ready():
+    return _env("SLACK_WEBHOOK_URL").startswith("https://hooks.slack.com/services/")
+
+
+def slack_allowed():
+    return slack_ready() and _env("SLACK_OPEN").lower() not in ("0", "off", "false", "no")
+
+
+def biz_ready():
+    return bool(_env("BIZ_API_KEY"))
+
+
 def daily_max():
     try:
         return max(1, int(_env("INTEG_DAILY_MAX") or 30))
@@ -114,8 +137,13 @@ def _count(act, add=False):
         n = _daily["n"].get(act, 0)
         if add:
             _daily["n"][act] = n + 1
-        elif n >= daily_max():
-            raise TooMany("오늘 이 연동 작업은 더 실행할 수 없어요(하루 상한). 'MCP 실행 기록'으로 보여 주세요.", {"act": act, "limit": daily_max()})
+        elif n >= _limit(act):
+            raise TooMany("오늘 이 연동 작업은 더 실행할 수 없어요(하루 상한). 'MCP 실행 기록'으로 보여 주세요.", {"act": act, "limit": _limit(act)})
+
+
+def _limit(act):
+    """Slack은 팀 채널이 도배되지 않게 작업마다 하루 10번까지(INTEG_DAILY_MAX가 더 작으면 그 값)."""
+    return min(daily_max(), SLACK_DAILY) if act.startswith("slack:") else daily_max()
 
 
 def redirect_uri():
@@ -138,14 +166,25 @@ def _http(method, url, headers=None, body=None, form=False):
     try:
         with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r:
             raw = r.read()
-            return r.status, (json.loads(raw) if raw else {})
+            return r.status, _parse(raw)
     except urllib.error.HTTPError as e:
         try:
-            return e.code, json.loads(e.read() or b"{}")
-        except ValueError:
+            return e.code, _parse(e.read())
+        except OSError:
             return e.code, {}
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise Upstream("외부 서비스에 연결하지 못했습니다.", {"reason": type(e).__name__})
+
+
+def _parse(raw):
+    """JSON이 아니면(예: Slack 웹훅의 'ok') 글자 그대로 text 에 담는다."""
+    if not raw:
+        return {}
+    try:
+        v = json.loads(raw)
+        return v if isinstance(v, dict) else {"data": v}
+    except ValueError:
+        return {"text": raw.decode("utf-8", "replace")[:200]}
 
 
 HTTP = {"fn": _http}
@@ -270,6 +309,8 @@ def status(s):
         "google": {"configured": google_ready(), "connected": bool(g.get("access_token") or g.get("refresh_token")),
                    "apps": sorted(g.get("apps", [])), "kept": bool(g.get("refresh_token") and _master())},
         "notion": {"configured": notion_ready(), "connected": notion_allowed(s), "needs_switch": notion_ready() and not notion_allowed(s)},
+        "slack": {"configured": slack_ready(), "connected": slack_allowed(), "needs_switch": slack_ready() and not slack_allowed()},
+        "biz": {"configured": biz_ready(), "connected": biz_ready()},
         "mode": "keep" if _master() else "test",
     }
 
@@ -385,7 +426,7 @@ class _Log:
 
 def run(s, act, body):
     out = _run(s, act, body)
-    if out.get("ok") and out.get("act") in ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks") and not (out.get("act") == "gcal:sync" and not out.get("links") and out.get("skipped")):
+    if out.get("ok") and out.get("act") in LIVE_ACTS and not (out.get("act") == "gcal:sync" and not out.get("links") and out.get("skipped")):
         _count(out["act"], add=True)      # 성공한 실행만 센다(전부 건너뛴 캘린더 요청은 빼고)
     return out
 
@@ -393,8 +434,16 @@ def run(s, act, body):
 def _run(s, act, body):
     act = _t(act, 40)
     log = _Log()
-    if act in ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks"):
-        if act == "notion:tasks":
+    if act in LIVE_ACTS:
+        if act in ("slack:share", "slack:review"):
+            if not slack_ready():
+                raise NotConnected("Slack 웹훅 주소가 서버에 없습니다. SLACK_WEBHOOK_URL 을 환경 변수에 넣어 주세요.")
+            if not slack_allowed():
+                raise NotConnected("Slack 실행 스위치(SLACK_OPEN)가 꺼져 있어요. 'MCP 실행 기록'으로 보여 주세요.", {"needs": "switch"})
+        elif act == "biz:check":
+            if not biz_ready():
+                raise NotConnected("사업자등록 조회 키가 서버에 없습니다. BIZ_API_KEY 를 환경 변수에 넣어 주세요.")
+        elif act == "notion:tasks":
             if not notion_ready():
                 raise NotConnected("노션 연동 키가 서버에 없습니다. NOTION_TOKEN·NOTION_PARENT_PAGE_ID 를 환경 변수에 넣어 주세요.")
             if not notion_allowed(s):
@@ -463,4 +512,48 @@ def _run(s, act, body):
         log.steps[-1]["out"] = "페이지 1개 생성 · 할 일 %d개" % len(todos)
         return {"ok": True, "act": act, "steps": log.steps, "result": "노션에 체크리스트 페이지를 만들었어요",
                 "links": [{"t": "노션 페이지 열기", "u": res.get("url") or "https://www.notion.so"}]}
-    raise BadRequest("지원하지 않는 연동 작업입니다.", {"act": act, "supported": ["gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks"]})
+    if act in ("slack:share", "slack:review"):
+        title = "%s %s" % (TAG, _esc(_t(body.get("title") or ("오늘 할 일" if act == "slack:share" else "참가사 서류 검토 결과"), 100)))
+        lines = [_esc(_t(x, 200)) for x in (body.get("lines") or [])[:SLACK_LINES] if _t(x)]
+        if not lines:
+            raise BadRequest("채널에 올릴 내용이 없습니다.")
+        text = "*%s*\n%s\n_EXPO DESK에서 보냄_" % (title, "\n".join("• " + x for x in lines))
+        log("slack.webhook.post", {"channel": "(웹훅에 정해 둔 채널)", "title": title, "lines": len(lines)}, lambda: _call(
+            "POST", _env("SLACK_WEBHOOK_URL"), {}, {"text": text, "unfurl_links": False, "unfurl_media": False}))
+        log.steps[-1]["out"] = "채널에 글 1개 · %d줄" % len(lines)
+        return {"ok": True, "act": act, "steps": log.steps, "result": "Slack 채널에 글을 올렸어요",
+                "links": [{"t": "Slack 열기", "u": "https://app.slack.com/client"}]}
+    if act == "biz:check":
+        nos, rows = [], {}
+        for x in (body.get("nos") or [])[:BIZ_MAX * 2]:
+            d = "".join(ch for ch in str(x or "") if ch.isdigit())
+            if len(d) == 10 and d not in nos:
+                nos.append(d)
+        nos = nos[:BIZ_MAX]
+        if not nos:
+            raise BadRequest("사업자번호(숫자 10자리)를 1개 이상 넣어 주세요.")
+        url = BIZ_URL + "?serviceKey=" + urllib.parse.quote(_env("BIZ_API_KEY"), safe="")
+        res = log("nts.businessman.status", {"b_no": "%d건" % len(nos)}, lambda: _call("POST", url, {}, {"b_no": nos}))
+        for r in res.get("data") or []:
+            if isinstance(r, dict):
+                rows[str(r.get("b_no") or "")] = r
+        out = []
+        for n in nos:
+            r = rows.get(n) or {}
+            st = _t(r.get("b_stt"), 20) or _t(r.get("tax_type"), 60) or "조회 결과 없음"
+            out.append({"no": _mask(n), "status": st, "ok": r.get("b_stt_cd") == "01",
+                        "tax": _t(r.get("tax_type"), 60) if r.get("b_stt") else "", "end": _t(r.get("end_dt"), 8)})
+        good = sum(1 for x in out if x["ok"])
+        log.steps[-1]["out"] = "%d건 조회 · 계속사업자 %d건" % (len(out), good)
+        return {"ok": True, "act": act, "steps": log.steps, "result": "사업자 %d건을 국세청에서 조회했어요 (계속사업자 %d건)" % (len(out), good),
+                "rows": out, "links": []}
+    raise BadRequest("지원하지 않는 연동 작업입니다.", {"act": act, "supported": list(LIVE_ACTS)})
+
+
+def _esc(x):
+    """Slack 특수 표기(<!channel>, <링크|글>)가 동작하지 않게 바꾼다."""
+    return x.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _mask(n):
+    return "***-**-" + n[5:]
