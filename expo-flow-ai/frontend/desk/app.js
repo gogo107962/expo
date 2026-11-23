@@ -617,6 +617,20 @@
   var VIEWS_home;
 
   /* ---------- 화면: 참가 신청 준비 (신청 전 모드) ---------- */
+  var preOpen = false;      /* 체크리스트 '더보기'로 펼쳤는지(이 화면에 있는 동안만) */
+  function fitPre() {
+    var L = $('#pre-list'), B = $('#pre-more'); if (!L || !B) return;
+    var sec = L.closest('.apply-main');
+    L.style.flex = ''; L.style.height = '';
+    if (preOpen) { B.hidden = false; B.textContent = '접기'; sec.classList.remove('pre-clip'); }
+    else {
+      var K = [].slice.call(L.children), fit = K.filter(function (x) { return x.offsetTop + x.offsetHeight <= L.clientHeight + 1; }), n = K.length - fit.length;   /* 다 보이는 항목 / 안 보이는 항목 수 */
+      if (n && fit.length) { var last = fit[fit.length - 1]; L.style.flex = '0 0 auto'; L.style.height = (last.offsetTop + last.offsetHeight) + 'px'; }   /* 항목이 반만 잘려 보이지 않게, 다 보이는 항목까지만 보이고 남는 높이는 '더보기' 위 여백으로 */
+      sec.classList.toggle('pre-clip', n > 0); B.hidden = !n; B.textContent = '더보기 · ' + n + '개 더';
+    }
+    B.onclick = function () { preOpen = !preOpen; soft(); };
+  }
+  window.addEventListener('resize', function () { if ($('#pre-list')) fitPre(); });
   function viewApply() {
     var e = ex(), items = D.preChecklist, req = items.filter(function (i) { return i.req; });
     var reqDone = req.filter(function (i) { return S.pre[i.id]; }).length, all = reqDone === req.length;
@@ -624,10 +638,11 @@
       + '<button class="btn primary" id="apply-submit"' + (all ? '' : ' disabled style="opacity:.5;cursor:not-allowed"') + '>' + ic('send') + '신청서 제출</button></div>';
     h += '<section class="hero" style="padding:24px 20px"><h1 style="font-size:19px">신청 전에도 물어볼 수 있어요</h1>' + composerHtml('home-q', '예) Hall A 화물출입구 높이가 어떻게 돼?')
       + (EMB.on ? '' : '<div class="follow" style="justify-content:center"><button data-q="Hall A 분할 사용 가능해?">Hall A 분할 사용 가능해?</button><button data-q="코엑스 정기대관 절차 알려줘">정기대관 절차</button><button data-q="Hall A 화물출입구 크기는?">Hall A 화물출입구</button></div>') + '</section>';   /* [SERVER] 서버 연결 시 가상 시나리오 질문 버튼은 숨긴다(실제 챗봇은 소싱인마켓 문서로 답한다) */
-    h += '<section class="grid g-main"><div class="card"><div class="card-h"><h2>신청 서류 체크리스트</h2><span class="muted tnum">필수 ' + reqDone + ' / ' + req.length + '</span></div><div class="card-b"><div class="bar-track" style="margin-bottom:8px"><div class="bar-fill" style="width:' + Math.round(reqDone / req.length * 100) + '%"></div></div>'
+    /* 2026-11-23 팀 피드백: 체크리스트만 길게 늘어나 옆 '신청 마감 캘린더'와 아래 끝이 안 맞던 것 → 넓은 화면에서는 오른쪽 카드 높이에 맞추고, 넘치는 항목은 '더보기'로 */
+    h += '<section class="grid g-main apply-main' + (preOpen ? ' pre-open' : '') + '"><div class="card"><div class="card-h"><h2>신청 서류 체크리스트</h2><span class="muted tnum">필수 ' + reqDone + ' / ' + req.length + '</span></div><div class="card-b"><div class="bar-track" style="margin-bottom:8px"><div class="bar-fill" style="width:' + Math.round(reqDone / req.length * 100) + '%"></div></div><div class="pre-list" id="pre-list">'
       + items.map(function (i) {
         return '<label class="todo' + (S.pre[i.id] ? ' done' : '') + '"><input type="checkbox" id="pre-' + i.id + '" data-pre="' + i.id + '"' + (S.pre[i.id] ? ' checked' : '') + '><div class="tx"><div class="t-title">' + esc(i.title) + ' ' + (i.req ? '<span class="pill acc">필수</span>' : '<span class="pill">선택</span>') + '</div><div class="t-desc">' + esc(i.desc) + '</div><div style="margin-top:6px">' + cite(i.src) + '</div></div></label>';
-      }).join('') + (all ? '' : '<p class="muted" style="font-size:12.5px;margin:10px 0 0">필수 항목을 모두 체크하면 신청서를 제출할 수 있어요.</p>') + '</div></div>'
+      }).join('') + '</div><button type="button" class="pre-more" id="pre-more" hidden></button>' + (all ? '' : '<p class="muted" style="font-size:12.5px;margin:10px 0 0">필수 항목을 모두 체크하면 신청서를 제출할 수 있어요.</p>') + '</div></div>'
       + '<div class="card"><div class="card-h"><h2>신청 마감 캘린더</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">'
       + D.preCalendar.map(function (c) { return '<div style="display:flex;gap:12px;align-items:center"><div class="tnum" style="font-weight:700;width:44px">' + md(c.date) + '</div><div style="flex:1">' + esc(c.title) + '</div>' + ddayHtml(c.date) + '</div>'; }).join('')
       + '<div class="verdict" style="margin-top:6px">' + ic('map', ' width="18" height="18" style="color:var(--accent);flex:none;margin-top:2px"') + '<div><b>희망 위치를 고르기 전에 Hall A 도면을 보세요</b><div class="t-desc">A1~A4 구역은 각 2,592㎡입니다. 분할 대관 가능 여부는 확인이 필요해요.</div><a class="link-row" href="#halls">Hall A 도면 →</a></div></div></div></div></section>';
@@ -2558,7 +2573,7 @@
     'op-home': viewOpHome, 'op-approvals': viewOpApprovals, 'op-schedule': viewOpSchedule, 'op-map': viewOpMap, 'op-issues': viewOpIssues, 'op-log': viewOpLog, 'op-diff': viewOpDiff, 'org-mail': viewMail, 'op-mail': viewMail, 'ex-mail': viewMail,
     apps: function () { return window.Integ ? window.Integ.view(S.role) : '<div class="page-h"><h1>연동 센터</h1></div>'; } };
   if (window.Integ) window.Integ.onChange = soft;
-  var AFTER = { assistant: paintThreads, halls: mapAfter, 'org-map': mapAfter, 'op-map': mapAfter };
+  var AFTER = { assistant: paintThreads, halls: mapAfter, 'org-map': mapAfter, 'op-map': mapAfter, apply: fitPre };
   window.addEventListener('hashchange', function () { var m = $('#modal'); if (m && !m.hidden && /exd-modal/.test(m.className)) closeDrawer(); });
   window.addEventListener('hashchange', render);
   window.addEventListener('scroll', function () {
