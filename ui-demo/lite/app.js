@@ -1454,6 +1454,38 @@
       html: '<p>찾은 근거를 원문 그대로 보여드려요. 실제 서비스에서는 이 근거로 답을 요약해요.</p><ul>' + r.map(function (x, k) { var t = x.c.text.replace(/\[검증 메모\].*$/, ''); return '<li>' + esc(t.length > 180 ? t.slice(0, 180) + '…' : t) + '[' + (k + 1) + ']</li>'; }).join('') + '</ul>',
       cites: r.map(function (x) { return C(x.c.id); }), follow: ['홀매니저실 연락처'] };
   }
+  /* 2026-11-23 챗봇 답의 그림: 질문이 도면·그림·사진을 찾을 때만, 근거 문서의 도면 그림(Library 도면 탭 그림)을 최대 2장. PDF 쪽 그림은 안 씀.
+     그림은 Library에 이미 있는 것만 쓴다(새로 만들지 않음). 숫자·내용은 아래 답 글(문서 판독 글)로 답한다. */
+  var FIG_FLOOR = { 'Hall A': '1', 'Hall B': '1', '1층': '1', 'The PLATZ': '2', 'Hall C': '3', 'Hall D': '3', '3층': '3' };
+  var FIG_Q = /도면|평면도|배치도|위치도|천장도|단면도|그림|사진|이미지|지도|동선도|안내도|레이아웃/;
+  function ansFigs(res) {
+    if (!res || !res.srv || !res.q || !FIG_Q.test(res.q) || !res.cites) return [];
+    var out = [], seen = {}, hallOf = function (q) { var m = String(q).match(/hall\s?([a-d])|([a-d])\s?홀|홀\s?([a-d])/i); return m ? 'Hall ' + (m[1] || m[2] || m[3]).toUpperCase() : /플라츠|platz/i.test(q) ? 'The PLATZ' : ''; }, hq = hallOf(res.q);
+    var fq = !hq && (res.q.match(/([1-4])\s?층/) || [])[1];
+    var add = function (src, t, n, rank) { if (src && !seen[src]) { seen[src] = 1; out.push({ src: src, t: t, n: n, r: rank }); } };
+    {   /* 질문 글과 도면 이름이 두 글자 묶음으로 2곳 이상 겹치면 그 도면을 맨 앞에(가장 많이 겹친 것, 동점 2개까지) */
+      var bg = {}, qs = res.q.replace(FIG_Q, ' ').replace(/보여\s?줘|알려\s?줘|주세요|있어\?|어디/g, ' ');
+      qs.split(/\s+/).forEach(function (w) { if (/^[A-Za-z]{3,}$/.test(w) && !/^hall$/i.test(w)) bg[w.toUpperCase()] = 1; for (var k = 0; k + 1 < w.length; k++) if (/^[가-힣0-9]{2}$/.test(w.slice(k, k + 2))) bg[w.slice(k, k + 2)] = 1; });
+      var sc = DOCS.filter(function (x) { return x.ds === 'dwg' && x.img && (!hq || x.facility === hq) && (!fq || FIG_FLOOR[x.facility] === fq); }).map(function (x) { var h = 0; Object.keys(bg).forEach(function (b) { if (x.title.toUpperCase().indexOf(b) >= 0) h += /^[A-Z]+$/.test(b) ? 2 : 1; }); return { x: x, h: h }; }).sort(function (a, b) { return b.h - a.h; });
+      var top = sc.filter(function (y) { return sc[0] && y.h === sc[0].h && y.h >= 2; });
+      if (top.length && top.length <= 2) top.forEach(function (y) { add(y.x.img, y.x.title, 0, -1); });   /* 같은 점수가 3개 이상이면 고르지 않음 */
+    }
+    res.cites.forEach(function (c, i) {
+      var v = c.srv || {}, id = String(v.doc_id || '').replace(/^aisap-/, ''), n = i + 1;
+      var dw = DOCS.filter(function (x) { return x.id === id && x.img; })[0];
+      if (dw) { if ((!hq || dw.facility === hq) && (!fq || FIG_FLOOR[dw.facility] === fq)) add(dw.img, dw.title, n, /평면도/.test(dw.title) ? 0 : 1); return; }   /* 홀·층을 물었으면 그 홀·층 도면만 */
+      var f = HALL_DWG[id];
+      if (f) { var hd = hallPlan(f[0]); if (hd && (!hq || hd.facility === hq) && (!fq || FIG_FLOOR[hd.facility] === fq)) add(hd.img, hd.title, n, 1); return; }
+      /* 2026-11-23 사용자 요청: 안내서 등 PDF 원문 쪽 그림은 답에 넣지 않는다 — 도면 그림만 */
+    });
+    if (!out.length && hq) { var hp = hallPlan(hq); if (hp) add(hp.img, hp.title, 0, 1); }   /* 근거에 그림이 없어도 홀을 물었으면 그 홀 평면도 */
+    if (!out.length && fq) { var fp = hallPlan(fq + '층'); if (fp) add(fp.img, fp.title, 0, 1); }   /* 층을 물었으면 그 층 전체평면도 */
+    return out.sort(function (a, b) { return a.r - b.r; }).slice(0, 2);
+  }
+  function hallPlan(fac) {   /* 그 홀의 대표 도면: 평면도(천장 제외) → 아무 도면 */
+    var g = DOCS.filter(function (x) { return x.ds === 'dwg' && x.img && x.facility === fac; });
+    return g.filter(function (x) { return /평면도/.test(x.title) && !/천장\s?평면도|천장도/.test(x.title); })[0] || g.filter(function (x) { return !/천장|조명|배너/.test(x.title); })[0] || g[0] || null;
+  }
   function ansHtml(res, mi) {
     var h = '<div class="msg-a">';
     if (res.steps) h += '<button class="steps" aria-expanded="false" data-steps="' + mi + '">' + ic('chev') + res.steps.length + '가지 업무를 진행했어요</button><div class="step-list" id="st-' + mi + '" hidden>' + res.steps.map(function (s) { return '<div>✓ ' + esc(s[0]) + ' <em>· ' + esc(s[1]) + '</em></div>'; }).join('') + '</div>';
@@ -1461,7 +1493,10 @@
     var body = (res.html || '').replace(/\[(\d)\]/g, function (m, n) { return '<sup class="n" data-ci="' + mi + ':' + (n - 1) + '" title="근거 ' + n + '">' + n + '</sup>'; });
     var holdBox = res.hold ? '<div class="hold' + (res.holdKind === 'conflict' ? ' hold-conflict' : '') + (res.holdAfter ? ' hold-after' : '') + '">' + ic('alert', ' width="16" height="16" style="flex:none;margin-top:2px"') + '<span><b>' + (res.holdAfter ? '함께 확인' : res.holdKind === 'conflict' ? '사무국 확인 필요' : '확정 보류') + '</b> · ' + esc(res.hold) + '</span></div>' : '';
     if (res.holdAfter) { var ci = body.indexOf('<div class="conf">'); body = ci >= 0 ? body.slice(0, ci) + holdBox + body.slice(ci) : body + holdBox; holdBox = ''; } /* [SERVER] 답이 나온 경우 안내는 답 아래(출처별 값 표 바로 위)에 */
-    h += '<div class="ans">' + holdBox + body;
+    var figs = ansFigs(res);   /* 2026-11-23: '도면·그림 보여줘' 질문이면 근거 문서의 그림을 답 위에 */
+    if (figs.length) body = body.replace('질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같습니다.', '요청하신 그림이에요. 그림에 적힌 주요 내용은 아래와 같아요.')
+      .replace('질문에 딱 맞는 문장은 찾지 못했어요. 가장 가까운 공식 문서 내용은 아래와 같아요.', '요청하신 그림이에요. 그림에 적힌 주요 내용은 아래와 같아요.');
+    h += '<div class="ans">' + holdBox + (figs.length ? '<div class="ans-figs' + (figs.length > 1 ? ' two' : '') + '">' + figs.map(function (f) { return '<figure><button type="button" class="ans-fig-b" data-imgv="' + esc(f.src) + '" data-alt="' + esc(f.t) + '"><img src="' + esc(f.src) + '" alt="' + esc(f.t) + '" loading="lazy"></button><figcaption>' + esc(f.t) + (f.n ? ' <sup class="n" data-ci="' + mi + ':' + (f.n - 1) + '" title="근거 ' + f.n + '">' + f.n + '</sup>' : '') + ' <span class="muted">· 누르면 크게</span></figcaption></figure>'; }).join('') + '</div>' : '') + body;
     if (res.srv) h += '<div class="row" style="margin-top:8px;gap:6px"><span class="pill acc" title="' + esc(res.mode || '') + '">' + (res.kind === 'chat' ? '안내' : res.holdKind === 'none' ? (res.reason ? '답 보류 · ' + esc(res.reason) : '답 보류 · 문서에서 찾지 못함') : res.mode === 'llm' ? 'AI 정리 · 근거 검사 통과' : res.kind === 'related' ? '관련 문서 · 원문 발췌' : /LLM 답변 폐기/.test(res.mode || '') ? '원문 발췌 · AI 답 검사 탈락' : '원문 발췌') + (res.tone && res.kind !== 'chat' && res.holdKind !== 'none' ? ' · 말투만 다듬음' : '') + '</span>' + (res.kind === 'chat' ? '' : res.applied && res.applied.length ? '<span class="muted" style="font-size:12px">적용 조건: ' + esc(res.applied.join(' · ')) + '</span>' : '<span class="muted" style="font-size:12px">조건 없이 답함</span>') + (res.log_id ? (res.fb ? '<span class="muted" style="font-size:12px">평가 기록됨</span>' : '<button class="btn sm ghost" data-fb="ok" data-log="' + res.log_id + '" data-mi="' + mi + '">맞아요</button><button class="btn sm ghost" data-fb="wrong" data-log="' + res.log_id + '" data-mi="' + mi + '">틀렸어요</button>') : '') + '</div>'; /* [SERVER] */
     if (res.cites && res.cites.length) h += '<div class="row" style="margin-top:10px">' + res.cites.map(function (c, i) { return cite(c, String(i + 1)); }).join('') + '</div>';
     h += '</div>';
@@ -1502,7 +1537,7 @@
     paintThreads();
     if (window.EXPO_API && EXPO_API.on) { /* [SERVER] 실제 서버에 묻는다. 실패하면 사유만 알린다(데모 답변으로 바꾸지 않는다) */
       EXPO_API.role = S.role;   /* 운영사면 서버가 코엑스 공통 문서를 앞세워 답한다 */
-      EXPO_API.ask(q, S.srvCond, chat.lastQ).then(function (r) { chat.pending = false; if (r && r.mode !== 'chat') chat.lastQ = r.interpreted || q; /* 다음 질문이 "그럼 …는요?"일 때 이어받을 앞 질문 */ chat.msgs.push({ r: 'a', res: withNav(q, EXPO_API.mapAnswer(r)) }); save(); paintThreads(); })
+      EXPO_API.ask(q, S.srvCond, chat.lastQ).then(function (r) { chat.pending = false; if (r && r.mode !== 'chat') chat.lastQ = r.interpreted || q; /* 다음 질문이 "그럼 …는요?"일 때 이어받을 앞 질문 */ var mres = EXPO_API.mapAnswer(r); mres.q = q; chat.msgs.push({ r: 'a', res: withNav(q, mres) }); save(); paintThreads(); })
         .catch(function (e) { /* 서버에 연결된 화면에서는 실패해도 데모 답변(가상 시나리오)으로 바꿔 보여 주지 않는다 — 진짜 답처럼 보인다. 사유만 알린다. */
           chat.pending = false; var busy = e && e.status === 429;
           chat.msgs.push({ r: 'a', res: { steps: [[busy ? '요청이 많아 잠시 막혔어요' : '서버 응답 실패', (e && e.message) || '']],
@@ -1744,22 +1779,28 @@
       $('#drawer').innerHTML = head(usedBox + links(c) + full + pimg + meta, rp2);
     }).catch(function (e) { $('#drawer').innerHTML = head(usedBox + links(null) + '<p class="muted">원문을 불러오지 못했어요: ' + esc(e.message) + '</p>'); });
   }
-  /* 2026-11-23 Library 쪽 묶음: 시작 쪽(page_from)이 같은 절을 한 묶음으로. 모든 조각에 쪽 번호가 있고, 묶어서 줄어들 때만 쓴다.
+  /* 2026-11-23 Library 쪽 묶음: 시작 쪽(page_from)이 같은 절을 한 묶음으로. 쪽 번호가 있는 문서면 모두(묶음이 2개 이상일 때).
      검색·챗봇 조각(chunks)은 그대로 두고 Library 화면에서만 묶어 보여 준다. */
   function libPageGroups(d, ch) {
-    if (!ch.length || !ch.every(function (c) { return c.page_from; })) return null;
-    var G = [];
+    if (!ch.length || !ch.some(function (c) { return c.page_from; })) return null;
+    var G = [], hold = [];
     ch.forEach(function (c) {
       var g = G[G.length - 1];
-      if (!g || g.p !== c.page_from) { g = { p: c.page_from, pt: c.page_from, ids: [], heads: [], preview: c.preview }; G.push(g); }
-      g.ids.push({ id: c.chunk_id, h: String(c.display_title || c.heading_path || '').replace(/^\[.*?\]\s*/, '') });
-      g.pt = Math.max(g.pt, c.page_to || c.page_from);
-      var hd = String(c.display_title || c.heading_path || '').replace(/^\[.*?\]\s*/, '').split(/\s*>\s*/).pop();
-      if (hd && !/^절 ?\d+$/.test(hd) && g.heads.indexOf(hd) < 0) g.heads.push(hd);
+      if (!c.page_from && !g) { hold.push(c); return; }   /* 쪽 번호 없는 조각: 앞 묶음에 붙이고, 맨 앞이면 첫 묶음에 */
+      if (c.page_from && (!g || g.p !== c.page_from)) { g = { p: c.page_from, pt: c.page_from, ids: [], heads: [], full: [], preview: (hold[0] || c).preview }; G.push(g); hold.splice(0).forEach(function (x) { libPgAdd(g, x); }); }
+      libPgAdd(g, c);
     });
-    if (G.length >= ch.length) return null;
+    if (G.length < 2) return null;
+    G.forEach(function (g, i) { var pv = i ? G[i - 1].full : []; g.heads = g.heads.map(function (h, k) { return pv.indexOf(g.full[k]) >= 0 ? h + ' (이어서)' : h; }); });   /* 같은 절(전체 제목 경로가 같음)이 앞 쪽에서 이어짐 */   /* 앞 쪽에서 이어지는 절 */
     LIB.pg = { doc: d, groups: G };
     return G;
+  }
+  function libPgAdd(g, c) {
+    var h = String(c.display_title || c.heading_path || '').replace(/^\[.*?\]\s*/, '');
+    g.ids.push({ id: c.chunk_id, h: h });
+    if (c.page_from) g.pt = Math.max(g.pt, c.page_to || c.page_from);
+    var hd = h.split(/\s*>\s*/).pop().replace(/^\d{1,3}쪽\s+/, '');   /* '1쪽 표지' → '표지'(쪽 번호는 묶음 이름에 이미 있음) */
+    if (hd && !/^절 ?\d+$/.test(hd) && g.full.indexOf(h) < 0) { g.heads.push(hd); g.full.push(h); }
   }
   function libPgLabel(g) { return g.pt > g.p ? g.p + '–' + g.pt + '쪽' : g.p + '쪽'; }
   function openLibPage(i) {
