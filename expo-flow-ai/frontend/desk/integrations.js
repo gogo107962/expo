@@ -1,7 +1,7 @@
 /* EXPO DESK 외부 연동 데모 (2026-11-19)
    사용자 결정: 추천한 외부 연동 도구를 모두 UI 데모에 '붙는 모습'으로 보여 준다. 정식 연결(OAuth·API 키)은 하지 않는다.
    - 연동 센터 화면(#apps): 서비스 구역별로 앱을 보여 주고, 데모 연결·해제를 할 수 있다.
-   - 각 업무 화면 머리 아래에 '연결된 앱' 띠를 붙인다(app.js는 거의 건드리지 않고, 화면이 그려질 때 끼워 넣음).
+   - 각 업무 화면 맨 위에 '연결된 앱' 띠를 붙인다(11-23부터 모든 화면에서 맨 위)(app.js는 거의 건드리지 않고, 화면이 그려질 때 끼워 넣음).
    - 앱 버튼을 누르면 단계 애니메이션 → 그 앱에 생길 결과 미리보기를 보여 준다. 실제로 보내거나 저장하지 않는다.
    연결 상태는 이 브라우저(localStorage)에만 남는 데모 값이다.
    2026-11-19 추가: 서버에 키가 있으면 구글 캘린더·Gmail·드라이브·노션 4개는 실제 연결(아래 LIVE).
@@ -129,10 +129,11 @@
     var main = document.getElementById('main'); if (!main) return;
     var r = main.dataset.route; if (!r || !STRIP[r]) return;
     var c = document.getElementById('content') || main; if (c.querySelector('.ig-strip')) return;
-    /* 2026-11-23 팀 피드백: 대시보드(참가사·주최사·운영사)는 연동이 잘 보이게 '연결된 앱' 띠를 맨 위(D-day 카드 위)에 둔다 */
-    if (DASH[r]) { var top = c.querySelector('.ig-top-slot') || c.firstElementChild; if (top) top.insertAdjacentHTML('beforebegin', strip(r)); return; }
-    var ph = c.querySelector('.page-h');
-    if (ph) ph.insertAdjacentHTML('afterend', strip(r));
+    /* 2026-11-23 팀 피드백: 대시보드(참가사·주최사·운영사)는 연동이 잘 보이게 '연결된 앱' 띠를 맨 위(D-day 카드 위)에 둔다.
+       같은 날 추가 요청: 띠가 있는 모든 화면에서 맨 위(화면 제목·데모 안내보다 위)로 올린다. */
+    if (!DASH[r] && !c.querySelector('.page-h')) return;      // 화면 제목이 없는 화면(Library 등 끼워 넣은 화면)에는 전처럼 붙이지 않는다
+    var top = c.querySelector('.ig-top-slot') || c.firstElementChild;
+    if (top) top.insertAdjacentHTML('beforebegin', strip(r)); else c.insertAdjacentHTML('afterbegin', strip(r));
   }
   var q = false;
   new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; inject(); }); })
