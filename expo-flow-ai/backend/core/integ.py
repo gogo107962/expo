@@ -29,9 +29,24 @@
 - Slack은 작업마다 하루 10번까지. 글은 서버가 정해진 모양(제목 + 줄 10개)으로만 만든다. <,>,& 를 바꿔 @channel·링크 같은 특수 표기가 동작하지 않게 한다.
 - 사업자 조회는 읽기만 한다(저장 없음). 한 번에 20건, 숫자 10자리만. 응답·기록에는 번호 뒤 5자리만 남긴다.
 - 웹훅 주소와 인증키는 응답·실행 기록·오류 메시지 어디에도 내보내지 않는다.
+
+2026-11-25 연동 4단계 — 구글 도구 전체 + 무료·심사 없는 연동(사용자 지시: 유료·플랫폼 심사가 필요한 것은 목업으로만 둔다):
+- 구글 문서·스프레드시트·프레젠테이션·Meet 를 **새 권한 없이** 붙인다. 문서·시트·발표 자료는 drive.file(이 앱이 만든 파일만),
+  Meet 는 calendar.events 로 만든다. 그래서 이미 연결한 사람은 다시 로그인하지 않아도 된다.
+    gdocs:new     HTML을 드라이브에 올리며 구글 문서로 바꾼다(제목·줄·표). 글자는 모두 html.escape.
+    gsheets:new   CSV를 올리며 스프레드시트로 바꾼다. =,+,-,@ 로 시작하는 칸은 수식으로 실행되지 않게 ' 를 붙인다.
+    gslides:new   빈 발표 자료를 만들고, Slides API가 켜져 있으면 장표(제목+내용)를 채운다. 꺼져 있으면 빈 자료만 남긴다.
+    gmeet:call    Meet 링크가 달린 30분 일정을 만든다. 참석자를 넣지 않고 초대 메일도 보내지 않는다(sendUpdates=none).
+- Teams(웹훅)·Figma(읽기 전용)는 키형. 키가 없으면 화면이 목업으로 보인다.
+    TEAMS_WEBHOOK_URL   Teams 채널의 '웹후크 요청을 받으면 채널에 게시' 워크플로 주소. 허용한 호스트만 받는다.
+    TEAMS_OPEN          off 로 두면 Teams 실행을 막는다(기본 on). 하루 10번.
+    FIGMA_TOKEN         Figma 개인 액세스 토큰(파일 읽기·댓글 읽기 권한만)
+    FIGMA_FILE_KEY      보여 줄 Figma 파일의 키(주소 /design/<키>/…). 파일 이름·수정 시각·댓글 수만 읽는다.
+- 지도·길안내는 키 없이 지도 앱 주소만 여는 방식이라 서버를 거치지 않는다(화면에서 바로).
 """
 import base64
 import hashlib
+import html
 import hmac
 import json
 import os
@@ -60,7 +75,13 @@ NOTION_VER = "2022-06-28"
 TAG = "[EXPO DESK]"
 SLACK_LINES, BIZ_MAX, SLACK_DAILY = 10, 20, 10
 BIZ_URL = "https://api.odcloud.kr/api/nts-businessman/v1/status"
-LIVE_ACTS = ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks", "slack:share", "slack:review", "biz:check")
+LIVE_ACTS = ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks", "slack:share", "slack:review", "biz:check",
+             "gdocs:new", "gsheets:new", "gslides:new", "gmeet:call", "teams:share", "figma:design")
+GNEED = {"gdocs": "gdrive", "gsheets": "gdrive", "gslides": "gdrive", "gmeet": "gcal"}   # 새 구글 도구가 쓰는 기존 권한
+UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink"
+DOC_LINES, SHEET_ROWS, SHEET_COLS, SLIDE_MAX = 40, 50, 8, 6
+TEAMS_HOSTS = (".webhook.office.com", ".logic.azure.com", ".api.powerplatform.com")
+FIGMA_API = "https://api.figma.com/v1/files/"
 MAX_EVENTS, MAX_TODOS, MAX_TEXT = 10, 30, 2000
 SESSION_TTL, STATE_TTL = 12 * 3600, 600
 HTTP_TIMEOUT = 12
@@ -114,6 +135,21 @@ def biz_ready():
     return bool(_env("BIZ_API_KEY"))
 
 
+def teams_ready():
+    """https 이고 Teams 웹훅이 쓰는 호스트일 때만(환경 변수에 엉뚱한 주소가 들어가도 서버가 거기로 글을 보내지 않게)."""
+    u = urllib.parse.urlparse(_env("TEAMS_WEBHOOK_URL"))
+    return u.scheme == "https" and bool(u.hostname) and any(u.hostname.endswith(h) for h in TEAMS_HOSTS)
+
+
+def teams_allowed():
+    return teams_ready() and _env("TEAMS_OPEN").lower() not in ("0", "off", "false", "no")
+
+
+def figma_ready():
+    k = _env("FIGMA_FILE_KEY")
+    return bool(_env("FIGMA_TOKEN")) and k.isalnum() and len(k) <= 64
+
+
 def daily_max():
     try:
         return max(1, int(_env("INTEG_DAILY_MAX") or 30))
@@ -143,7 +179,7 @@ def _count(act, add=False):
 
 def _limit(act):
     """Slack은 팀 채널이 도배되지 않게 작업마다 하루 10번까지(INTEG_DAILY_MAX가 더 작으면 그 값)."""
-    return min(daily_max(), SLACK_DAILY) if act.startswith("slack:") else daily_max()
+    return min(daily_max(), SLACK_DAILY) if act.startswith(("slack:", "teams:")) else daily_max()
 
 
 def redirect_uri():
@@ -155,7 +191,9 @@ def _http(method, url, headers=None, body=None, form=False):
     """(상태 코드, JSON 또는 {}) 를 돌려준다. 네트워크 오류는 Upstream."""
     data = None
     h = dict(headers or {})
-    if body is not None:
+    if isinstance(body, (bytes, bytearray)):      # 2026-11-25 드라이브 올리기(multipart/related): 호출하는 쪽이 Content-Type 을 준다
+        data = bytes(body)
+    elif body is not None:
         if form:
             data = urllib.parse.urlencode(body).encode()
             h["Content-Type"] = "application/x-www-form-urlencoded"
@@ -311,6 +349,8 @@ def status(s):
         "notion": {"configured": notion_ready(), "connected": notion_allowed(s), "needs_switch": notion_ready() and not notion_allowed(s)},
         "slack": {"configured": slack_ready(), "connected": slack_allowed(), "needs_switch": slack_ready() and not slack_allowed()},
         "biz": {"configured": biz_ready(), "connected": biz_ready()},
+        "teams": {"configured": teams_ready(), "connected": teams_allowed(), "needs_switch": teams_ready() and not teams_allowed()},
+        "figma": {"configured": figma_ready(), "connected": figma_ready()},
         "mode": "keep" if _master() else "test",
     }
 
@@ -443,13 +483,21 @@ def _run(s, act, body):
         elif act == "biz:check":
             if not biz_ready():
                 raise NotConnected("사업자등록 조회 키가 서버에 없습니다. BIZ_API_KEY 를 환경 변수에 넣어 주세요.")
+        elif act == "teams:share":
+            if not teams_ready():
+                raise NotConnected("Teams 웹훅 주소가 서버에 없습니다. TEAMS_WEBHOOK_URL 을 환경 변수에 넣어 주세요.")
+            if not teams_allowed():
+                raise NotConnected("Teams 실행 스위치(TEAMS_OPEN)가 꺼져 있어요.", {"needs": "switch"})
+        elif act == "figma:design":
+            if not figma_ready():
+                raise NotConnected("Figma 키가 서버에 없습니다. FIGMA_TOKEN·FIGMA_FILE_KEY 를 환경 변수에 넣어 주세요.")
         elif act == "notion:tasks":
             if not notion_ready():
                 raise NotConnected("노션 연동 키가 서버에 없습니다. NOTION_TOKEN·NOTION_PARENT_PAGE_ID 를 환경 변수에 넣어 주세요.")
             if not notion_allowed(s):
                 raise NotConnected("노션은 시연할 때만 켜 두는 스위치(NOTION_OPEN)가 켜져 있을 때 실행돼요. 'MCP 실행 기록'으로 보여 주세요.", {"needs": "switch"})
         else:
-            _gtoken(s, act.split(":")[0])
+            _gtoken(s, GNEED.get(act.split(":")[0], act.split(":")[0]))
         _count(act)
     if act == "gcal:sync":
         tok = _gtoken(s, "gcal")
@@ -501,16 +549,16 @@ def _run(s, act, body):
     if act == "notion:tasks":
         todos = (body.get("todos") or [])[:MAX_TODOS]
         title = "%s %s" % (TAG, _t(body.get("title") or "우리 회사 할 일 체크리스트", 100))
-        blocks = [{"object": "block", "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "text": {"content": "EXPO DESK 세부 일정표에서 보낸 체크리스트예요."}}]}}]
+        blocks = [{"object": "block", "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "text": {"content": _t(body.get("intro"), 200) or "EXPO DESK 세부 일정표에서 보낸 체크리스트예요."}}]}}]
         blocks += [{"object": "block", "type": "to_do", "to_do": {"checked": bool(x.get("done")), "rich_text": [{"type": "text", "text": {"content": _t(x.get("text"), 200)}}]}} for x in todos]
-        for line in (body.get("notes") or [])[:10]:
+        for line in (body.get("notes") or [])[:20]:
             blocks.append({"object": "block", "type": "bulleted_list_item", "bulleted_list_item": {"rich_text": [{"type": "text", "text": {"content": _t(line, 200)}}]}})
         res = log("notion.pages.create", {"title": title, "todos": len(todos)}, lambda: _call(
             "POST", "https://api.notion.com/v1/pages",
             {"Authorization": "Bearer " + _env("NOTION_TOKEN"), "Notion-Version": NOTION_VER},
             {"parent": {"page_id": _env("NOTION_PARENT_PAGE_ID")}, "properties": {"title": {"title": [{"text": {"content": title}}]}}, "children": blocks}))
         log.steps[-1]["out"] = "페이지 1개 생성 · 할 일 %d개" % len(todos)
-        return {"ok": True, "act": act, "steps": log.steps, "result": "노션에 체크리스트 페이지를 만들었어요",
+        return {"ok": True, "act": act, "steps": log.steps, "result": "노션에 체크리스트 페이지를 만들었어요" if todos else "노션에 페이지를 만들었어요",
                 "links": [{"t": "노션 페이지 열기", "u": res.get("url") or "https://www.notion.so"}]}
     if act in ("slack:share", "slack:review"):
         title = "%s %s" % (TAG, _esc(_t(body.get("title") or ("오늘 할 일" if act == "slack:share" else "참가사 서류 검토 결과"), 100)))
@@ -547,7 +595,164 @@ def _run(s, act, body):
         log.steps[-1]["out"] = "%d건 조회 · 계속사업자 %d건" % (len(out), good)
         return {"ok": True, "act": act, "steps": log.steps, "result": "사업자 %d건을 국세청에서 조회했어요 (계속사업자 %d건)" % (len(out), good),
                 "rows": out, "links": []}
+    if act in ("gdocs:new", "gsheets:new"):
+        tok = _gtoken(s, "gdrive")
+        doc = act == "gdocs:new"
+        name = "%s %s" % (TAG, _t(body.get("title") or ("정리 문서" if doc else "정리 표"), 100))
+        rows = _rows(body.get("rows"))
+        if doc:
+            lines = [_t(x, 300) for x in (body.get("lines") or [])[:DOC_LINES] if _t(x)]
+            if not lines and not rows:
+                raise BadRequest("문서에 넣을 내용이 없습니다.")
+            media = _doc_html(name, _t(body.get("intro"), 300), lines, rows)
+            mime, src = "application/vnd.google-apps.document", "text/html"
+        else:
+            if not rows:
+                raise BadRequest("표에 넣을 내용이 없습니다.")
+            media = _csv(rows)
+            mime, src = "application/vnd.google-apps.spreadsheet", "text/csv"
+        ctype, data = _multipart({"name": name, "mimeType": mime}, src, media)
+        res = log("drive.files.create", {"name": name, "변환": "구글 문서" if doc else "스프레드시트", "줄": len(rows) if not doc else len(lines) + len(rows)},
+                  lambda: _call("POST", UPLOAD_URL, {"Authorization": "Bearer " + tok, "Content-Type": ctype}, data))
+        log.steps[-1]["out"] = "%s 1개 생성 · id %s…" % ("문서" if doc else "시트", _t(res.get("id"), 8))
+        return {"ok": True, "act": act, "steps": log.steps, "result": "구글 문서를 만들었어요" if doc else "구글 스프레드시트를 만들었어요",
+                "links": [{"t": "문서 열기" if doc else "시트 열기", "u": res.get("webViewLink") or "https://drive.google.com/drive/my-drive"}]}
+    if act == "gslides:new":
+        tok = _gtoken(s, "gdrive")
+        name = "%s %s" % (TAG, _t(body.get("title") or "브리핑 자료", 100))
+        slides = []
+        for x in (body.get("slides") or [])[:SLIDE_MAX]:
+            if isinstance(x, dict) and _t(x.get("title")):
+                slides.append((_t(x.get("title"), 100), "\n".join(_t(l, 160) for l in (x.get("lines") or [])[:6] if _t(l))))
+        if not slides:
+            raise BadRequest("발표 자료에 넣을 장표가 없습니다.")
+        auth = {"Authorization": "Bearer " + tok}
+        res = log("drive.files.create", {"name": name, "mimeType": "presentation"}, lambda: _call(
+            "POST", "https://www.googleapis.com/drive/v3/files?fields=id,webViewLink", auth,
+            {"name": name, "mimeType": "application/vnd.google-apps.presentation"}))
+        pid = _t(res.get("id"), 80)
+        log.steps[-1]["out"] = "발표 자료 1개 생성 · id %s…" % pid[:8]
+        link = res.get("webViewLink") or "https://docs.google.com/presentation/"
+        filled = False
+        try:      # 장표 채우기는 Slides API가 켜져 있을 때만. 실패해도 빈 발표 자료는 남는다.
+            base = "https://slides.googleapis.com/v1/presentations/" + urllib.parse.quote(pid, safe="")
+            cur = log("slides.presentations.get", {"fields": "slides.objectId"}, lambda: _call("GET", base + "?fields=slides.objectId", auth))
+            old = [_t(x.get("objectId"), 60) for x in (cur.get("slides") or []) if isinstance(x, dict) and x.get("objectId")]
+            log.steps[-1]["out"] = "기존 장표 %d장 확인" % len(old)
+            reqs = []
+            for i, (ttl, txt) in enumerate(slides):
+                sid = "ed_s%d" % i
+                reqs.append({"createSlide": {"objectId": sid, "slideLayoutReference": {"predefinedLayout": "TITLE_AND_BODY"}, "placeholderIdMappings": [
+                    {"layoutPlaceholder": {"type": "TITLE", "index": 0}, "objectId": sid + "_t"},
+                    {"layoutPlaceholder": {"type": "BODY", "index": 0}, "objectId": sid + "_b"}]}})
+                reqs.append({"insertText": {"objectId": sid + "_t", "text": ttl}})
+                if txt:
+                    reqs.append({"insertText": {"objectId": sid + "_b", "text": txt}})
+            reqs += [{"deleteObject": {"objectId": o}} for o in old]
+            log("slides.presentations.batchUpdate", {"장표": len(slides)}, lambda: _call("POST", base + ":batchUpdate", auth, {"requests": reqs}))
+            log.steps[-1]["out"] = "장표 %d장 채움" % len(slides)
+            filled = True
+        except Upstream:
+            log.steps[-1]["out"] = "장표 채우기는 건너뜀 (Slides API 꺼짐 또는 거절)"
+        return {"ok": True, "act": act, "steps": log.steps, "filled": filled,
+                "result": "구글 프레젠테이션에 장표 %d장을 만들었어요" % len(slides) if filled else "빈 구글 프레젠테이션을 만들었어요 (장표 채우기는 Slides API를 켜면 돼요)",
+                "links": [{"t": "발표 자료 열기", "u": link}]}
+    if act == "gmeet:call":
+        tok = _gtoken(s, "gcal")
+        d = _day(body.get("date"))
+        hm = _t(body.get("time") or "14:00", 5)
+        if len(hm) != 5 or hm[2] != ":" or not (hm[:2] + hm[3:]).isdigit() or not (0 <= int(hm[:2]) <= 23 and 0 <= int(hm[3:]) <= 59):
+            raise BadRequest("시간 형식이 HH:MM 이 아닙니다.", {"time": hm})
+        import datetime
+        t0 = datetime.datetime.fromisoformat("%sT%s:00" % (d, hm))
+        t1 = t0 + datetime.timedelta(minutes=30)
+        title = "%s %s" % (TAG, _t(body.get("title") or "화상 상담", 120))
+        res = log("calendar.events.insert", {"summary": title, "start": "%s %s" % (d, hm), "meet": True}, lambda: _call(
+            "POST", "https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=none",
+            {"Authorization": "Bearer " + tok},
+            {"summary": title, "description": _t(body.get("note"), MAX_TEXT) or "EXPO DESK에서 만든 화상 상담 일정",
+             "start": {"dateTime": t0.isoformat(), "timeZone": "Asia/Seoul"}, "end": {"dateTime": t1.isoformat(), "timeZone": "Asia/Seoul"},
+             "reminders": {"useDefault": False},
+             "conferenceData": {"createRequest": {"requestId": secrets.token_hex(8), "conferenceSolutionKey": {"type": "hangoutsMeet"}}}}))
+        meet = res.get("hangoutLink") if str(res.get("hangoutLink") or "").startswith("https://meet.google.com/") else None
+        log.steps[-1]["out"] = "일정 1개 · Meet 링크 %s" % ("생성" if meet else "준비 중")
+        return {"ok": True, "act": act, "steps": log.steps, "result": "Meet 링크가 달린 30분 일정을 만들었어요 (초대 메일은 보내지 않음)",
+                "links": [l for l in ({"t": "Meet 열기", "u": meet}, {"t": "캘린더에서 보기", "u": res.get("htmlLink")}) if l["u"]]}
+    if act == "teams:share":
+        title = "%s %s" % (TAG, _t(body.get("title") or "오늘 할 일", 100))
+        lines = [_t(x, 200) for x in (body.get("lines") or [])[:SLACK_LINES] if _t(x)]
+        if not lines:
+            raise BadRequest("채널에 올릴 내용이 없습니다.")
+        card = {"type": "AdaptiveCard", "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "version": "1.4", "body":
+                [{"type": "TextBlock", "text": title, "weight": "Bolder", "size": "Medium", "wrap": True}]
+                + [{"type": "TextBlock", "text": "• " + _plain(x), "wrap": True, "spacing": "Small"} for x in lines]
+                + [{"type": "TextBlock", "text": "EXPO DESK에서 보냄", "isSubtle": True, "size": "Small", "spacing": "Medium"}]}
+        log("teams.webhook.post", {"channel": "(웹훅에 정해 둔 채널)", "title": title, "lines": len(lines)}, lambda: _call(
+            "POST", _env("TEAMS_WEBHOOK_URL"), {}, {"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": card}]}))
+        log.steps[-1]["out"] = "채널에 카드 1개 · %d줄" % len(lines)
+        return {"ok": True, "act": act, "steps": log.steps, "result": "Teams 채널에 글을 올렸어요", "links": [{"t": "Teams 열기", "u": "https://teams.microsoft.com/"}]}
+    if act == "figma:design":
+        key = _env("FIGMA_FILE_KEY")
+        h = {"X-Figma-Token": _env("FIGMA_TOKEN")}
+        f = log("figma.files.get", {"file": key[:4] + "…", "depth": 1}, lambda: _call("GET", FIGMA_API + key + "?depth=1", h))
+        log.steps[-1]["out"] = "파일 '%s' · 마지막 수정 %s" % (_t(f.get("name"), 60), _t(f.get("lastModified"), 10))
+        c = log("figma.comments.list", {"file": key[:4] + "…"}, lambda: _call("GET", FIGMA_API + key + "/comments", h))
+        n = len(c.get("comments") or [])
+        log.steps[-1]["out"] = "댓글 %d개" % n
+        return {"ok": True, "act": act, "steps": log.steps, "result": "Figma 시안 '%s'을(를) 확인했어요 (댓글 %d개, 읽기만)" % (_t(f.get("name"), 60), n),
+                "links": [{"t": "Figma에서 시안 열기", "u": "https://www.figma.com/design/" + key}]}
     raise BadRequest("지원하지 않는 연동 작업입니다.", {"act": act, "supported": list(LIVE_ACTS)})
+
+
+def _rows(v):
+    """표 내용: 줄 50개 × 칸 8개 × 칸마다 200자까지. 글자만 받는다."""
+    out = []
+    for r in (v or [])[:SHEET_ROWS]:
+        if isinstance(r, (list, tuple)):
+            cells = [_t(c, 200).replace("\n", " ") for c in r[:SHEET_COLS]]
+            if any(cells):
+                out.append(cells)
+    return out
+
+
+def _cell(c):
+    """스프레드시트 수식 주입 막기: =, +, -, @ 로 시작하는 칸은 글자로만 읽히게 ' 를 붙인다."""
+    if c[:1] in ("=", "+", "-", "@", "\t"):
+        c = "'" + c
+    return '"' + c.replace('"', '""') + '"'
+
+
+def _csv(rows):
+    return "\r\n".join(",".join(_cell(c) for c in r) for r in rows)
+
+
+def _doc_html(title, intro, lines, rows):
+    e = html.escape
+    h = ["<html><head><meta charset=\"utf-8\"></head><body>", "<h1>%s</h1>" % e(title)]
+    if intro:
+        h.append("<p>%s</p>" % e(intro))
+    if lines:
+        h.append("<ul>%s</ul>" % "".join("<li>%s</li>" % e(x) for x in lines))
+    if rows:
+        h.append("<table border=\"1\" cellpadding=\"4\">%s</table>" % "".join(
+            "<tr>%s</tr>" % "".join(("<th>%s</th>" if i == 0 else "<td>%s</td>") % e(c) for c in r) for i, r in enumerate(rows)))
+    h.append("<p><i>EXPO DESK에서 만든 문서</i></p></body></html>")
+    return "".join(h)
+
+
+def _multipart(meta, ctype, text):
+    """드라이브 올리기용 multipart/related 본문. 경계 글자는 무작위."""
+    b = "ed" + secrets.token_hex(12)
+    body = ("--%s\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n%s\r\n--%s\r\nContent-Type: %s; charset=UTF-8\r\n\r\n%s\r\n--%s--\r\n"
+            % (b, json.dumps(meta, ensure_ascii=False), b, ctype, text, b))
+    return "multipart/related; boundary=" + b, body.encode("utf-8")
+
+
+def _plain(x):
+    """Teams 카드 글에서 마크다운 링크·멘션 표기가 동작하지 않게 한다."""
+    for ch in ("[", "]", "<", ">", "*", "_", "`", "@"):
+        x = x.replace(ch, " ")
+    return x
 
 
 def _esc(x):

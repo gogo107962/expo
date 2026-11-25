@@ -50,6 +50,13 @@ services:
         sync: false
       - key: BIZ_API_KEY
         sync: false
+      # 2026-11-25 연동 4단계(선택): Teams 채널 웹훅 · Figma 읽기 전용 키. 없으면 화면이 미리 보기로만 동작한다. 값은 대시보드 Environment 에서만.
+      - key: TEAMS_WEBHOOK_URL
+        sync: false
+      - key: FIGMA_TOKEN
+        sync: false
+      - key: FIGMA_FILE_KEY
+        sync: false
       # 연결 유지(2026-11-23): 구글 연결을 암호화 쿠키로 남길 때 쓰는 서버 키. 자동 생성. 없으면 GOOGLE_CLIENT_SECRET에서 따로 뽑아 쓴다.
       - key: INTEG_SECRET
         generateValue: true
