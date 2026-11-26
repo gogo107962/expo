@@ -43,6 +43,12 @@
     FIGMA_TOKEN         Figma 개인 액세스 토큰(파일 읽기·댓글 읽기 권한만)
     FIGMA_FILE_KEY      보여 줄 Figma 파일의 키(주소 /design/<키>/…). 파일 이름·수정 시각·댓글 수만 읽는다.
 - 지도·길안내는 키 없이 지도 앱 주소만 여는 방식이라 서버를 거치지 않는다(화면에서 바로).
+
+2026-11-26 노션 정식 연결(사용자 지시: 노션도 구글처럼 붙어 있어야 한다):
+    NOTION_CLIENT_ID, NOTION_CLIENT_SECRET   노션 '공개 통합'의 OAuth 클라이언트 ID·시크릿
+- 화면에서 '노션 로그인으로 연결' → 사용자가 자기 노션에서 EXPO DESK가 쓸 페이지를 고른다 → 그 페이지 아래에만 새 페이지를 만든다.
+- 팀 키 하나를 같이 쓰지 않으므로 NOTION_OPEN 스위치 없이 계속 붙어 있다. 토큰은 구글과 같은 암호화 쿠키(ed_integ_keep)에 둔다.
+- 이 키가 없으면 예전 방식(팀 키 + NOTION_OPEN 스위치)으로 그대로 동작한다.
 """
 import base64
 import hashlib
@@ -71,6 +77,9 @@ SCOPES = {
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
+NOTION_AUTH_URL = "https://api.notion.com/v1/oauth/authorize"
+NOTION_TOKEN_URL = "https://api.notion.com/v1/oauth/token"
+NOTION_API = "https://api.notion.com/v1/"
 NOTION_VER = "2022-06-28"
 TAG = "[EXPO DESK]"
 SLACK_LINES, BIZ_MAX, SLACK_DAILY = 10, 20, 10
@@ -117,6 +126,15 @@ def google_ready():
 
 def notion_ready():
     return bool(_env("NOTION_TOKEN") and _env("NOTION_PARENT_PAGE_ID"))
+
+
+def notion_oauth_ready():
+    """2026-11-26 노션 '공개 통합'(OAuth) 키가 있으면, 사용자가 자기 노션 계정으로 직접 연결한다(구글과 같은 방식)."""
+    return bool(_env("NOTION_CLIENT_ID") and _env("NOTION_CLIENT_SECRET") and _env("INTEG_BASE_URL"))
+
+
+def notion_redirect_uri():
+    return _env("INTEG_BASE_URL").rstrip("/") + "/api/integ/notion/callback"
 
 
 def notion_open():
@@ -284,17 +302,31 @@ def unseal(tok):
 
 
 def _keep(s):
-    """지금 구글 연결을 쿠키로 남기라고 표시한다(응답 때 devserver가 Set-Cookie)."""
-    g = s.get("google") or {}
+    """지금 구글·노션 연결을 쿠키로 남기라고 표시한다(응답 때 devserver가 Set-Cookie). 남길 것이 없으면 쿠키를 지운다."""
+    g, n = s.get("google") or {}, s.get("notion") or {}
+    obj = {}
     if g.get("refresh_token"):
-        v = seal({"rt": g["refresh_token"], "apps": g.get("apps", []), "t": int(time.time())})
-        if v:
-            s["_keep_out"] = v
+        obj.update({"rt": g["refresh_token"], "apps": g.get("apps", [])})
+    if n.get("access_token"):
+        obj.update({"nt": n["access_token"], "nw": _t(n.get("workspace"), 60)})
+    if not obj:
+        s["_keep_out"] = ""      # 빈 값 = 쿠키 지우기
+        return
+    obj["t"] = int(time.time())
+    v = seal(obj)
+    if v:
+        s["_keep_out"] = v
 
 
 def _forget(s):
+    """구글 연결만 지운다(노션 연결은 쿠키에 그대로 둔다)."""
     s.pop("google", None)
-    s["_keep_out"] = ""          # 빈 값 = 쿠키 지우기
+    _keep(s)
+
+
+def _forget_notion(s):
+    s.pop("notion", None)
+    _keep(s)
 
 
 def keep_header(value, secure=True):
@@ -334,6 +366,10 @@ def session(sid, keep=None):
             if k and k.get("rt"):
                 s["google"] = {"access_token": None, "refresh_token": k["rt"], "exp": 0,
                                "apps": [a for a in (k.get("apps") or []) if a in SCOPES]}
+        if keep and not s.get("notion"):
+            k = unseal(keep)
+            if k and k.get("nt"):
+                s["notion"] = {"access_token": str(k["nt"]), "workspace": _t(k.get("nw"), 60)}
         return sid, s, fresh
 
 
@@ -346,13 +382,78 @@ def status(s):
     return {
         "google": {"configured": google_ready(), "connected": bool(g.get("access_token") or g.get("refresh_token")),
                    "apps": sorted(g.get("apps", [])), "kept": bool(g.get("refresh_token") and _master())},
-        "notion": {"configured": notion_ready(), "connected": notion_allowed(s), "needs_switch": notion_ready() and not notion_allowed(s)},
+        "notion": _notion_status(s),
         "slack": {"configured": slack_ready(), "connected": slack_allowed(), "needs_switch": slack_ready() and not slack_allowed()},
         "biz": {"configured": biz_ready(), "connected": biz_ready()},
         "teams": {"configured": teams_ready(), "connected": teams_allowed(), "needs_switch": teams_ready() and not teams_allowed()},
         "figma": {"configured": figma_ready(), "connected": figma_ready()},
         "mode": "keep" if _master() else "test",
     }
+
+
+def _notion_status(s):
+    """노션 연결 상태. 내 계정으로 연결(OAuth)했으면 그것이 먼저, 아니면 팀 키(스위치가 켜졌을 때만)."""
+    n = s.get("notion") or {}
+    mine = bool(n.get("access_token"))
+    team = notion_allowed(s)
+    return {"configured": notion_oauth_ready() or notion_ready(), "connected": mine or team,
+            "oauth": notion_oauth_ready(), "mine": mine, "workspace": _t(n.get("workspace"), 60) if mine else "",
+            "needs_switch": not mine and not notion_oauth_ready() and notion_ready() and not team}
+
+
+# ---------- 노션 OAuth (2026-11-26) ----------
+def notion_start(sid):
+    if not notion_oauth_ready():
+        raise BadRequest("노션 연결 키가 서버에 없습니다. NOTION_CLIENT_ID·NOTION_CLIENT_SECRET·INTEG_BASE_URL 을 환경 변수에 넣어 주세요.")
+    state = secrets.token_urlsafe(24)
+    with _lock:
+        _states[state] = (sid, time.time(), "notion")
+    q = {"client_id": _env("NOTION_CLIENT_ID"), "redirect_uri": notion_redirect_uri(), "response_type": "code",
+         "owner": "user", "state": state}
+    return NOTION_AUTH_URL + "?" + urllib.parse.urlencode(q)
+
+
+def notion_callback(sid, s, code, state, error=None):
+    """노션 로그인 후 돌아온 code를 토큰으로 바꾼다. 돌려줄 화면 주소를 돌려준다."""
+    with _lock:
+        st = _states.pop(state or "", None)
+    if error:
+        return "?integ=denied#apps"
+    if not st or st[0] != sid or st[2] != "notion" or time.time() - st[1] > STATE_TTL:
+        return "?integ=expired#apps"      # 다른 브라우저에서 시작했거나·구글용 요청이거나·오래된 요청
+    if not code:
+        return "?integ=error#apps"
+    basic = base64.b64encode((_env("NOTION_CLIENT_ID") + ":" + _env("NOTION_CLIENT_SECRET")).encode()).decode()
+    sc, tok = _call("POST", NOTION_TOKEN_URL, {"Authorization": "Basic " + basic, "Notion-Version": NOTION_VER},
+                    {"grant_type": "authorization_code", "code": _t(code, 400), "redirect_uri": notion_redirect_uri()})
+    if sc != 200 or not tok.get("access_token"):
+        return "?integ=error#apps"
+    s["notion"] = {"access_token": str(tok["access_token"]), "workspace": _t(tok.get("workspace_name"), 60)}
+    _keep(s)
+    return "?integ=notion#apps"
+
+
+def notion_disconnect(s):
+    """이 브라우저의 노션 연결을 지운다. (노션 쪽 권한은 노션 설정 → 내 연결에서 완전히 끊을 수 있다)"""
+    _forget_notion(s)
+    return {"ok": True}
+
+
+def _notion_parent(s, log):
+    """내 노션에서 새 페이지를 넣을 자리: 연결할 때 사용자가 고른 페이지 가운데 첫 번째(데이터베이스 속 페이지는 건너뜀)."""
+    n = s["notion"]
+    if n.get("parent"):
+        return n["parent"]
+    res = log("notion.search", {"object": "page"}, lambda: _call(
+        "POST", NOTION_API + "search", {"Authorization": "Bearer " + n["access_token"], "Notion-Version": NOTION_VER},
+        {"filter": {"property": "object", "value": "page"}, "page_size": 20}))
+    pages = [x for x in (res.get("results") or []) if isinstance(x, dict) and not x.get("archived") and not x.get("in_trash")
+             and (x.get("parent") or {}).get("type") in ("workspace", "page_id")]
+    log.steps[-1]["out"] = "쓸 수 있는 페이지 %d개" % len(pages)
+    if not pages:
+        raise NotConnected("노션에서 EXPO DESK가 쓸 페이지를 하나도 고르지 않았어요. 다시 연결하면서 페이지를 하나 골라 주세요.", {"needs": "page"})
+    n["parent"] = _t(pages[0].get("id"), 40)
+    return n["parent"]
 
 
 # ---------- 구글 OAuth ----------
@@ -377,7 +478,7 @@ def google_callback(sid, s, code, state, error=None):
         return "?integ=denied#apps"
     with _lock:
         st = _states.pop(state or "", None)
-    if not st or st[0] != sid or time.time() - st[1] > STATE_TTL:
+    if not st or st[0] != sid or st[2] == "notion" or time.time() - st[1] > STATE_TTL:
         return "?integ=expired#apps"      # 다른 브라우저에서 시작했거나 오래된 요청(CSRF 방지)
     if not code:
         return "?integ=error#apps"
@@ -491,9 +592,13 @@ def _run(s, act, body):
         elif act == "figma:design":
             if not figma_ready():
                 raise NotConnected("Figma 키가 서버에 없습니다. FIGMA_TOKEN·FIGMA_FILE_KEY 를 환경 변수에 넣어 주세요.")
+        elif act == "notion:tasks" and (s.get("notion") or {}).get("access_token"):
+            pass                            # 내 노션 계정으로 연결됨
         elif act == "notion:tasks":
+            if notion_oauth_ready():
+                raise NotConnected("노션에 연결되어 있지 않습니다. 연동 센터에서 '노션 로그인으로 연결'을 눌러 주세요.", {"needs": "login"})
             if not notion_ready():
-                raise NotConnected("노션 연동 키가 서버에 없습니다. NOTION_TOKEN·NOTION_PARENT_PAGE_ID 를 환경 변수에 넣어 주세요.")
+                raise NotConnected("노션 연동 키가 서버에 없습니다. NOTION_CLIENT_ID·NOTION_CLIENT_SECRET 를 환경 변수에 넣어 주세요.")
             if not notion_allowed(s):
                 raise NotConnected("노션은 시연할 때만 켜 두는 스위치(NOTION_OPEN)가 켜져 있을 때 실행돼요. 'MCP 실행 기록'으로 보여 주세요.", {"needs": "switch"})
         else:
@@ -553,10 +658,20 @@ def _run(s, act, body):
         blocks += [{"object": "block", "type": "to_do", "to_do": {"checked": bool(x.get("done")), "rich_text": [{"type": "text", "text": {"content": _t(x.get("text"), 200)}}]}} for x in todos]
         for line in (body.get("notes") or [])[:20]:
             blocks.append({"object": "block", "type": "bulleted_list_item", "bulleted_list_item": {"rich_text": [{"type": "text", "text": {"content": _t(line, 200)}}]}})
-        res = log("notion.pages.create", {"title": title, "todos": len(todos)}, lambda: _call(
-            "POST", "https://api.notion.com/v1/pages",
-            {"Authorization": "Bearer " + _env("NOTION_TOKEN"), "Notion-Version": NOTION_VER},
-            {"parent": {"page_id": _env("NOTION_PARENT_PAGE_ID")}, "properties": {"title": {"title": [{"text": {"content": title}}]}}, "children": blocks}))
+        mine = (s.get("notion") or {}).get("access_token")
+        try:
+            token, parent = (mine, _notion_parent(s, log)) if mine else (_env("NOTION_TOKEN"), _env("NOTION_PARENT_PAGE_ID"))
+            res = log("notion.pages.create", {"title": title, "todos": len(todos)}, lambda: _call(
+                "POST", NOTION_API + "pages",
+                {"Authorization": "Bearer " + token, "Notion-Version": NOTION_VER},
+                {"parent": {"page_id": parent}, "properties": {"title": {"title": [{"text": {"content": title}}]}}, "children": blocks}))
+        except Upstream as e:
+            if mine and (e.detail or {}).get("status") == 401:
+                _forget_notion(s)           # 사용자가 노션에서 연결을 끊었거나 토큰이 무효 → 쿠키도 지운다
+                raise NotConnected("노션 연결이 해제됐습니다. 다시 연결해 주세요.", {"needs": "login"})
+            if mine and (e.detail or {}).get("status") in (403, 404):
+                s["notion"].pop("parent", None)     # 고른 페이지가 지워졌을 수 있다 → 다음에 다시 찾는다
+            raise
         log.steps[-1]["out"] = "페이지 1개 생성 · 할 일 %d개" % len(todos)
         return {"ok": True, "act": act, "steps": log.steps, "result": "노션에 체크리스트 페이지를 만들었어요" if todos else "노션에 페이지를 만들었어요",
                 "links": [{"t": "노션 페이지 열기", "u": res.get("url") or "https://www.notion.so"}]}

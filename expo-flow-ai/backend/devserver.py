@@ -352,6 +352,12 @@ class Handler(BaseHTTPRequestHandler):
                 return go("/desk/" + integ.google_callback(sid, s, q.get("code"), q.get("state"), q.get("error")))
             if method == "POST" and p == "/api/integ/google/disconnect":
                 return js(integ.google_disconnect(s))
+            if method == "GET" and p == "/api/integ/notion/start":
+                return go(integ.notion_start(sid))
+            if method == "GET" and p == "/api/integ/notion/callback":
+                return go("/desk/" + integ.notion_callback(sid, s, q.get("code"), q.get("state"), q.get("error")))
+            if method == "POST" and p == "/api/integ/notion/disconnect":
+                return js(integ.notion_disconnect(s))
             if method == "POST" and p == "/api/integ/run":
                 try:
                     body = json.loads(self._body() or b"{}")

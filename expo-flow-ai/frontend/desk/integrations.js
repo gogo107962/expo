@@ -268,7 +268,10 @@
       + (g ? '<p>구글 로그인 창으로 이동해요. 로그인하면 <b>EXPO DESK</b>가 아래 일만 할 수 있어요.</p><ul><li>✓ 캘린더에 일정 넣기 (Meet 링크 포함)</li><li>✓ Gmail 임시보관함에 초안 만들기 (보내지 않아요)</li><li>✓ 이 앱이 만든 드라이브 파일·폴더만 다루기 (문서·스프레드시트·프레젠테이션 포함)</li></ul>'
         + '<p class="ig-demo">' + (LIVE && LIVE.mode === 'keep' ? '한 번 연결하면 이 브라우저에서 계속 유지돼요(서버가 다시 켜져도 그대로, 쓸 때마다 180일 연장). 끊으려면 카드의 스위치를 끄세요. ' : '') + '"Google에서 확인하지 않은 앱" 화면이 나오면 \'고급 → 계속\'을 누르세요.</p><div class="ig-sh-f"><button class="btn" data-ig-close>취소</button><button class="btn primary" data-ig-real="google">구글 로그인으로 연결</button></div>'
         : appId !== 'notion' ? '<p>' + esc(a.n) + '은(는) 서버에 등록된 팀 키로 실행돼요. 지금은 서버에서 꺼져 있어서 \'미리 보기\'나 \'MCP 실행 기록\'으로 보여 드려요.</p><div class="ig-sh-f"><button class="btn primary" data-ig-close>확인</button></div>'
-        : (LIVE && LIVE.notion && LIVE.notion.needs_switch
+        : (LIVE && LIVE.notion && LIVE.notion.oauth
+          ? '<p>노션 로그인 창으로 이동해요. 로그인한 뒤 <b>EXPO DESK가 쓸 페이지를 하나 골라 주세요.</b> EXPO DESK는 아래 일만 할 수 있어요.</p><ul><li>✓ 내가 고른 페이지 아래에 새 페이지 만들기 (체크리스트·정리 메모)</li><li>✓ 고르지 않은 페이지는 보지도 고치지도 못해요</li></ul>'
+            + '<p class="ig-demo">한 번 연결하면 이 브라우저에서 계속 유지돼요(서버가 다시 켜져도 그대로). 끊으려면 카드의 스위치를 끄세요.</p><div class="ig-sh-f"><button class="btn" data-ig-close>취소</button><button class="btn primary" data-ig-real="notion">노션 로그인으로 연결</button></div>'
+          : LIVE && LIVE.notion && LIVE.notion.needs_switch
           ? '<p>노션은 서버에 등록된 팀 통합 키 하나로 연결돼요. 아무나 팀 노션에 쓰지 못하도록, <b>시연할 때만 서버에서 켜 두는 스위치</b>(NOTION_OPEN)가 켜져 있을 때만 실행돼요. 지금은 꺼져 있어서 \'MCP 실행 기록\'으로 보여 드려요.</p><div class="ig-sh-f"><button class="btn" data-ig-close>닫기</button>' + (LOG('notion:tasks') ? '<button class="btn primary" data-ig-log="notion:tasks"><span class="ig-live-dot"></span>MCP 실행 기록 보기</button>' : '') + '</div>'
           : '<p>노션은 서버에 등록된 팀 통합 키로 연결돼요. 서버 키를 확인해 주세요.</p><div class="ig-sh-f"><button class="btn primary" data-ig-close>확인</button></div>')) + '</div>');
     s.hidden = false;
@@ -334,7 +337,7 @@
         if (x.ok) res.innerHTML = '<b>✓ ' + esc(x.j.result) + '</b>' + (x.j.rows ? '<table class="ig-tb"><tr><th>사업자번호</th><th>상태</th><th>과세 유형</th></tr>' + x.j.rows.map(function (r) { return '<tr><td class="tnum" style="white-space:nowrap">' + esc(r.no) + '</td><td class="' + (r.ok ? 'o' : 'w') + '">' + esc(r.status) + (r.end ? ' · ' + esc(r.end) : '') + '</td><td>' + esc(r.tax) + '</td></tr>'; }).join('') + '</table>' : '') + '<div class="row">' + (x.j.links || []).filter(function (l) { return l.u; }).map(function (l) { return '<a class="btn sm" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + ' ↗</a>'; }).join('') + '</div>';
         else {
           res.className = 'ig-log-res bad';
-          res.innerHTML = '<b>' + esc((x.j && x.j.error) || '실행하지 못했어요') + '</b>' + (x.j && x.j.detail && x.j.detail.message ? '<small>' + esc(x.j.detail.message) + '</small>' : '') + '<div class="row">' + (x.code === 409 && GAPPS[A.app] ? '<button class="btn sm primary" data-ig-real="google">' + '다시 연결' + '</button>' : '')
+          res.innerHTML = '<b>' + esc((x.j && x.j.error) || '실행하지 못했어요') + '</b>' + (x.j && x.j.detail && x.j.detail.message ? '<small>' + esc(x.j.detail.message) + '</small>' : '') + '<div class="row">' + (x.code === 409 && GAPPS[A.app] ? '<button class="btn sm primary" data-ig-real="google">' + '다시 연결' + '</button>' : x.code === 409 && A.app === 'notion' && LIVE && LIVE.notion && LIVE.notion.oauth ? '<button class="btn sm primary" data-ig-real="notion">' + '노션 다시 연결' + '</button>' : '')
             + (LOG(actKey) ? '<button class="btn sm" data-ig-log="' + actKey + '"><span class="ig-live-dot"></span>MCP 실행 기록으로 보기</button>' : '') + '</div>';
           if (x.code === 409) liveLoad();
         }
@@ -432,8 +435,8 @@
     if (d.igAct) { e.preventDefault(); e.stopPropagation(); run(d.igAct); return; }
     if (d.igTry) { var k = Object.keys(ACT).filter(function (x) { return ACT[x].app === d.igTry; })[0]; if (k) run(k); return; }
     if (d.igToggle && LINKAPPS[d.igToggle]) { mapsSheet(); return; }
-    if (d.igToggle && liveAvail(d.igToggle)) { if (GAPPS[d.igToggle]) { if (isLive(d.igToggle)) { was(0); fetch('/api/integ/google/disconnect', { method: 'POST', credentials: 'same-origin' }).then(function () { Object.keys(GAPPS).forEach(function (a) { delete ON[a]; }); save(); liveLoad(); }); } else realConnect(d.igToggle); } else if (!isLive(d.igToggle)) realConnect(d.igToggle); return; }
-    if (d.igReal) { location.href = '/api/integ/google/start?apps=gcal,gmail,gdrive'; return; }
+    if (d.igToggle && liveAvail(d.igToggle)) { if (GAPPS[d.igToggle]) { if (isLive(d.igToggle)) { was(0); fetch('/api/integ/google/disconnect', { method: 'POST', credentials: 'same-origin' }).then(function () { Object.keys(GAPPS).forEach(function (a) { delete ON[a]; }); save(); liveLoad(); }); } else realConnect(d.igToggle); } else if (d.igToggle === 'notion' && LIVE.notion.mine) { fetch('/api/integ/notion/disconnect', { method: 'POST', credentials: 'same-origin' }).then(function () { delete ON.notion; save(); liveLoad(); }); } else if (!isLive(d.igToggle)) realConnect(d.igToggle); return; }
+    if (d.igReal) { location.href = d.igReal === 'notion' ? '/api/integ/notion/start' : '/api/integ/google/start?apps=gcal,gmail,gdrive'; return; }
     if (d.igToggle) { if (ON[d.igToggle]) { delete ON[d.igToggle]; save(); rerender(); } else connectFlow(d.igToggle, null); return; }
     if (d.igAllow) { ON[d.igAllow] = 1; save(); var then = sheet && sheet._then; if (sheet) sheet._then = null; refreshStrips(); rerender(); if (then) then(); else close(); return; }
     if ('igClose' in d) { close(); }
@@ -445,8 +448,8 @@
   (function () {
     var m = /[?&]integ=(\w+)/.exec(location.search); if (!m) { liveLoad(); return; }
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-    var msg = { google: ['구글에 연결됐어요', '이제 캘린더·Meet·Gmail·드라이브·문서·스프레드시트·프레젠테이션 버튼이 실제로 동작해요.'], denied: ['연결을 취소했어요', '구글 로그인 창에서 허용하지 않았어요.'], expired: ['연결 요청이 만료됐어요', '같은 브라우저에서 다시 눌러 주세요.'], error: ['연결하지 못했어요', '테스트 사용자로 등록된 계정인지 확인해 주세요.'] }[m[1]] || ['연동', ''];
-    liveLoad(function () { var s = ensure(); s.firstChild.innerHTML = frame('gcal', msg[0], '<p>' + esc(msg[1]) + '</p><div class="ig-sh-f"><button class="btn primary" data-ig-close>확인</button></div>'); s.hidden = false; });
+    var msg = { google: ['구글에 연결됐어요', '이제 캘린더·Meet·Gmail·드라이브·문서·스프레드시트·프레젠테이션 버튼이 실제로 동작해요.'], notion: ['노션에 연결됐어요', '이제 노션 버튼이 실제로 동작해요. 고른 페이지 아래에 새 페이지가 만들어져요.'], denied: ['연결을 취소했어요', '로그인 창에서 허용하지 않았어요.'], expired: ['연결 요청이 만료됐어요', '같은 브라우저에서 다시 눌러 주세요.'], error: ['연결하지 못했어요', '테스트 사용자로 등록된 계정인지 확인해 주세요.'] }[m[1]] || ['연동', ''];
+    liveLoad(function () { var s = ensure(); s.firstChild.innerHTML = frame(m[1] === 'notion' ? 'notion' : 'gcal', msg[0], '<p>' + esc(msg[1]) + '</p><div class="ig-sh-f"><button class="btn primary" data-ig-close>확인</button></div>'); s.hidden = false; });
   })();
 
 })();

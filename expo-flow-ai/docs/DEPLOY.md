@@ -120,6 +120,8 @@ Render 대시보드 → 서비스 → **Environment**에서 확인·변경한다
 | `INTEG_BASE_URL` | `https://expo-flow-ai.onrender.com` |
 | `NOTION_TOKEN` | 노션 1단계의 시크릿 |
 | `NOTION_PARENT_PAGE_ID` | 노션 3단계의 페이지 ID |
+| `NOTION_CLIENT_ID` | (11-26) 노션 **공개 통합**의 OAuth 클라이언트 ID. 아래 '노션 정식 연결' 참고 |
+| `NOTION_CLIENT_SECRET` | (11-26) 같은 통합의 OAuth 클라이언트 시크릿 |
 | `SLACK_WEBHOOK_URL` | (11-23) Slack 앱 **EXPO DESK** → Incoming Webhooks 표의 주소(`https://hooks.slack.com/services/…`). 표 옆 Copy, 위쪽 curl 예시 상자의 Copy가 아님 |
 | `BIZ_API_KEY` | (11-23) 공공데이터포털 '국세청_사업자등록정보 진위확인 및 상태조회 서비스' 활용 신청 → 마이페이지 **일반 인증키(Decoding)** |
 | `SLACK_OPEN` | (선택) `off`면 Slack 실행을 막는다. 비워 두면 켜짐 |
@@ -146,6 +148,12 @@ Render 대시보드 → 서비스 → **Environment**에서 확인·변경한다
 - (2026-11-25) **Teams**(웹훅)·**Figma**(읽기 전용)는 키가 있을 때만 실제로 동작한다. Teams 는 허용한 호스트의 https 주소만 받고 하루 10번, 글의 마크다운 링크·멘션 표기는 지운다. Figma 는 파일 이름·수정 시각·댓글 수만 읽고 아무것도 바꾸지 않는다.
 - (2026-11-25) **지도·길안내**는 키·서버 없이 카카오맵·네이버 지도·구글 지도 주소를 새 창으로 여는 방식이다. 위치를 받거나 저장하지 않는다.
 - (2026-11-25) **목업으로 두는 것**(사용자 결정: 유료이거나 플랫폼 심사가 필요한 것): 카카오 알림톡 · 전자서명 · 결제 · 번역 · 미리캔버스 · Canva. `integrations.js`의 `APPS`에 `mock: '이유'` 로 표시돼 있고, 연동 센터와 업무 화면 띠에 '목업'으로 보인다. 실제로 붙일 때는 `mock` 을 지우고 아래 4단계를 따른다.
+- (2026-11-26) **노션 정식 연결**: 팀 키 하나를 같이 쓰는 대신, 구글처럼 **각자 자기 노션 계정으로 로그인해 연결**한다. 그래서 `NOTION_OPEN` 스위치 없이 계속 붙어 있다.
+  1. notion.so/profile/integrations → **새 통합** → 유형 **공개(Public)**. 이름 `EXPO DESK`, 회사·웹사이트는 서비스 주소, **리디렉션 URI** 에 `https://expo-flow-ai.onrender.com/api/integ/notion/callback`. 기능은 **콘텐츠 읽기 · 콘텐츠 입력** 만(사용자 정보 없음). 노션 심사는 통합 갤러리에 올릴 때만 필요하고, 로그인 연결에는 필요 없다.
+  2. 만든 통합의 **OAuth 클라이언트 ID · 시크릿**을 Render 환경 변수 `NOTION_CLIENT_ID` · `NOTION_CLIENT_SECRET` 에 넣는다.
+  3. 화면: 연동 센터 → Notion 스위치 → '노션 로그인으로 연결' → 노션에서 **EXPO DESK가 쓸 페이지를 하나 고른다** → 그 페이지 아래에만 새 페이지가 생긴다.
+  - 토큰은 구글과 같은 암호화 쿠키(`ed_integ_keep`)에만 둔다. 응답·기록에 나가지 않는다. 다른 브라우저는 쓰지 못한다.
+  - 두 키가 없으면 예전 방식(팀 키 + `NOTION_OPEN`)으로 그대로 동작한다. 두 키가 있으면 팀 키는 `NOTION_OPEN=on` 일 때만 예비로 쓰인다.
 - 키는 저장소·채팅에 붙여 넣지 않는다. Render 환경 변수에만 둔다.
 - 검사: `python tests/test_integ.py` (구글·노션 응답을 가짜로 바꿔 로그인·실행·토큰 비노출, 서버 재시작 뒤 연결 유지, 고친 쿠키 거절, 끊기 시 쿠키 삭제를 확인).
 

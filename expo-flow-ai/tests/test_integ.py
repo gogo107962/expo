@@ -27,6 +27,7 @@ threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 
 CALLS = []
 SLIDES_OFF = [False]
+NOTION_STATE = {"revoked": False, "pages": []}
 TEAMS_HOOK = "https://prod-00.koreacentral.logic.azure.com/workflows/abc/triggers/manual/paths/invoke?sig=TEAMSSECRET"
 
 
@@ -56,6 +57,14 @@ def fake(method, url, headers, body, form):
         return 200, {"id": "r-draft1234"}
     if "drive/v3" in url:
         return 200, {"id": "folder123", "webViewLink": "https://drive.google.com/drive/folders/folder123"}
+    if url == integ.NOTION_TOKEN_URL:
+        if body.get("code") != "good-notion":
+            return 400, {"error": "invalid_grant"}
+        return 200, {"access_token": "ntn_USERSECRET", "workspace_name": "내 워크스페이스", "bot_id": "b1"}
+    if url == integ.NOTION_API + "search":
+        if NOTION_STATE["revoked"]:
+            return 401, {"message": "API token is invalid."}
+        return 200, {"results": NOTION_STATE["pages"]}
     if "api.notion.com" in url:
         return 200, {"id": "page", "url": "https://www.notion.so/page"}
     if url == integ.REVOKE_URL:
@@ -482,6 +491,127 @@ def test_teams_and_figma():
     assert all(x[0] == "GET" for x in CALLS) and CALLS[0][2]["X-Figma-Token"] == "figd_SECRETTOKEN"
     assert "SECRETTOKEN" not in json.dumps(r)
     for k in ("TEAMS_WEBHOOK_URL", "FIGMA_TOKEN", "FIGMA_FILE_KEY"):
+        os.environ.pop(k, None)
+    _fresh()
+
+
+def test_notion_oauth():
+    """2026-11-26 노션 정식 연결: 내 노션 계정으로 로그인 → 내가 고른 페이지 아래에만 만든다. 스위치 없이 계속 유지,
+    토큰 비노출, 구글용 state 와 섞이지 않음, 다른 브라우저는 못 씀, 노션에서 끊기면 쿠키도 지움."""
+    setup_env(True)
+    _fresh()
+    integ.HTTP["fn"] = fake
+    NOTION_STATE.update({"revoked": False, "pages": [
+        {"id": "db-child", "parent": {"type": "database_id"}},
+        {"id": "trashed", "parent": {"type": "workspace"}, "in_trash": True},
+        {"id": "page-ok-1", "parent": {"type": "workspace"}},
+        {"id": "page-ok-2", "parent": {"type": "page_id"}}]})
+    for k in ("NOTION_CLIENT_ID", "NOTION_CLIENT_SECRET"):
+        os.environ.pop(k, None)
+    c = client()
+    sc, _, err = c("GET", "/api/integ/notion/start")
+    assert sc == 400 and "NOTION_CLIENT_ID" in err["error"]
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["notion"]["oauth"] is False and st["notion"]["needs_switch"] is True       # 키가 없으면 예전 방식 그대로
+
+    os.environ.update({"NOTION_CLIENT_ID": "ncid", "NOTION_CLIENT_SECRET": "NSECRET"})
+    jar = http.cookiejar.CookieJar()
+    c = client(jar)
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["notion"] == {"configured": True, "connected": False, "oauth": True, "mine": False, "workspace": "", "needs_switch": False}
+    sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
+    assert sc == 409 and r["detail"]["needs"] == "login"
+
+    def start(cl):
+        sc, h, _ = cl("GET", "/api/integ/notion/start")
+        loc = urllib.parse.urlparse(h["Location"])
+        qs = dict(urllib.parse.parse_qsl(loc.query))
+        assert sc == 302 and loc.netloc == "api.notion.com" and loc.path == "/v1/oauth/authorize"
+        assert qs["client_id"] == "ncid" and qs["owner"] == "user" and qs["redirect_uri"] == "https://demo.example/api/integ/notion/callback"
+        assert "NSECRET" not in h["Location"]
+        return qs["state"]
+
+    state = start(c)
+    other = client()
+    sc, h, _ = other("GET", "/api/integ/notion/callback?code=good-notion&state=" + state)      # 다른 브라우저
+    assert h["Location"] == "/desk/?integ=expired#apps"
+    gstate = connect(c)
+    sc, h, _ = c("GET", "/api/integ/notion/callback?code=good-notion&state=" + gstate)         # 구글용 state 를 노션에
+    assert h["Location"] == "/desk/?integ=expired#apps"
+    state = start(c)
+    sc, h, _ = c("GET", "/api/integ/google/callback?code=good-code&state=" + state)            # 노션용 state 를 구글에
+    assert h["Location"] == "/desk/?integ=expired#apps"
+    state = start(c)
+    sc, h, _ = c("GET", "/api/integ/notion/callback?code=bad&state=" + state)
+    assert h["Location"] == "/desk/?integ=error#apps"
+    state = start(c)
+    CALLS.clear()
+    sc, h, _ = c("GET", "/api/integ/notion/callback?code=good-notion&state=" + state)
+    assert sc == 302 and h["Location"] == "/desk/?integ=notion#apps"
+    assert CALLS[0][1] == integ.NOTION_TOKEN_URL and CALLS[0][2]["Authorization"].startswith("Basic ") and CALLS[0][3]["grant_type"] == "authorization_code"
+    keep = [x for x in jar if x.name == integ.KEEP_COOKIE][0].value
+    assert "ntn_USERSECRET" not in keep and "NSECRET" not in keep
+
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["notion"]["connected"] is True and st["notion"]["mine"] is True and st["notion"]["workspace"] == "내 워크스페이스"
+    assert "ntn_USERSECRET" not in json.dumps(st)
+
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "출입증"}]})
+    assert sc == 200 and r["ok"] and [x[1] for x in CALLS] == [integ.NOTION_API + "search", integ.NOTION_API + "pages"]
+    assert all(x[2]["Authorization"] == "Bearer ntn_USERSECRET" for x in CALLS)                 # 팀 키가 아니라 내 토큰
+    assert CALLS[1][3]["parent"] == {"page_id": "page-ok-1"}                                    # DB 속·휴지통 페이지는 건너뜀
+    assert "ntn_" not in json.dumps(r, ensure_ascii=False)
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "둘째"}]})
+    assert sc == 200 and len(CALLS) == 1                                                       # 고른 자리는 기억
+
+    # 다른 브라우저는 내 노션을 쓰지 못한다
+    sc, _, r = other("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
+    assert sc == 409
+
+    # 서버 재시작(메모리 비움) 뒤에도 쿠키로 유지
+    integ._sessions.clear()
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["notion"]["connected"] is True and st["notion"]["workspace"] == "내 워크스페이스"
+
+    # 고친 쿠키는 거절
+    bad = client()
+    req = urllib.request.Request(BASE + "/api/integ/status", headers={"Cookie": "%s=%s" % (integ.KEEP_COOKIE, keep[:-3] + "AAA")})
+    assert json.loads(urllib.request.urlopen(req, timeout=10).read())["notion"]["connected"] is False
+
+    # 고른 페이지가 하나도 없으면 안내
+    integ._sessions.clear()
+    NOTION_STATE["pages"] = []
+    sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
+    assert sc == 409 and r["detail"]["needs"] == "page"
+
+    # 구글을 끊어도 노션은 남는다
+    gstate = connect(c)
+    c("GET", "/api/integ/google/callback?code=good-code&state=" + gstate)
+    c("POST", "/api/integ/google/disconnect", {})
+    integ._sessions.clear()
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["google"]["connected"] is False and st["notion"]["connected"] is True
+
+    # 노션 쪽에서 연결이 끊겼으면(401) 쿠키도 지우고 다시 연결하라고 안내
+    NOTION_STATE["revoked"] = True
+    sc, _, r = c("POST", "/api/integ/run", {"act": "notion:tasks", "todos": [{"text": "x"}]})
+    assert sc == 409 and r["detail"]["needs"] == "login"
+    integ._sessions.clear()
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["notion"]["connected"] is False
+
+    # 끊기
+    NOTION_STATE.update({"revoked": False, "pages": [{"id": "page-ok-1", "parent": {"type": "workspace"}}]})
+    state = start(c)
+    c("GET", "/api/integ/notion/callback?code=good-notion&state=" + state)
+    sc, _, r = c("POST", "/api/integ/notion/disconnect", {})
+    assert sc == 200
+    integ._sessions.clear()
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["notion"]["connected"] is False
+    for k in ("NOTION_CLIENT_ID", "NOTION_CLIENT_SECRET"):
         os.environ.pop(k, None)
     _fresh()
 
