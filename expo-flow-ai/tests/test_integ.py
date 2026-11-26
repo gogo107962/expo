@@ -26,6 +26,8 @@ BASE = "http://127.0.0.1:%d" % SERVER.server_address[1]
 threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 
 CALLS = []
+SLIDES_OFF = [False]
+TEAMS_HOOK = "https://prod-00.koreacentral.logic.azure.com/workflows/abc/triggers/manual/paths/invoke?sig=TEAMSSECRET"
 
 
 def fake(method, url, headers, body, form):
@@ -38,7 +40,18 @@ def fake(method, url, headers, body, form):
         return 200, {"access_token": "ya29.SECRET", "refresh_token": "1//REFRESH", "expires_in": 3599,
                      "scope": " ".join(integ.SCOPES.values())}
     if "calendar/v3" in url:
-        return 200, {"id": "evt12345678", "status": "confirmed", "htmlLink": "https://calendar.google.com/event?eid=x"}
+        out = {"id": "evt12345678", "status": "confirmed", "htmlLink": "https://calendar.google.com/event?eid=x"}
+        if "conferenceDataVersion=1" in url:
+            out["hangoutLink"] = "https://meet.google.com/abc-defg-hij"
+        return 200, out
+    if "slides.googleapis.com" in url:
+        if SLIDES_OFF[0]:
+            return 403, {"error": {"message": "Google Slides API has not been used in project 1 before or it is disabled."}}
+        return 200, {"slides": [{"objectId": "p"}]} if method == "GET" else {"replies": []}
+    if url.startswith(integ.FIGMA_API):
+        return 200, {"comments": [{"id": "1"}, {"id": "2"}]} if url.endswith("/comments") else {"name": "부스 시안 v3", "lastModified": "2026-11-24T10:00:00Z"}
+    if url == TEAMS_HOOK:
+        return 202, {}
     if "gmail" in url:
         return 200, {"id": "r-draft1234"}
     if "drive/v3" in url:
@@ -364,6 +377,112 @@ def test_biz_check():
     sc, _, r = c("POST", "/api/integ/run", {"act": "biz:check", "nos": ["abc", "123"]})
     assert sc == 400
     _keys(False)
+    _fresh()
+
+
+def _google(c):
+    """구글 로그인까지 마친 클라이언트."""
+    setup_env(True)
+    _fresh()
+    integ.HTTP["fn"] = fake
+    st = connect(c)
+    sc, h, _ = c("GET", "/api/integ/google/callback?code=good-code&state=" + st)
+    assert sc == 302 and "integ=google" in h["Location"]
+
+
+def test_google_docs_sheets_slides_meet():
+    """2026-11-25 구글 도구 전체: 새 권한 없이(drive.file·calendar.events) 문서·시트·발표 자료·Meet 를 만든다.
+    HTML·수식 주입을 막고, 토큰이 응답에 새지 않고, Slides API가 꺼져 있어도 빈 자료는 남는다."""
+    c = client()
+    _google(c)
+    assert set(integ.GNEED.values()) <= set(integ.SCOPES)          # 새 권한을 요구하지 않는다
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gdocs:new", "title": "검토 <b>결과</b>", "intro": "요약", "lines": ["<script>alert(1)</script>", "둘째 줄"],
+                                            "rows": [["참가사", "서류"], ["A&B", "5/7"]]})
+    assert sc == 200 and r["ok"] and len(CALLS) == 1
+    m, url, h, body = CALLS[0]
+    assert url == integ.UPLOAD_URL and h["Content-Type"].startswith("multipart/related; boundary=") and isinstance(body, bytes)
+    txt = body.decode("utf-8")
+    assert "application/vnd.google-apps.document" in txt and "[EXPO DESK] 검토 <b>결과</b>" in txt       # 메타데이터(JSON)에는 제목 그대로
+    assert "<script>" not in txt and "&lt;script&gt;alert(1)&lt;/script&gt;" in txt and "A&amp;B" in txt
+    assert "<h1>[EXPO DESK] 검토 &lt;b&gt;결과&lt;/b&gt;</h1>" in txt
+    assert "SECRET" not in json.dumps(r)
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gdocs:new", "lines": []})
+    assert sc == 400
+    CALLS.clear()
+    rows = [["참가사", "부스", "메모"], ["=HYPERLINK(\"http://evil\")", "+1", '따옴표 "안"'], ["@x", "-2", "정상"]] + [["줄%d" % i] * 12 for i in range(80)]
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gsheets:new", "title": "참가사 현황", "rows": rows})
+    assert sc == 200 and r["links"][0]["u"].startswith("https://")
+    txt = CALLS[0][3].decode("utf-8")
+    csv = txt.split("text/csv; charset=UTF-8\r\n\r\n")[1].split("\r\n--ed")[0].split("\r\n")
+    assert "application/vnd.google-apps.spreadsheet" in txt and len(csv) == integ.SHEET_ROWS
+    assert csv[1] == '"\'=HYPERLINK(""http://evil"")","\'+1","따옴표 ""안"""' and csv[2].startswith('"\'@x","\'-2"')
+    assert csv[3].count(",") == integ.SHEET_COLS - 1
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gsheets:new", "rows": [[], "x"]})
+    assert sc == 400
+    CALLS.clear()
+    slides = [{"title": "장표 %d" % i, "lines": ["가", "나"]} for i in range(9)]
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gslides:new", "title": "주간 브리핑", "slides": slides})
+    assert sc == 200 and r["filled"] is True and len(CALLS) == 3
+    assert CALLS[0][3]["mimeType"] == "application/vnd.google-apps.presentation"
+    reqs = CALLS[2][3]["requests"]
+    assert sum(1 for x in reqs if "createSlide" in x) == integ.SLIDE_MAX and reqs[-1] == {"deleteObject": {"objectId": "p"}}
+    SLIDES_OFF[0] = True
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gslides:new", "slides": slides[:1]})
+    SLIDES_OFF[0] = False
+    assert sc == 200 and r["filled"] is False and r["links"][0]["u"] and "has not been used" not in json.dumps(r)
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "gmeet:call", "title": "바이어 상담", "date": "2026-11-26", "time": "15:30"})
+    assert sc == 200 and r["links"][0] == {"t": "Meet 열기", "u": "https://meet.google.com/abc-defg-hij"}
+    m, url, h, body = CALLS[0]
+    assert "sendUpdates=none" in url and "attendees" not in body and body["start"] == {"dateTime": "2026-11-26T15:30:00", "timeZone": "Asia/Seoul"}
+    assert body["end"]["dateTime"] == "2026-11-26T16:00:00" and body["conferenceData"]["createRequest"]["conferenceSolutionKey"] == {"type": "hangoutsMeet"}
+    for bad in ({"date": "2026-11-26", "time": "25:00"}, {"date": "11/26", "time": "10:00"}):
+        assert c("POST", "/api/integ/run", dict(bad, act="gmeet:call"))[0] == 400
+    assert client()("POST", "/api/integ/run", {"act": "gdocs:new", "lines": ["x"]})[0] == 409      # 로그인 안 한 브라우저
+    setup_env(False)
+    _fresh()
+
+
+def test_teams_and_figma():
+    """2026-11-25 Teams(웹훅)·Figma(읽기 전용): 키가 없으면 409, 엉뚱한 주소는 거절, 키·주소 비노출, 멘션·링크 표기 무력화."""
+    _fresh()
+    integ.HTTP["fn"] = fake
+    c = client()
+    for k in ("TEAMS_WEBHOOK_URL", "TEAMS_OPEN", "FIGMA_TOKEN", "FIGMA_FILE_KEY"):
+        os.environ.pop(k, None)
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["teams"]["configured"] is False and st["figma"]["configured"] is False
+    assert c("POST", "/api/integ/run", {"act": "teams:share", "lines": ["x"]})[0] == 409
+    assert c("POST", "/api/integ/run", {"act": "figma:design"})[0] == 409
+    for bad in ("http://prod-00.koreacentral.logic.azure.com/x", "https://evil.example/hook", "https://logic.azure.com.evil.example/x", "https://169.254.169.254/latest"):
+        os.environ["TEAMS_WEBHOOK_URL"] = bad
+        assert integ.teams_ready() is False
+    os.environ["TEAMS_WEBHOOK_URL"] = TEAMS_HOOK
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "teams:share", "title": "오늘 할 일", "lines": ["<at>everyone</at> [여기](https://evil.example)"] + ["줄 %d" % i for i in range(20)]})
+    assert sc == 200 and len(CALLS) == 1 and CALLS[0][1] == TEAMS_HOOK
+    card = CALLS[0][3]["attachments"][0]["content"]
+    texts = [b["text"] for b in card["body"]]
+    assert texts[0] == "[EXPO DESK] 오늘 할 일" and len(texts) == integ.SLACK_LINES + 2
+    assert "<at>" not in texts[1] and "](" not in texts[1]
+    assert "TEAMSSECRET" not in json.dumps(r) and "logic.azure.com" not in json.dumps(r)
+    sc, _, st = c("GET", "/api/integ/status")
+    assert st["teams"]["connected"] is True and "TEAMSSECRET" not in json.dumps(st)
+    os.environ["TEAMS_OPEN"] = "off"
+    assert c("POST", "/api/integ/run", {"act": "teams:share", "lines": ["x"]})[0] == 409
+    os.environ.pop("TEAMS_OPEN")
+    os.environ["FIGMA_TOKEN"] = "figd_SECRETTOKEN"
+    os.environ["FIGMA_FILE_KEY"] = "../../v1/me"
+    assert integ.figma_ready() is False                      # 파일 키는 영문·숫자만
+    os.environ["FIGMA_FILE_KEY"] = "AbCd1234XyZ"
+    CALLS.clear()
+    sc, _, r = c("POST", "/api/integ/run", {"act": "figma:design"})
+    assert sc == 200 and "부스 시안 v3" in r["result"] and "댓글 2개" in r["result"]
+    assert all(x[0] == "GET" for x in CALLS) and CALLS[0][2]["X-Figma-Token"] == "figd_SECRETTOKEN"
+    assert "SECRETTOKEN" not in json.dumps(r)
+    for k in ("TEAMS_WEBHOOK_URL", "FIGMA_TOKEN", "FIGMA_FILE_KEY"):
+        os.environ.pop(k, None)
     _fresh()
 
 

@@ -194,7 +194,7 @@
     company: { t: '기업 정보·담당자', icon: 'building', group: '회사' },
     booth: { t: '부스 App', icon: 'phone', group: '현장' },
     'ex-mail': { t: '바이어 초청 메일', icon: 'mail', group: '현장', tag: 'NEW' },   /* 2026-11-19: 참가사 콜드메일 활성화 — 주최사 콜드메일 기능을 참가사 바이어 초청용으로 */
-    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }   /* 2026-11-19 외부 연동 데모(integrations.js) */
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'MCP' }   /* 2026-11-19 외부 연동 데모(integrations.js) */
   };
   var ORG_ROUTES = {
     'org-home': { t: '주최사 대시보드', icon: 'home', group: '전시 운영' },
@@ -209,7 +209,7 @@
     'org-mail': { t: '콜드메일 발송', icon: 'mail', group: '섭외·협력', tag: 'NEW' },
     assistant: { t: 'AI 어시스턴트', icon: 'spark', group: '지식', tag: 'BETA' },
     library: { t: 'Library', icon: 'book', group: '지식' },
-    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'MCP' }
   };
   var OP_ROUTES = {
     'op-home': { t: '통합 관제', icon: 'home', group: '전시장 총괄' },
@@ -222,7 +222,7 @@
     'op-mail': { t: '협력업체 메일', icon: 'mail', group: '협력', tag: 'NEW' },
     assistant: { t: 'AI 어시스턴트', icon: 'spark', group: '지식', tag: 'BETA' },
     library: { t: 'Library', icon: 'book', group: '지식' },
-    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'DEMO' }
+    apps: { t: '연동 센터', icon: 'spark', group: '연동', tag: 'MCP' }
   };
   function routesFor() { return S.role === 'organizer' ? ORG_ROUTES : S.role === 'operator' ? OP_ROUTES : ROUTES; }
   var PRE_OPEN = { apply: 1, assistant: 1, library: 1, halls: 1, company: 1, apps: 1 };
