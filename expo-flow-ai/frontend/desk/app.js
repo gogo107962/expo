@@ -1500,6 +1500,16 @@
   };
   function demoNote(r) { return EMB.on && DEMO_NOTE[r] ? '<div class="demo-note"><span class="pill demo">데모 데이터</span><span>' + esc(DEMO_NOTE[r]) + '</span></div>' : ''; }
   function doUpload(id, name) { var b = document.createElement('button'); b.dataset.uploadgo = id; b.dataset.fname = name; b.style.display = 'none'; ($('#content') || document.body).appendChild(b); b.click(); b.remove(); }
+  /* 좁은 화면에서는 휴대폰 틀이 내용 길이만큼 늘어나 하단 탭이 화면 아래에 붙어 있다(CSS sticky).
+     탭을 바꿨을 때 휴대폰 윗부분이 화면 위로 지나가 있으면, 새 탭 내용이 처음부터 보이도록 휴대폰 머리까지만 올린다(페이지 맨 위가 아니라). */
+  function boothTop(y0) {
+    if (!window.matchMedia('(max-width:440px)').matches) {   /* 넓은 화면: 하단 탭이 누르기 전과 같은 자리에 있도록 */
+      var tb = $('.ph-tabs'); if (tb) window.scrollBy(0, tb.getBoundingClientRect().top - y0); return;
+    }
+    var ph = $('.phone'); if (!ph) return;
+    var cover = ['.topbar', '.banner'].reduce(function (m, q) { var e = $(q); return e ? Math.max(m, e.getBoundingClientRect().bottom) : m; }, 0);   /* 위에 붙은 상단바에 가리지 않게 */
+    var t = ph.getBoundingClientRect().top - cover; if (t < 0) window.scrollTo(0, window.scrollY + t - 8);
+  }
   function soft() { var y = window.scrollY; render(true); window.scrollTo(0, y); }
   function exDocs(e) {
     if (!e.live) return e.docs;
@@ -2456,7 +2466,7 @@
     if (ds.hallgo) { hallSel = ds.hallgo || hallSel; closeDrawer(); }
     if (ds.dw) { dwSel[hallSel] = ds.dw; render(); return; }
     if (ds.doc) { openDoc(ds.doc); return; }
-    if (ds.bt) { if (ds.bt === 'scan') { toast('데모: 카메라 대신 명함 사진 업로드로 연결될 예정이에요.'); return; } boothTab = ds.bt; render(); return; }
+    if (ds.bt) { if (ds.bt === 'scan') { toast('데모: 카메라 대신 명함 사진 업로드로 연결될 예정이에요.'); return; } var tb0 = $('.ph-tabs'), y0 = tb0 ? tb0.getBoundingClientRect().top : 0; boothTab = ds.bt; soft(); boothTop(y0); return; }   /* 2026-11-23: 하단 탭을 누르면 화면이 맨 위로 올라가던 것 → 스크롤 위치 유지 */
     if (ds.upload) {
       /* 2026-11-21: '업로드'·'재제출'이 파일을 고르지 않고 상태만 바꾸던 것을 → 실제로 파일을 골라야 제출되게(파일 이름이 주최사·운영사 화면에 보임). 파일 내용은 서버에 보관하지 않는다 */
       var upId = ds.upload, fin = document.createElement('input');
