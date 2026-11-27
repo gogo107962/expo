@@ -1,7 +1,18 @@
 /* EXPO DESK 데모 시나리오 데이터. 회사·전시회·주최사·일정은 모두 가상(DEMO)이다.
    COEX 시설·주차·대관·도면 값은 knowledge.js(AISAP 정제 데이터셋)에서 가져온다. */
-/* 2026-11-17(사용자 결정): 화면 기준일을 데모 날짜(11.05)에서 실제 오늘(한국 시간)로 바꿨다. 가상 할 일의 마감일은 그대로라 지난 것은 '지남'으로 보인다. */
-var __DEMO_TODAY = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), __DEMO_MD = __DEMO_TODAY.slice(5).replace('-', '.');
+/* 2026-11-17(사용자 결정): 화면 기준일을 데모 날짜(11.05)에서 실제 오늘(한국 시간)로 바꿨다.
+   2026-11-23(사용자 결정 B): 실제 오늘과 상관없이 '시연 기준일'로 고정한다. 우리 시연(12/4 성과보고회)은 실제 행사 날짜와 관계가 없다.
+   · 기본 2026-11-20(설치 직전 · 서류 마감 날) — 준비·제출·승인 흐름이 가장 자연스럽게 보이는 날.
+   · 개발자 모드(/admin/console.html)의 'day' 명령이나 주소 뒤 ?day=2026-11-25 로 바꾼다. 이 브라우저(localStorage)에 기억한다.
+   · 화면 표시·진행 단계·달력·할 일·챗봇과 승인 요청에 보내는 today 가 모두 이 날짜를 쓴다. */
+var __DEMO_DAY_KEY = 'expo-desk-demo-day', __DEMO_DAY_DEFAULT = '2026-11-20';
+var __DEMO_TODAY = (function () {
+  var ok = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !isNaN(Date.parse(v + 'T00:00:00')) ? v : null; }, q = null;
+  try { q = ok(new URLSearchParams(location.search).get('day')); } catch (e) {}
+  try { if (q) localStorage.setItem(__DEMO_DAY_KEY, q); } catch (e) {}
+  var v = q; try { v = v || ok(localStorage.getItem(__DEMO_DAY_KEY)); } catch (e) {}
+  return v || __DEMO_DAY_DEFAULT;
+})(), __DEMO_MD = __DEMO_TODAY.slice(5).replace('-', '.');
 window.DEMO = {
   today: __DEMO_TODAY,
   user: { name: '김서윤', role: '마케팅팀 매니저 · 전시 담당', email: 'seoyun.kim@hanbit-demo.kr' },

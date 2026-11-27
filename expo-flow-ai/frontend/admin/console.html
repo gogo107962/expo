@@ -65,6 +65,9 @@ kbd{font:11px var(--mono);border:1px solid var(--line-2);border-bottom-width:2px
     <section class="card"><div class="card-h">System<span id="upd" style="text-transform:none;letter-spacing:0"></span></div><div class="card-b"><div class="kpis" id="kpis"></div></div></section>
     <section class="card"><div class="card-h">Build</div><div class="card-b"><div class="meta" id="meta"></div></div></section>
     <section class="card"><div class="card-h">Recent asks</div><div class="card-b"><div class="feed" id="feed"><span class="c-dim">불러오는 중…</span></div></div></section>
+    <section class="card"><div class="card-h">시연 기준일 <span class="c-dim" id="dd-cur"></span></div><div class="card-b"><div class="quick" id="dd-quick">
+      <button data-run="day 준비">준비 11.05</button><button data-run="day 서류">서류 11.20 · 기본</button><button data-run="day 설치">설치 11.23</button><button data-run="day 전시">전시 11.25</button><button data-run="day 철수">철수 11.28</button>
+    </div><div style="display:flex;gap:6px;margin-top:8px;align-items:center"><input id="dd-date" type="date" aria-label="시연 기준일 직접 입력" style="flex:1;min-width:0;font:inherit;padding:4px 6px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit"><button data-run="day reset" title="기본(11.20)으로">기본</button></div></div></section>
     <section class="card"><div class="card-h">Quick commands</div><div class="card-b"><div class="quick">
       <button data-run="status">status</button><button data-run="events">events</button><button data-run="log 10">log 10</button><button data-run="inbox">inbox</button><button data-run="eval">eval</button><button data-run="facts 하중">facts 하중</button><button data-run="ask Hall C 화물출입구 크기는?">ask …</button><button data-run="help">help</button>
     </div></div></section>
@@ -171,9 +174,25 @@ kbd{font:11px var(--mono);border:1px solid var(--line-2);border-bottom-width:2px
       line('  <span class="c-dim">윈도우 PowerShell 5에서는 curl 대신 curl.exe 로 적어 주세요.</span>');
       line('<span class="c-b">클로드 코드</span>  <span class="c-dim">다음 단계: 이 API를 MCP 서버로 감싸 "질문함 보여줘"처럼 말로 조작 (준비 중)</span>');
     } },
+    /* 2026-11-23(사용자 결정 B): 시연 기준일 — 실제 오늘과 상관없이 desk 화면이 보는 '오늘'. 같은 주소(도메인)의 이 브라우저에 기억한다(data/demo.js 가 읽음) */
+    day: { a: '[준비|서류|설치|전시|철수|YYYY-MM-DD|reset]', d: '시연 기준일 보기·바꾸기 (desk 화면의 오늘)', f: function (s) {
+      var v = (s || '').trim(), to = DAY_PRESET[v] || (v === 'reset' ? DAY_DEFAULT : v);
+      if (!v) { line('시연 기준일 <span class="c-b">' + esc(dayGet()) + '</span>' + (dayGet() === DAY_DEFAULT ? ' <span class="c-dim">(기본)</span>' : '') + '  <span class="c-dim">바꾸기: day 설치 · day 2026-11-25 · day reset</span>');
+        line(table(['프리셋', '날짜', '화면에서 보이는 것'], Object.keys(DAY_PRESET).map(function (k) { return ['<span class="c-acc">' + esc(k) + '</span>', esc(DAY_PRESET[k]), esc(DAY_NOTE[k])]; }))); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(to) || isNaN(Date.parse(to + 'T00:00:00'))) { line('<span class="c-warn">날짜는 2026-11-25 처럼 적거나 준비·서류·설치·전시·철수 중에서 골라 주세요.</span>'); return; }
+      try { if (to === DAY_DEFAULT) localStorage.removeItem(DAY_KEY); else localStorage.setItem(DAY_KEY, to); } catch (e) { line('<span class="c-bad">이 브라우저에 저장할 수 없어요(사생활 보호 모드?). 주소 뒤에 ?day=' + esc(to) + ' 를 붙여 desk 를 여세요.</span>'); return; }
+      dayShow(); line('<span class="c-ok">✓</span> 시연 기준일 <span class="c-b">' + esc(to) + '</span> 로 바꿨어요. desk 화면을 새로 열면(open desk) 대시보드·달력·할 일·챗봇이 이 날 기준으로 보여요.');
+    } },
     clear: { d: '화면 지우기', f: function () { out.innerHTML = ''; } },
     history: { d: '이전 명령', f: function () { line(hist.map(function (h, i) { return '<span class="c-dim">' + (i + 1) + '</span>  ' + esc(h); }).join('\n') || '<span class="c-dim">없음</span>'); } }
   };
+
+  var DAY_KEY = 'expo-desk-demo-day', DAY_DEFAULT = '2026-11-20';
+  var DAY_PRESET = { '준비': '2026-11-05', '서류': '2026-11-20', '설치': '2026-11-23', '전시': '2026-11-25', '철수': '2026-11-28' };
+  var DAY_NOTE = { '준비': '참가 신청 승인 뒤 · 서류 준비 중', '서류': '기본 · 서류 마감 날, 설치 직전', '설치': '부스 설치 첫날 (D-2)', '전시': '개막일 (D-day)', '철수': '전시 끝 · 철거·정산' };
+  function dayGet() { var v = null; try { v = localStorage.getItem(DAY_KEY); } catch (e) {} return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : DAY_DEFAULT; }
+  function dayShow() { var c = $('#dd-cur'), i = $('#dd-date'); if (c) c.textContent = dayGet().slice(5).replace('-', '.'); if (i) i.value = dayGet(); }
+  dayShow(); $('#dd-date').addEventListener('change', function (e) { if (e.target.value) run('day ' + e.target.value); });
 
   function run(raw) {
     raw = (raw || '').trim(); if (!raw) return;
