@@ -523,8 +523,8 @@
       ? '<button type="button" class="card kpi kpi-btn" data-act="reqpop" aria-haspopup="dialog"><span class="k-l">필수 제출 서류</span><span class="k-v">' + reqDone + ' <small>/ ' + reqs.length + ' 완료</small></span>'
         + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(reqDone / reqs.length * 100) + '%"></div></div><span class="k-s"><span style="color:var(--bad)">반려 ' + rej + '건</span> · <span class="k-more">눌러서 요약 보기</span></span></button>'
       : kpi('#submissions', '필수 제출 서류', reqDone, '/ ' + reqs.length + ' 완료', '마감 임박 1건', reqDone / reqs.length);
-    /* [SERVER] 서버가 있으면 가상 제출 현황 대신 소싱인마켓 기준 필수 항목 수를 보여 준다(제출 여부는 EMS에서만 알 수 있다) */
-    if (EMB.on) kReq = '<a class="card kpi" href="#submissions"><span class="k-l">꼭 내야 하는 항목</span><span class="k-v">' + (SRV.judge && SRV.judge.summary ? SRV.judge.summary.required : '–') + ' <small>건 · 독립부스 기준</small></span><span class="k-s">소싱인마켓 공식 문서 기준 · 제출 여부는 EMS에서 확인</span></a>';
+    /* [SERVER] 서버가 있으면 가상 제출 현황 대신 소싱인마켓 기준 필수 항목 수를 보여 준다. 낸 서류의 진행 상태는 제출·신청 관리에서(2026-11-28 G1) */
+    if (EMB.on) kReq = '<a class="card kpi" href="#submissions"><span class="k-l">꼭 내야 하는 항목</span><span class="k-v">' + (SRV.judge && SRV.judge.summary ? SRV.judge.summary.required : '–') + ' <small>건 · 독립부스 기준</small></span><span class="k-s">소싱인마켓 공식 문서 기준 · 낸 서류 진행은 제출·신청 관리에서</span></a>';
     h += '<section class="grid g-main home-main"><div class="card"><div class="card-h">' + calHead(' 일정') + '<div class="row" style="gap:6px"><span class="pill acc">오늘 ' + md(D.today) + '</span><a class="btn sm" href="#schedule">세부 일정표 →</a></div></div><div class="card-b">' + calendar(calYM()[0], calYM()[1])
       + (EMB.on && SRV.sched ? '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--info-weak)"></i>소싱인마켓 공식 일정</span><span><i style="background:var(--bad-weak)"></i>문서마다 값이 다른 일정</span></div></div></div>' : '<div class="legend-row" style="margin-top:10px"><span><i style="background:var(--accent-weak)"></i>우리 회사</span><span><i style="background:var(--bad-weak)"></i>마감 임박</span><span><i style="background:var(--info-weak)"></i>주최사</span><span><i style="background:var(--ok-weak)"></i>코엑스</span></div></div></div>')
       + '<div class="home-side"><div class="grid g-2 kpi-pair">' + kTodo + kReq + '</div>'
@@ -564,7 +564,7 @@
     if (j && j.summary) {
       var req = (j.items || []).filter(function (x) { return x.judgement === '필수' || /해당\)/.test(x.judgement); });
       h += '<details class="verdict xpbox" open><summary>' + ic('check', ' width="18" height="18" style="color:var(--accent);flex:none"') + '<b>독립부스 기준 꼭 내야 하는 항목 ' + j.summary.required + '가지</b></summary><div class="t-desc">' + req.map(function (x) { return esc(x.name); }).join(' · ') + '</div>'
-        + (j.summary.pending ? '<div class="t-desc">조건(위험물·중량물·보세 등)에 따라 ' + j.summary.pending + '가지가 더 생길 수 있어요. 제출 여부는 EMS에서 확인하세요.</div>' : '')
+        + (j.summary.pending ? '<div class="t-desc">조건(위험물·중량물·보세 등)에 따라 ' + j.summary.pending + '가지가 더 생길 수 있어요. 낸 서류의 진행 상태는 제출·신청 관리에서 볼 수 있어요.</div>' : '')
         + '<div class="follow"><button data-q="독립부스는 뭘 내야 해요?">근거와 함께 보기</button></div></details>';
     }
     if (C && C.length) {
@@ -887,7 +887,9 @@
      서버가 있으면 이 화면을 쓴다. 가상 서류 목록 대신
        · 제출 서류 체크리스트 = 서버의 조건별 판정(/api/judge): 서류·필수 여부·제출처·마감·근거 문장 — 모두 공식 문서에서 온 값
        · 제출 전 점검 = /api/precheck: 올린 파일을 읽어 기준별로 확인. 서류 목록은 EMS 매뉴얼 2쪽의 제출서류 8종 + 매뉴얼 본문의 서류 4종. 칸 구성은 EMS 화면의 칸(4종) · 공식 hwp 양식의 칸(2종) · 데모 양식(6종). 기준마다 '공식 문서 근거'인지 '임의 기준(데모)'인지 표시
-     제출·승인은 EMS에서 한다. 이 화면은 EMS 제출 상태를 알지 못한다. */
+     2026-11-28(G1): EMS와 '결합'하는 방향으로 — 공식 문서 값(서류·필수 여부·제출처·마감·근거)은 그대로 두고, 낸 서류의 제출·검토·승인 상태를
+     '내 서류 진행 상황'과 체크리스트 '상태' 칸에 보여 준다. 상태는 데모 회사(㈜한빛로보틱스) 서류이고 주최사·운영사 화면과 같은 업무 상태 서버(/api/workflow)로 이어진다.
+     EMS와 실제로 연결하면 이 자리에 EMS의 제출·승인 상태가 들어온다. */
   var SUB = { judge: null, types: null, sel: 'badge', res: {}, ai: {}, busy: false, labels: { hazardous: '위험물(가스·난방·석유 등) 반입', heavy: '중량물(㎡당 1.5t 이상) 반입', bonded: '해외 반입 전시품(보세)', double_deck: '복층 구조물', self_build: '독립부스 자체시공(지정업체 미사용)', overtime: '준비·철거 중 20시 이후 작업' } };
   var SUB_KEYS = ['hazardous', 'heavy', 'bonded', 'double_deck', 'self_build', 'overtime'];
   var SUB_SAMPLES = [
@@ -1001,15 +1003,48 @@
         var cls = x.status === 'ok' ? 'ok' : x.status === 'fail' ? 'no' : 'warn', mark = x.status === 'ok' ? '✓' : x.status === 'fail' ? '✕' : x.status === 'info' ? 'i' : '!';
         return '<div class="check-item"><span class="ck ' + cls + '">' + mark + '</span><div style="flex:1;min-width:0"><div class="pc-line"><span style="font-size:13.5px">' + esc(x.message || x.label) + '</span>' + basisTag(x) + '</div>'
           + (x.field && x.status !== 'ok' ? '<div class="t-desc">서류에 적힌 값 · ' + esc(x.field) + ': <b>' + (x.seen ? esc(x.seen) : '(비어 있음)') + '</b></div>' : '') + (x.status !== 'ok' ? aiFix(t, x) + basisSrc(x) : '') + '</div></div>'; }).join('') + '</div>';
-      h += '<div class="pc-share">' + (r.shared ? '<span class="pill ok">주최사에 공유했어요</span>' : r.log_id ? '<button class="btn sm" data-pcshare="' + t.id + '">' + ic('send', ' width="14" height="14"') + '주최사에 점검 결과 공유</button>' : '') + '<span class="t-desc">파일은 보내지 않고 결과(걸린 기준)만 공유돼요. 공식 제출은 EMS에서 해요.</span></div>';
+      h += '<div class="pc-share">' + (r.shared ? '<span class="pill ok">주최사에 공유했어요</span>' : r.log_id ? '<button class="btn sm" data-pcshare="' + t.id + '">' + ic('send', ' width="14" height="14"') + '주최사에 점검 결과 공유</button>' : '') + '<span class="t-desc">파일은 보내지 않고 결과(걸린 기준)만 공유돼요. 점검을 마치면 2단계 서류 표에서 제출해요.</span></div>';
       h += '<p class="pc-note">' + esc(r.notice) + '</p>';
     }
     return h + '</div></div></div>';
   }
+  /* 2026-11-28(G1): 판정 항목 → 데모 서류(한빛로보틱스). 짝이 없는 항목은 참가사가 '제출'을 누르면 'srv-항목' 서류로 새로 생긴다 */
+  var SUB_REQ = { indep_construction: 'sub-layout', directory: 'sub-dir' };
+  var SUB_ME = { co: '㈜한빛로보틱스', booth: 'C-228' };
+  function subMine() { return reqAll().filter(function (r) { return r.from === 'ex' && r.co === SUB_ME.co; }); }
+  function subReqOf(x) { var id = SUB_REQ[x.id] || 'srv-' + x.id; return reqAll().filter(function (r) { return r.id === id; })[0]; }
+  function subStagePill(st) {
+    var m = { approved: ['ok', '승인'], rejected: ['bad', '반려'], op: ['acc', '운영사 승인 대기'], org: ['acc', '주최사 검토 중'] }[st.stage] || ['', st.stage];
+    return '<span class="pill ' + m[0] + '">' + m[1] + '</span>';
+  }
+  function subDueDate(d) {   /* 주최사·운영사 카드의 마감 표시용 날짜(YYYY-MM-DD). 문서마다 다르면 가장 이른 값 */
+    d = d || {};
+    if (d.date) return d.date;
+    var v = (d.sources || []).map(function (x) { return x.value_norm; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x || ''); }).sort()[0];
+    if (v) return v;
+    var c = (d.candidates || []).map(function (x) { var m = /^~?(\d{1,2})\.(\d{1,2})/.exec(String(x)); return m ? D.today.slice(0, 4) + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2) : ''; }).filter(Boolean).sort()[0];
+    return c || D.today;
+  }
+  function subTypeFor(r) { var k = Object.keys(SUB_REQ).filter(function (k) { return SUB_REQ[k] === r.id; })[0] || (r.id.indexOf('srv-') === 0 ? r.id.slice(4) : ''); var t = (SUB.types || []).filter(function (t) { return t.item === k; })[0]; return t ? t.id : ''; }
+  function subTrack() {
+    var L = subMine(); if (!L.length) return '';
+    var n = function (f) { return L.filter(function (r) { return f(reqState(r).stage); }).length; };
+    var rj = n(function (s) { return s === 'rejected'; }), ing = n(function (s) { return s === 'org' || s === 'op'; }), ok = n(function (s) { return s === 'approved'; });
+    return '<div class="card"><div class="card-h" style="flex-wrap:wrap;gap:6px"><h2 style="white-space:nowrap">내 서류 진행 상황</h2><span class="row" style="gap:8px;flex-wrap:wrap"><span class="muted tnum" style="font-size:12.5px">반려 ' + rj + ' · 진행 중 ' + ing + ' · 승인 ' + ok + '</span><span class="tag">EMS 연결 데모</span></span></div>'
+      + '<div class="card-b" style="display:flex;flex-direction:column;gap:12px"><p class="muted" style="margin:0;font-size:12.5px">EMS와 연결하면 실제 제출·승인 상태가 여기 모여요. 지금은 데모 회사(' + esc(SUB_ME.co) + ') 서류로 보여 드리고, 주최사·운영사 화면과 바로 이어져요.</p>'
+      + L.map(function (r) {
+        var st = reqState(r), ty = subTypeFor(r);
+        var act = st.stage === 'rejected' ? '<div class="row" style="flex-wrap:nowrap">' + (ty ? '<button class="btn sm" data-pcgo="' + ty + '">수정본 점검</button>' : '') + '<button class="btn sm primary" data-upload="' + r.id + '">' + ic('upload') + '재제출</button></div>' : '';
+        return '<div class="sub-track" style="display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px"><div style="min-width:0"><div class="t-title">' + esc(r.title) + '</div><div class="t-desc">' + esc(st.file || r.file) + ' · 제출 ' + esc(st.at || r.at) + '</div></div><div class="row" style="gap:8px">' + subStagePill(st) + act + '</div></div>'
+          + '<div>' + chainHtml(st) + '</div>'
+          + (st.stage === 'rejected' && st.reason ? '<div class="reject"><b>반려 사유 · ' + (st.by === 'op' ? '운영사' : '주최사') + '</b> ' + esc(st.reason) + '</div>' : '')
+          + (st.stage === 'approved' ? '<div class="t-desc">' + (S.req[r.id] ? '처리가 끝났어요. 처리 이력에 기록돼 있어요.' : '승인된 서류예요.') + '</div>' : '') + '</div>';
+      }).join('') + '</div></div>';
+  }
   function viewSubmissionsSrv() {
     subLoad();
     var C = subCond(), j = SUB.judge;
-    var h = '<div class="page-h"><div><h1>제출·신청 관리</h1><p>소싱인마켓 2026 공식 문서 기준이에요. 제출과 승인은 EMS에서 하고, 여기서는 무엇을 내야 하는지 확인하고 내기 전에 점검해요.</p></div><div class="row"><a class="btn" href="https://sourcing.ems.coex.co.kr/" target="_blank" rel="noopener">' + ic('doc') + 'EMS 열기</a></div></div>';
+    var h = '<div class="page-h"><div><h1>제출·신청 관리</h1><p>소싱인마켓 2026 공식 문서 기준으로 무엇을 내야 하는지 확인하고, 내기 전에 점검하고, 낸 서류가 주최사·운영사를 거쳐 어디까지 왔는지 봐요.</p></div><div class="row"><a class="btn" href="https://sourcing.ems.coex.co.kr/" target="_blank" rel="noopener" title="행사 공식 EMS(온라인 신청 시스템)로 이동">' + ic('doc') + 'EMS 열기</a></div></div>';
     var allAns = SUB_KEYS.every(function (k) { return C[k] === true || C[k] === false; }), judged = allAns && !!S.subFold;
     var yes = SUB_KEYS.filter(function (k) { return C[k] === true; }).map(function (k) { return SUB.labels[k].replace(/\s*\(.*?\)/, ''); });
     h += subSteps(judged, subTab === 'pre' ? 3 : judged ? 2 : 1, judged ? (C.booth || '') + ' · 해당 조건 ' + yes.length + '개' : '');
@@ -1021,21 +1056,25 @@
       + '<div class="row" style="justify-content:flex-end;margin-top:12px"><span class="muted tnum" style="font-size:12.5px;margin-right:auto">' + SUB_KEYS.filter(function (k) { return C[k] === true || C[k] === false; }).length + ' / ' + SUB_KEYS.length + ' 답함 · 판정을 마치면 2단계에서 제출 서류(공통 필수 포함)가 떠요</span><button class="btn primary" data-act="subfold"' + (allAns ? '' : ' disabled title="모든 질문에 답해 주세요"') + '>' + ic('check') + '판정 완료</button></div>'
       + '</div></div>';
     /* 2026-11-23 팀 피드백: 조건 판정과 서류를 한 화면에 함께 띄우지 않는다 — 1단계는 조건 질문만, 판정을 마치면 2단계에서 요약·서류 목록(공통 필수는 항상 맨 위) */
-    if (!judged) return h + '<div class="card"><div class="card-b sub-more">' + ic('spark', ' width="15" height="15"') + '<span>조건에 모두 답하고 <b>판정 완료</b>를 누르면 2단계 <b>제출 서류</b>가 열려요. 공통 필수 서류' + (j && j.summary ? ' <b class="tnum">' + j.summary.required + '건</b>' : '') + '은 조건과 상관없이 항상 들어가요.</span></div></div>';
+    if (!judged) return h + '<div class="card"><div class="card-b sub-more">' + ic('spark', ' width="15" height="15"') + '<span>조건에 모두 답하고 <b>판정 완료</b>를 누르면 2단계 <b>제출 서류</b>가 열려요. 공통 필수 서류' + (j && j.summary ? ' <b class="tnum">' + j.summary.required + '건</b>' : '') + '은 조건과 상관없이 항상 들어가요.</span></div></div>' + subTrack();
     if (!j) return h + '<div class="card"><div class="card-b"><p class="muted" style="margin:0">공식 문서 기준으로 필요한 서류를 정리하는 중이에요…</p></div></div>';
     var s = j.summary, order = function (x) { var g = x.judgement; return /^필수$/.test(g) ? 0 : /해당\)/.test(g) ? 1 : /확인 필요/.test(g) ? 2 : /추가 질문/.test(g) ? 3 : /해당 없음/.test(g) ? 5 : 4; };
     var rows = j.items.filter(function (x) { return order(x) < 5; }).sort(function (a, b) { return order(a) - order(b); }), na = j.items.filter(function (x) { return order(x) === 5; });
     var typeOf = {}; (SUB.types || []).forEach(function (t) { if (!typeOf[t.item]) typeOf[t.item] = t.id;      /* 한 항목에 서류가 둘이면(자체시공: 서약서·작업신고서) 앞의 것을 연다 */ });
     h += kstrip([{ l: '꼭 내야 하는 항목', v: s.required, u: '건', c: 'bad' }, { l: '필수 여부가 문서마다 다름', v: s.level_conflicts, u: '건', c: 'warn' }, { l: '조건을 답하면 정해짐', v: s.pending, u: '건' }, { l: '마감이 문서마다 다름', v: s.deadline_conflicts, u: '건', c: 'warn' }], null, true);
-    h += '<div class="card"><div class="card-h"><h2>제출 서류 체크리스트</h2><span class="muted" style="font-size:12.5px">제출 여부는 EMS에서 확인하세요 · 이 화면은 EMS 제출 상태를 알 수 없어요</span></div>'
-      + '<div class="table-wrap"><table class="stack"><thead><tr><th>서류 / 신청</th><th>구분</th><th>제출처</th><th>마감</th><th>근거</th><th></th></tr></thead><tbody>'
+    h += subTrack();
+    h += '<div class="card"><div class="card-h"><h2>제출 서류 체크리스트</h2><span class="muted" style="font-size:12.5px">서류·제출처·마감·근거는 공식 문서 값 · 상태는 EMS 연결 데모</span></div>'
+      + '<div class="table-wrap"><table class="stack"><thead><tr><th>서류 / 신청</th><th>구분</th><th>제출처</th><th>마감</th><th>근거</th><th>상태</th><th></th></tr></thead><tbody>'
       + rows.map(function (x, i) {
         var ev = (x.evidence || []), g = order(x) === 0 ? 0 : 1, prev = i ? (order(rows[i - 1]) === 0 ? 0 : 1) : -1;
-        var grp = g !== prev ? '<tr class="sub-grp"><td colspan="6">' + (g === 0 ? '공통 필수 · 모든 참가사' : allAns ? '조건에 따라 추가된 서류' : '조건을 답하면 정해지는 서류') + '</td></tr>' : '';
+        var grp = g !== prev ? '<tr class="sub-grp"><td colspan="7">' + (g === 0 ? '공통 필수 · 모든 참가사' : allAns ? '조건에 따라 추가된 서류' : '조건을 답하면 정해지는 서류') + '</td></tr>' : '';
+        var rq = subReqOf(x), rst = rq ? reqState(rq) : null;
         return grp + (function () {
         return '<tr><td><div class="t-title">' + esc(x.name) + '</div>' + (x.note ? '<div class="t-desc">' + esc(x.note) + '</div>' : '') + '</td><td data-l="구분">' + subJPill(x.judgement) + '</td><td data-l="제출처" style="font-size:12.5px">' + esc(x.where || '') + '</td><td data-l="마감" style="font-size:12.5px">' + subDue(x.deadline) + '</td>'
           + '<td data-l="근거">' + (ev.length ? '<button class="btn sm" data-subev="' + x.id + '">근거 ' + ev.length + '건</button>' : '<span class="muted" style="font-size:12px">—</span>') + '</td>'
-          + '<td>' + (typeOf[x.id] ? '<button class="btn sm primary" data-pcgo="' + typeOf[x.id] + '">제출 전 점검</button>' : '') + '</td></tr>'; })(); }).join('')
+          + '<td data-l="상태">' + (rq ? subStagePill(rst) : typeOf[x.id] ? '<span class="pill">미제출</span>' : '<span class="muted" style="font-size:12px" title="제출 서류가 아니라 신청·납부 항목이에요">—</span>') + '</td>'
+          + '<td><div class="row" style="flex-wrap:nowrap">' + (typeOf[x.id] ? '<button class="btn sm' + (rq ? '' : ' primary') + '" data-pcgo="' + typeOf[x.id] + '">제출 전 점검</button>' : '')
+          + (rq && rst.stage === 'rejected' ? '<button class="btn sm primary" data-upload="' + rq.id + '">재제출</button>' : !rq && typeOf[x.id] ? '<button class="btn sm" data-srvup="' + x.id + '">' + ic('upload') + '제출</button>' : '') + '</div></td></tr>'; })(); }).join('')
       + '</tbody></table></div>'
       + (na.length ? '<div class="card-b muted" style="font-size:12.5px;border-top:1px solid var(--line)">이 조건에서는 해당 없음 · ' + na.map(function (x) { return esc(x.name); }).join(' · ') + '</div>' : '') + '</div>';
     return h;
@@ -1529,7 +1568,7 @@
     var st = reqState(r), canAct = (actor === 'org' && st.stage === 'org') || (actor === 'op' && (st.stage === 'op' || st.stage === 'org'));
     return '<div class="card rq' + (opSel[r.id] && actor === 'op' ? ' sel' : '') + '"><div class="card-b" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0">'
       + '<div class="row">' + (actor === 'op' && canAct ? '<input type="checkbox" data-rqsel="' + r.id + '" aria-label="선택"' + (opSel[r.id] ? ' checked' : '') + '>' : '') + '<span class="pill">' + esc(r.type) + '</span><span class="role-pill ' + (r.from === 'org' ? 'org' : 'ex') + '" style="font-size:11px;padding:1px 8px">' + (r.from === 'org' ? '주최사' : '참가사') + '</span>' + stagePill(st) + (r.flag ? '<span class="pill bad">AI · ' + esc(r.flag) + '</span>' : '') + '</div>'
-      + '<div class="t-title" style="margin-top:6px">' + esc(r.title) + '</div><div class="t-desc">' + esc(r.co) + ' · 부스 ' + esc(r.booth) + ' · ' + esc(r.file) + ' · 제출 ' + r.at + '</div></div>'
+      + '<div class="t-title" style="margin-top:6px">' + esc(r.title) + '</div><div class="t-desc">' + esc(r.co) + ' · 부스 ' + esc(r.booth) + ' · ' + esc(st.file || r.file) + ' · 제출 ' + (st.at || r.at) + '</div></div>'
       + '<div style="text-align:right;flex:none"><div class="tnum" style="font-size:12px">마감 ' + md(r.due) + '</div>' + ddayHtml(r.due, st.stage === 'approved') + '</div></div>'
       + '<div class="row" style="justify-content:space-between">' + chainHtml(st) + '<span>' + cite(r.src) + '</span></div>'
       + (st.stage === 'rejected' && st.reason ? '<div class="reject"><b>반려 사유 · ' + (st.by === 'op' ? '운영사' : '주최사') + '</b> ' + esc(st.reason) + '</div>' : '')
@@ -1539,8 +1578,9 @@
   }
   function decide(id, ok, reason) {
     var r = reqAll().filter(function (x) { return x.id === id; })[0], st = reqState(r), me = S.role === 'organizer' ? 'org' : 'op';
-    if (ok) S.req[id] = { stage: me === 'org' ? 'op' : 'approved', by: me };
-    else S.req[id] = { stage: 'rejected', by: me, reason: reason };
+    var keep = { file: st.file, at: st.at };   /* 2026-11-28: 다시 낸 파일 이름은 검토·승인 뒤에도 유지 */
+    if (ok) S.req[id] = Object.assign(keep, { stage: me === 'org' ? 'op' : 'approved', by: me });
+    else S.req[id] = Object.assign(keep, { stage: 'rejected', by: me, reason: reason });
     logPush((ok ? (me === 'org' ? '1차 검토 통과 → 운영사 · ' : '승인 · ') : '반려 · ') + r.co + ' · ' + r.title);
     delete opSel[id];
     save();
@@ -1670,7 +1710,7 @@
     var d = PCS.data;
     if (!d) { if (!PCS.busy) pcStatsLoad(); return '<div class="card"><div class="card-b"><p class="muted" style="margin:0">점검 기록을 불러오는 중이에요…</p></div></div>'; }
     var h = kstrip([{ l: '제출 전 점검', v: d.total, u: '회', c: 'info' }, { l: '점검 통과', v: d.pass, u: '회', c: 'ok' }, { l: '고칠 항목 있음', v: d.fix, u: '회', c: 'bad' }, { l: '공유받은 결과', v: d.shared.length, u: '건', c: 'warn' }], null, true);
-    h += '<div class="toolbar"><span class="muted" style="font-size:12.5px">참가사가 EMS에 내기 전에 스스로 점검한 기록이에요. 공식 제출·승인 현황이 아니에요. ' + esc(d.note) + '</span><button class="btn sm" data-act="pcstats" style="margin-left:auto">새로 고침</button></div>';
+    h += '<div class="toolbar"><span class="muted" style="font-size:12.5px">참가사가 서류를 내기 전에 스스로 점검한 기록이에요. 제출·승인 현황은 서류 검토 탭에 있어요. ' + esc(d.note) + '</span><button class="btn sm" data-act="pcstats" style="margin-left:auto">새로 고침</button></div>';
     if (!d.total) return h + '<div class="card">' + emptyState('doc', '아직 점검 기록이 없어요', '참가사 화면의 ‘제출·신청 관리 › 제출 전 점검’에서 파일을 점검하면 여기에 쌓여요.', []) + '</div>';
     h += '<div class="pc-grid"><div class="card"><div class="card-h"><h2>자주 걸리는 기준</h2><span class="tag">익명 집계</span></div><div class="card-b">'
       + (d.top_fails.length ? '<ul class="pc-crit">' + d.top_fails.map(function (f) { return '<li><span><b class="tnum">' + f.count + '회</b> · ' + esc(f.label) + '<span class="muted"> — ' + esc(f.type_name) + '</span></span>' + basisTag(f) + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0;font-size:12.5px">고칠 항목이 나온 점검이 아직 없어요.</p>')
@@ -1980,7 +2020,7 @@
   function logRows() { return (S.log || []).concat(LOG_SEED); }
   function viewOpLog() {
     var A = logRows(), L = A.filter(function (l) { return fpass('log', 'who', l.who); }), wc = {}; A.forEach(function (l) { wc[l.who] = (wc[l.who] || 0) + 1; });
-    return '<div class="page-h"><div><h1>처리 이력</h1><p>세 역할이 승인·반려·배정한 기록이에요. 이 브라우저 안에서만 남아요.</p></div></div><div class="toolbar">' + fchip('log', 'who', '처리자', ['운영사', '주최사', '참가사'].map(function (k) { return [k, k, { 운영사: 'warn', 주최사: 'info', 참가사: 'acc' }[k], wc[k] || 0]; })) + '</div>' + fsum(L.length, A.length, '건', 'log') + '<div class="card"><div class="table-wrap tall"><table class="stack"><thead><tr><th>시각</th><th>처리자</th><th>내용</th></tr></thead><tbody>'
+    return '<div class="page-h"><div><h1>처리 이력</h1><p>세 역할이 승인·반려·배정한 기록이에요. ' + (EMB.on ? '서버에 저장돼 다른 기기에서도 같이 보여요.' : '이 브라우저 안에서만 남아요.') + '</p></div></div><div class="toolbar">' + fchip('log', 'who', '처리자', ['운영사', '주최사', '참가사'].map(function (k) { return [k, k, { 운영사: 'warn', 주최사: 'info', 참가사: 'acc' }[k], wc[k] || 0]; })) + '</div>' + fsum(L.length, A.length, '건', 'log') + '<div class="card"><div class="table-wrap tall"><table class="stack"><thead><tr><th>시각</th><th>처리자</th><th>내용</th></tr></thead><tbody>'
       + L.map(function (l) { return '<tr><td data-l="시각" class="tnum">' + esc(l.at) + '</td><td data-l="처리자"><span class="role-pill ' + (l.who === '운영사' ? 'op' : l.who === '주최사' ? 'org' : 'ex') + '">' + esc(l.who) + '</span></td><td data-l="내용">' + esc(l.text) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
   }
 
@@ -2481,11 +2521,26 @@
       fin.addEventListener('change', function () { var f = fin.files && fin.files[0]; fin.remove(); if (f) doUpload(upId, f.name); });
       document.body.appendChild(fin); fin.click(); return;
     }
+    if (ds.srvup) {
+      /* 2026-11-28(G1): 서버판 체크리스트에서 처음 내는 서류 — 파일을 골라야 제출되고, 주최사 1차 검토로 들어간다(파일 내용은 보관하지 않고 이름만) */
+      var it = ((SUB.judge && SUB.judge.items) || []).filter(function (x) { return x.id === ds.srvup; })[0], fi = document.createElement('input');
+      if (!it) return;
+      fi.type = 'file'; fi.accept = '.pdf,.docx,.hwp,.hwpx,.jpg,.jpeg,.png,.txt,.xlsx'; fi.style.display = 'none';
+      fi.addEventListener('change', function () {
+        var f = fi.files && fi.files[0]; fi.remove(); if (!f) return;
+        var nid = 'srv-' + it.id, ev0 = (it.evidence || [])[0];
+        S.extraReq = (S.extraReq || []).filter(function (x) { return x.id !== nid; });
+        S.extraReq.push({ id: nid, from: 'ex', co: SUB_ME.co, booth: SUB_ME.booth, type: it.name.split(/[ (·]/)[0], title: it.name, file: f.name, at: md(D.today), due: subDueDate(it.deadline), stage: 'org', src: { label: ev0 && ev0.title ? ev0.title : '소싱인마켓 2026 공식 문서' } });
+        S.req[nid] = { stage: 'org' }; logPush('제출 · ' + SUB_ME.co + ' · ' + it.name); save(); soft();
+        toast(f.name + ' 파일을 제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.');
+      });
+      document.body.appendChild(fi); fi.click(); return;
+    }
     if (ds.uploadgo) {
       var sid = ds.uploadgo, upName = ds.fname, sb = D.submissions.filter(function (x) { return x.id === sid; })[0], has = reqAll().filter(function (x) { return x.id === sid; }).length;
       if (has) S.extraReq.forEach(function (x) { if (x.id === sid) { x.file = upName; x.at = md(D.today); } });
       if (!has && sb) S.extraReq.push({ id: sid, from: 'ex', co: '㈜한빛로보틱스', booth: 'C-228', type: sb.title.split(/[ (]/)[0], title: sb.title, file: upName || sb.file || (sb.title + '.pdf'), at: md(D.today), due: sb.due, stage: 'org', src: sb.src });
-      S.req[sid] = { stage: 'org' }; S.sub[sid] = 'submitted'; save(); soft(); toast((upName ? upName + ' 파일을 ' : '') + '제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.'); return;
+      S.req[sid] = { stage: 'org', file: upName || undefined, at: md(D.today) }; S.sub[sid] = 'submitted'; logPush('제출 · ' + ((sb && sb.title) || sid)); save(); soft();   /* 2026-11-28: 다시 낸 파일 이름·날짜를 상태에 남겨 주최사·운영사 카드에도 새 파일이 보이게 */ toast((upName ? upName + ' 파일을 ' : '') + '제출했어요. 주최사 1차 검토 → 운영사 승인 순서로 진행돼요.'); return;
     }
     if (ds.copy) { var txt = ds.copy; try { navigator.clipboard.writeText(txt).then(function () { toast('복사했어요: ' + txt); }, function () { toast('번호를 길게 눌러 복사하세요: ' + txt); }); } catch (e) { toast('번호를 길게 눌러 복사하세요: ' + txt); } return; }
     var a = ds.act;
