@@ -1,0 +1,108 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Gaegu:wght@400;700&display=swap">
+<style>
+:root{--fg:#1D1B2E;--muted:#5F5C78;--exh:#5E51FF;--org:#C9741A;--ops:#16897A;--exh-soft:#ECEAFF;--org-soft:#FCF1E4;--ops-soft:#E2F4F1;
+--font-ui:"IBM Plex Sans KR","Noto Sans KR",sans-serif;--font-comic:"Gaegu","IBM Plex Sans KR",cursive}
+body{margin:0;background:#fff;font-family:var(--font-ui);color:var(--fg)}
+#all{width:1280px;padding:36px 40px;box-sizing:border-box}
+h1{font-size:30px;margin:0 0 6px}.lead{color:var(--muted);font-size:15px;margin:0 0 26px;line-height:1.6}
+.chip{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.chip.exh{background:var(--exh-soft);color:var(--exh)}.chip.org{background:var(--org-soft);color:var(--org)}.chip.ops{background:var(--ops-soft);color:var(--ops)}
+.strip{padding:6px 0 26px;background:#fff}.strip .s-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}.strip h3{margin:0;font-size:20px}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.panel{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0}
+.panel svg{width:100%;height:auto;border:2px solid #1D1B2E;border-radius:10px;background:#fff}
+.panel .cap{font-size:13.5px;color:var(--muted);display:flex;gap:6px;line-height:1.5}.panel .cap b{color:var(--fg)}
+.c-say{font-family:var(--font-comic);font-size:15.5px;font-weight:700;fill:#1D1B2E}
+.c-ai{font-family:var(--font-ui);font-size:11.5px;font-weight:600;fill:#2A2370}
+.c-ui{font-family:var(--font-ui);font-size:10px;font-weight:600;fill:#1D1B2E}
+.c-uis{font-family:var(--font-ui);font-size:9px;fill:#5F5C78}
+</style></head><body><div id="all"><h1>네 컷으로 보는 EXPO DESK</h1>
+<p class="lead">역할마다 네 컷, 마지막 줄은 세 역할이 한 곳으로 모이는 장면이에요. 1컷은 지금의 불편, 2~3컷은 EXPO DESK를 쓰는 장면, 4컷은 달라진 결과예요. 보라색 말풍선이 EXPO DESK AI예요. (11-28 화면 기준, 등장 회사·인물은 가상)</p>
+<div id="strips"></div></div>
+<script>(function(){
+/* ---------- 카툰 ---------- */
+const INK='#1D1B2E', AI='#5E51FF', AIS='#ECEAFF';
+const roleColor={exh:'#5E51FF',org:'#C9741A',ops:'#16897A'};
+function person(x,y,role,mood,s){s=s||1;
+  const col=roleColor[role];
+  const skin={exh:'#F6D7BE',org:'#F1CFB0',ops:'#EFCBA9'}[role];
+  let g=`<g transform="translate(${x} ${y}) scale(${s})">`;
+  // body
+  g+=`<path d="M-30 70 C-28 40 -16 30 0 30 C16 30 28 40 30 70 Z" fill="${col}" stroke="${INK}" stroke-width="2"/>`;
+  if(role==='exh') g+=`<path d="M-8 32 L0 48 L8 32" fill="none" stroke="#fff" stroke-width="2"/><rect x="-6" y="46" width="12" height="15" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
+  if(role==='org') g+=`<path d="M-6 31 L0 40 L6 31" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
+  if(role==='ops') g+=`<rect x="-26" y="44" width="52" height="6" fill="#F2D24B" opacity=".9"/>`;
+  // head
+  g+=`<circle cx="0" cy="0" r="24" fill="${skin}" stroke="${INK}" stroke-width="2"/>`;
+  // hair / helmet
+  if(role==='exh') g+=`<path d="M-24 -2 C-26 -22 -10 -28 0 -28 C14 -28 26 -20 24 -2 C20 -14 8 -16 -2 -15 C-12 -14 -20 -10 -24 -2Z" fill="#3B2F2F" stroke="${INK}" stroke-width="2"/><path d="M22 -4 C30 6 28 18 22 22" fill="#3B2F2F" stroke="${INK}" stroke-width="2"/>`;
+  if(role==='org') g+=`<path d="M-24 -4 C-22 -24 -8 -27 2 -27 C16 -27 25 -18 24 -4 C16 -12 6 -15 -4 -14 C-14 -13 -20 -10 -24 -4Z" fill="#2B2B2B" stroke="${INK}" stroke-width="2"/><circle cx="-9" cy="2" r="7" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="9" cy="2" r="7" fill="none" stroke="${INK}" stroke-width="2"/><line x1="-2" y1="2" x2="2" y2="2" stroke="${INK}" stroke-width="2"/>`;
+  if(role==='ops') g+=`<path d="M-26 -6 A26 26 0 0 1 26 -6 Z" fill="#F2B632" stroke="${INK}" stroke-width="2"/><rect x="-29" y="-8" width="58" height="6" rx="3" fill="#D99A1C" stroke="${INK}" stroke-width="2"/><line x1="0" y1="-31" x2="0" y2="-8" stroke="${INK}" stroke-width="2"/>`;
+  // eyes
+  if(mood==='happy') g+=`<path d="M-12 3 Q-8 -2 -4 3" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3 Q8 -2 12 3" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`;
+  else if(mood==='surprise') g+=`<circle cx="-8" cy="2" r="3.2" fill="${INK}"/><circle cx="8" cy="2" r="3.2" fill="${INK}"/>`;
+  else g+=`<circle cx="-8" cy="2" r="2.4" fill="${INK}"/><circle cx="8" cy="2" r="2.4" fill="${INK}"/>`;
+  if(mood==='worry') g+=`<path d="M-14 -7 L-4 -4 M14 -7 L4 -4" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+  // mouth
+  if(mood==='happy') g+=`<path d="M-8 11 Q0 20 8 11 Z" fill="#C2414B" stroke="${INK}" stroke-width="1.8"/>`;
+  else if(mood==='worry') g+=`<path d="M-7 15 Q-3 11 0 14 Q3 17 7 13" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M20 -14 q4 6 0 9 q-4 -3 0 -9z" fill="#7CC6F2" stroke="${INK}" stroke-width="1.2"/>`;
+  else if(mood==='surprise') g+=`<ellipse cx="0" cy="14" rx="4" ry="5" fill="#C2414B" stroke="${INK}" stroke-width="1.8"/>`;
+  else g+=`<path d="M-6 13 L6 13" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+  // cheeks
+  if(mood==='happy') g+=`<circle cx="-15" cy="9" r="3.5" fill="#F19BA0" opacity=".7"/><circle cx="15" cy="9" r="3.5" fill="#F19BA0" opacity=".7"/>`;
+  return g+'</g>';
+}
+function bubble(x,y,w,lines,opt){opt=opt||{};
+  const lh=opt.ai?15:19, h=lines.length*lh+(opt.ai?16:14);
+  const fill=opt.ai?AIS:'#fff', stroke=opt.ai?AI:INK;
+  let g='';
+  if(opt.think){
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2>22?22:h/2}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-dasharray="1 0"/>`;
+    if(opt.tail){const [tx,ty]=opt.tail;g+=`<circle cx="${tx}" cy="${ty}" r="4" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="${(tx+x+w/2)/2}" cy="${(ty+y+h)/2}" r="6" fill="#fff" stroke="${INK}" stroke-width="2"/>`}
+  } else {
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+    if(opt.tail){const [tx,ty]=opt.tail;const bx=Math.min(Math.max(tx,x+18),x+w-18);const by=ty>y?y+h:y;
+      g+=`<path d="M${bx-9} ${by} L${tx} ${ty} L${bx+9} ${by}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><line x1="${bx-7}" y1="${by}" x2="${bx+7}" y2="${by}" stroke="${fill}" stroke-width="3"/>`}
+  }
+  if(opt.ai) g+=`<path d="M${x+12} ${y+8} l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2z" fill="${AI}"/>`;
+  lines.forEach((t,i)=>{g+=`<text x="${x+(opt.ai?24:12)}" y="${y+(opt.ai?20:22)+i*lh}" class="${opt.ai?'c-ai':'c-say'}">${t}</text>`});
+  return g;
+}
+function laptop(x,y,inner){return `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="120" height="78" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="0" y="0" width="120" height="14" rx="6" fill="${AIS}" stroke="${INK}" stroke-width="2"/><text x="8" y="10.5" class="c-ui" style="font-size:8px;fill:${AI}">EXPO DESK</text><path d="M-10 78 L130 78 L136 88 L-16 88 Z" fill="#D9D6EA" stroke="${INK}" stroke-width="2"/>${inner||''}</g>`}
+function desk(y){return `<rect x="0" y="${y}" width="320" height="${220-y}" fill="#EFE7DA"/><line x1="0" y1="${y}" x2="320" y2="${y}" stroke="${INK}" stroke-width="2"/>`}
+function papers(x,y,n){let g='';for(let i=0;i<n;i++)g+=`<rect x="${x+(i%2?3:-2)}" y="${y-i*7}" width="54" height="9" rx="1.5" fill="#fff" stroke="${INK}" stroke-width="1.6" transform="rotate(${i%2?2:-3} ${x+27} ${y-i*7})"/>`;return g}
+function panel(bg,content){return `<svg viewBox="0 0 320 220" role="img"><rect width="320" height="220" fill="${bg}"/>${content}</svg>`}
+function sparkle(x,y,s,c){return `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6Z" fill="${c||AI}"/>`}
+
+const strips=[
+ {role:'exh',chip:'참가사',title:'마감이 23일이야, 30일이야?',panels:[
+  {cap:'지금: 공고마다 마감일이 달라 헷갈려요.',svg:panel('#FFF8EC',desk(150)+papers(212,140,6)+person(120,112,'exh','worry',1)+bubble(14,14,170,['공고마다 마감이','다르게 써 있네…?'],{think:true,tail:[112,78]})+`<text x="238" y="60" class="c-say" style="font-size:22px;fill:#C2414B">10.23?</text><text x="244" y="90" class="c-say" style="font-size:22px;fill:#C2414B">10.30?</text>`)},
+  {cap:'EXPO DESK 작은 AI 창에 물어봐요.',svg:panel('#F5F3FF',desk(160)+person(78,118,'exh','normal',1)+laptop(176,76,`<text x="10" y="32" class="c-uis">소싱인마켓 2026</text><rect x="10" y="40" width="100" height="14" rx="7" fill="${AIS}" stroke="${AI}"/><text x="16" y="50" class="c-uis" style="fill:${AI}">신청 마감 언제예요?</text>`)+bubble(12,12,196,['신청 마감이','정확히 언제예요?'],{tail:[86,84]}))},
+  {cap:'문서끼리 다르면 고르지 않고 사무국 확인으로.',svg:panel('#F5F3FF',person(270,150,'exh','surprise',.82)+bubble(10,14,236,['문서마다 달라 정하지 않았어요.','· 홈페이지·FAQ: 10.23','· 매뉴얼 주요일정: 10.30','사무국 확인 필요 · 질문함에 전달'],{ai:true,tail:[244,120]})+`<g transform="translate(14 112)"><rect width="200" height="92" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">사무국 질문함 · 소싱인마켓</text><text x="12" y="42" class="c-uis">일반 신청 마감일이 홈페이지·FAQ와</text><text x="12" y="56" class="c-uis">매뉴얼에서 달라 확인 부탁드려요.</text><rect x="12" y="66" width="62" height="18" rx="9" fill="${AI}"/><text x="22" y="79" class="c-ui" style="fill:#fff">보내기</text></g>`)},
+  {cap:'사무국이 답해 승인하면 승인 FAQ가 돼, 다음 사람부터는 AI가 그 답으로 바로 답해요.',svg:panel('#EFFBF4',person(70,128,'exh','happy',1)+sparkle(24,46,.9,'#F2B632')+sparkle(128,36,.6,'#F2B632')+`<g transform="translate(150 22)"><rect width="156" height="150" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">사무국 질문함</text><text x="12" y="44" class="c-uis" style="fill:${INK};font-size:10px">신청 마감일 문의</text><rect x="12" y="52" width="132" height="34" rx="6" fill="#F7F6FF" stroke="#D9D6EA"/><text x="20" y="66" class="c-uis">사무국 답변 작성</text><text x="20" y="79" class="c-uis">근거 문서 첨부</text><rect x="12" y="96" width="70" height="20" rx="10" fill="#1E8A4C"/><text x="26" y="110" class="c-ui" style="fill:#fff">승인</text><text x="12" y="138" class="c-uis" style="fill:${AI}">→ 승인 FAQ로 바로 색인</text></g>`+bubble(8,10,130,['이제 안','헷갈린다!'],{tail:[66,92]}))},
+ ]},
+ {role:'org',chip:'주최사',title:'같은 질문, 또 같은 질문',panels:[
+  {cap:'지금: 매뉴얼에 있는 질문이 전화·메일로 반복돼요.',svg:panel('#FFF8EC',desk(158)+person(160,120,'org','worry',1)+bubble(8,10,120,['전기는','얼마예요?'],{tail:[130,80]})+bubble(196,10,116,['출입증 언제','받아요?'],{tail:[186,80]})+bubble(8,86,96,['주차는요?'],{tail:[128,108]})+`<g transform="translate(232 120)"><rect width="52" height="34" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="8" y="22" class="c-say" style="font-size:13px">따르릉</text></g>`)},
+  {cap:'AI가 매뉴얼 근거로 먼저 답하고, 보류 건만 사무국으로 와요.',svg:panel('#FBF5EC',`<g transform="translate(14 18)"><rect width="188" height="150" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">문의 관리 · 새 문의</text>${[['전기 단가 (1kW)','AI 답 완료'],['출입증 수령','AI 답 완료'],['타카 사용','AI 답 완료'],['철거 시간','사무국 확인'],['점심 도시락','확답 보류']].map((r,i)=>`<text x="12" y="${46+i*22}" class="c-uis" style="font-size:10px;fill:${INK}">${r[0]}</text><rect x="110" y="${36+i*22}" width="68" height="15" rx="7.5" fill="${r[1]!=='AI 답 완료'?'#FFF3E6':AIS}" stroke="${r[1]!=='AI 답 완료'?'#B8560F':AI}"/><text x="118" y="${47+i*22}" class="c-uis" style="fill:${r[1]!=='AI 답 완료'?'#B8560F':AI}">${r[1]}</text>`).join('')}</g>`+person(262,150,'org','surprise',.85)+bubble(206,14,108,['내가 볼 건','2건뿐?'],{tail:[256,112]}))},
+  {cap:'서류 1차 검토에서 AI 의심 표시를 먼저 보고, 근거를 붙여 반려해요.',svg:panel('#FBF5EC',bubble(10,12,210,['천장 배너 180kg × 2개','1Point 150kg 초과 의심','반려 사유 초안 + 근거 첨부'],{ai:true,tail:[100,100]})+`<g transform="translate(22 92)"><rect width="150" height="58" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="10" y="20" class="c-ui">케이드라이브 · 천장 배너</text><rect x="10" y="30" width="86" height="16" rx="8" fill="#FFF3E6" stroke="#B8560F"/><text x="18" y="42" class="c-uis" style="fill:#B8560F">⚠ 하중 초과 의심</text></g>`+person(250,130,'org','normal',1)+bubble(226,40,88,['근거 붙여','반려하자'],{tail:[250,102]}))},
+  {cap:'승인한 답은 바로 FAQ로 색인돼 다음 답과 다음 회차에 쓰여요.',svg:panel('#EFFBF4',person(86,118,'org','happy',1)+sparkle(150,40,.7,'#F2B632')+`<g transform="translate(176 46)"><rect x="0" y="0" width="30" height="110" rx="3" fill="#5E51FF" stroke="${INK}" stroke-width="2"/><rect x="34" y="10" width="26" height="100" rx="3" fill="#C9741A" stroke="${INK}" stroke-width="2"/><rect x="64" y="4" width="30" height="106" rx="3" fill="#16897A" stroke="${INK}" stroke-width="2"/><rect x="98" y="16" width="26" height="94" rx="3" fill="#F2B632" stroke="${INK}" stroke-width="2"/><text x="6" y="130" class="c-ui">Library · 답변 창고</text></g>`+bubble(8,12,170,['내년엔 더 편하겠다'],{tail:[90,86]}))}
+ ]},
+ {role:'ops',chip:'운영사',title:'반입이 겹치는 날',panels:[
+  {cap:'지금: 행사별 일정이 따로 와서 겹침을 놓치기 쉬워요.',svg:panel('#FFF8EC',person(76,124,'ops','worry',1)+`<g transform="translate(150 30)"><rect width="156" height="110" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><rect width="156" height="20" rx="8" fill="#E2F4F1" stroke="${INK}" stroke-width="2"/><text x="10" y="14" class="c-ui">11월 셋째 주</text>${[0,1,2,3,4].map(i=>`<line x1="${12+i*30}" y1="28" x2="${12+i*30}" y2="102" stroke="#E6E3F5"/>`).join('')}<rect x="14" y="40" width="80" height="14" rx="4" fill="#5E51FF" opacity=".8"/><rect x="60" y="62" width="80" height="14" rx="4" fill="#C9741A" opacity=".8"/><text x="70" y="96" class="c-say" style="font-size:14px;fill:#C2414B">겹침?!</text></g>`+`<g transform="translate(176 160)"><rect width="56" height="30" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="56" y="10" width="22" height="20" rx="3" fill="#D9D6EA" stroke="${INK}" stroke-width="2"/><circle cx="16" cy="34" r="7" fill="${INK}"/><circle cx="64" cy="34" r="7" fill="${INK}"/></g>`)},
+  {cap:'전시장 일정이 겹치는 날을 먼저 알려 줘요.',svg:panel('#EEF8F6',`<g transform="translate(14 18)"><rect width="196" height="96" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="12" y="12" width="172" height="34" rx="8" fill="#FFF3E6" stroke="#B8560F"/><text x="22" y="28" class="c-ui" style="fill:#B8560F">⚠ 반입 겹침 알림</text><text x="22" y="40" class="c-uis">11.23 Hall C·D 동시 설치</text><text x="12" y="66" class="c-uis" style="fill:${INK};font-size:10px">이번 주 반입·설치·철거 표</text><rect x="12" y="74" width="172" height="10" rx="5" fill="#E2F4F1"/></g>`+person(254,140,'ops','surprise',.9)+bubble(18,140,150,['시간대를','나눠 안내하자!'],{tail:[230,150]}))},
+  {cap:'주최사를 통과한 같은 도면을 근거와 함께 보고 최종 승인해요.',svg:panel('#EEF8F6',bubble(10,12,226,['한빛로보틱스 부스 도면 v3 (재제출)','주최사 1차 검토 통과','코엑스 시설 규칙과 대조 표시'],{ai:true,tail:[250,110]})+person(266,150,'ops','normal',.85)+`<g transform="translate(16 100)"><rect width="196" height="100" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">통합 승인함 · 승인 대기</text><text x="12" y="42" class="c-uis">소싱인마켓 2026 · C-228 · 부스 디자인 도면</text><rect x="12" y="56" width="74" height="22" rx="11" fill="#fff" stroke="#16897A" stroke-width="1.5"/><text x="34" y="71" class="c-ui" style="fill:#16897A">승인</text><rect x="94" y="56" width="74" height="22" rx="11" fill="#FFF3E6" stroke="#B8560F" stroke-width="1.5"/><text x="118" y="71" class="c-ui" style="fill:#B8560F">반려</text></g>`)},
+  {cap:'처리 이력이 이어져 참가사도 \'내 서류 진행 상황\'에서 같은 도면의 \'승인\'을 바로 봐요.',svg:panel('#EFFBF4',person(64,128,'ops','happy',.9)+person(160,128,'org','happy',.9)+person(256,128,'exh','happy',.9)+sparkle(112,40,.7,'#F2B632')+sparkle(208,36,.7,'#F2B632')+bubble(30,10,260,['같은 근거를 보니까 말이 통하네!'],{tail:[160,82]}))}
+ ]}
+];
+function win(x,y,w,h,title,col){return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/><rect width="${w}" height="14" rx="6" fill="${col}" stroke="${INK}" stroke-width="2"/><text x="6" y="10.5" class="c-ui" style="font-size:8px">${title}</text><line x1="8" y1="26" x2="${w-10}" y2="26" stroke="#D9D6EA" stroke-width="3"/><line x1="8" y1="36" x2="${w-24}" y2="36" stroke="#D9D6EA" stroke-width="3"/></g>`}
+strips.push({role:'exh',chip:'세 역할 모두',title:'창 다섯 개를 하나로',panels:[
+  {cap:'지금: EMS, 매뉴얼 PDF, 메일, 엑셀을 오가요.',svg:panel('#FFF8EC',win(150,14,100,52,'EMS 신청','#E6E3F5')+win(206,58,100,52,'매뉴얼.pdf','#FCF1E4')+win(160,110,96,50,'메일함 (37)','#E2F4F1')+win(222,150,88,48,'할일.xlsx','#EFFBF4')+person(76,128,'exh','worry',1)+bubble(8,12,132,['어디서 뭘','봐야 하지?'],{tail:[70,90]}))},
+  {cap:'EMS와 연결하면 서류·일정·AI·연결된 앱이 EXPO DESK 한 곳에 모여요.',svg:panel('#F5F3FF',`<g transform="translate(18 16)"><rect width="284" height="150" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><rect width="284" height="20" rx="10" fill="${AIS}" stroke="${INK}" stroke-width="2"/><text x="10" y="14" class="c-ui" style="fill:${AI}">EXPO DESK</text>${['대시보드','제출·신청 관리','AI 어시스턴트','Library','연동 센터'].map((t,i)=>`<rect x="10" y="${30+i*23}" width="96" height="17" rx="5" fill="${i===2?AI:'#F7F6FF'}"/><text x="16" y="${42+i*23}" class="c-uis" style="fill:${i===2?'#fff':INK};font-size:9.5px">${t}</text>`).join('')}<text x="120" y="42" class="c-ui">소싱인마켓 2026 · D-5</text><rect x="120" y="52" width="150" height="10" rx="5" fill="#E6E3F5"/><rect x="120" y="52" width="104" height="10" rx="5" fill="${AI}"/><text x="120" y="80" class="c-uis">내 서류 승인 2 · 진행 중 2 · 새 공지 1</text></g>`+sparkle(290,190,.8,'#F2B632'))},
+  {cap:'낸 서류가 어디까지 왔는지 \'내 서류 진행 상황\'에서 한눈에 봐요.',svg:panel('#F5F3FF',person(52,146,'exh','normal',.9)+bubble(8,10,118,['내 서류','어디까지 왔지?'],{tail:[52,110]})+`<g transform="translate(132 16)"><rect width="176" height="186" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="12" y="22" class="c-ui">내 서류 진행 상황</text><rect x="100" y="11" width="68" height="15" rx="7.5" fill="${AIS}"/><text x="106" y="22" class="c-uis" style="fill:${AI};font-size:8px">EMS 연결 데모</text>${[['부스 디자인 도면 v3','승인','#1E8A4C','#E7F6EC'],['방염필증','운영사 승인 대기',AI,AIS],['디렉토리 정보','승인','#1E8A4C','#E7F6EC'],['출입증 신청','주최사 검토 중',AI,AIS]].map((r,k)=>`<text x="12" y="${50+k*36}" class="c-uis" style="fill:${INK};font-size:9.5px">${r[0]}</text><rect x="12" y="${56+k*36}" width="${r[1].length*9+14}" height="14" rx="7" fill="${r[3]}" stroke="${r[2]}"/><text x="19" y="${66+k*36}" class="c-uis" style="fill:${r[2]};font-size:8.5px">${r[1]}</text>`).join('')}</g>`)},
+  {cap:'세 역할이 같은 데이터·같은 근거로 일해요.',svg:panel('#EFFBF4',`<g transform="translate(110 14)"><rect width="100" height="40" rx="10" fill="${AIS}" stroke="${AI}" stroke-width="2"/>${sparkle(18,20,.8)}<text x="30" y="25" class="c-ui" style="fill:${AI}">EXPO DESK</text></g><path d="M130 56 L64 92 M160 56 L160 92 M190 56 L256 92" stroke="${AI}" stroke-width="2" stroke-dasharray="4 3"/>`+person(64,130,'exh','happy',.85)+person(160,130,'org','happy',.85)+person(256,130,'ops','happy',.85))}
+]});
+
+const host=document.getElementById('strips');
+host.innerHTML=strips.map((s,n)=>`<div class="strip" id="strip${n+1}"><div class="s-head"><span class="chip ${s.role}">${s.chip}</span><h3>${s.title}</h3></div><div class="panels">${s.panels.map((p,i)=>`<figure class="panel">${p.svg}<figcaption class="cap"><b>${i+1}</b><span>${p.cap}</span></figcaption></figure>`).join('')}</div></div>`).join('');
+})();</script></body></html>
