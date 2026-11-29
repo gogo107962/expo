@@ -2717,9 +2717,10 @@
     }
   });
   document.addEventListener('keydown', function (ev) {
-    if (ev.target.id === 'ren-in') { if (ev.key === 'Enter') { ev.preventDefault(); renSave(true); return; } if (ev.key === 'Escape') { renSave(false); return; } }
+    if (ev.target.id === 'ren-in') { if (ev.key === 'Enter' && !(ev.isComposing || ev.keyCode === 229)) { ev.preventDefault(); renSave(true); return; } if (ev.key === 'Escape') { renSave(false); return; } }
     if (ev.key === 'Escape') { if ($('#pop') && !$('#pop').hidden) closePop(); else closeDrawer(); }
-    if (ev.key === 'Enter' && !ev.shiftKey && ev.target.tagName === 'TEXTAREA') { ev.preventDefault(); var b = ev.target.closest('.composer').querySelector('[data-send]'); if (b) b.click(); }
+    /* 2026-11-29: 한글 입력 중(조합 중) 엔터를 무시한다 — 안 그러면 보낸 뒤 마지막 글자('안내'의 '내')가 한 번 더 질문으로 나간다 */
+    if (ev.key === 'Enter' && !(ev.isComposing || ev.keyCode === 229) && !ev.shiftKey && ev.target.tagName === 'TEXTAREA') { ev.preventDefault(); var b = ev.target.closest('.composer').querySelector('[data-send]'); if (b) b.click(); }
   });
   var libT;
   document.addEventListener('input', function (ev) { /* [SERVER] Library 검색 */
@@ -2739,7 +2740,7 @@
     if (id === 'ed-body' && mailEd) { mailEd.body = ev.target.value; paintPv(); edSaved(); }
   });
   document.addEventListener('keydown', function (ev) {
-    if (ev.target.id === 'side-search' && ev.key === 'Enter' && ev.target.value.trim()) { var v = ev.target.value; ev.target.value = ''; S.active = null; go('assistant'); setTimeout(function () { ask(v, { fresh: true }); }, 30); }
+    if (ev.target.id === 'side-search' && ev.key === 'Enter' && !(ev.isComposing || ev.keyCode === 229) && ev.target.value.trim()) { var v = ev.target.value; ev.target.value = ''; S.active = null; go('assistant'); setTimeout(function () { ask(v, { fresh: true }); }, 30); }
   });
 
   var VIEWS = { home: function () { return VIEWS_home(); }, apply: viewApply, schedule: viewSchedule, submissions: viewSubmissions, check: viewCheck, assistant: viewAssistant, library: viewLibrary, halls: viewHalls, company: viewCompany, booth: viewBooth,
