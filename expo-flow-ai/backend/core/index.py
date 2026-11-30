@@ -8,6 +8,7 @@ import json
 import math
 import os
 import re
+import functools
 import threading
 from collections import Counter, defaultdict
 
@@ -114,6 +115,15 @@ def _doc_hall(doc_id, halls_json):
     return None
 
 
+def _reads(fn):
+    """색인을 읽는 메서드: 읽는 동안 색인이 바뀌어 끼워지지 않게 한다."""
+    @functools.wraps(fn)
+    def w(self, *a, **k):
+        with self._lock:
+            return fn(self, *a, **k)
+    return w
+
+
 class Index:
     def __init__(self):
         self.docs = {}          # 쪽 단위 문서(업로드·공지·승인 FAQ): chunk_document로 자른다
@@ -127,6 +137,8 @@ class Index:
         self._mat = None        # 청크 벡터 행렬(검색 때 처음 만든다)
         self._has = None        # 벡터가 있는 청크 표시
         self._filling = False
+        self._lock = threading.RLock()    # 검색이 읽는 동안에는 색인을 바꿔 끼우지 않는다(바꿔 끼우는 순간만 잡는다)
+        self._wlock = threading.Lock()    # 색인을 다시 만드는 작업끼리 겹치지 않게
 
     # ---------- 문서 관리 ----------
     def load_dir(self, path: str):
@@ -177,28 +189,34 @@ class Index:
         self.rebuild()
 
     def rebuild(self):
-        self.chunks = list(self.db_chunks)
-        for doc in self.docs.values():
-            for c in chunk_document(doc):
-                c.setdefault("searchable", True)
-                c.setdefault("content_type", "사무국 답변" if doc["doc_id"].startswith(("notice-", "faq-")) else "본문")
-                self.chunks.append(c)
-        self._tf, self._len, self._df = [], [], Counter()
-        # 어절 단위 문서빈도(bigram 제외): 행사별 + 전체. '비자'가 '소비자'의 조각으로 잡히는 일을 막고,
-        # 선택한 행사 자료에는 없고 다른 행사 자료에만 있는 단어(교란 질문)를 가려내는 데 쓴다.
-        self._wdf, self._wdf_event = Counter(), {}
-        for c in self.chunks:
-            toks = tokenize(c["title"] + " " + (c.get("heading_path") or "") + " " + c["text"])
-            tf = Counter(toks)
-            self._tf.append(tf)
-            self._len.append(len(toks))
-            self._df.update(tf.keys())
-            if c.get("searchable", True):
-                words = set(word_tokens(c["title"] + " " + (c.get("heading_path") or "") + " " + c["text"]))
-                self._wdf.update(words)
-                self._wdf_event.setdefault(c["event_id"], Counter()).update(words)
-        self._avg = (sum(self._len) / len(self._len)) if self._len else 1.0
-        self._mat = self._has = None
+        """색인을 새로 만든다. 따로 만들어 두었다가 한 번에 바꿔 끼운다 — 만드는 몇 초 동안 들어온 검색은 이전 색인으로 답한다
+        (전에는 만드는 도중의 색인을 읽어 IndexError → 500 이 났다. 재현: scripts/dev/race_index.py)."""
+        with self._wlock:
+            chunks = list(self.db_chunks)
+            for doc in list(self.docs.values()):
+                for c in chunk_document(doc):
+                    c.setdefault("searchable", True)
+                    c.setdefault("content_type", "사무국 답변" if doc["doc_id"].startswith(("notice-", "faq-")) else "본문")
+                    chunks.append(c)
+            tfs, lens, df = [], [], Counter()
+            # 어절 단위 문서빈도(bigram 제외): 행사별 + 전체. '비자'가 '소비자'의 조각으로 잡히는 일을 막고,
+            # 선택한 행사 자료에는 없고 다른 행사 자료에만 있는 단어(교란 질문)를 가려내는 데 쓴다.
+            wdf, wdf_event = Counter(), {}
+            for c in chunks:
+                toks = tokenize(c["title"] + " " + (c.get("heading_path") or "") + " " + c["text"])
+                tf = Counter(toks)
+                tfs.append(tf)
+                lens.append(len(toks))
+                df.update(tf.keys())
+                if c.get("searchable", True):
+                    words = set(word_tokens(c["title"] + " " + (c.get("heading_path") or "") + " " + c["text"]))
+                    wdf.update(words)
+                    wdf_event.setdefault(c["event_id"], Counter()).update(words)
+            with self._lock:
+                self.chunks, self._tf, self._len, self._df = chunks, tfs, lens, df
+                self._wdf, self._wdf_event = wdf, wdf_event
+                self._avg = (sum(lens) / len(lens)) if lens else 1.0
+                self._mat = self._has = None
 
     # ---------- 임베딩 ----------
     def _vectors(self):
@@ -250,6 +268,7 @@ class Index:
     def hybrid_ready(self) -> bool:
         return embed.default_on() and embed.available() and bool(embed.store())
 
+    @_reads
     def word_df(self, word: str, event_id: str = None, include_platform: bool = True) -> int:
         """어절 단위 문서빈도. event_id를 주면 그 행사 + 플랫폼 공통 문서만 센다."""
         if not event_id:
@@ -259,6 +278,7 @@ class Index:
             n += self._wdf_event.get(PLATFORM_EVENT, Counter()).get(word, 0)
         return n
 
+    @_reads
     def vocabulary(self, event_id: str = None) -> dict:
         """어절 → 문서빈도 (그 행사 + 플랫폼 공통). 오타 고치기(spell.suggest)에 쓴다."""
         if not event_id:
@@ -275,6 +295,7 @@ class Index:
         return [{"event_id": k, "event": v} for k, v in seen.items()]
 
     # ---------- 검색 ----------
+    @_reads
     def search(self, query: str, event_id: str = None, k: int = 5, include_platform: bool = True,
                include_archive: bool = False, content_types: set = None, hybrid: bool = None, expand: bool = False) -> list:
         """상위 k개 청크. 각 항목의 score = BM25 점수(키워드가 하나도 안 걸리면 0), sem = 질문과의 코사인(임베딩을 쓸 때만),
@@ -358,6 +379,7 @@ class Index:
             out.append(item)
         return out
 
+    @_reads
     def neighbors(self, chunk_id: str):
         """같은 문서에서 바로 앞·뒤 조각의 id(검색 대상인 것만). 조각 id가 '문서#번호' 꼴이 아니면 빈 목록."""
         m = re.match(r"^(.*#)(\d+)$", chunk_id or "")
@@ -367,6 +389,7 @@ class Index:
         want = {f"{base}{k:0{width}d}" for k in (n - 1, n + 1) if k >= 0}
         return [c["id"] for c in self.chunks if c["id"] in want and c.get("searchable", True)]
 
+    @_reads
     def semantic_rank(self, query: str, chunk_id: str, event_id: str = None, include_platform: bool = True):
         """이 청크가 질문과 뜻으로 몇 번째로 가까운가 → (순위, 코사인, 견준 청크 수). 임베딩을 못 쓰거나 벡터가 없는 청크면 None.
         키워드로 찾은 청크를 임베딩이 '맞다'고 확인해 주는지 볼 때 쓴다(qa의 느슨한 판정)."""
@@ -409,6 +432,7 @@ class Index:
                 return p["text"]
         return ""
 
+    @_reads
     def stats(self) -> dict:
         per = defaultdict(int)
         for c in self.chunks:
