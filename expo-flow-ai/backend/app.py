@@ -29,7 +29,7 @@ from .core.service import ROOT, Service
 log = logging.getLogger("expoflow")
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
-app = FastAPI(title="EXPO FLOW AI", version="0.9",
+app = FastAPI(title="ED:ITION", version="0.9",
               description="전시 참가기업을 위한 공식 규정 기반 업무지원·사전점검 Assistant API. 모든 답변은 출처를 붙이고, 근거가 없으면 보류한다.")
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173").split(","),
                    allow_methods=["*"], allow_headers=["*"])
@@ -45,7 +45,7 @@ async def admin_guard(request: Request, call_next):
         if admin_disabled():
             return JSONResponse({"error": "이 배포본에서는 관리자 기능이 꺼져 있습니다. 켜려면 환경변수 ADMIN_PASSWORD 를 설정하세요.", "detail": None}, status_code=403)
         return JSONResponse({"error": "관리자 비밀번호가 필요합니다.", "detail": None}, status_code=401,
-                            headers={"WWW-Authenticate": 'Basic realm="EXPO FLOW AI admin", charset="UTF-8"'})
+                            headers={"WWW-Authenticate": 'Basic realm="ED:ITION admin", charset="UTF-8"'})
     return await call_next(request)
 
 
@@ -408,7 +408,7 @@ def remove_upload(doc_id: str):
 # ---------- 프런트 ----------
 @app.get("/", include_in_schema=False)
 def index():
-    """첫 화면은 EXPO DESK 전체 데모 v3(2026-11-16~). 서버 연결판은 /lite/, 초기 프로토타입(v0.x)은 /legacy/."""
+    """첫 화면은 ED:ITION(옛 EXPO DESK) 전체 데모 v3(2026-11-16~). 서버 연결판은 /lite/, 초기 프로토타입(v0.x)은 /legacy/."""
     return RedirectResponse("/desk/")
 
 
