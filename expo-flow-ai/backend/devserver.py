@@ -232,7 +232,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps({"error": "이 배포본에서는 관리자 기능이 꺼져 있습니다. 켜려면 환경변수 ADMIN_PASSWORD 를 설정하세요." if off else "관리자 비밀번호가 필요합니다.", "detail": None}, ensure_ascii=False).encode("utf-8")
             self.send_response(403 if off else 401)
             if not off:
-                self.send_header("WWW-Authenticate", 'Basic realm="EXPO FLOW AI admin", charset="UTF-8"')
+                self.send_header("WWW-Authenticate", 'Basic realm="ED:ITION admin", charset="UTF-8"')
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -408,7 +408,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        if p in ("", "/", "/index.html"):   # 첫 화면은 EXPO DESK 연결판. 초기 프로토타입(v0.x)은 /legacy/ 로 옮겼다.
+        if p in ("", "/", "/index.html"):   # 첫 화면은 ED:ITION 연결판. 초기 프로토타입(v0.x)은 /legacy/ 로 옮겼다.
             self.send_response(302)
             self.send_header("Location", "/desk/")
             self.send_header("Content-Length", "0")
@@ -460,8 +460,8 @@ def main():
     st = get_service().health()
     kd = st.get("knowledge_db", {})
     base = os.environ.get("RENDER_EXTERNAL_URL") or f"http://127.0.0.1:{port}"
-    print(f"EXPO FLOW AI devserver v{st.get('version')}  ·  지식 DB 문서 {kd.get('documents')} · 청크 {kd.get('chunks')}  ·  LLM: {get_service().stats()['llm']}", flush=True)
-    print(f"  참가사 화면(EXPO DESK v3) {base}/desk/   ← 첫 화면(/ 로 열어도 여기로 이동)")
+    print(f"ED:ITION devserver v{st.get('version')}  ·  지식 DB 문서 {kd.get('documents')} · 청크 {kd.get('chunks')}  ·  LLM: {get_service().stats()['llm']}", flush=True)
+    print(f"  참가사 화면(ED:ITION) {base}/desk/   ← 첫 화면(/ 로 열어도 여기로 이동)")
     print(f"  서버 연결판(Lite v2)    {base}/lite/")
     print(f"  관리자                  {base}/admin/" + ("   (ADMIN_PASSWORD 필요)" if os.environ.get("ADMIN_PASSWORD") else ("   (꺼짐 — 켜려면 환경변수 ADMIN_PASSWORD 설정)" if hosted else "")))
     print(f"  초기 프로토타입(v0.x)   {base}/legacy/")

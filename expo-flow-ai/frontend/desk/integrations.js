@@ -403,7 +403,7 @@
     'esign:bulk': { mid: '받는 사람 정리', end: '서명 요청 보내기', html: function () {
       return '<div class="ig-mock ig-sign"><table class="ig-tb"><tr><th>참가사</th><th>문서</th><th>상태</th></tr>' + exs(4).map(function (e, i) { return '<tr><td>' + esc(e.co) + '</td><td>참가 계약서</td><td>' + (i ? '요청 보냄' : '서명 완료') + '</td></tr>'; }).join('') + '</table></div>'; } },
     'pay:fee': { mid: '금액 계산', end: '결제 링크 만들기', html: function () {
-      return '<div class="ig-mock ig-pay"><div class="ig-py-r"><span>전기 추가 3kW</span><b>165,000원</b></div><div class="ig-py-r"><span>급배수 1구</span><b>88,000원</b></div><div class="ig-py-r t"><span>합계 (VAT 포함)</span><b>253,000원</b></div><div class="ig-py-l">pay.demo/expo-desk/7Hc2 · 11.20까지 유효</div><div class="ig-py-m"><span>카드</span><span>계좌이체</span><span>세금계산서</span></div></div>'; } },
+      return '<div class="ig-mock ig-pay"><div class="ig-py-r"><span>전기 추가 3kW</span><b>165,000원</b></div><div class="ig-py-r"><span>급배수 1구</span><b>88,000원</b></div><div class="ig-py-r t"><span>합계 (VAT 포함)</span><b>253,000원</b></div><div class="ig-py-l">pay.demo/edition/7Hc2 · 11.20까지 유효</div><div class="ig-py-m"><span>카드</span><span>계좌이체</span><span>세금계산서</span></div></div>'; } },
     'pay:bulk': { mid: '미납 찾기', end: '결제 링크 보내기', html: function () {
       return '<div class="ig-mock ig-pay"><table class="ig-tb"><tr><th>참가사</th><th>미납</th><th>링크</th></tr>' + exs(3).map(function (e, i) { return '<tr><td>' + esc(e.co) + '</td><td>' + ['330,000', '88,000', '165,000'][i] + '원</td><td>보냄</td></tr>'; }).join('') + '</table></div>'; } },
     'figma:design': { mid: '시안 올리기', end: '검토 링크 만들기', html: function () {
