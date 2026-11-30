@@ -1,4 +1,4 @@
-/* EXPO DESK 데모 시나리오 데이터. 회사·전시회·주최사·일정은 모두 가상(DEMO)이다.
+/* ED:ITION 데모 시나리오 데이터. 회사·전시회·주최사·일정은 모두 가상(DEMO)이다.
    COEX 시설·주차·대관·도면 값은 knowledge.js(AISAP 정제 데이터셋)에서 가져온다. */
 window.DEMO = {
   today: '2026-11-05',

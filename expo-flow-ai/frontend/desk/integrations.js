@@ -1,4 +1,4 @@
-/* EXPO DESK 외부 연동 데모 (2026-11-19)
+/* ED:ITION 외부 연동 데모 (2026-11-19)
    사용자 결정: 추천한 외부 연동 도구를 모두 UI 데모에 '붙는 모습'으로 보여 준다. 정식 연결(OAuth·API 키)은 하지 않는다.
    - 연동 센터 화면(#apps): 서비스 구역별로 앱을 보여 주고, 데모 연결·해제를 할 수 있다.
    - 각 업무 화면 맨 위에 '연결된 앱' 띠를 붙인다(11-23부터 모든 화면에서 맨 위)(app.js는 거의 건드리지 않고, 화면이 그려질 때 끼워 넣음).
@@ -23,7 +23,7 @@
     gsheets: { n: 'Google 스프레드시트', area: 'docs', mono: 'Sh', bg: '#0F9D58', fg: '#fff', what: '할 일·참가사 현황·승인 내역을 표로', scope: ['이 앱이 만든 시트만 다루기'], at: ['세부 일정표', '참가사 현황', '통합 승인함', '처리 이력'] },
     gslides: { n: 'Google 프레젠테이션', area: 'docs', mono: 'Sl', bg: '#F4B400', fg: '#191919', what: '주간 브리핑·현장 브리핑 장표 초안', scope: ['이 앱이 만든 발표 자료만 다루기'], at: ['주최사 대시보드', '통합 관제'] },
     gmeet:  { n: 'Google Meet', area: 'msg', mono: 'Me', bg: '#00897B', fg: '#fff', what: '바이어·협력업체 화상 상담 링크 만들기', scope: ['Meet 링크가 달린 일정 만들기', '초대 메일은 보내지 않음'], at: ['바이어 초청 메일', '콜드메일', '협력업체 메일'] },
-    gdrive: { n: 'Google 드라이브', area: 'docs', mono: 'Dr', bg: '#188038', fg: '#fff', what: '제출 서류·도면을 팀 폴더에 보관', scope: ['EXPO DESK 폴더에 파일 만들기'], at: ['제출·신청 관리', 'Library', '홀 맵'] },
+    gdrive: { n: 'Google 드라이브', area: 'docs', mono: 'Dr', bg: '#188038', fg: '#fff', what: '제출 서류·도면을 팀 폴더에 보관', scope: ['ED:ITION 폴더에 파일 만들기'], at: ['제출·신청 관리', 'Library', '홀 맵'] },
     notion: { n: 'Notion', area: 'docs', mono: 'N', bg: '#191919', fg: '#fff', what: '체크리스트·회의 메모를 팀 위키로', scope: ['선택한 페이지에 쓰기'], at: ['세부 일정표', '문의 관리'] },
     kakao:  { n: '카카오 알림톡', area: 'msg', mono: 'K', bg: '#FEE500', fg: '#191919', what: '반입·마감 알림을 담당자 휴대폰으로', scope: ['승인된 알림톡 템플릿 발송'], at: ['세부 일정표', '부스 App', '통합 승인함'], mock: '비즈 채널 심사 · 발송 건당 요금' },
     slack:  { n: 'Slack', area: 'msg', mono: '#', bg: '#4A154B', fg: '#fff', what: '팀 채널에 진행 상황 공유', scope: ['선택한 채널에 글 쓰기'], at: ['대시보드', '서류 1차 검토', '공지 쓰기', '통합 승인함'] },
@@ -183,12 +183,12 @@
   function view(role) {
     var ids = Object.keys(APPS), n = ids.filter(function (k) { return ON[k]; }).length;
     var real = !!LIVE, nLive = ids.filter(isLive).length, nCan = ids.filter(function (k) { return !APPS[k].mock; }).length, nMock = ids.length - nCan;
-    var h = '<div class="page-h"><div><h1>연동 센터</h1><p>EXPO DESK에 붙는 외부 도구예요. ' + (real ? '<b>실제 연결</b>은 버튼을 누르면 진짜 계정·채널에서 실행돼요. 유료이거나 플랫폼 심사가 필요한 도구는 <b>목업</b>으로 두어, 실서비스 때 붙는 모습만 보여 줘요.' : '지금은 서버 없이 보는 화면이라 실제 계정에 연결하지 않고, 붙었을 때의 모습만 보여 줘요.') + '</p></div>'
+    var h = '<div class="page-h"><div><h1>연동 센터</h1><p>ED:ITION에 붙는 외부 도구예요. ' + (real ? '<b>실제 연결</b>은 버튼을 누르면 진짜 계정·채널에서 실행돼요. 유료이거나 플랫폼 심사가 필요한 도구는 <b>목업</b>으로 두어, 실서비스 때 붙는 모습만 보여 줘요.' : '지금은 서버 없이 보는 화면이라 실제 계정에 연결하지 않고, 붙었을 때의 모습만 보여 줘요.') + '</p></div>'
       + '<div class="ig-sum">' + (real ? '<b>' + nLive + '</b><span>/ ' + nCan + ' 실제 연결 · 목업 ' + nMock + '</span>' : '<b>' + n + '</b><span>/ ' + ids.length + ' 연결됨 · 데모</span>') + '</div></div>';
     if (lost()) h += '<div class="ig-mcp card ig-lost"><div><b>구글 연결이 풀렸어요</b><span>서버가 잠들었다 깨거나 새로 배포되면 연결이 풀려요. 다시 로그인하면 바로 이어서 쓸 수 있어요.</span></div><div class="row"><button class="btn sm primary" data-ig-real="google">구글 다시 연결</button></div></div>';
     if (window.MCP_LOG) h += '<div class="ig-mcp card"><div><b><span class="ig-live-dot"></span>MCP 실제 실행 검증</b><span>구글 캘린더 · Gmail · 드라이브 · 노션은 Claude가 MCP 커넥터로 시연자 개인 계정에서 실제로 실행해 봤어요 (' + esc(window.MCP_LOG.at) + '). 각 카드의 \'MCP 실행 기록\'으로 호출 과정을 다시 볼 수 있어요.</span></div>'
       + '<div class="row">' + Object.keys(window.MCP_LOG.acts).map(function (k) { return '<button class="btn sm" data-ig-log="' + k + '">' + tile(window.MCP_LOG.acts[k].app, 18) + esc(APPS[window.MCP_LOG.acts[k].app].n) + '</button>'; }).join('') + '</div></div>';
-    h += '<div class="ig-flow card"><div class="ig-flow-s"><i>1</i><div><b>앱 고르기</b><span>필요한 도구만 켜요</span></div></div><span class="ig-flow-a">›</span><div class="ig-flow-s"><i>2</i><div><b>권한 확인</b><span>EXPO DESK가 할 수 있는 일만 요청</span></div></div><span class="ig-flow-a">›</span><div class="ig-flow-s"><i>3</i><div><b>업무 화면에서 바로</b><span>각 화면 위 \'연결된 앱\' 띠</span></div></div></div>';
+    h += '<div class="ig-flow card"><div class="ig-flow-s"><i>1</i><div><b>앱 고르기</b><span>필요한 도구만 켜요</span></div></div><span class="ig-flow-a">›</span><div class="ig-flow-s"><i>2</i><div><b>권한 확인</b><span>ED:ITION이 할 수 있는 일만 요청</span></div></div><span class="ig-flow-a">›</span><div class="ig-flow-s"><i>3</i><div><b>업무 화면에서 바로</b><span>각 화면 위 \'연결된 앱\' 띠</span></div></div></div>';
     AREAS.forEach(function (ar) {
       var list = ids.filter(function (k) { return APPS[k].area === ar[0]; });
       h += '<section class="ig-area"><div class="ig-area-h"><h2>' + ar[1] + '</h2><span>' + ar[2] + '</span></div><div class="ig-grid">'
@@ -222,8 +222,8 @@
   }
   function connectFlow(appId, then) {
     var a = APPS[appId], s = ensure();
-    s.firstChild.innerHTML = frame(appId, a.n + ' 연결하기', '<div class="ig-consent"><div class="ig-pair">' + '<span class="ig-tile ig-me">ED</span><span class="ig-dots"><i></i><i></i><i></i></span>' + tile(appId, 44) + '</div>'
-      + '<p><b>EXPO DESK</b>가 ' + esc(a.n) + '에서 이 일만 하도록 요청해요.</p><ul>' + a.scope.map(function (x) { return '<li>✓ ' + esc(x) + '</li>'; }).join('') + '</ul>'
+    s.firstChild.innerHTML = frame(appId, a.n + ' 연결하기', '<div class="ig-consent"><div class="ig-pair">' + '<span class="ig-tile ig-me">ed:</span><span class="ig-dots"><i></i><i></i><i></i></span>' + tile(appId, 44) + '</div>'
+      + '<p><b>ED:ITION</b>이 ' + esc(a.n) + '에서 이 일만 하도록 요청해요.</p><ul>' + a.scope.map(function (x) { return '<li>✓ ' + esc(x) + '</li>'; }).join('') + '</ul>'
       + '<p class="ig-demo">' + (a.mock ? '목업이에요(' + esc(a.mock) + '). 실제 로그인 창은 열리지 않고, 실서비스에서 붙었을 때의 모습만 보여 줘요.' : '데모예요. 실제 로그인 창은 열리지 않고 연결된 것처럼만 보여 줘요.') + '</p>'
       + '<div class="ig-sh-f"><button class="btn" data-ig-close>취소</button><button class="btn primary" data-ig-allow="' + appId + '">허용하고 연결</button></div></div>');
     s.hidden = false; s._then = then;
@@ -249,7 +249,7 @@
     var R = LOG(actKey), M = window.MCP_LOG, A = APPS[R.app], s = ensure();
     s.firstChild.innerHTML = frame(R.app, '실제 실행 기록 · ' + ACT[actKey].t,
       '<div class="ig-log-meta"><span class="ig-live"><span class="ig-live-dot"></span>실제 실행</span><span>' + esc(M.who) + '</span><span>' + esc(M.by) + '</span><span class="tnum">' + esc(M.at) + '</span></div>'
-      + '<div class="ig-flow-line"><span class="ig-node">EXPO DESK</span><i></i><span class="ig-node acc">Claude</span><i></i><span class="ig-node">' + esc(R.server) + '</span><i></i>' + tile(R.app, 22) + '</div>'
+      + '<div class="ig-flow-line"><span class="ig-node">ED:ITION</span><i></i><span class="ig-node acc">Claude</span><i></i><span class="ig-node">' + esc(R.server) + '</span><i></i>' + tile(R.app, 22) + '</div>'
       + '<ol class="ig-log">' + R.calls.map(function (c, i) { return '<li data-i="' + i + '"><div class="ig-log-h"><i></i><code>' + esc(R.server.replace(/ MCP$/, '')) + ' · ' + esc(c.tool) + '</code><span class="ms tnum">' + c.ms + 'ms</span></div><div class="ig-log-in">' + jsonLine(c.in) + '</div><div class="ig-log-out">→ ' + esc(c.out) + '</div></li>'; }).join('') + '</ol>'
       + '<div class="ig-log-res" hidden><b>✓ ' + esc(R.result) + '</b><div class="row">' + R.links.map(function (l) { return '<a class="btn sm" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + ' ↗</a>'; }).join('') + '</div><small>링크는 시연자 계정에서만 열려요. 다른 사람에게는 권한 없음으로 보여요.</small></div>'
       + '<div class="ig-sh-f"><span class="ig-demo">기록 재생 · 화면에서 다시 실행하지는 않아요</span><button class="btn" data-ig-log="' + actKey + '">다시 재생</button><button class="btn primary" data-ig-close>확인</button></div>');
@@ -264,8 +264,8 @@
   }
   function realConnect(appId) {
     var a = APPS[appId], s = ensure(), g = !!GAPPS[appId];
-    s.firstChild.innerHTML = frame(appId, a.n + ' 실제로 연결하기', '<div class="ig-consent"><div class="ig-pair"><span class="ig-tile ig-me">ED</span><span class="ig-dots"><i></i><i></i><i></i></span>' + tile(appId, 44) + '</div>'
-      + (g ? '<p>구글 로그인 창으로 이동해요. 로그인하면 <b>EXPO DESK</b>가 아래 일만 할 수 있어요.</p><ul><li>✓ 캘린더에 일정 넣기 (Meet 링크 포함)</li><li>✓ Gmail 임시보관함에 초안 만들기 (보내지 않아요)</li><li>✓ 이 앱이 만든 드라이브 파일·폴더만 다루기 (문서·스프레드시트·프레젠테이션 포함)</li></ul>'
+    s.firstChild.innerHTML = frame(appId, a.n + ' 실제로 연결하기', '<div class="ig-consent"><div class="ig-pair"><span class="ig-tile ig-me">ed:</span><span class="ig-dots"><i></i><i></i><i></i></span>' + tile(appId, 44) + '</div>'
+      + (g ? '<p>구글 로그인 창으로 이동해요. 로그인하면 <b>ED:ITION</b>이 아래 일만 할 수 있어요.</p><ul><li>✓ 캘린더에 일정 넣기 (Meet 링크 포함)</li><li>✓ Gmail 임시보관함에 초안 만들기 (보내지 않아요)</li><li>✓ 이 앱이 만든 드라이브 파일·폴더만 다루기 (문서·스프레드시트·프레젠테이션 포함)</li></ul>'
         + '<p class="ig-demo">' + (LIVE && LIVE.mode === 'keep' ? '한 번 연결하면 이 브라우저에서 계속 유지돼요(서버가 다시 켜져도 그대로, 쓸 때마다 180일 연장). 끊으려면 카드의 스위치를 끄세요. ' : '') + '"Google에서 확인하지 않은 앱" 화면이 나오면 \'고급 → 계속\'을 누르세요.</p><div class="ig-sh-f"><button class="btn" data-ig-close>취소</button><button class="btn primary" data-ig-real="google">구글 로그인으로 연결</button></div>'
         : appId !== 'notion' ? '<p>' + esc(a.n) + '은(는) 서버에 등록된 팀 키로 실행돼요. 지금은 서버에서 꺼져 있어서 \'미리 보기\'나 \'MCP 실행 기록\'으로 보여 드려요.</p><div class="ig-sh-f"><button class="btn primary" data-ig-close>확인</button></div>'
         : (LIVE && LIVE.notion && LIVE.notion.needs_switch
@@ -275,8 +275,8 @@
   }
   function payload(actKey) {
     var T = tasks(10);
-    if (actKey === 'gcal:sync') return { events: T.map(function (t) { return { title: t.title, date: t.due, note: 'EXPO DESK 세부 일정표 · 담당 ' + (t.owner || '-') }; }) };
-    if (actKey === 'gmail:send') return { subject: '소싱인마켓 2026 부스 초청 안내', body: '안녕하세요.\n\n11월 25일부터 27일까지 코엑스 Hall C에서 열리는 소싱인마켓 2026에 참가합니다. 저희 부스에서 제품 시연을 준비했습니다.\n방문 가능한 날짜와 시간을 알려 주시면 상담 시간을 맞춰 두겠습니다.\n\n감사합니다.\n\n(EXPO DESK 바이어 초청 메일에서 만든 초안)' };
+    if (actKey === 'gcal:sync') return { events: T.map(function (t) { return { title: t.title, date: t.due, note: 'ED:ITION 세부 일정표 · 담당 ' + (t.owner || '-') }; }) };
+    if (actKey === 'gmail:send') return { subject: '소싱인마켓 2026 부스 초청 안내', body: '안녕하세요.\n\n11월 25일부터 27일까지 코엑스 Hall C에서 열리는 소싱인마켓 2026에 참가합니다. 저희 부스에서 제품 시연을 준비했습니다.\n방문 가능한 날짜와 시간을 알려 주시면 상담 시간을 맞춰 두겠습니다.\n\n감사합니다.\n\n(ED:ITION 바이어 초청 메일에서 만든 초안)' };
     if (actKey === 'gdrive:docs') return { name: '제출 서류 보관함 ' + (D().today || '') };
     if (actKey === 'slack:share') return { title: '오늘 할 일 ' + md(D().today || ''), lines: tasks(5).map(function (t) { return md(t.due) + ' 마감 · ' + t.title + (t.owner ? ' (' + t.owner + ')' : ''); }) };
     if (actKey === 'slack:review') { var L = (D().exhibitorsList || []).filter(function (e) { return e.docs; }); return { title: '참가사 서류 1차 검토 ' + md(D().today || ''), lines: ['검토 대상 ' + L.length + '곳 · 서류 모두 낸 곳 ' + L.filter(function (e) { return e.docs[0] >= e.docs[1]; }).length + '곳'].concat(L.filter(function (e) { return e.docs[0] < e.docs[1]; }).slice(0, 6).map(function (e) { return e.co + ' · 서류 ' + e.docs[0] + '/' + e.docs[1] + (e.rej ? ' · 반려 ' + e.rej + '건' : '') + (e.late ? ' · 마감 지남' : ''); })) }; }
@@ -284,28 +284,28 @@
     function docsOf(e) { return e.docs ? e.docs[0] + '/' + e.docs[1] : '-'; }
     function reqs(n) { return (D().requests || []).slice(0, n || 30); }
     var STG = { rejected: '반려', op: '운영사 확인 중', org: '주최사 검토 중', done: '승인', approved: '승인' };
-    if (actKey === 'gcal:venue') { var ev = []; (D().venueSchedule || []).forEach(function (h) { (h.items || []).forEach(function (it) { if (it.s >= today) ev.push({ title: h.hall + ' · ' + it.n + ' 개막', date: it.s, note: 'EXPO DESK 전시장 일정 · ' + md(it.s) + '–' + md(it.e) }); }); }); return { events: ev.sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 10) }; }
-    if (actKey === 'gcal:notice') return { events: T.slice(0, 5).map(function (t) { return { title: '[공지 마감] ' + t.title, date: t.due, note: 'EXPO DESK 공지사항에서 보냄' }; }) };
-    if (actKey === 'gmeet:buyer' || actKey === 'gmeet:partner') return { title: actKey === 'gmeet:buyer' ? '바이어 화상 상담 (소싱인마켓 2026)' : '협력업체 화상 회의', date: today, time: '15:00', note: 'EXPO DESK에서 만든 화상 상담 일정이에요. 참석자에게는 Meet 링크를 직접 전달해 주세요.' };
+    if (actKey === 'gcal:venue') { var ev = []; (D().venueSchedule || []).forEach(function (h) { (h.items || []).forEach(function (it) { if (it.s >= today) ev.push({ title: h.hall + ' · ' + it.n + ' 개막', date: it.s, note: 'ED:ITION 전시장 일정 · ' + md(it.s) + '–' + md(it.e) }); }); }); return { events: ev.sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 10) }; }
+    if (actKey === 'gcal:notice') return { events: T.slice(0, 5).map(function (t) { return { title: '[공지 마감] ' + t.title, date: t.due, note: 'ED:ITION 공지사항에서 보냄' }; }) };
+    if (actKey === 'gmeet:buyer' || actKey === 'gmeet:partner') return { title: actKey === 'gmeet:buyer' ? '바이어 화상 상담 (소싱인마켓 2026)' : '협력업체 화상 회의', date: today, time: '15:00', note: 'ED:ITION에서 만든 화상 상담 일정이에요. 참석자에게는 Meet 링크를 직접 전달해 주세요.' };
     if (actKey === 'gdrive:map') return { name: '홀 도면 보관함 ' + today };
     if (actKey === 'gsheets:tasks') return { title: '우리 회사 할 일 ' + today, rows: [['마감', '분류', '할 일', '담당', '근거']].concat((D().tasks || []).slice().sort(function (a, b) { return a.due < b.due ? -1 : 1; }).map(function (t) { return [t.due, t.cat || '', t.title, t.owner || '', (t.src && t.src.label) || '']; })) };
     if (actKey === 'gsheets:exh') return { title: '참가사 현황 ' + today, rows: [['참가사', '부스', '면적(㎡)', '담당자', '서류', '문의', '비고']].concat(E.map(function (e) { return [e.co, e.booth || '', String(e.size || ''), e.mgr || '', docsOf(e), String(e.inq || 0), (e.rej ? '반려 ' + e.rej + '건 ' : '') + (e.late ? '마감 지남' : '')]; })) };
     if (actKey === 'gsheets:appr') return { title: '승인 요청 내역 ' + today, rows: [['참가사', '부스', '종류', '제목', '낸 날', '마감', '상태']].concat(reqs().map(function (r) { return [r.co || '', r.booth || '', r.type || '', r.title || '', r.at || '', r.due || '', STG[r.stage] || r.stage || '']; })) };
     if (actKey === 'gsheets:venue') { var vr = [['홀', '행사', '시작', '끝', '설치(일)']]; (D().venueSchedule || []).forEach(function (h) { (h.items || []).forEach(function (it) { vr.push([h.hall, it.n, it.s, it.e, String(it.setup || '')]); }); }); return { title: '홀별 행사 일정 ' + today, rows: vr }; }
-    if (actKey === 'gdocs:check' || actKey === 'gdocs:apply') return { title: (actKey === 'gdocs:check' ? '제출 서류 점검표 ' : '참가 신청 준비물 ') + today, intro: 'EXPO DESK 제출·신청 관리 기준으로 정리했어요. 근거 문서는 표의 마지막 칸을 보세요.', rows: [['마감', '할 일', '담당', '근거']].concat(tasks(15).map(function (t) { return [t.due, t.title, t.owner || '', (t.src && t.src.label) || '']; })) };
+    if (actKey === 'gdocs:check' || actKey === 'gdocs:apply') return { title: (actKey === 'gdocs:check' ? '제출 서류 점검표 ' : '참가 신청 준비물 ') + today, intro: 'ED:ITION 제출·신청 관리 기준으로 정리했어요. 근거 문서는 표의 마지막 칸을 보세요.', rows: [['마감', '할 일', '담당', '근거']].concat(tasks(15).map(function (t) { return [t.due, t.title, t.owner || '', (t.src && t.src.label) || '']; })) };
     if (actKey === 'gdocs:review' || actKey === 'gdocs:diff') { var L2 = E.filter(function (e) { return e.docs; }); return { title: (actKey === 'gdocs:review' ? '참가사 서류 1차 검토 결과 ' : '문서 차이 점검 결과 ') + today, intro: '검토 대상 ' + L2.length + '곳 · 서류를 모두 낸 곳 ' + L2.filter(function (e) { return e.docs[0] >= e.docs[1]; }).length + '곳', lines: reqs(8).map(function (r) { return (r.co || '') + ' · ' + (r.title || '') + ' · ' + (STG[r.stage] || r.stage || '') + (r.reason ? ' · ' + r.reason : ''); }), rows: [['참가사', '부스', '서류', '비고']].concat(L2.map(function (e) { return [e.co, e.booth || '', docsOf(e), (e.rej ? '반려 ' + e.rej + '건 ' : '') + (e.late ? '마감 지남' : '')]; })) }; }
-    if (actKey === 'gdocs:answer') return { title: '문의 답변 정리 ' + today, intro: 'EXPO DESK AI 어시스턴트·문의 관리의 답변 초안이에요. 보내기 전에 근거 문서를 확인해 주세요.', lines: (D().inquiries || []).slice(0, 8).map(function (q) { return (q.co ? q.co + ' · ' : '') + (q.draft || q.q || ''); }) };
+    if (actKey === 'gdocs:answer') return { title: '문의 답변 정리 ' + today, intro: 'ED:ITION AI 어시스턴트·문의 관리의 답변 초안이에요. 보내기 전에 근거 문서를 확인해 주세요.', lines: (D().inquiries || []).slice(0, 8).map(function (q) { return (q.co ? q.co + ' · ' : '') + (q.draft || q.q || ''); }) };
     if (actKey === 'gdocs:notice') return { title: '참가사 공지 안내문 ' + today, intro: '주최사 공지 쓰기 화면에서 만든 안내문 초안이에요.', lines: (D().notices || []).slice(0, 10).map(function (n) { return (n.date ? md(n.date) + ' · ' : '') + (n.title || n.t || ''); }).concat(tasks(5).map(function (t) { return '마감 ' + md(t.due) + ' · ' + t.title; })) };
     if (actKey === 'gslides:org' || actKey === 'gslides:op') { var org = actKey === 'gslides:org', L3 = E.filter(function (e) { return e.docs; }), R = reqs(); return { title: (org ? '주최사 주간 브리핑 ' : '전시장 현장 브리핑 ') + today, slides: [
-      { title: (org ? '소싱인마켓 2026 주간 브리핑' : '전시장 현장 브리핑') + ' · ' + md(today), lines: ['EXPO DESK에서 만든 초안', '기준일 ' + today] },
+      { title: (org ? '소싱인마켓 2026 주간 브리핑' : '전시장 현장 브리핑') + ' · ' + md(today), lines: ['ED:ITION에서 만든 초안', '기준일 ' + today] },
       { title: '참가사 서류 현황', lines: ['검토 대상 ' + L3.length + '곳', '모두 낸 곳 ' + L3.filter(function (e) { return e.docs[0] >= e.docs[1]; }).length + '곳', '마감 지난 곳 ' + L3.filter(function (e) { return e.late; }).length + '곳', '반려 ' + L3.reduce(function (a, e) { return a + (e.rej || 0); }, 0) + '건'] },
       { title: '승인 요청', lines: R.slice(0, 5).map(function (r) { return (r.co || '') + ' · ' + (r.title || '') + ' · ' + (STG[r.stage] || r.stage || ''); }) },
       { title: '이번 주 마감', lines: tasks(5).map(function (t) { return md(t.due) + ' · ' + t.title; }) }] }; }
     if (actKey === 'slack:notice') return { title: '새 공지 ' + md(today), lines: (D().notices || []).slice(0, 4).map(function (n) { return n.title || n.t || ''; }).filter(Boolean).concat(tasks(3).map(function (t) { return '마감 ' + md(t.due) + ' · ' + t.title; })) };
     if (actKey === 'slack:appr') return { title: '승인 대기 ' + md(today), lines: reqs().filter(function (r) { return r.stage === 'op' || r.stage === 'org'; }).slice(0, 8).map(function (r) { return (r.co || '') + ' · ' + (r.title || '') + ' · 마감 ' + md(r.due); }) };
     if (actKey === 'teams:share') return { title: '오늘 할 일 ' + md(today), lines: tasks(5).map(function (t) { return md(t.due) + ' 마감 · ' + t.title + (t.owner ? ' (' + t.owner + ')' : ''); }) };
-    if (actKey === 'notion:answer') return { title: 'AI 답변 정리 ' + today, intro: 'EXPO DESK AI 어시스턴트의 답변을 옮겼어요. 근거 문서를 함께 확인해 주세요.', todos: [], notes: (D().inquiries || []).slice(0, 8).map(function (q) { return (q.co ? q.co + ' · ' : '') + (q.draft || q.q || ''); }) };
-    if (actKey === 'notion:inbox') return { title: '참가사 문의 정리 ' + today, intro: 'EXPO DESK 문의 관리에서 보낸 정리예요.', todos: [], notes: (D().inquiries || []).slice(0, 12).map(function (q) { return (q.co ? q.co + ' · ' : '') + (q.draft || q.q || ''); }) };
+    if (actKey === 'notion:answer') return { title: 'AI 답변 정리 ' + today, intro: 'ED:ITION AI 어시스턴트의 답변을 옮겼어요. 근거 문서를 함께 확인해 주세요.', todos: [], notes: (D().inquiries || []).slice(0, 8).map(function (q) { return (q.co ? q.co + ' · ' : '') + (q.draft || q.q || ''); }) };
+    if (actKey === 'notion:inbox') return { title: '참가사 문의 정리 ' + today, intro: 'ED:ITION 문의 관리에서 보낸 정리예요.', todos: [], notes: (D().inquiries || []).slice(0, 12).map(function (q) { return (q.co ? q.co + ' · ' : '') + (q.draft || q.q || ''); }) };
     if (actKey === 'notion:tasks') return { title: '우리 회사 할 일 체크리스트 ' + (D().today || ''), todos: T.map(function (t) { return { text: md(t.due) + ' · ' + t.title + (t.owner ? ' · ' + t.owner : '') }; }), notes: (D().officialRanges || []).map(function (r) { return '공식 일정 · ' + r.title + ' ' + md(r.date) + (r.end ? '–' + md(r.end) : ''); }) };
     return {};
   }
@@ -319,10 +319,10 @@
   function liveRun(actKey, extra) {
     var A = ACT[actKey], s = ensure(), srv = GAPPS[A.app] ? 'Google API' : KAPPS[A.app];
     s.firstChild.innerHTML = frame(A.app, '실제 실행 · ' + A.t,
-      '<div class="ig-log-meta"><span class="ig-live"><span class="ig-live-dot"></span>실제 실행</span><span>' + (LIVE && LIVE.mode === 'keep' ? '연결 유지' : '테스트 모드') + '</span><span>EXPO DESK 서버</span></div>'
-      + '<div class="ig-flow-line"><span class="ig-node">EXPO DESK</span><i></i><span class="ig-node acc">서버</span><i></i><span class="ig-node">' + srv + '</span><i></i>' + tile(A.app, 22) + '</div>'
+      '<div class="ig-log-meta"><span class="ig-live"><span class="ig-live-dot"></span>실제 실행</span><span>' + (LIVE && LIVE.mode === 'keep' ? '연결 유지' : '테스트 모드') + '</span><span>ED:ITION 서버</span></div>'
+      + '<div class="ig-flow-line"><span class="ig-node">ED:ITION</span><i></i><span class="ig-node acc">서버</span><i></i><span class="ig-node">' + srv + '</span><i></i>' + tile(A.app, 22) + '</div>'
       + '<ol class="ig-log"><li class="on"><div class="ig-log-h"><i></i><code>요청 보내는 중…</code></div></li></ol><div class="ig-log-res" hidden></div>'
-      + '<div class="ig-sh-f"><span class="ig-demo">' + (A.app === 'biz' ? '조회만 해요 · 저장하지 않아요' : A.app === 'figma' ? '읽기만 해요 · 시안을 바꾸지 않아요' : A.app === 'slack' || A.app === 'teams' ? '채널에 실제로 올라가요 · [EXPO DESK] 표시' : A.app === 'gmeet' ? '내 캘린더에 일정이 생겨요 · 초대 메일은 보내지 않아요' : '실제로 계정에 만들어져요 · [EXPO DESK] 표시') + '</span><button class="btn primary" data-ig-close>닫기</button></div>');
+      + '<div class="ig-sh-f"><span class="ig-demo">' + (A.app === 'biz' ? '조회만 해요 · 저장하지 않아요' : A.app === 'figma' ? '읽기만 해요 · 시안을 바꾸지 않아요' : A.app === 'slack' || A.app === 'teams' ? '채널에 실제로 올라가요 · [ED:ITION] 표시' : A.app === 'gmeet' ? '내 캘린더에 일정이 생겨요 · 초대 메일은 보내지 않아요' : '실제로 계정에 만들어져요 · [ED:ITION] 표시') + '</span><button class="btn primary" data-ig-close>닫기</button></div>');
     s.hidden = false; clearTimeout(timer);
     var body = Object.assign(payload(actKey), extra || {}); body.act = srvOf(actKey);
     fetch('/api/integ/run', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -346,7 +346,7 @@
     var s = ensure(), nm = encodeURIComponent('코엑스 전시장'), lat = 37.5117, lng = 127.0592;
     var L = [['카카오맵 길찾기', 'https://map.kakao.com/link/to/' + nm + ',' + lat + ',' + lng], ['네이버 지도에서 보기', 'https://map.naver.com/p/search/' + encodeURIComponent('코엑스 Hall C')], ['구글 지도 길찾기', 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng]];
     s.firstChild.innerHTML = frame('maps', '코엑스 전시장까지 길안내', '<div class="ig-log-meta"><span class="ig-live"><span class="ig-live-dot"></span>실제 연결</span><span>지도 앱 주소 열기</span><span>키·로그인 없음</span></div>' + PREV['maps:route'].html()
-      + '<div class="ig-log-res in"><b>지도 앱을 골라 주세요</b><div class="row">' + L.map(function (l) { return '<a class="btn sm" href="' + esc(l[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</div><small>출발지는 지도 앱이 지금 위치로 잡아요. EXPO DESK는 위치를 받거나 저장하지 않아요.</small></div>'
+      + '<div class="ig-log-res in"><b>지도 앱을 골라 주세요</b><div class="row">' + L.map(function (l) { return '<a class="btn sm" href="' + esc(l[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</div><small>출발지는 지도 앱이 지금 위치로 잡아요. ED:ITION은 위치를 받거나 저장하지 않아요.</small></div>'
       + '<div class="ig-sh-f"><span class="ig-demo">새 창에서 지도 앱이 열려요</span><button class="btn primary" data-ig-close>닫기</button></div>');
     s.hidden = false; clearTimeout(timer);
   }
@@ -362,7 +362,7 @@
       (b.lines || b.notes || []).slice(0, 5).forEach(function (x) { h += '<label><i></i>' + esc(String(x).slice(0, 80)) + '</label>'; });
       (b.slides || []).forEach(function (x, i) { h += '<label><i></i>' + (i + 1) + '장 · ' + esc(x.title) + '</label>'; });
       if (b.rows && b.rows.length) h += '<table class="ig-tb">' + b.rows.slice(0, 5).map(function (r, i) { return '<tr>' + r.slice(0, 5).map(function (c) { return (i ? '<td>' : '<th>') + esc(String(c).slice(0, 24)) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</table>' + (b.rows.length > 5 ? '<small class="ig-nsrc">외 ' + (b.rows.length - 5) + '줄</small>' : '');
-      return h + '<small class="ig-nsrc">EXPO DESK에서 보냄 · [EXPO DESK] 표시</small></div>'; } };
+      return h + '<small class="ig-nsrc">ED:ITION에서 보냄 · [ED:ITION] 표시</small></div>'; } };
   }
   function tasks(n) { var td = D().today || '', T = (D().tasks || []).filter(function (t) { return t.due && t.due >= td; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }); return T.slice(0, n || 4); }
   function md(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? (+p[1]) + '.' + (+p[2]) : iso; }
@@ -370,21 +370,21 @@
   var PREV = {
     _: { html: function () { return '<div class="ig-mock">완료</div>'; } },
     'gcal:sync': { mid: '일정 만들기', end: '캘린더에 넣기', html: function () {
-      return '<div class="ig-mock ig-cal"><div class="ig-cal-h">11월 · 내 캘린더 <span>EXPO DESK 준비</span></div>' + tasks(4).map(function (t) { return '<div class="ig-ev"><b>' + md(t.due) + '</b><span><i></i>[마감] ' + esc(t.title) + '<small>하루 전 알림 · ' + esc(t.owner || '') + '</small></span></div>'; }).join('') + (tasks(10).length > 4 ? '<div class="ig-more-n">외 ' + (tasks(10).length - 4) + '건</div>' : '') + '</div>'; } },
+      return '<div class="ig-mock ig-cal"><div class="ig-cal-h">11월 · 내 캘린더 <span>ED:ITION 준비</span></div>' + tasks(4).map(function (t) { return '<div class="ig-ev"><b>' + md(t.due) + '</b><span><i></i>[마감] ' + esc(t.title) + '<small>하루 전 알림 · ' + esc(t.owner || '') + '</small></span></div>'; }).join('') + (tasks(10).length > 4 ? '<div class="ig-more-n">외 ' + (tasks(10).length - 4) + '건</div>' : '') + '</div>'; } },
     'gcal:venue': { mid: '일정 만들기', end: '캘린더에 넣기', html: function () { return PREV['gcal:sync'].html(); } },
     'notion:tasks': { mid: '페이지 쓰기', end: 'Notion에 저장', html: function () {
-      return '<div class="ig-mock ig-notion"><div class="ig-np">📋</div><h3>소싱인마켓 2026 준비 체크리스트</h3><div class="ig-nprop"><span>상태</span><em>진행 중</em><span>마감</span><em>11.25</em></div>' + tasks(4).map(function (t) { return '<label><i></i>' + esc(t.title) + ' <small>' + md(t.due) + '</small></label>'; }).join('') + '<small class="ig-nsrc">EXPO DESK에서 보냄 · 근거 문서 링크 포함</small></div>'; } },
+      return '<div class="ig-mock ig-notion"><div class="ig-np">📋</div><h3>소싱인마켓 2026 준비 체크리스트</h3><div class="ig-nprop"><span>상태</span><em>진행 중</em><span>마감</span><em>11.25</em></div>' + tasks(4).map(function (t) { return '<label><i></i>' + esc(t.title) + ' <small>' + md(t.due) + '</small></label>'; }).join('') + '<small class="ig-nsrc">ED:ITION에서 보냄 · 근거 문서 링크 포함</small></div>'; } },
     'notion:answer': { mid: '답변·근거 정리', end: 'Notion에 저장', html: function () {
       return '<div class="ig-mock ig-notion"><div class="ig-np">💬</div><h3>Q. 부스 시공은 언제부터 들어갈 수 있나요?</h3><p>설치 기간 11.23–11.24, 08:00부터 반입 가능. 화물출입구 배정 시간을 지켜야 해요.</p><div class="ig-quote">근거 · 소싱인마켓 이용안내서 p.12 / 코엑스 반입 규정</div></div>'; } },
     'notion:inbox': { mid: '문의 묶기', end: 'Notion에 저장', html: function () {
       return '<div class="ig-mock ig-notion"><div class="ig-np">🗂</div><h3>이번 주 참가사 문의 정리</h3><table class="ig-tb"><tr><th>주제</th><th>건수</th><th>상태</th></tr><tr><td>반입 시간</td><td>4</td><td>답변 완료</td></tr><tr><td>전기 신청</td><td>3</td><td>확인 중</td></tr><tr><td>도면 반려</td><td>2</td><td>새 문의</td></tr></table></div>'; } },
     'kakao:due': { mid: '템플릿 채우기', end: '알림톡 보내기', html: function () {
       var t = tasks(1)[0] || { title: '부스 디자인 도면 재제출', due: '2026-11-06' };
-      return '<div class="ig-mock ig-kakao"><div class="ig-kk-h">알림톡 · EXPO DESK</div><div class="ig-kk-b"><b>[마감 알림]</b><p>' + esc(t.title) + ' 마감이 ' + md(t.due) + '이에요.<br>제출하지 않으면 반입이 늦어질 수 있어요.</p><span>담당 · ' + esc(t.owner || '박정훈') + '</span><button>EXPO DESK에서 열기</button></div><div class="ig-kk-to">받는 사람 3명 · 문자 대체 발송 켜짐</div></div>'; } },
+      return '<div class="ig-mock ig-kakao"><div class="ig-kk-h">알림톡 · ED:ITION</div><div class="ig-kk-b"><b>[마감 알림]</b><p>' + esc(t.title) + ' 마감이 ' + md(t.due) + '이에요.<br>제출하지 않으면 반입이 늦어질 수 있어요.</p><span>담당 · ' + esc(t.owner || '박정훈') + '</span><button>ED:ITION에서 열기</button></div><div class="ig-kk-to">받는 사람 3명 · 문자 대체 발송 켜짐</div></div>'; } },
     'kakao:booth': { mid: '템플릿 채우기', end: '알림톡 보내기', html: function () {
-      return '<div class="ig-mock ig-kakao"><div class="ig-kk-h">알림톡 · EXPO DESK</div><div class="ig-kk-b"><b>[반입 안내]</b><p>11.23(월) 08:00–10:00 화물 2 출입구로 반입해 주세요.<br>차량 번호 사전 등록이 필요해요.</p><button>반입 경로 보기</button></div><div class="ig-kk-to">시공업체·운송 기사 2명</div></div>'; } },
+      return '<div class="ig-mock ig-kakao"><div class="ig-kk-h">알림톡 · ED:ITION</div><div class="ig-kk-b"><b>[반입 안내]</b><p>11.23(월) 08:00–10:00 화물 2 출입구로 반입해 주세요.<br>차량 번호 사전 등록이 필요해요.</p><button>반입 경로 보기</button></div><div class="ig-kk-to">시공업체·운송 기사 2명</div></div>'; } },
     'kakao:approve': { mid: '템플릿 채우기', end: '알림톡 보내기', html: function () {
-      return '<div class="ig-mock ig-kakao"><div class="ig-kk-h">알림톡 · EXPO DESK</div><div class="ig-kk-b"><b>[승인 완료]</b><p>전기 추가 신청(3kW)이 승인됐어요.<br>설치 당일 08:00부터 사용할 수 있어요.</p><button>내역 보기</button></div><div class="ig-kk-to">신청 담당자 1명</div></div>'; } },
+      return '<div class="ig-mock ig-kakao"><div class="ig-kk-h">알림톡 · ED:ITION</div><div class="ig-kk-b"><b>[승인 완료]</b><p>전기 추가 신청(3kW)이 승인됐어요.<br>설치 당일 08:00부터 사용할 수 있어요.</p><button>내역 보기</button></div><div class="ig-kk-to">신청 담당자 1명</div></div>'; } },
     'gmail:send': { mid: '받는 곳마다 채우기', end: 'Gmail 초안 만들기', html: function () {
       var b = ((D().mailContacts || {}).buyer || []).slice(0, 3);
       return '<div class="ig-mock ig-mail"><div class="ig-ml-r"><span>보낸 사람</span>me@company-demo.kr <em>Gmail</em></div><div class="ig-ml-r"><span>받는 사람</span>' + (b.length ? b.map(function (c) { return esc(c.co); }).join(', ') : '바이어 3곳') + '</div><div class="ig-ml-r"><span>제목</span>[소싱인마켓 2026] Hall C 부스로 초대합니다</div><div class="ig-ml-b">안녕하세요, {담당자}님.<br>11.25–11.27 코엑스 Hall C C-228~231 부스에서 신제품을 소개합니다…</div><div class="ig-ml-s">임시보관함에 초안 · 확인 후 직접 보내요</div></div>'; } },
@@ -395,9 +395,9 @@
     'miri:banner': { mid: '템플릿에 채우기', end: '디자인 열기', html: function () { return designMock('부스 배너 900×2400', '㈜한빛로보틱스 · C-228~231', ['#3B2DBF', '#5CC3E8']); } },
     'canva:sns': { mid: '템플릿에 채우기', end: '디자인 열기', html: function () { return designMock('SNS 1080×1080 (영문)', 'Visit us at COEX Hall C', ['#00C4CC', '#7B61FF']); } },
     'gdrive:docs': { mid: '파일 모으기', end: '드라이브에 저장', html: function () {
-      return '<div class="ig-mock ig-drive"><div class="ig-dr-p">내 드라이브 › EXPO DESK › 소싱인마켓 2026</div>' + ['부스 디자인 도면_v3.pdf', '전기 신청서.pdf', '시공업체 계약서.pdf', '참가 서약서.pdf'].map(function (f, i) { return '<div class="ig-dr-f"><i>PDF</i><span>' + f + '</span><small>' + (i ? '방금' : '방금 · 새 버전') + '</small></div>'; }).join('') + '</div>'; } },
+      return '<div class="ig-mock ig-drive"><div class="ig-dr-p">내 드라이브 › ED:ITION › 소싱인마켓 2026</div>' + ['부스 디자인 도면_v3.pdf', '전기 신청서.pdf', '시공업체 계약서.pdf', '참가 서약서.pdf'].map(function (f, i) { return '<div class="ig-dr-f"><i>PDF</i><span>' + f + '</span><small>' + (i ? '방금' : '방금 · 새 버전') + '</small></div>'; }).join('') + '</div>'; } },
     'gdrive:map': { mid: '도면 내보내기', end: '드라이브에 저장', html: function () {
-      return '<div class="ig-mock ig-drive"><div class="ig-dr-p">내 드라이브 › EXPO DESK › 도면</div><div class="ig-dr-f"><i>PDF</i><span>Hall C 부스 배치도_길찾기.pdf</span><small>방금</small></div><div class="ig-dr-f"><i>PNG</i><span>Hall C 3D 보기.png</span><small>방금</small></div></div>'; } },
+      return '<div class="ig-mock ig-drive"><div class="ig-dr-p">내 드라이브 › ED:ITION › 도면</div><div class="ig-dr-f"><i>PDF</i><span>Hall C 부스 배치도_길찾기.pdf</span><small>방금</small></div><div class="ig-dr-f"><i>PNG</i><span>Hall C 3D 보기.png</span><small>방금</small></div></div>'; } },
     'esign:contract': { mid: '서명 위치 지정', end: '서명 요청 보내기', html: function () {
       return '<div class="ig-mock ig-sign"><div class="ig-doc"><b>참가 서약서</b><span></span><span></span><span class="s"></span><em>서명</em></div><ol><li class="ok">대표 · 김서윤 <small>요청 보냄</small></li><li>시공 책임자 · 박정훈 <small>대기</small></li></ol><small>서명이 끝나면 제출·신청 관리에 자동으로 붙어요</small></div>'; } },
     'esign:bulk': { mid: '받는 사람 정리', end: '서명 요청 보내기', html: function () {
@@ -409,11 +409,11 @@
     'figma:design': { mid: '시안 올리기', end: '검토 링크 만들기', html: function () {
       return '<div class="ig-mock ig-fig"><div class="ig-fg-c"><span class="a"></span><span class="b"></span><span class="c"></span><i class="pin">1</i><i class="pin p2">2</i></div><ul><li><b>1</b> 통로 쪽 벽 이격 1m 표기 필요 · 박정훈</li><li><b>2</b> 상호 간판 높이 2.5m 넘음 · 주최사</li></ul></div>'; } },
     'slack:share': { mid: '요약 만들기', end: '채널에 올리기', html: function () {
-      return '<div class="ig-mock ig-slack"><div class="ig-sl-c"># expo-준비</div><div class="ig-sl-m"><span class="ig-tile ig-me">ED</span><div><b>EXPO DESK <em>앱</em></b><p>오늘 할 일 3건 · 마감 임박 1건</p>' + tasks(3).map(function (t) { return '<p>• ' + esc(t.title) + ' (' + md(t.due) + ')</p>'; }).join('') + '<button>EXPO DESK에서 보기</button></div></div></div>'; } },
+      return '<div class="ig-mock ig-slack"><div class="ig-sl-c"># expo-준비</div><div class="ig-sl-m"><span class="ig-tile ig-me">ed:</span><div><b>ED:ITION <em>앱</em></b><p>오늘 할 일 3건 · 마감 임박 1건</p>' + tasks(3).map(function (t) { return '<p>• ' + esc(t.title) + ' (' + md(t.due) + ')</p>'; }).join('') + '<button>ED:ITION에서 보기</button></div></div></div>'; } },
     'slack:review': { mid: '요약 만들기', end: '채널에 올리기', html: function () {
-      return '<div class="ig-mock ig-slack"><div class="ig-sl-c"># 참가사-서류</div><div class="ig-sl-m"><span class="ig-tile ig-me">ED</span><div><b>EXPO DESK <em>앱</em></b><p>1차 검토 완료 12건 · 반려 2건 · 보완 요청 1건</p><button>검토함 열기</button></div></div></div>'; } },
+      return '<div class="ig-mock ig-slack"><div class="ig-sl-c"># 참가사-서류</div><div class="ig-sl-m"><span class="ig-tile ig-me">ed:</span><div><b>ED:ITION <em>앱</em></b><p>1차 검토 완료 12건 · 반려 2건 · 보완 요청 1건</p><button>검토함 열기</button></div></div></div>'; } },
     'teams:share': { mid: '요약 만들기', end: '채널에 올리기', html: function () {
-      return '<div class="ig-mock ig-slack ig-teams"><div class="ig-sl-c">전시 운영팀 › 일반</div><div class="ig-sl-m"><span class="ig-tile ig-me">ED</span><div><b>EXPO DESK</b><p>오늘 처리할 승인 5건 · 현장 이슈 2건</p><button>통합 관제 열기</button></div></div></div>'; } },
+      return '<div class="ig-mock ig-slack ig-teams"><div class="ig-sl-c">전시 운영팀 › 일반</div><div class="ig-sl-m"><span class="ig-tile ig-me">ed:</span><div><b>ED:ITION</b><p>오늘 처리할 승인 5건 · 현장 이슈 2건</p><button>통합 관제 열기</button></div></div></div>'; } },
     'biz:check': { mid: '사업자번호 조회', end: '결과 정리', html: function () {
       return '<div class="ig-mock"><table class="ig-tb"><tr><th>참가사</th><th>사업자번호</th><th>상태</th></tr>' + exs(5).map(function (e, i) { var bad = i === 3; return '<tr><td>' + esc(e.co) + '</td><td>' + (100 + i * 37) + '-8' + i + '-*****</td><td class="' + (bad ? 'w' : 'o') + '">' + (bad ? '휴업 · 확인 필요' : '계속사업자') + '</td></tr>'; }).join('') + '</table><small class="ig-nsrc">데모 번호예요. 정식 연결 때 국세청 공공데이터 API로 조회해요.</small></div>'; } },
     'maps:route': { mid: '경로 찾기', end: '지도 앱 열기', html: function () {

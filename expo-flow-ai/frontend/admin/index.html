@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EXPO FLOW AI · 관리자</title>
+<title>ED:ITION · 관리자</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
@@ -30,7 +30,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:12.5px}pre{white-sp
 </style>
 </head>
 <body>
-<header><b>EXPO FLOW AI · 관리자</b><span class="pill" id="h-status">연결 확인 중…</span><span class="muted" id="h-sub"></span>
+<header><b>ED:ITION · 관리자</b><span class="pill" id="h-status">연결 확인 중…</span><span class="muted" id="h-sub"></span>
 <nav><a href="#status" class="on">현황</a><a href="#upload">로우데이터</a><a href="#notice">공지</a><a href="#inbox">질문함</a><a href="#log">질문-답변 기록</a><a href="#eval">평가</a><a href="#facts">사실값</a><a href="#docs">문서 목록</a><a href="/admin/console.html" style="font-family:var(--mono)">&gt;_ 개발자 모드</a><a href="/desk/" style="color:var(--accent)">참가사 화면 ↗</a></nav></header>
 <main>
 <div class="note">관리자 모드는 <b>사무국·팀 내부용</b>이에요. 여기서 올린 로우데이터는 서버가 바로 색인해 답변 근거로 쓰이지만 <b>지식 DB(expo.db)에 들어가지 않고 '미검수'로 표시</b>돼요. 정식 반영은 정제본을 저장소에 넣고 <span class="mono">python -m backend.pipeline.build_db</span>로 다시 빌드할 때예요. 로그인·권한 기능은 없으니 외부에 열지 마세요.</div>

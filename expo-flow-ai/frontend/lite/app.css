@@ -1,11 +1,11 @@
 /* Layout: 피처링식 좌측 워크스페이스 사이드바 + 상단 공지 띠 + 본문 캔버스. 전시 실무 도구라서 장식보다 상태 표시(배지·D-day·근거 태그)에 색을 쓴다. */
 :root{
-  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F6F6FA; --surface-3:#ECECF3;
-  --line:#E8E8EF; --line-2:#D4D4DF;
-  --text:#1E1E2A; --text-2:#45475A; --text-3:#7C7E91; --text-4:#ABADBD;
+  --bg:#FBFCF6; --surface:#FFFFFF; --surface-2:#F4F5EE; --surface-3:#EAEBE2;
+  --line:#E3E3DA; --line-2:#D0D0C6;
+  --text:#111111; --text-2:#3F3F3B; --text-3:#6E6E68; --text-4:#A9A9A2;
   --accent:#5B4DF6; --accent-hover:#4A3BE6; --accent-weak:#EEEDFF; --accent-ink:#3B2DBF; --on-accent:#FFFFFF;
   --ok:#0E7A55; --ok-weak:#E3F5EC; --warn:#A85A00; --warn-weak:#FFF3DE; --bad:#C2352B; --bad-weak:#FDEBE9; --info:#0F7FA8; --info-weak:#E3F4FA;
-  --banner:#7C7AF5; --banner-ink:#FFFFFF;
+  --banner:#111111; --banner-ink:#F4F4EE;
   --shadow:0 1px 2px rgba(22,27,43,.05),0 4px 16px rgba(22,27,43,.06);
   --shadow-pop:0 12px 40px rgba(22,27,43,.16);
   --font:"Pretendard Variable",Pretendard,"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -15,23 +15,23 @@
   --map-floor:#F7F7FB; --map-wall:#2A2B3A; --map-wallface:#E6E6EF; --map-part:#B9B9CC; --map-zone:rgba(91,77,246,.10); --map-booked:#DCDDE8; --map-side:#C3C4D3; --map-edge:rgba(30,30,42,.18); --map-vacant:#FFFFFF; --map-vacant-line:#12A06E; --map-door:#F2B24F; --map-gate:#5B4DF6;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E1119; --surface:#151A25; --surface-2:#1B2130; --surface-3:#232B3D;
-  --line:#262E40; --line-2:#344058;
-  --text:#E9ECF4; --text-2:#B7BED0; --text-3:#8790A8; --text-4:#5E6780;
+  --bg:#121212; --surface:#1B1B1A; --surface-2:#222221; --surface-3:#2C2C2A;
+  --line:#2C2C2A; --line-2:#3D3D3A;
+  --text:#F4F4EE; --text-2:#C9C9C2; --text-3:#A9A9A2; --text-4:#6F6F69;
   --accent:#8C82FF; --accent-hover:#A39BFF; --accent-weak:#25214D; --accent-ink:#C3BDFF; --on-accent:#0B1023;
   --ok:#4CC799; --ok-weak:#12302A; --warn:#F2B24F; --warn-weak:#33270F; --bad:#FF7F72; --bad-weak:#3A1B1A; --info:#5CC3E8; --info-weak:#10303D;
-  --banner:#3D35A8; --banner-ink:#F0EEFF;
+  --banner:#25214D; --banner-ink:#F0EEFF;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); --shadow-pop:0 12px 40px rgba(0,0,0,.5);
   --map-floor:#171C29; --map-wall:#C9CEE0; --map-wallface:#20273A; --map-part:#4A5470; --map-zone:rgba(140,130,255,.12); --map-booked:#343C55; --map-side:#262D42; --map-edge:rgba(0,0,0,.35); --map-vacant:#1B2A26; --map-vacant-line:#4CC799; --map-door:#B9862F; --map-gate:#8C82FF;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0E1119; --surface:#151A25; --surface-2:#1B2130; --surface-3:#232B3D;
-  --line:#262E40; --line-2:#344058;
-  --text:#E9ECF4; --text-2:#B7BED0; --text-3:#8790A8; --text-4:#5E6780;
+  --bg:#121212; --surface:#1B1B1A; --surface-2:#222221; --surface-3:#2C2C2A;
+  --line:#2C2C2A; --line-2:#3D3D3A;
+  --text:#F4F4EE; --text-2:#C9C9C2; --text-3:#A9A9A2; --text-4:#6F6F69;
   --accent:#8C82FF; --accent-hover:#A39BFF; --accent-weak:#25214D; --accent-ink:#C3BDFF; --on-accent:#0B1023;
   --ok:#4CC799; --ok-weak:#12302A; --warn:#F2B24F; --warn-weak:#33270F; --bad:#FF7F72; --bad-weak:#3A1B1A; --info:#5CC3E8; --info-weak:#10303D;
-  --banner:#3D35A8; --banner-ink:#F0EEFF;
+  --banner:#25214D; --banner-ink:#F0EEFF;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); --shadow-pop:0 12px 40px rgba(0,0,0,.5);
   --map-floor:#171C29; --map-wall:#C9CEE0; --map-wallface:#20273A; --map-part:#4A5470; --map-zone:rgba(140,130,255,.12); --map-booked:#343C55; --map-side:#262D42; --map-edge:rgba(0,0,0,.35); --map-vacant:#1B2A26; --map-vacant-line:#4CC799; --map-door:#B9862F; --map-gate:#8C82FF;
   color-scheme:dark;
@@ -1092,3 +1092,13 @@ html.embed-mini .sugg{display:none}
 .ans-figs .ans-fig-b{display:block;width:100%;padding:0;border:1px solid var(--line,#e3e1ee);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in}
 .ans-figs img{display:block;width:100%;max-height:340px;object-fit:contain;background:#fff}
 .ans-figs figcaption{font-size:12.5px;font-weight:600}
+
+/* ED:ITION 브랜드(2026-11-30): 종이색 바탕 #FBFCF6 · 잉크 #111 · 보라 #5B4DF6. 로고는 img/edition-*.svg (Inter Black Italic 윤곽선, 글꼴 파일 없이 그려짐) */
+img.logo{background:none;display:block;object-fit:contain}
+.brand-wm{display:block;height:30px;width:auto;flex:none}
+.brand-wm.on-dark{display:none}
+:root[data-theme="dark"] .brand-wm.on-light{display:none}
+:root[data-theme="dark"] .brand-wm.on-dark{display:block}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand-wm.on-light{display:none}:root:not([data-theme="light"]) .brand-wm.on-dark{display:block}}
+.login-brand h1{font-weight:800;letter-spacing:-.03em}
+.login-brand .brand-tag{margin:6px 0 0;font-style:italic;font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--accent)}

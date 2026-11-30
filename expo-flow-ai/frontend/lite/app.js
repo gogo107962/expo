@@ -1,9 +1,9 @@
-/* EXPO DESK Lite v2 (2026-11-10: UI 수정 9건 + 개발자 모드 RAW 삽입)
-   + EXPO FLOW AI 서버 연결판: [SERVER] 표시한 곳만 원본(leomessiisgod/AISAP lite v2, 6cdb036)과 다르다. 서버(window.EXPO_API.on)가 없으면 원본 그대로 동작한다.
-   EXPO DESK Lite — 필수 기능(챗봇·업무현황 대시보드·업무지식 라이브러리 + 조건 선택)만 켠 경량 데모.
+/* ED:ITION Lite v2 (2026-11-10: UI 수정 9건 + 개발자 모드 RAW 삽입)
+   + ED:ITION 서버 연결판: [SERVER] 표시한 곳만 원본(leomessiisgod/AISAP lite v2, 6cdb036)과 다르다. 서버(window.EXPO_API.on)가 없으면 원본 그대로 동작한다.
+   ED:ITION Lite — 필수 기능(챗봇·업무현황 대시보드·업무지식 라이브러리 + 조건 선택)만 켠 경량 데모.
    켜는 화면은 LITE_ON 한 곳에서 관리해요. 다른 화면 코드는 남겨 두고 비활성 안내만 보여줘요.
-   원본: EXPO DESK 서비스 데모 v3 — 서버 없이 동작하는 단일 페이지 앱.
-   구조: EXPO DESK(팀 데모) / 디자인·AI 대화 방식: 피처링 / 근거 데이터: AISAP COEX 정제 데이터셋(웹 10건 + 도면 9건). */
+   원본: ED:ITION 서비스 데모 v3 — 서버 없이 동작하는 단일 페이지 앱.
+   구조: ED:ITION(팀 데모) / 디자인·AI 대화 방식: 피처링 / 근거 데이터: AISAP COEX 정제 데이터셋(웹 10건 + 도면 9건). */
 (function () {
   'use strict';
   var D = window.DEMO, CH = window.KB_CHUNKS || [], DOCS = window.KB_DOCS || [];
@@ -394,8 +394,8 @@
   var loginRole = 'exhibitor';
   function viewLogin() {
     var R = D.roles, r = R[loginRole];
-    return '<div class="login"><section class="login-brand"><div><div class="row"><div class="logo">ED</div><b style="font-size:16px">EXPO DESK</b><span class="pill demo">데모</span><span class="pill acc">Lite</span></div>'
-      + '<h1 style="margin-top:28px">전시 준비를<br>판단 가능한 업무로.</h1><p><span class="pill acc">Lite</span> 필수 기능만 켠 경량 데모예요. 대시보드·체크리스트, 근거 달린 AI 어시스턴트, 업무지식 Library, 조건별 필수 서류 판정이 동작하고, 나머지 기능은 개발 단계에서 하나씩 더해요.</p><p>참가기업·주최사·전시장 운영사가 같은 근거 문서를 보고, 같은 결재 흐름 위에서 일합니다.</p></div>'
+    return '<div class="login"><section class="login-brand"><div><div class="row"><img class="brand-wm on-light" src="img/edition-wordmark.svg" alt="ED:ITION" width="128" height="30"><img class="brand-wm on-dark" src="img/edition-wordmark-dark.svg" alt="ED:ITION" width="128" height="30"><span class="pill demo">데모</span><span class="pill acc">Lite</span></div>'
+      + '<h1 style="margin-top:28px">전시를, 편집하다.</h1><p class="brand-tag">Every edition, edited.</p><p><span class="pill acc">Lite</span> 필수 기능만 켠 경량 데모예요. 대시보드·체크리스트, 근거 달린 AI 어시스턴트, 업무지식 Library, 조건별 필수 서류 판정이 동작하고, 나머지 기능은 개발 단계에서 하나씩 더해요.</p><p>참가기업·주최사·전시장 운영사가 같은 근거 문서를 보고, 같은 결재 흐름 위에서 일합니다.</p></div>'
       + '<div class="flowline"><div><span class="dotc role-pill ex">참</span><span><b>참가사</b>가 서류를 내면</span></div><div><span class="dotc role-pill org">주</span><span><b>주최사</b>가 1차로 검토해 넘기고</span></div><div><span class="dotc role-pill op">운</span><span><b>운영사</b>가 승인하거나 반려합니다. 결과는 세 화면에 바로 반영돼요.</span></div></div>'
       + '<p class="muted" style="font-size:12px;margin:0">회사·전시회·주최사·계정은 모두 가상입니다. COEX 시설·도면 값만 AISAP 정제 데이터셋을 씁니다.</p></section>'
       + '<form class="login-form" id="login-form"><div><h2 style="font-size:22px">로그인</h2><p class="muted" style="margin:4px 0 0;font-size:13px">역할을 고르면 데모 계정이 채워져요. 그대로 로그인하면 됩니다.</p></div>'
@@ -418,9 +418,9 @@
     var h;
     if (role === 'exhibitor') {
       var e = ex();
-      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0"><div class="ws-name">' + esc(e.name) + '</div></div></div></div>';   /* 2026-11-10 팀 피드백: 홀·부스·역할·데모 표시 삭제 */
+      h = '<div class="ws"><div class="ws-top"><img class="logo" src="img/edition-icon.svg" alt="ED:ITION" width="28" height="28"><div style="min-width:0"><div class="ws-name">' + esc(e.name) + '</div></div></div></div>';   /* 2026-11-10 팀 피드백: 홀·부스·역할·데모 표시 삭제 */
     } else {
-      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0;flex:1"><div class="ws-name">' + esc(role === 'organizer' ? D.exhibitions.approved.name : '전시장 통합 관제') + '</div></div></div></div>';
+      h = '<div class="ws"><div class="ws-top"><img class="logo" src="img/edition-icon.svg" alt="ED:ITION" width="28" height="28"><div style="min-width:0;flex:1"><div class="ws-name">' + esc(role === 'organizer' ? D.exhibitions.approved.name : '전시장 통합 관제') + '</div></div></div></div>';
     }
     h += '<nav class="nav" aria-label="주 메뉴">';   /* 2026-11-10 팀 피드백: 사이드바 검색란 삭제(질문은 AI 어시스턴트로) */
     Object.keys(groups).forEach(function (g) {
@@ -448,7 +448,7 @@
     applyTheme(); closePop();
     var login = !S.role;
     $('#login').hidden = !login; $('.app').hidden = login;
-    if (login) { $('#login').innerHTML = viewLogin(); $('#fab').innerHTML = ''; $('#mini').hidden = true; document.title = '로그인 · EXPO DESK'; lastRoute = null; return; }
+    if (login) { $('#login').innerHTML = viewLogin(); $('#fab').innerHTML = ''; $('#mini').hidden = true; document.title = '로그인 · ED:ITION'; lastRoute = null; return; }
     syncSub();
     var cur = route(), R = routesFor(), changed = cur !== lastRoute; lastRoute = cur;
     if (changed && cur !== 'org-mail' && cur !== 'op-mail') mailEd = null;
@@ -469,7 +469,7 @@
     mapRedraw = null;
     if (!off && AFTER[cur]) AFTER[cur]();
     renderFab(cur);
-    document.title = R[cur].t + ' · EXPO DESK';
+    document.title = R[cur].t + ' · ED:ITION';
     window.scrollTo(0, 0);
     if (EMBED) {   /* [EMBED] 바깥 화면에 지금 화면을 알린다. 이 모드에 없는 화면(대시보드·세부 일정표·AI 사전 점검…)으로 가는 링크를 누르면 바깥 화면이 그 화면을 연다 */
       var want = (location.hash || '').replace('#', '').split(':')[0];
@@ -2757,7 +2757,7 @@
   function bootstrap() {
     var b = document.querySelector('.banner span');
     if (window.EXPO_API && EXPO_API.on) {
-      if (b) b.innerHTML = '<b>EXPO DESK</b> · <b style="color:var(--accent)">서버 연결됨</b> · ' + esc(ex().name) + ' · 근거 expo.db(문서 ' + ((EXPO_API.health.knowledge_db || {}).documents || '?') + ') · LLM ' + esc(EXPO_API.health.llm || '') + ' · 회사·담당자는 가상 · 기준일 ' + D.today.replace(/-/g, '.');
+      if (b) b.innerHTML = '<b>ED:ITION</b> · <b style="color:var(--accent)">서버 연결됨</b> · ' + esc(ex().name) + ' · 근거 expo.db(문서 ' + ((EXPO_API.health.knowledge_db || {}).documents || '?') + ') · LLM ' + esc(EXPO_API.health.llm || '') + ' · 회사·담당자는 가상 · 기준일 ' + D.today.replace(/-/g, '.');
       var hasLocal = Object.keys(S.srvCond).some(function (k) { return S.srvCond[k] != null && S.srvCond[k] !== ''; });
       (hasLocal ? Promise.resolve(null) : EXPO_API.profile().catch(function () { return null; })).then(function (p) {
         if (p && p.conditions && Object.keys(p.conditions).length) { S.srvCond = p.conditions; save(); }   // 서버에 저장된 조건 복원
@@ -2770,7 +2770,7 @@
         save(); render();
       }).catch(function () { render(); });
     } else {
-      if (b) b.innerHTML = '<b>EXPO DESK Lite</b> · 서버 없음 → 준비된 데모 답변 · 회사·전시회·계정은 가상 · 기준일 ' + D.today.replace(/-/g, '.');
+      if (b) b.innerHTML = '<b>ED:ITION Lite</b> · 서버 없음 → 준비된 데모 답변 · 회사·전시회·계정은 가상 · 기준일 ' + D.today.replace(/-/g, '.');
       render();
     }
   }

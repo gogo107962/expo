@@ -13,7 +13,7 @@
   서버 키는 INTEG_SECRET(없으면 GOOGLE_CLIENT_SECRET에서 따로 뽑아 씀). 각 브라우저(사람)는 자기 계정 연결만 갖는다. DB가 필요 없다.
   암호화: 표준 라이브러리만 — HMAC-SHA256 키 흐름(CTR 방식) + HMAC-SHA256 서명(encrypt-then-MAC), 키는 용도별로 나눔.
 - 권한은 최소로: calendar.events(일정 넣기) · gmail.compose(초안만, 보내지 않음) · drive.file(이 앱이 만든 파일만).
-- 만드는 것에는 모두 [EXPO DESK] 표시를 붙이고, 한 번에 만들 수 있는 개수를 제한한다.
+- 만드는 것에는 모두 [ED:ITION] 표시를 붙이고, 한 번에 만들 수 있는 개수를 제한한다.
 
 2026-11-23 시연 리스크 보강:
 - 노션은 서버의 팀 키 하나를 같이 쓰므로, 이 브라우저에서 구글 로그인(테스트 사용자)을 마친 사람만 실행한다.
@@ -72,7 +72,7 @@ AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 NOTION_VER = "2022-06-28"
-TAG = "[EXPO DESK]"
+TAG = "[ED:ITION]"
 SLACK_LINES, BIZ_MAX, SLACK_DAILY = 10, 20, 10
 BIZ_URL = "https://api.odcloud.kr/api/nts-businessman/v1/status"
 LIVE_ACTS = ("gcal:sync", "gmail:send", "gdrive:docs", "notion:tasks", "slack:share", "slack:review", "biz:check",
@@ -516,7 +516,7 @@ def _run(s, act, body):
             res = log("calendar.events.insert", {"summary": title, "date": d}, lambda: _call(
                 "POST", "https://www.googleapis.com/calendar/v3/calendars/primary/events?sendUpdates=none",
                 {"Authorization": "Bearer " + tok},
-                {"summary": title, "description": _t(e.get("note"), MAX_TEXT) or "EXPO DESK 세부 일정표에서 보냄",
+                {"summary": title, "description": _t(e.get("note"), MAX_TEXT) or "ED:ITION 세부 일정표에서 보냄",
                  "start": {"date": d}, "end": {"date": _next(d)}, "transparency": "transparent",
                  "reminders": {"useDefault": False}}))
             log.steps[-1]["out"] = "status: %s · id %s…" % (res.get("status", "confirmed"), _t(res.get("id"), 8))
@@ -549,7 +549,7 @@ def _run(s, act, body):
     if act == "notion:tasks":
         todos = (body.get("todos") or [])[:MAX_TODOS]
         title = "%s %s" % (TAG, _t(body.get("title") or "우리 회사 할 일 체크리스트", 100))
-        blocks = [{"object": "block", "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "text": {"content": _t(body.get("intro"), 200) or "EXPO DESK 세부 일정표에서 보낸 체크리스트예요."}}]}}]
+        blocks = [{"object": "block", "type": "paragraph", "paragraph": {"rich_text": [{"type": "text", "text": {"content": _t(body.get("intro"), 200) or "ED:ITION 세부 일정표에서 보낸 체크리스트예요."}}]}}]
         blocks += [{"object": "block", "type": "to_do", "to_do": {"checked": bool(x.get("done")), "rich_text": [{"type": "text", "text": {"content": _t(x.get("text"), 200)}}]}} for x in todos]
         for line in (body.get("notes") or [])[:20]:
             blocks.append({"object": "block", "type": "bulleted_list_item", "bulleted_list_item": {"rich_text": [{"type": "text", "text": {"content": _t(line, 200)}}]}})
@@ -565,7 +565,7 @@ def _run(s, act, body):
         lines = [_esc(_t(x, 200)) for x in (body.get("lines") or [])[:SLACK_LINES] if _t(x)]
         if not lines:
             raise BadRequest("채널에 올릴 내용이 없습니다.")
-        text = "*%s*\n%s\n_EXPO DESK에서 보냄_" % (title, "\n".join("• " + x for x in lines))
+        text = "*%s*\n%s\n_ED:ITION에서 보냄_" % (title, "\n".join("• " + x for x in lines))
         log("slack.webhook.post", {"channel": "(웹훅에 정해 둔 채널)", "title": title, "lines": len(lines)}, lambda: _call(
             "POST", _env("SLACK_WEBHOOK_URL"), {}, {"text": text, "unfurl_links": False, "unfurl_media": False}))
         log.steps[-1]["out"] = "채널에 글 1개 · %d줄" % len(lines)
@@ -670,7 +670,7 @@ def _run(s, act, body):
         res = log("calendar.events.insert", {"summary": title, "start": "%s %s" % (d, hm), "meet": True}, lambda: _call(
             "POST", "https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=none",
             {"Authorization": "Bearer " + tok},
-            {"summary": title, "description": _t(body.get("note"), MAX_TEXT) or "EXPO DESK에서 만든 화상 상담 일정",
+            {"summary": title, "description": _t(body.get("note"), MAX_TEXT) or "ED:ITION에서 만든 화상 상담 일정",
              "start": {"dateTime": t0.isoformat(), "timeZone": "Asia/Seoul"}, "end": {"dateTime": t1.isoformat(), "timeZone": "Asia/Seoul"},
              "reminders": {"useDefault": False},
              "conferenceData": {"createRequest": {"requestId": secrets.token_hex(8), "conferenceSolutionKey": {"type": "hangoutsMeet"}}}}))
@@ -686,7 +686,7 @@ def _run(s, act, body):
         card = {"type": "AdaptiveCard", "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "version": "1.4", "body":
                 [{"type": "TextBlock", "text": title, "weight": "Bolder", "size": "Medium", "wrap": True}]
                 + [{"type": "TextBlock", "text": "• " + _plain(x), "wrap": True, "spacing": "Small"} for x in lines]
-                + [{"type": "TextBlock", "text": "EXPO DESK에서 보냄", "isSubtle": True, "size": "Small", "spacing": "Medium"}]}
+                + [{"type": "TextBlock", "text": "ED:ITION에서 보냄", "isSubtle": True, "size": "Small", "spacing": "Medium"}]}
         log("teams.webhook.post", {"channel": "(웹훅에 정해 둔 채널)", "title": title, "lines": len(lines)}, lambda: _call(
             "POST", _env("TEAMS_WEBHOOK_URL"), {}, {"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": card}]}))
         log.steps[-1]["out"] = "채널에 카드 1개 · %d줄" % len(lines)
@@ -736,7 +736,7 @@ def _doc_html(title, intro, lines, rows):
     if rows:
         h.append("<table border=\"1\" cellpadding=\"4\">%s</table>" % "".join(
             "<tr>%s</tr>" % "".join(("<th>%s</th>" if i == 0 else "<td>%s</td>") % e(c) for c in r) for i, r in enumerate(rows)))
-    h.append("<p><i>EXPO DESK에서 만든 문서</i></p></body></html>")
+    h.append("<p><i>ED:ITION에서 만든 문서</i></p></body></html>")
     return "".join(h)
 
 

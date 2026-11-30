@@ -927,7 +927,7 @@ def test_misc():
     finally:
         del os.environ["RENDER"]
     with urllib.request.urlopen(BASE + "/", timeout=10) as r:  # 첫 화면은 /desk/ 로 이동(전체 데모 v3)
-        assert r.status == 200 and r.url.endswith("/desk/") and b"EXPO DESK" in r.read()
+        assert r.status == 200 and r.url.endswith("/desk/") and b"ED:ITION" in r.read()
     with urllib.request.urlopen(BASE + "/legacy/", timeout=10) as r:  # 초기 프로토타입 보존
         assert r.status == 200 and b"<html" in r.read().lower()
     with urllib.request.urlopen(BASE + "/desk/", timeout=10) as r:  # 전체 데모 v3(디렉터리 → index.html)
@@ -937,7 +937,7 @@ def test_misc():
     # 2026-11-16: /desk/ 의 AI 어시스턴트·Library는 서버 연결판(/lite/?embed=1) 화면을 끼워 넣는다
     with urllib.request.urlopen(BASE + "/desk/app.js", timeout=10) as r:
         js = r.read()
-        assert b"'../lite/?embed=1&role='" in js and b"/api/health" in js
+        assert b"'../lite/?embed=1&day='" in js and b"/api/health" in js      # 2026-11-27(#40): 시연 기준일(&day=)이 role 앞에 붙는다
     with urllib.request.urlopen(BASE + "/lite/?embed=1&role=exhibitor&theme=light", timeout=10) as r:
         assert r.status == 200 and b"api.js" in r.read()
     with urllib.request.urlopen(BASE + "/lite/app.js", timeout=10) as r:

@@ -1,4 +1,4 @@
-/* EXPO DESK 홀 맵 3D (2026-11-19) — Three.js로 다시 그린 입체 보기.
+/* ED:ITION 홀 맵 3D (2026-11-19) — Three.js로 다시 그린 입체 보기.
    - HallMap.draw3D(canvas, M, o)를 같은 모양으로 바꿔 끼운다. app.js 쪽 호출·드래그·버튼은 그대로.
    - 조명·부드러운 그림자·부스 간판·내 부스 강조·흐르는 길찾기 선·마우스 올리면 부스 정보.
    - WebGL이 안 되거나 three.js를 못 불러오면 예전 캔버스 방식(HallMap.draw3DCanvas)으로 돌아간다.

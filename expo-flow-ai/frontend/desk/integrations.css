@@ -1,4 +1,4 @@
-/* EXPO DESK 외부 연동 데모 (2026-11-19) — integrations.js 짝. 끄려면 index.html에서 두 줄 삭제 */
+/* ED:ITION 외부 연동 데모 (2026-11-19) — integrations.js 짝. 끄려면 index.html에서 두 줄 삭제 */
 .ig-tile{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:800;font-size:11px;letter-spacing:-.02em;flex:none;line-height:1;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 .ig-me{background:var(--accent);color:var(--on-accent)}
 

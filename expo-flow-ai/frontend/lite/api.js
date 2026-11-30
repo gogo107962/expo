@@ -1,4 +1,4 @@
-/* EXPO DESK ↔ EXPO FLOW AI 서버 어댑터.
+/* ED:ITION ↔ ED:ITION 서버 어댑터.
    - 서버(backend/devserver.py 또는 backend/app.py)가 같은 주소에서 돌고 있으면 켜지고(EXPO_API.on = true),
      없으면 꺼져서 app.js의 준비 답변·데모 판정이 그대로 동작한다(GitHub Pages 공유 링크 유지).
    - 부르는 API는 5개 + 기록 2개: /api/ask, /api/judge, /api/checklist, /api/conditions, /api/documents, /api/chunk, /api/ask_log 피드백.
