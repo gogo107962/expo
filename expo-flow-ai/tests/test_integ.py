@@ -142,7 +142,7 @@ def test_google_flow_and_runs():
     assert sc == 200 and r["ok"] and len(r["steps"]) == 2, r
     m, url, hd, body = CALLS[0]
     assert m == "POST" and "calendars/primary/events" in url and hd["Authorization"] == "Bearer ya29.SECRET"
-    assert body["summary"].startswith("[EXPO DESK]") and body["start"] == {"date": "2026-11-20"} and body["end"] == {"date": "2026-11-21"}
+    assert body["summary"].startswith("[ED:ITION]") and body["start"] == {"date": "2026-11-20"} and body["end"] == {"date": "2026-11-21"}
     assert "SECRET" not in json.dumps(r)
 
     sc, _, r = c("POST", "/api/integ/run", {"act": "gcal:sync", "events": [{"title": "x", "date": "11/20"}]})
@@ -320,7 +320,7 @@ def test_slack_and_biz_not_configured():
 
 
 def test_slack_post():
-    """Slack: 로그인 없이 서버 웹훅으로 글 1개. [EXPO DESK] 표시, 줄 수·길이 상한, 특수 표기 무력화, 웹훅 주소 비노출(2026-11-23)."""
+    """Slack: 로그인 없이 서버 웹훅으로 글 1개. [ED:ITION] 표시, 줄 수·길이 상한, 특수 표기 무력화, 웹훅 주소 비노출(2026-11-23)."""
     _keys(True)
     _fresh()
     integ.HTTP["fn"] = fake
@@ -335,7 +335,7 @@ def test_slack_post():
     m, url, h, body = CALLS[0]
     assert url == HOOK and m == "POST" and body["unfurl_links"] is False
     text = body["text"]
-    assert text.startswith("*[EXPO DESK] 오늘 할 일*") and text.count("\n• ") == integ.SLACK_LINES
+    assert text.startswith("*[ED:ITION] 오늘 할 일*") and text.count("\n• ") == integ.SLACK_LINES
     assert "<!channel>" not in text and "&lt;!channel&gt;" in text and "<https://" not in text
     assert max(len(x) for x in text.split("\n")) < 260
     assert HOOK not in json.dumps(r) and "SECRETHOOK" not in json.dumps(r)
@@ -403,9 +403,9 @@ def test_google_docs_sheets_slides_meet():
     m, url, h, body = CALLS[0]
     assert url == integ.UPLOAD_URL and h["Content-Type"].startswith("multipart/related; boundary=") and isinstance(body, bytes)
     txt = body.decode("utf-8")
-    assert "application/vnd.google-apps.document" in txt and "[EXPO DESK] 검토 <b>결과</b>" in txt       # 메타데이터(JSON)에는 제목 그대로
+    assert "application/vnd.google-apps.document" in txt and "[ED:ITION] 검토 <b>결과</b>" in txt       # 메타데이터(JSON)에는 제목 그대로
     assert "<script>" not in txt and "&lt;script&gt;alert(1)&lt;/script&gt;" in txt and "A&amp;B" in txt
-    assert "<h1>[EXPO DESK] 검토 &lt;b&gt;결과&lt;/b&gt;</h1>" in txt
+    assert "<h1>[ED:ITION] 검토 &lt;b&gt;결과&lt;/b&gt;</h1>" in txt
     assert "SECRET" not in json.dumps(r)
     sc, _, r = c("POST", "/api/integ/run", {"act": "gdocs:new", "lines": []})
     assert sc == 400
@@ -464,7 +464,7 @@ def test_teams_and_figma():
     assert sc == 200 and len(CALLS) == 1 and CALLS[0][1] == TEAMS_HOOK
     card = CALLS[0][3]["attachments"][0]["content"]
     texts = [b["text"] for b in card["body"]]
-    assert texts[0] == "[EXPO DESK] 오늘 할 일" and len(texts) == integ.SLACK_LINES + 2
+    assert texts[0] == "[ED:ITION] 오늘 할 일" and len(texts) == integ.SLACK_LINES + 2
     assert "<at>" not in texts[1] and "](" not in texts[1]
     assert "TEAMSSECRET" not in json.dumps(r) and "logic.azure.com" not in json.dumps(r)
     sc, _, st = c("GET", "/api/integ/status")

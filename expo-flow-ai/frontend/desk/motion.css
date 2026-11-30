@@ -1,4 +1,4 @@
-/* EXPO DESK 모션 레이어 (2026-11-19) — Claude Motion Pack 9종을 업무 화면에 맞게 줄여 적용.
+/* ED:ITION 모션 레이어 (2026-11-19) — Claude Motion Pack 9종을 업무 화면에 맞게 줄여 적용.
    규칙: transform·opacity만 움직임(60fps), prefers-reduced-motion이면 전부 끔, 360px까지 확인.
    끄려면 index.html에서 motion.css·motion.js 두 줄만 지우면 된다. */
 @keyframes mx-rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}

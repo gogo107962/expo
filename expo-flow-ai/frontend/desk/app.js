@@ -1,5 +1,5 @@
-/* EXPO DESK 서비스 데모 — 서버 없이 동작하는 단일 페이지 앱.
-   구조: EXPO DESK(팀 데모) / 디자인·AI 대화 방식: 피처링 / 근거 데이터: AISAP COEX 정제 데이터셋(웹 10건 + 도면 9건). */
+/* ED:ITION 서비스 데모 — 서버 없이 동작하는 단일 페이지 앱.
+   구조: ED:ITION(팀 데모) / 디자인·AI 대화 방식: 피처링 / 근거 데이터: AISAP COEX 정제 데이터셋(웹 10건 + 도면 9건). */
 (function () {
   'use strict';
   var D = window.DEMO, CH = window.KB_CHUNKS || [], DOCS = window.KB_DOCS || [];
@@ -278,8 +278,8 @@
   var loginRole = 'exhibitor';
   function viewLogin() {
     var R = D.roles, r = R[loginRole];
-    return '<div class="login"><section class="login-brand"><div><div class="row"><div class="logo">ED</div><b style="font-size:16px">EXPO DESK</b><span class="pill demo">데모</span></div>'
-      + '<h1 style="margin-top:28px">전시 준비를<br>판단 가능한 업무로.</h1><p>참가기업·주최사·전시장 운영사가 같은 근거 문서를 보고, 같은 결재 흐름 위에서 일합니다.</p></div>'
+    return '<div class="login"><section class="login-brand"><div><div class="row"><img class="brand-wm on-light" src="img/edition-wordmark.svg" alt="ED:ITION" width="128" height="30"><img class="brand-wm on-dark" src="img/edition-wordmark-dark.svg" alt="ED:ITION" width="128" height="30"><span class="pill demo">데모</span></div>'
+      + '<h1 style="margin-top:28px">전시를, 편집하다.</h1><p class="brand-tag">Every edition, edited.</p><p>참가기업·주최사·전시장 운영사가 같은 근거 문서를 보고, 같은 결재 흐름 위에서 일합니다.</p></div>'
       + '<div class="flowline"><div><span class="dotc role-pill ex">참</span><span><b>참가사</b>가 서류를 내면</span></div><div><span class="dotc role-pill org">주</span><span><b>주최사</b>가 1차로 검토해 넘기고</span></div><div><span class="dotc role-pill op">운</span><span><b>운영사</b>가 승인하거나 반려합니다. 결과는 세 화면에 바로 반영돼요.</span></div></div>'
       + '<p class="muted" style="font-size:12px;margin:0">회사·전시회·주최사·계정은 모두 가상입니다. COEX 시설·도면 값만 AISAP 정제 데이터셋을 씁니다.</p></section>'
       + '<form class="login-form" id="login-form"><div><h2 style="font-size:22px">로그인</h2><p class="muted" style="margin:4px 0 0;font-size:13px">역할을 고르면 데모 계정이 채워져요. 그대로 로그인하면 됩니다.</p></div>'
@@ -303,10 +303,10 @@
     var h;
     if (role === 'exhibitor') {
       var e = ex();
-      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0"><div class="ws-name">' + esc(D.exhibitions.approved.name) + '</div><div class="ws-sub">' + esc(isPre() ? '참가 신청 전' : e.hall + ' · 부스 ' + e.booth) + '</div></div></div>'
+      h = '<div class="ws"><div class="ws-top"><img class="logo" src="img/edition-icon.svg" alt="ED:ITION" width="28" height="28"><div style="min-width:0"><div class="ws-name">' + esc(D.exhibitions.approved.name) + '</div><div class="ws-sub">' + esc(isPre() ? '참가 신청 전' : e.hall + ' · 부스 ' + e.booth) + '</div></div></div>'
         + '<div class="row"><span class="role-pill ex">참가사</span><span class="pill ' + (isPre() ? 'warn' : 'ok') + '">' + esc(e.status) + '</span><span class="pill demo">데모</span></div></div>';
     } else {
-      h = '<div class="ws"><div class="ws-top"><div class="logo">ED</div><div style="min-width:0;flex:1"><div class="ws-name">' + esc(D.exhibitions.approved.name) + '</div><div class="ws-sub">' + esc(role === 'organizer' ? 'Hall C · 참가사 ' + D.exhibitorsList.length + '곳' : 'Hall C · 전시장 운영') + '</div></div></div>'
+      h = '<div class="ws"><div class="ws-top"><img class="logo" src="img/edition-icon.svg" alt="ED:ITION" width="28" height="28"><div style="min-width:0;flex:1"><div class="ws-name">' + esc(D.exhibitions.approved.name) + '</div><div class="ws-sub">' + esc(role === 'organizer' ? 'Hall C · 참가사 ' + D.exhibitorsList.length + '곳' : 'Hall C · 전시장 운영') + '</div></div></div>'
         + '<div class="row"><span class="role-pill ' + (role === 'organizer' ? 'org' : 'op') + '">' + rr.label + '</span><span class="pill demo">' + esc(rr.scen) + ' · 데모</span></div></div>';
     }
     h += '<nav class="nav" aria-label="주 메뉴">';   /* 2026-11-16: 사이드바 검색창(규정, 서류, 연락처 검색) 삭제 */
@@ -421,7 +421,7 @@
     applyTheme(); closePop();
     var login = !S.role;
     $('#login').hidden = !login; $('.app').hidden = login;
-    if (login) { $('#login').innerHTML = viewLogin(); $('#fab').innerHTML = ''; $('#mini').hidden = true; document.title = '로그인 · EXPO DESK'; lastRoute = null; return; }
+    if (login) { $('#login').innerHTML = viewLogin(); $('#fab').innerHTML = ''; $('#mini').hidden = true; document.title = '로그인 · ED:ITION'; lastRoute = null; return; }
     syncSub();
     var cur = route(), R = routesFor(), changed = cur !== lastRoute; lastRoute = cur;
     if (changed && cur !== 'org-mail' && cur !== 'op-mail' && cur !== 'ex-mail') mailEd = null;
@@ -444,7 +444,7 @@
     mapRedraw = null;
     if (!emb && AFTER[cur]) AFTER[cur]();
     renderFab(cur);
-    document.title = R[cur].t + ' · EXPO DESK';
+    document.title = R[cur].t + ' · ED:ITION';
     window.scrollTo(0, 0);
   }
 
@@ -771,10 +771,10 @@
     var e = ex(), pad = function (n) { return (n < 10 ? '0' : '') + n; }, stamp = new Date(), ds = stamp.getUTCFullYear() + pad(stamp.getUTCMonth() + 1) + pad(stamp.getUTCDate()) + 'T' + pad(stamp.getUTCHours()) + pad(stamp.getUTCMinutes()) + '00Z';
     var esc2 = function (t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); };
     var day = function (iso) { return iso.replace(/-/g, ''); }, next = function (iso) { var d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + 1); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
-    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EXPO DESK//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc2(e.name + ' 준비')];
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ED:ITION//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc2(e.name + ' 준비')];
     openTasks().forEach(function (t) {
       L.push('BEGIN:VEVENT', 'UID:' + t.id + '-' + e.id + '@expo-desk', 'DTSTAMP:' + ds, 'DTSTART;VALUE=DATE:' + day(t.due), 'DTEND;VALUE=DATE:' + next(t.due),
-        'SUMMARY:' + esc2('[마감] ' + t.title), 'DESCRIPTION:' + esc2((t.desc || '') + (t.owner ? '\n담당: ' + t.owner : '') + (t.src && t.src.label ? '\n근거: ' + t.src.label : '') + '\nEXPO DESK에서 보냄'),
+        'SUMMARY:' + esc2('[마감] ' + t.title), 'DESCRIPTION:' + esc2((t.desc || '') + (t.owner ? '\n담당: ' + t.owner : '') + (t.src && t.src.label ? '\n근거: ' + t.src.label : '') + '\nED:ITION에서 보냄'),
         'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2('내일 마감: ' + t.title), 'END:VALARM', 'END:VEVENT');
     });
     L.push('END:VCALENDAR');
@@ -782,7 +782,7 @@
   }
   function tasksMd() {
     var e = ex();
-    return '## ' + e.name + ' 준비 체크리스트\n\n' + openTasks().map(function (t) { return '- [ ] ' + t.title + ' — 마감 ' + md(t.due) + (t.owner ? ' · ' + t.owner : '') + (t.src && t.src.label ? ' · 근거 ' + t.src.label : ''); }).join('\n') + '\n\n_EXPO DESK에서 ' + md(D.today) + ' 기준으로 복사_\n';
+    return '## ' + e.name + ' 준비 체크리스트\n\n' + openTasks().map(function (t) { return '- [ ] ' + t.title + ' — 마감 ' + md(t.due) + (t.owner ? ' · ' + t.owner : '') + (t.src && t.src.label ? ' · 근거 ' + t.src.label : ''); }).join('\n') + '\n\n_ED:ITION에서 ' + md(D.today) + ' 기준으로 복사_\n';
   }
   /* 2026-11-16: 체크리스트를 담당자·날짜 한 줄이 아니라 '무슨 일인지'(큰 범주)로 묶는다.
      묶음 제목 줄에 진행(끝낸 수 / 전체)과 가장 급한 마감을 보여 주고, 급한 묶음이 위로 온다. 묶음 안은 마감일 순. */
@@ -2664,7 +2664,7 @@
       srvLoad();
       wfStart();
       var b = document.querySelector('.banner span');
-      if (b) b.innerHTML = '<b>EXPO DESK 서비스 데모</b> · <b>AI 어시스턴트·Library는 서버 연결됨</b>(팀 DB · 소싱인마켓 2026) · 제출·검토·승인 흐름은 서버에 저장돼 다른 기기에서도 이어짐 · 회사·계정은 가상';
+      if (b) b.innerHTML = '<b>ED:ITION 서비스 데모</b> · <b>AI 어시스턴트·Library는 서버 연결됨</b>(팀 DB · 소싱인마켓 2026) · 제출·검토·승인 흐름은 서버에 저장돼 다른 기기에서도 이어짐 · 회사·계정은 가상';
       render();
     }).catch(function () {});
   }

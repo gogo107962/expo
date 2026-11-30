@@ -1,4 +1,4 @@
-/* EXPO DESK 정적 데모용 — 서버 없이 브라우저 안에서 백엔드를 돌린다(Pyodide).
+/* ED:ITION 정적 데모용 — 서버 없이 브라우저 안에서 백엔드를 돌린다(Pyodide).
    index.html 에서 window.EXPO_INPROC = { bundle: 'bundle.zip' } 로 켜면 api.js 의 fetch 가 이 파일의 EXPO_FETCH 로 바뀌고,
    /api/* 요청은 backend/inproc.py 의 dispatch() 로 들어간다. 지식 DB(expo.db)·규칙·백엔드 코드는 bundle.zip 안에 있다.
    - 처음 한 번 Pyodide(약 10MB)와 번들을 받는다(10~30초). 그동안 화면 위에 진행 띠를 보여준다.
@@ -27,7 +27,7 @@
   function boot() {
     if (ready) return ready;
     ready = (async function () {
-      status('브라우저 안에서 EXPO FLOW AI 서버를 준비하는 중… (1/3 Pyodide 내려받기, 처음 한 번만 오래 걸려요)');
+      status('브라우저 안에서 ED:ITION 서버를 준비하는 중… (1/3 Pyodide 내려받기, 처음 한 번만 오래 걸려요)');
       await loadScript(PY_CDN + 'pyodide.js');
       var py = await loadPyodide({ indexURL: PY_CDN });
       status('서버 준비 중… (2/3 지식 DB·백엔드 번들 내려받기)');

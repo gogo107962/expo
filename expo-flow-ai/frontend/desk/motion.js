@@ -1,4 +1,4 @@
-/* EXPO DESK 모션 레이어 (2026-11-19) — Claude Motion Pack 01·04·06·07·10·11·13·14·15를 업무 화면용으로.
+/* ED:ITION 모션 레이어 (2026-11-19) — Claude Motion Pack 01·04·06·07·10·11·13·14·15를 업무 화면용으로.
    app.js는 건드리지 않고, 화면이 다시 그려질 때(MutationObserver) 장식만 더한다.
    화면 전환(#main data-route 변경) 때만 등장 애니메이션을 틀고, 같은 화면 안 갱신에는 다시 틀지 않는다. */
 (function () {
@@ -28,7 +28,8 @@
     });
     var sw = document.createElement('p'); sw.className = 'mx-swap mx-after'; sw.style.animationDelay = (n * 110 + 100) + 'ms';
     sw.innerHTML = '<span class="mx-pill"><span>참가사</span></span><span>모두 같은 근거 문서로 일합니다</span>';
-    h1.parentNode.insertBefore(sw, h1.nextSibling);
+    var after = lb.querySelector('.brand-tag') || h1;   /* 2026-11-30: 영문 카피(.brand-tag)가 있으면 그 아래에 */
+    after.parentNode.insertBefore(sw, after.nextSibling);
     var W = ['참가사', '주최사', '운영사'], k = 0; clearInterval(swapT);
     swapT = setInterval(function () {
       var p = sw.querySelector('.mx-pill'); if (!document.body.contains(p)) { clearInterval(swapT); return; }
