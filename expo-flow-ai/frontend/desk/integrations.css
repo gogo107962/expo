@@ -129,7 +129,7 @@
 @keyframes ig-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 @keyframes ig-dash{to{stroke-dashoffset:-11}}
 @media (max-width:520px){.ig-tr{grid-template-columns:1fr}.ig-steps li{font-size:11px;padding:6px}.ig-flow-a{display:none}}
-@media (prefers-reduced-motion:reduce){.ig-scrim,.ig-sheet,.ig-prev.in,.ig-dots i,.ig-steps li.on i,.ig-map .rt{animation:none}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-on) .ig-scrim,html:not(.motion-on) .ig-sheet,html:not(.motion-on) .ig-prev.in,html:not(.motion-on) .ig-dots i,html:not(.motion-on) .ig-steps li.on i,html:not(.motion-on) .ig-map .rt{animation:none}}
 
 /* ---------- 2026-11-19 MCP 실제 실행 기록 재생 ---------- */
 .ig-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 3px rgba(22,163,74,.18);animation:ig-pulse 1.6s ease-in-out infinite}
@@ -167,7 +167,7 @@
 .ig-log-res .row{gap:6px;flex-wrap:wrap}
 .ig-log-res small{color:var(--text-3);font-size:11px}
 .ig-log-res.in{animation:ig-up .35s cubic-bezier(.2,.7,.2,1)}
-@media (prefers-reduced-motion:reduce){.ig-live-dot,.ig-flow-line i{animation:none}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-on) .ig-live-dot,html:not(.motion-on) .ig-flow-line i{animation:none}}
 .ig-log-meta .ig-live-dot{padding:0;background:#16a34a;border-radius:50%}
 .ig-card-f .ig-st{white-space:nowrap}
 .ig-card-f{flex-wrap:wrap;row-gap:6px}

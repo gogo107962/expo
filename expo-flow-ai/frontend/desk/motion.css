@@ -38,7 +38,7 @@
 .mx-burst{position:fixed;z-index:9999;pointer-events:none;width:7px;height:10px;border-radius:2px;animation:mx-confetti .9s cubic-bezier(.15,.6,.3,1) forwards}
 
 @media (prefers-reduced-motion:reduce){
-  .mx-bw,.mx-in,.mx-tr,.mx-w,.login-brand .mx-after,.mx-pill span,.stepper li.on i,.stepper li.done::after{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
-  .mx-burst{display:none}
-  .role-cards button,.role-cards button:hover{transform:none}
+  html:not(.motion-on) .mx-bw,html:not(.motion-on) .mx-in,html:not(.motion-on) .mx-tr,html:not(.motion-on) .mx-w,html:not(.motion-on) .login-brand .mx-after,html:not(.motion-on) .mx-pill span,html:not(.motion-on) .stepper li.on i,html:not(.motion-on) .stepper li.done::after{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
+  html:not(.motion-on) .mx-burst{display:none}
+  html:not(.motion-on) .role-cards button,html:not(.motion-on) .role-cards button:hover{transform:none}
 }

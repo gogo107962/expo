@@ -191,7 +191,7 @@
       var e = o.route.pts[o.route.pts.length - 1], st = o.route.pts[0];
       s += '<g class="hm-pin start"><circle cx="' + st[0] + '" cy="' + st[1] + '" r="1.6"/><text x="' + st[0] + '" y="' + (st[1] - 2.4) + '">출발</text></g><g class="hm-pin end"><circle cx="' + e[0] + '" cy="' + e[1] + '" r="1.6"/><text x="' + e[0] + '" y="' + (e[1] < 3 ? e[1] + 4.6 : e[1] - 2.4) + '">도착</text></g>';
       /* 걷는 사람: 출발→도착을 걷고 도착에서 잠깐 멈췄다가 다시 (움직임 줄이기면 출발점에 서 있음) */
-      var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, dur = Math.max(3.5, Math.min(11, o.route.len / 14));
+      var rm = !window.__motionOn && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, dur = Math.max(3.5, Math.min(11, o.route.len / 14));
       s += '<g class="hm-walker"' + (rm ? ' transform="translate(' + st[0] + ' ' + st[1] + ')"' : '') + '>'
         + (rm ? '' : '<animateMotion dur="' + (dur + 1.6).toFixed(2) + 's" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;' + (0.5 / (dur + 1.6)).toFixed(3) + ';' + ((dur + .5) / (dur + 1.6)).toFixed(3) + ';1"><mpath href="#' + uid + '-p" xlink:href="#' + uid + '-p"/></animateMotion>')
         + '<circle r="4" class="hm-w-ring"/><ellipse cx="0" cy=".3" rx="2" ry=".7" class="hm-w-shadow"/>'
