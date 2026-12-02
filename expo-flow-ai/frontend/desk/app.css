@@ -391,7 +391,7 @@ mark{background:var(--warn-weak);color:var(--warn);border-radius:3px;padding:0 3
   .banner{font-size:12px;gap:8px}
   .phone{border-width:6px;border-radius:26px;height:auto;max-height:none;min-height:0}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-on) *{transition:none!important;animation:none!important}}
 
 /* ---------- 홀 맵 ---------- */
 .map-shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
@@ -694,7 +694,7 @@ tr:hover .rowmenu,.rowmenu:focus-visible,.rowmenu[aria-expanded="true"]{opacity:
 /* 참가사 현황: 답하지 않은 문의 깜빡임 (2026-11-16 팀 피드백) */
 .inq-blink{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle;animation:inqBlink 1.1s ease-in-out infinite}
 @keyframes inqBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 55%,transparent)}50%{opacity:.25;box-shadow:0 0 0 5px transparent}}
-@media (prefers-reduced-motion:reduce){.inq-blink{animation:none}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-on) .inq-blink{animation:none}}
 .menu button[disabled]{opacity:.45;cursor:not-allowed}
 .menu button[disabled]:hover{background:none}
 /* 운영사 전시장 일정: 겹치는 날 알림 */
@@ -1019,7 +1019,7 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .nav-swap{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--text-2);font-size:14px;line-height:1;box-shadow:0 2px 6px rgba(20,16,60,.08);z-index:1}
 .nav-swap:hover{color:var(--accent);border-color:var(--accent)}
 .nav-ends .nav-end{padding-right:48px}
-@media (prefers-reduced-motion:reduce){.hm-route-draw,.hm-veil,.hm-w-ring{animation:none}.hm-w-ring{opacity:0}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-on) .hm-route-draw,html:not(.motion-on) .hm-veil,html:not(.motion-on) .hm-w-ring{animation:none}html:not(.motion-on) .hm-w-ring{opacity:0}}
 
 /* ── 2026-11-19 제출 전 점검 AI 검토 ── */
 .ai-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.01em;padding:2px 8px 2px 6px;border-radius:999px;color:#fff;background:linear-gradient(120deg,var(--accent),#B05CF6);vertical-align:1px;flex:none;white-space:nowrap}
@@ -1051,7 +1051,7 @@ details.xpbox>:not(summary){margin-left:26px;margin-top:4px}
 .aif-draft{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;width:100%}
 .aif-draft b{background:var(--surface);border:1px solid var(--line-2);border-radius:6px;padding:2px 8px;overflow-wrap:anywhere}
 .aif-draft .muted{font-size:11.5px}
-@media (prefers-reduced-motion:reduce){.aip,.aif{animation:none}.aip-sk,.aip-dots i{animation:none}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-on) .aip,html:not(.motion-on) .aif{animation:none}html:not(.motion-on) .aip-sk,html:not(.motion-on) .aip-dots i{animation:none}}
 
 /* ── 2026-11-19 메일 초안 AI ── */
 .mai{border-radius:var(--r-sm);padding:12px 14px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,var(--accent),#B05CF6 60%,#5BC0F6) border-box;border:1.5px solid transparent}
@@ -1127,7 +1127,7 @@ tr.sub-grp td{background:var(--surface-2);font-size:12px;font-weight:700;color:v
 .bhq-h b{font-size:16px}
 .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px;animation:bhqPulse 1.6s ease-in-out infinite}
 @keyframes bhqPulse{50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){.live-dot{animation:none}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-on) .live-dot{animation:none}}
 .bhq-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .bhq-kpi div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .bhq-kpi small{display:block;font-size:12px;color:var(--text-3)}

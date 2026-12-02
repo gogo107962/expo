@@ -3,7 +3,7 @@
    화면 전환(#main data-route 변경) 때만 등장 애니메이션을 틀고, 같은 화면 안 갱신에는 다시 틀지 않는다. */
 (function () {
   'use strict';
-  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var RM = !window.__motionOn && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;   /* ?motion=on 이면 무시 */
   if (RM) return;   /* 움직임 줄이기 설정이면 아무것도 하지 않는다 */
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function words(text, cls, delayOf) {

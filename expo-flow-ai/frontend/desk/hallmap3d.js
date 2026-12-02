@@ -9,7 +9,7 @@
   var HM = window.HallMap; if (!HM) return;
   HM.draw3DCanvas = HM.draw3D;
   var T = window.THREE;
-  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var RM = !window.__motionOn && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function webglOK() { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } }
   if (!T || !webglOK()) return;
 
